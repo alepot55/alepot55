@@ -21,8 +21,8 @@ const EVIDENCE = [
   },
   {
     label: "IEEE HPEC 2026",
-    note: "paper accepted, oral",
-    href: "https://ieee-hpec.org/",
+    note: "paper on IEEE Xplore",
+    href: "https://doi.org/10.1109/HPEC72120.2026.11802060",
   },
   {
     label: "pypi.org/project/agentrial",
