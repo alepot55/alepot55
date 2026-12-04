@@ -3,12 +3,13 @@ import type { Achievement } from "@/lib/constants"
 export const achievements: Achievement[] = [
   {
     id: "hpec-2026",
-    title: "Paper accepted, IEEE HPEC 2026",
+    title: "Paper, IEEE HPEC 2026",
     organization: "IEEE High Performance Extreme Computing Conference",
-    date: "Aug 2026",
-    summary: "Accepted for an oral talk and IEEE Xplore",
+    date: "Sep 2026",
+    summary: "Oral talk, published in IEEE Xplore in Dec 2026",
     description:
-      "The Two Faces of Abstraction Regret: Control-Flow and Memory-Layout Limits of GPU DSLs on Irregular Automata. Single author, accepted for an oral presentation in the General Purpose GPU Computing session and for publication in IEEE Xplore. The work grew out of a 2025 Advanced Computer Architectures course project with Francesco Poloni that Davide Conficconi and Filippo Del Nero (NECST Laboratory) proposed and supervised.",
+      "The Two Faces of Abstraction Regret: Control-Flow and Memory-Layout Limits of GPU DSLs on Irregular Automata. Single author, presented as an oral talk in the General Purpose GPU Computing session and published in IEEE Xplore (DOI 10.1109/HPEC72120.2026.11802060). The work grew out of a 2025 Advanced Computer Architectures course project with Francesco Poloni that Davide Conficconi and Filippo Del Nero (NECST Laboratory) proposed and supervised.",
+    links: [{ label: "Paper, IEEE Xplore", href: "https://doi.org/10.1109/HPEC72120.2026.11802060" }],
   },
   {
     id: "airlab-competition",

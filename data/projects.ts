@@ -24,7 +24,7 @@ export const projects: Project[] = [
         summary:
       "A Triton pass that recovers 2.3-6.7x on automata kernels",
         description:
-      "I traced the 10.2x gap between Triton and hand-written CUDA on finite automata to one thing the tile IR cannot express, then built the compiler pass that recovers 2.3 to 6.7x of it. The work started as a 2025 Advanced Computer Architectures course project with Francesco Poloni that Davide Conficconi and Filippo Del Nero (NECST Laboratory) proposed and supervised. The measurement paper is accepted at IEEE HPEC 2026.",
+      "I traced the 10.2x gap between Triton and hand-written CUDA on finite automata to one thing the tile IR cannot express, then built the compiler pass that recovers 2.3 to 6.7x of it. The work started as a 2025 Advanced Computer Architectures course project with Francesco Poloni that Davide Conficconi and Filippo Del Nero (NECST Laboratory) proposed and supervised. The measurement paper was presented at IEEE HPEC 2026 and is in IEEE Xplore.",
     highlights: [
       {
         value: "2.3-6.7x",
@@ -47,6 +47,7 @@ export const projects: Project[] = [
     category: "research",
     featured: true,
     links: [
+      { label: "Paper, IEEE Xplore", href: "https://doi.org/10.1109/HPEC72120.2026.11802060" },
       { label: "triton#10773, declined", href: "https://github.com/triton-lang/triton/issues/10773" },
       { label: "Compiler pass", href: "https://github.com/alepot55/triton-perlane-retire" },
     ],

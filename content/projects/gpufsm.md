@@ -24,4 +24,4 @@ Same source, lowered to the thread model: 2.3 to 6.7x on control-bound kernels o
 
 ## Upstream declined the in-tree pass, and was right to
 
-I opened an RFC and a pull request on `triton-lang/triton` asking for the pass in tree. The maintainers declined, so it ships out of tree as a loadable plugin; separate patches from the same work did land, in Triton and in LLVM's MLIR. The measurement paper, accepted at IEEE HPEC 2026 for an oral talk and IEEE Xplore, grew out of that course project.
+I opened an RFC and a pull request on `triton-lang/triton` asking for the pass in tree. The maintainers declined, so it ships out of tree as a loadable plugin; separate patches from the same work did land, in Triton and in LLVM's MLIR. The measurement paper, given as an oral talk at IEEE HPEC 2026 and published in IEEE Xplore, grew out of that course project.
