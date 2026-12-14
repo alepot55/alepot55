@@ -3,7 +3,7 @@
 I build production software and own it after it ships, from the client's problem down to the
 compiler when that is where it sits.
 
-Visiting Forward Deployed AI Engineer at BCG X. MSc Computer Engineering, Politecnico di Milano.
+Forward Deployed AI Engineer at BCG X. MSc Computer Engineering, Politecnico di Milano.
 Milan, Italy.
 
 [alepot55.github.io/alepot55](https://alepot55.github.io/alepot55) ·
@@ -13,13 +13,15 @@ ap.alessandro.potenza@gmail.com
 ## Upstream
 
 - **[llvm/llvm-project](https://github.com/llvm/llvm-project/pulls?q=is%3Apr+author%3Aalepot55)**:
-  3 patches merged in MLIR. A `mem2reg` crash on a zero-extent alloca, the `scf` unroller reading
+  7 patches merged in LLVM and MLIR. Among them a `mem2reg` crash on a zero-extent alloca, the `scf` unroller reading
   loop bounds it had not established were constant, and the `vector.multi_reduction` verifier
   accepting dimensions that then wrote past the end of a buffer.
 - **[triton-lang/triton](https://github.com/triton-lang/triton/pulls?q=is%3Apr+author%3Aalepot55)**:
-  2 patches merged, one in the Membar analysis that removes 30 redundant barriers from an H100
+  7 patches merged, one in the Membar analysis that removes 30 redundant barriers from an H100
   build. It buys no measurable speedup and the pull request says so.
-- **[Reported and fixed by maintainers](https://github.com/triton-lang/triton/issues?q=is%3Aissue+author%3Aalepot55)**:
+- **[pytorch/pytorch](https://github.com/pytorch/pytorch/pulls?q=is%3Apr+author%3Aalepot55)**:
+  5 patches landed through the merge bot.
+- **[Reported, then fixed upstream](https://github.com/triton-lang/triton/issues?q=is%3Aissue+author%3Aalepot55)**:
   3 further Triton bugs, each filed with a reproducer. The credit there is for the report.
 
 ## Published
@@ -59,4 +61,4 @@ Also [SplatSLAM](https://github.com/alepot55/SplatSLAM),
 
 ---
 
-Last updated August 2026.
+Last updated December 2026.
