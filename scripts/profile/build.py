@@ -205,20 +205,43 @@ def bar(c, state, x, mid, length):
 # ---- the tiles: a figure and its name -----------------------------------------------------------
 
 W, H = 410, 300
+LEFT = {"ttsem", "landfills", "splatslam", "genres"}  # the others stand in the right column
 
 
 def framed(name, label, note, figure):
-    """figure(colours) fills a box of W by H. The name is set larger where the tile is shown smaller."""
+    """figure(colours) fills a box of W by H.
+
+    A tile is half the column at every width, so the space between two of them is drawn in: right
+    of the left one, left of the right one. On a phone the same box is 150 pixels wide, so the
+    words are set larger and the note takes two lines."""
 
     def draw(c, narrow):
-        size, small = (22, 18) if narrow else (19, 15.5)
-        y1 = H + size * 1.35
-        y2 = y1 + small * 1.4
-        words = text(BOLD, label, 0, y1, size, c["ink"]) + text(SANS, note, 0, y2, small, c["mute"])
-        assert SANS.width(note, small) <= W and BOLD.width(label, size) <= W, (name, narrow)
-        return svg(W, round(y2 + small * 0.5), figure(c) + words)
+        size, small, gutter, after = (37, 32, 17, 34) if narrow else (19, 15.5, 10, 30)
+        drawing = figure({**c, "solid": narrow})
+        y = H + size * 1.3
+        words = text(BOLD, label, 0, y, size, c["ink"])
+        assert BOLD.width(label, size) <= W, (name, narrow, BOLD.width(label, size))
+        lines = wrap(note, small)
+        assert len(lines) <= (2 if narrow else 1), (name, narrow, lines)
+        for line in lines:
+            y += small * 1.3
+            words += text(SANS, line, 0, y, small, c["mute"])
+        h = H + size * 1.3 + small * 1.3 * (2 if narrow else 1) + after
+        body = f'<g transform="translate({gutter} 0)">{drawing}{words}</g>' if name not in LEFT else drawing + words
+        return svg(W + gutter, round(h), body)
 
     save(name, draw)
+
+
+def wrap(note, size):
+    lines = [""]
+    for word in note.split():
+        longer = f"{lines[-1]} {word}".strip()
+        if SANS.width(longer, size) > W:
+            lines.append(word)
+        else:
+            lines[-1] = longer
+    return lines
 
 
 def fit(w, h, body, box=(0, 0)):
@@ -248,6 +271,8 @@ def launches(c):
                 d += f"M{col} {r}h1v{run}h-1z"
                 a += run
         body += f'<path fill="{fill}" d="{d}"/>'
+    if c["solid"]:  # 1.4 pixels a cell: the grid would only shimmer
+        return f'<g transform="scale({W / cols:.4f} {H / rows:.4f})">{body}</g>'
     cell = '<pattern id="p" width="1" height="1" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h.76v.76H0z"/></pattern>'
     mask = f'<mask id="m"><rect width="{cols}" height="{rows}" fill="url(#p)"/></mask>'
     return f'<defs>{cell}{mask}</defs><g transform="scale({W / cols:.4f} {H / rows:.4f})"><g mask="url(#m)">{body}</g></g>'
@@ -273,14 +298,15 @@ def italy(c):
 
 
 def landfill(c):
-    """210 m of ground, in the cells a 120 cm classifier has, with a 7.5 m object to scale"""
+    """210 m of ground from top to bottom, in the cells a 120 cm classifier has, and a 7.5 m object"""
     side, cell, obj = 210, 38.4, 7.5
     k = H / side
-    lines = "".join(f"M{v * k:.1f} 0V{H}M0 {v * k:.1f}H{H}" for v in (cell * i for i in range(1, 6)))
+    lines = "".join(f"M{v * k:.1f} 0V{H}" for v in (cell * i for i in range(1, 8)))
+    lines += "".join(f"M0 {v * k:.1f}H{W}" for v in (cell * i for i in range(1, 6)))
     x, y = 126, 77.8
     cx, cy = x // cell * cell, y // cell * cell
     return (
-        f'<path fill="{c["field"]}" d="M0 0h{H}v{H}H0z"/>'
+        f'<path fill="{c["field"]}" d="M0 0h{W}v{H}H0z"/>'
         f'<path fill="{c["ink"]}" d="M{cx * k:.1f} {cy * k:.1f}h{cell * k:.1f}v{cell * k:.1f}h-{cell * k:.1f}z"/>'
         f'<path stroke="{c["paper"]}" stroke-width="1.5" d="{lines}"/>'
         f'<path fill="{c["out"]}" d="M{x * k:.1f} {y * k:.1f}h{obj * k:.1f}v{obj * k:.1f}h-{obj * k:.1f}z"/>'
@@ -364,12 +390,12 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     save("tile", tile)
     save("upstream", timeline)
-    framed("ttsem", "ttsem", "14,235 kernel launches, no GPU", launches)
+    framed("ttsem", "ttsem", "14,235 kernel launches, without a GPU", launches)
     framed("pvsite", "pvsite", "Where the law allows solar", province)
-    framed("landfills", "Landfills from a satellite", "One cell, and the waste in it", landfill)
+    framed("landfills", "Landfills", "One satellite cell and its waste", landfill)
     framed("energy", "Energy Forecast IT", "Seven zones, an hour ahead", italy)
     framed("splatslam", "SplatSLAM", "A room rebuilt from video", room)
-    framed("atlas", "atlas-mm", "Two market makers, one market", inventory)
+    framed("atlas", "atlas-mm", "Two market makers on one market", inventory)
     framed("genres", "Music genres", "2,000 clips, 82.3 percent", genres)
     framed("chess", "Chessboard.js", "On npm since 2024", chess)
     total = sum(f.stat().st_size for f in OUT.glob("*.svg"))
