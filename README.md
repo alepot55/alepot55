@@ -1,9 +1,9 @@
-<a href="https://alepot55.github.io/alepot55/projects/gpufsm/"><picture>
+<p><a href="https://alepot55.github.io/alepot55/projects/gpufsm/"><picture>
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/tile-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="profile/tile-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/tile-wide-dark.svg">
   <img src="profile/tile-wide-light.svg" width="100%" alt="The titles of 32 of my pull requests, one per line. The space from the end of each line to the end of the longest is green.">
-</picture></a>
+</picture></a></p>
 
 Every line is a pull request of mine, read the way a GPU reads a tile: 32 lanes, one step at a time, all waiting for the longest. Green is the wait. [A compiler pass](https://github.com/alepot55/triton-perlane-retire) I wrote gives it back, after [a paper at IEEE HPEC 2026](https://doi.org/10.1109/HPEC72120.2026.11802060) on what the tile costs.
 
@@ -15,12 +15,12 @@ Every line is a pull request of mine, read the way a GPU reads a tile: 32 lanes,
 
 ## 21 patches in LLVM, Triton and PyTorch
 
-<a href="https://alepot55.github.io/alepot55/projects/upstream-compilers/"><picture>
+<p><a href="https://alepot55.github.io/alepot55/projects/upstream-compilers/"><picture>
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/upstream-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="profile/upstream-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/upstream-wide-dark.svg">
   <img src="profile/upstream-wide-light.svg" width="100%" alt="Every pull request I sent to LLVM, Triton, PyTorch, sparsify and FlagGems from June to December 2026, one line each from the day it opened: 21 landed, 29 open, 11 closed.">
-</picture></a>
+</picture></a></p>
 
 Seven in each since June 2026, plus nine bugs that others fixed from my reports. All of them, on GitHub: [LLVM](https://github.com/llvm/llvm-project/pulls?q=is%3Apr+author%3Aalepot55), [Triton](https://github.com/triton-lang/triton/pulls?q=is%3Apr+author%3Aalepot55), [PyTorch](https://github.com/pytorch/pytorch/pulls?q=is%3Apr+author%3Aalepot55).
 
@@ -28,7 +28,7 @@ Seven in each since June 2026, plus nine bugs that others fixed from my reports.
 
 ## Eight works, each with its own page
 
-<a href="https://alepot55.github.io/alepot55/projects/ttsem/"><picture>
+<p><a href="https://alepot55.github.io/alepot55/projects/ttsem/"><picture>
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/ttsem-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="profile/ttsem-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/ttsem-wide-dark.svg">
@@ -75,7 +75,7 @@ Seven in each since June 2026, plus nine bugs that others fixed from my reports.
   <source media="(max-width: 767px)" srcset="profile/chess-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/chess-wide-dark.svg">
   <img src="profile/chess-wide-light.svg" width="404" alt="Chessboard.js: the Italian Game on the board">
-</picture></a>
+</picture></a></p>
 
 <br>
 
