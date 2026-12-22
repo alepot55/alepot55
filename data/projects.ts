@@ -304,13 +304,13 @@ export const projects: Project[] = [
     id: "upstream-compilers",
     title: "Upstream compiler patches",
         summary:
-      "5 patches merged in OpenAI Triton and LLVM's MLIR",
+      "20 patches merged in LLVM, Triton and PyTorch",
         description:
-      "Bugs I hit while building on Triton and MLIR, sent upstream instead of worked around. Five patches merged, three more bugs fixed by maintainers from my reproducers, ten changes still open.",
+      "Bugs I hit while building on Triton, MLIR and PyTorch, sent upstream instead of worked around. Twenty patches merged, three more bugs fixed by others from my reproducers, 29 changes still open.",
     highlights: [
-      { value: "5", label: "patches merged", note: "2 in Triton, 3 in LLVM's MLIR" },
-      { value: "3", label: "bugs fixed by maintainers", note: "reported with a reproducer" },
-      { value: "10", label: "still open", note: "under review upstream" },
+      { value: "20", label: "patches merged", note: "7 in LLVM, 7 in Triton, 6 in PyTorch" },
+      { value: "3", label: "bugs fixed by others", note: "reported with a reproducer" },
+      { value: "29", label: "still open", note: "7 are backports to Triton 3.8" },
     ],
     technologies: ["C++", "MLIR", "LLVM", "OpenAI Triton", "CUDA", "Compilers"],
     period: "2026",
@@ -319,6 +319,7 @@ export const projects: Project[] = [
     links: [
       { label: "Triton PRs", href: "https://github.com/triton-lang/triton/pulls?q=is%3Apr+author%3Aalepot55" },
       { label: "LLVM PRs", href: "https://github.com/llvm/llvm-project/pulls?q=is%3Apr+author%3Aalepot55" },
+      { label: "PyTorch PRs", href: "https://github.com/pytorch/pytorch/pulls?q=is%3Apr+author%3Aalepot55" },
     ],
   },
 ]

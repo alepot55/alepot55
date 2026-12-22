@@ -20,7 +20,7 @@ ap.alessandro.potenza@gmail.com
   7 patches merged, one in the Membar analysis that removes 30 redundant barriers from an H100
   build. It buys no measurable speedup and the pull request says so.
 - **[pytorch/pytorch](https://github.com/pytorch/pytorch/pulls?q=is%3Apr+author%3Aalepot55)**:
-  5 patches landed through the merge bot.
+  6 patches landed through the merge bot.
 - **[Reported, then fixed upstream](https://github.com/triton-lang/triton/issues?q=is%3Aissue+author%3Aalepot55)**:
   3 further Triton bugs, each filed with a reproducer. The credit there is for the report.
 
