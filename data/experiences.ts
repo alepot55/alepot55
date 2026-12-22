@@ -14,7 +14,7 @@ export const experiences: Experience[] = [
       {
         value: "Content Studio",
         label: "one engagement, then a platform",
-        note: "adopted across clients, Burberry and Prada among them",
+        note: "adopted by 6 global luxury fashion brands",
       },
       {
         value: "Dark Factory",
