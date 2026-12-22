@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import type { ItemLink } from "@/lib/constants"
+import { glue } from "@/lib/site"
 
 export function Links({ links, first, className = "" }: { links?: ItemLink[]; first?: ReactNode; className?: string }) {
   if (!first && !links?.length) return null
@@ -65,7 +66,7 @@ export function Work({ id, title, meta, text, href, links, layout, children }: W
           <p className="narrow mt-1.5 text-note text-mute">{meta}</p>
         </header>
         <div className={layout === "wide" ? "mt-3 md:mt-0" : "mt-3"}>
-          <p className="max-w-read">{text}</p>
+          <p className="max-w-read">{glue(text)}</p>
           <Links
             className="mt-1.5"
             links={links}

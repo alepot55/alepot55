@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next"
 import { pages } from "@/lib/entries"
-
-const siteUrl = "https://alepot55.github.io/alepot55"
+import { siteUrl } from "@/lib/site"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()

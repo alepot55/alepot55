@@ -35,7 +35,7 @@ export function ConceptHub() {
 
 // start pages from the publisher's own table of contents
 const CHAPTERS: [string, number][] = [
-  ["Signals to algorithms", 31],
+  ["Fundamentals", 31],
   ["Hardware", 27],
   ["Software", 31],
   ["Operating systems", 28],
@@ -45,7 +45,7 @@ const CHAPTERS: [string, number][] = [
   ["Security", 26],
   ["Digital law", 26],
   ["Governance", 31],
-  ["Commented quizzes", 70],
+  ["Quizzes", 70],
 ]
 
 /** The cover, and beside it the closed book: each chapter as thick as its pages. */
@@ -66,12 +66,12 @@ export function Book() {
           <li
             key={name}
             className={`flex min-h-0 items-center justify-between gap-2 overflow-hidden px-2 leading-none ${
-              name === "Commented quizzes" ? "bg-ink text-paper" : "bg-field"
+              name === "Quizzes" ? "bg-ink text-paper" : "bg-field"
             }`}
             style={{ flex: `${pages / total} 1 0%` }}
           >
             <span className="truncate py-px">{name}</span>
-            <span className={name === "Commented quizzes" ? "" : "text-mute"}>{pages}</span>
+            <span className={name === "Quizzes" ? "" : "text-mute"}>{pages}</span>
           </li>
         ))}
       </ul>

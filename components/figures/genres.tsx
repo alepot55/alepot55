@@ -23,7 +23,10 @@ export function Genres() {
                 className={`absolute inset-0 ${r === c ? "bg-out" : "bg-ink"}`}
                 style={{ opacity: r === c ? 0.25 + (n / 200) * 0.75 : n ? 0.12 + (n / 30) * 0.88 : 0 }}
               />
-              {r === c && <span className="narrow relative hidden text-data text-paper sm:inline">{n}</span>}
+              {r === c && (
+                // white reads on the full green only
+                <span className={`narrow relative hidden text-data sm:inline ${n > 190 ? "text-paper" : "text-ink"}`}>{n}</span>
+              )}
             </span>
           ))}
         </div>

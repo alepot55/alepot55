@@ -1,6 +1,7 @@
 import Link from "next/link"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { glue } from "@/lib/site"
 
 /** The write-ups. Every element is styled here, so a new one looks like nothing until it is added. */
 export function MarkdownRenderer({ content }: { content: string }) {
@@ -36,14 +37,14 @@ export function MarkdownRenderer({ content }: { content: string }) {
         td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0">{children}</td>,
         // a fenced block arrives as pre > code; the inline rule must not style it twice
         pre: ({ children }) => (
-          <pre className="mt-6 overflow-x-auto bg-field p-4 font-mono text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]">
+          <pre tabIndex={0} className="mt-6 overflow-x-auto bg-field p-4 font-mono text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]">
             {children}
           </pre>
         ),
         code: ({ children }) => <code className="bg-field px-1 py-0.5 font-mono text-[0.875em]">{children}</code>,
       }}
     >
-      {content}
+      {glue(content)}
     </ReactMarkdown>
   )
 }

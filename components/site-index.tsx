@@ -157,9 +157,6 @@ export function SiteIndex({ groups }: { groups: IndexGroup[] }) {
           Index
         </button>
       </header>
-      {home && (
-        <p className="px-5 pb-4 text-note text-mute sm:px-8 lg:hidden">Forward Deployed AI Engineer, BCG X, Milan</p>
-      )}
       <dialog
         ref={sheet}
         aria-label="Index"

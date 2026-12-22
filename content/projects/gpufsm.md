@@ -4,10 +4,10 @@ The anchor is a nondeterministic automaton, simulated with one algorithm written
 
 ## The cost follows the paradigm, in both of the 2 workloads
 
-| | You program a thread | You program a tile |
+| Level | You program a thread | You program a tile |
 | --- | --- | --- |
-| Low level | CUDA, 1x | Gluon, cannot express it |
-| High level | Warp, 0.8 to 0.9x | Triton, 6 to 8x |
+| Low | CUDA, 1x | Gluon, cannot express it |
+| High | Warp, 0.8 to 0.9x | Triton, 6 to 8x |
 
 The nondeterministic automaton is bound by control flow, the deterministic one by memory. Triton pays on both. What it lacks is a scalar step inside a tile that depends on the data of one lane.
 

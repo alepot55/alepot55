@@ -59,6 +59,10 @@ export function Chess() {
 
   useEffect(() => {
     let gone = false
+    // the library draws its pieces without an alternative text; the board as a whole has one
+    const name = () => document.querySelectorAll("#chess-board img:not([alt])").forEach((img) => img.setAttribute("alt", ""))
+    const pieces = new MutationObserver(name)
+    pieces.observe(document.getElementById("chess-board")!, { childList: true, subtree: true })
     import("@alepot55/chessboardjs").then((mod) => {
       if (gone) return
       const Chessboard = mod.default || mod.Chessboard
@@ -77,9 +81,11 @@ export function Chess() {
           return true
         },
       }) as unknown as Board
+      read()
     })
     return () => {
       gone = true
+      pieces.disconnect()
       try {
         board.current?.destroy()
       } catch {
@@ -97,7 +103,7 @@ export function Chess() {
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,34rem)_1fr] md:gap-10">
-      <div id="chess-board" style={PAINT} className="aspect-square w-full" />
+      <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="aspect-square w-full" />
       <div className="flex min-w-0 flex-col">
         <p className="text-lead" aria-live="polite">
           {line}

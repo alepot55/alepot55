@@ -5,6 +5,7 @@ import { MarkdownRenderer } from "@/components/markdown-renderer"
 import { Links } from "@/components/work"
 import { readContent } from "@/lib/content-utils"
 import { pages, type Item } from "@/lib/entries"
+import { glue, preview, siteUrl } from "@/lib/site"
 
 type Kind = "projects" | "experience" | "education"
 
@@ -25,8 +26,9 @@ export function detailMetadata(kind: Kind, id: string): Metadata {
   return {
     title,
     description: `${summary}. ${text}`.slice(0, 300),
-    alternates: { canonical: `https://alepot55.github.io/alepot55/${kind}/${id}/` },
-    openGraph: { title, description: summary, type: "article" },
+    alternates: { canonical: `${siteUrl}/${kind}/${id}/` },
+    openGraph: { title, description: summary, type: "article", url: `${siteUrl}/${kind}/${id}/`, images: [preview] },
+    twitter: { card: "summary_large_image", title, description: summary, images: [preview] },
   }
 }
 
@@ -48,7 +50,7 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
           {work.title}
         </h1>
         <p className="narrow mt-4 text-note text-mute">{work.meta}</p>
-        <p className="mt-6 max-w-[44rem] text-lead">{work.text}</p>
+        <p className="mt-6 max-w-[44rem] text-lead">{glue(work.text)}</p>
         <Links links={work.links} className="mt-3" />
       </header>
 

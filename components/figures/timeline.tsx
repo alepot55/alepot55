@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type KeyboardEvent } from "react"
 import upstream from "@/data/figures/upstream.json"
 
 const DAY = 86_400_000
@@ -14,6 +14,7 @@ const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((label, i) => ({
 
 const ORDER = ["LLVM", "Triton", "PyTorch", "sparsify", "FlagGems"]
 const groups = ORDER.map((repo) => ({ repo, prs: upstream.filter((p) => p.repo === repo) }))
+const rows = groups.flatMap((g) => g.prs)
 
 type Pull = (typeof upstream)[number]
 
@@ -32,7 +33,18 @@ function outcome(p: Pull) {
 export function Timeline() {
   const [at, setAt] = useState<Pull>(() => upstream.find((p) => p.n === 198601)!)
   const touch = useRef(false)
+  const chart = useRef<HTMLDivElement>(null)
   const count = (s: string) => upstream.filter((p) => p.state === s).length
+
+  // one stop for the Tab key, then the arrows go up and down the lines
+  const walk = (e: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+    const next = step && rows[rows.indexOf(at) + step]
+    if (!next) return
+    e.preventDefault()
+    setAt(next)
+    chart.current?.querySelector<HTMLElement>(`[data-n="${next.n}"]`)?.focus({ preventScroll: false })
+  }
 
   return (
     <div>
@@ -52,8 +64,10 @@ export function Timeline() {
       </ul>
 
       <div
+        ref={chart}
+        onKeyDown={walk}
         className="relative select-none sm:pl-24"
-        role="img"
+        role="group"
         aria-label={`${upstream.length} pull requests to LLVM, Triton, PyTorch, sparsify and FlagGems from June to December 2026. ${count("landed")} landed, ${count("open")} are open, ${count("closed")} were closed.`}
       >
         <div className="relative">
@@ -84,7 +98,9 @@ export function Timeline() {
                       href={p.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      tabIndex={-1}
+                      tabIndex={on ? 0 : -1}
+                      data-n={p.n}
+                      aria-label={`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}`}
                       className={`relative block h-[9px] ${on ? "bg-field" : ""}`}
                       onPointerEnter={() => setAt(p)}
                       onPointerDown={(e) => {

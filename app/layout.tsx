@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { Colophon } from "@/components/colophon"
 import { SiteIndex } from "@/components/site-index"
+import { preview, siteUrl } from "@/lib/site"
 import { indexGroups } from "@/lib/works"
 import "./globals.css"
 
@@ -23,7 +24,7 @@ const chivoMono = localFont({
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 })
 
-const siteUrl = "https://alepot55.github.io/alepot55"
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
 
 const description =
   "GPU kernels, compiler patches in LLVM, Triton and PyTorch, and AI systems for clients. Forward Deployed AI Engineer at BCG X, MSc at Politecnico di Milano."
@@ -39,8 +40,10 @@ export const metadata: Metadata = {
     siteName: "Alessandro Potenza",
     locale: "en_US",
     type: "website",
+    images: [preview],
   },
-  twitter: { card: "summary", title: "Alessandro Potenza", description },
+  twitter: { card: "summary_large_image", title: "Alessandro Potenza", description, images: [preview] },
+  icons: { icon: `${base}/icon.svg`, apple: `${base}/apple-icon.png` },
   robots: { index: true, follow: true },
 }
 

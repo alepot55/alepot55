@@ -5,7 +5,7 @@ Run:    python3 scripts/profile/build.py
 Needs:  pip install fonttools brotli pillow
 
 A README cannot load a font or a stylesheet, so all text is set here as outlines from the two
-typefaces of the site. Each figure comes in four files: light and dark, for a wide and for a
+typefaces of the site. The icon and the link preview of the site come from here too. Each figure comes in four files: light and dark, for a wide and for a
 narrow column. The data is what the site draws, read from data/figures.
 """
 import base64, functools, io, json, pathlib, re
@@ -14,7 +14,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "profile"
@@ -386,6 +386,57 @@ def chess(c):
     return f'<clipPath id="b"><path d="M0 0h{W}v{H}H0z"/></clipPath><g clip-path="url(#b)">{body}</g>'
 
 
+# ---- the site's own pictures: icon, link preview ------------------------------------------------
+
+ICON = (0.62, 0.38, 0.80, 0.50, 0.30, 0.68)  # six lanes, and where each one ends
+
+
+def icon(side):
+    """six lanes of a tile: black while it runs, green while it waits"""
+    im = Image.new("RGB", (side * 4, side * 4), "#ffffff")
+    d = ImageDraw.Draw(im)
+    row = side * 4 / len(ICON)
+    gap = row * 0.14
+    for i, end in enumerate(ICON):
+        y0, y1, x = i * row + gap / 2, (i + 1) * row - gap / 2, end * side * 4
+        d.rectangle([0, y0, x - gap / 2, y1], fill="#000000")
+        d.rectangle([x + gap / 2, y0, side * 4, y1], fill=THEMES["light"]["out"])
+    return im.resize((side, side), Image.LANCZOS)
+
+
+def icon_svg():
+    row = 60 / len(ICON)
+    g = row * 0.14
+    d = lambda x0, x1: "".join(f"M{x0(e):.1f} {i * row + g / 2:.1f}H{x1(e):.1f}v{row - g:.1f}H{x0(e):.1f}z" for i, e in enumerate(ICON))
+    return svg(60, 60, f'<path fill="#fff" d="M0 0h60v60H0z"/><path d="{d(lambda e: 0, lambda e: e * 60 - g / 2)}"/><path fill="{THEMES["light"]["out"]}" d="{d(lambda e: e * 60 + g / 2, lambda e: 60)}"/>')
+
+
+def pil(face, size):
+    buf = io.BytesIO()
+    face.font.flavor = None
+    face.font.save(buf)
+    buf.seek(0)
+    return ImageFont.truetype(buf, size)
+
+
+def preview():
+    """the picture a chat or a feed shows next to a link to the site"""
+    k, c = 2, THEMES["light"]
+    im = Image.new("RGB", (1200 * k, 630 * k), c["paper"])
+    d = ImageDraw.Draw(im)
+    x0, y0, w, h = 64, 60, 1072, 352
+    row, ch = h / len(LANES), w / COLS
+    for r, lane in enumerate(LANES):
+        y = y0 + r * row
+        for m in re.finditer(r"\S+", lane):
+            d.rectangle([k * (x0 + m.start() * ch), k * (y + row * 0.2), k * (x0 + (m.end() - 0.25) * ch), k * (y + row * 0.78)], fill=c["ink"])
+        if len(lane) < COLS:
+            d.rectangle([k * (x0 + (len(lane) + 0.5) * ch), k * y, k * (x0 + w), k * (y + row)], fill=c["out"])
+    d.text((k * 61, k * 510), "Alessandro Potenza", font=pil(BOLD, 72 * k), fill=c["ink"], anchor="ls")
+    d.text((k * 64, k * 562), "Forward Deployed AI Engineer, BCG X, Milan", font=pil(SANS, 32 * k), fill="#666666", anchor="ls")
+    return im.resize((1200, 630), Image.LANCZOS)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     save("tile", tile)
@@ -398,5 +449,8 @@ if __name__ == "__main__":
     framed("atlas", "atlas-mm", "Two market makers on one market", inventory)
     framed("genres", "Music genres", "2,000 clips, 82.3 percent", genres)
     framed("chess", "Chessboard.js", "On npm since 2024", chess)
+    (ROOT / "public/icon.svg").write_text(icon_svg())
+    icon(180).save(ROOT / "public/apple-icon.png", optimize=True)
+    preview().quantize(64).save(ROOT / "public/preview.png", optimize=True)
     total = sum(f.stat().st_size for f in OUT.glob("*.svg"))
     print(f"{len(list(OUT.glob('*.svg')))} files, {total / 1024:.0f} KB")
