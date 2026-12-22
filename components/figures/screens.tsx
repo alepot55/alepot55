@@ -1,4 +1,4 @@
-const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
+import { base } from "@/lib/site"
 
 const FOODWISE = [
   { file: "foodwise-pantry.jpg", alt: "Foodwise, the pantry: what is in the kitchen and when it expires" },
@@ -7,28 +7,28 @@ const FOODWISE = [
   { file: "foodwise-shop.jpg", alt: "Foodwise, the shopping list" },
 ]
 
-/* eslint-disable @next/next/no-img-element */
+const screen = (s: (typeof FOODWISE)[number]) => (
+  // the captures come with the grey corners of a phone; the radius is the one of the screen
+  <img
+    key={s.file}
+    src={`${base}/media/${s.file}`}
+    alt={s.alt}
+    width={600}
+    height={1298}
+    loading="lazy"
+    className="block h-auto w-full rounded-[9.6%/4.44%]"
+  />
+)
+
 export function Foodwise() {
-  return (
-    <div className="grid grid-cols-2 items-center gap-3 bg-field p-3 md:aspect-[1400/960] md:grid-cols-4 md:gap-4 md:p-5">
-      {FOODWISE.map((s) => (
-        <img key={s.file} src={`${base}/media/${s.file}`} alt={s.alt} width={600} height={1298} loading="lazy" className="block h-auto w-full" />
-      ))}
-    </div>
-  )
+  return <div className="grid grid-cols-2 gap-4 bg-field p-4 md:grid-cols-4 md:gap-6 md:p-6">{FOODWISE.map(screen)}</div>
 }
 
-export function ConceptHub() {
+/** two of the four, large enough to read, for the half column of the home page */
+export function FoodwiseTwo() {
   return (
-    <div className="overflow-hidden border border-line">
-      <img
-        src={`${base}/media/concepthub.jpg`}
-        alt="The ConceptHub landing page: Where Books Become Ideas"
-        width={1400}
-        height={5738}
-        loading="lazy"
-        className="block aspect-[1400/960] w-full object-cover object-top"
-      />
+    <div className="grid aspect-[1400/960] grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[9%] pt-[7%]">
+      {FOODWISE.slice(0, 2).map(screen)}
     </div>
   )
 }
@@ -65,7 +65,7 @@ export function Book() {
         {CHAPTERS.map(([name, pages]) => (
           <li
             key={name}
-            className={`flex min-h-0 items-center justify-between gap-2 overflow-hidden px-2 leading-none ${
+            className={`flex min-h-0 items-center justify-between gap-1 sm:gap-2 overflow-hidden px-1.5 leading-none sm:px-2 ${
               name === "Quizzes" ? "bg-ink text-paper" : "bg-field"
             }`}
             style={{ flex: `${pages / total} 1 0%` }}

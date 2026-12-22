@@ -2,33 +2,46 @@
 
 | Patch | What was wrong |
 | --- | --- |
-| `mem2reg` on an empty `alloca` | Promotion never checked the size of the buffer, so `mlir-opt --mem2reg` crashed on legal input. |
-| `scf` loop unroller | It read loop bounds without checking that they were constant. |
-| `vector.multi_reduction` verifier | Dimensions out of range reached a function that wrote past the end of a small vector. |
+| [`mem2reg` on an empty `alloca`](https://github.com/llvm/llvm-project/pull/216851) | Promotion never checked the size of the buffer, so `mlir-opt --mem2reg` crashed on legal input. |
+| [`scf` loop unroller](https://github.com/llvm/llvm-project/pull/217392) | It read loop bounds without checking that they were constant. |
+| [`vector.multi_reduction` verifier](https://github.com/llvm/llvm-project/pull/216854) | Dimensions out of range reached a function that wrote past the end of a small vector. |
 
-## One Triton patch removes 60 of 2,016 barriers, and no time
+## One Triton patch removes 60 of 2,016 barriers and saves no time
 
-Triton inserted a barrier after every `warp_specialize`, next to a synchronisation the hardware already does. Over 75 kernels the patch removes 60 `bar.sync` instructions out of 2,016. The running time moves between 0.38 percent faster and 0.25 slower over seven configurations, which is noise, and the pull request says so.
+Triton inserted a barrier after every `warp_specialize`, next to a synchronisation the hardware already does. [The patch](https://github.com/triton-lang/triton/pull/11324) was measured over 75 kernels. The running time moves by less than 0.4 percent either way, which is noise.
 
 ## One fold takes a kernel from 16,384 bytes of shared memory to 0
 
-When a kernel splits a tensor it had just joined and drops one half, Triton kept both. On a kernel whose dropped half is a matrix product, [the fold](https://github.com/triton-lang/triton/pull/10766) removes the product, all of its shared memory, and two thirds of the machine code: 224 instructions become 72.
+When a kernel splits a tensor it had just joined, Triton kept both halves even if one was dropped. If that one is a matrix product, [the fold](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory, and 224 machine instructions become 72.
 
-## Seven PyTorch patches: 5 about writing in place, 2 about the smallest integer
+## Seven PyTorch patches: five about writing in place, two about the smallest integer
 
-`torch.compile` turns some copies into writes over the original, and has to prove that nobody still needs the old values. Three patches fix cases where somebody did, such as a scatter whose source is a view of its target. The first of these came out of the race detector in [ttsem](/projects/ttsem/).
+`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed. The first, [a scatter whose source is a view of its target](https://github.com/pytorch/pytorch/pull/198010), came out of the race detector in [ttsem](/projects/ttsem/).
 
-## Nine more bugs were fixed by other people
+## Three open patches add a uniformity analysis to MLIR
 
-Eight in Triton and one in PyTorch. I sent the smallest program that shows the bug, and a maintainer wrote the fix.
+For every value it computes the widest group of threads that all see the same one: a subgroup, a workgroup, a cluster, or all of them. [220825](https://github.com/llvm/llvm-project/pull/220825) is the interface, [220740](https://github.com/llvm/llvm-project/pull/220740) the analysis, [220722](https://github.com/llvm/llvm-project/pull/220722) the hook it needs. They have been in review since September.
 
-## Eleven closed without landing
+## Nine bugs that other people fixed from my reports, eight in Triton
+
+| Report | What went wrong | Fix |
+| --- | --- | --- |
+| [11328](https://github.com/triton-lang/triton/issues/11328) | A multicast copy lost its cluster barrier | [11411](https://github.com/triton-lang/triton/pull/11411) |
+| [11404](https://github.com/triton-lang/triton/issues/11404) | A relaxed barrier counted as a full one | [11462](https://github.com/triton-lang/triton/pull/11462) |
+| [11519](https://github.com/triton-lang/triton/issues/11519) | Fusing nested loops changed the result | [11521](https://github.com/triton-lang/triton/pull/11521) |
+| [11544](https://github.com/triton-lang/triton/issues/11544) | Remainders were assumed divisible in every lane | [11546](https://github.com/triton-lang/triton/pull/11546) |
+| [11612](https://github.com/triton-lang/triton/issues/11612) | The same fusion crashed the compiler | [11617](https://github.com/triton-lang/triton/pull/11617) |
+| [11614](https://github.com/triton-lang/triton/issues/11614) | 32 lanes stored a partial sum to one address | [12045](https://github.com/triton-lang/triton/pull/12045) |
+| [11747](https://github.com/triton-lang/triton/issues/11747) | The concurrency sanitizer aborted | [11973](https://github.com/triton-lang/triton/pull/11973) |
+| [11860](https://github.com/triton-lang/triton/issues/11860) | A layout conversion crashed the partitioner | [11878](https://github.com/triton-lang/triton/pull/11878) |
+| [PyTorch 198613](https://github.com/pytorch/pytorch/issues/198613) | C++ for a masked bool did not compile | [199560](https://github.com/pytorch/pytorch/pull/199560) |
+
+## Why three of the eleven closed patches did not land
 
 | Change | Why |
 | --- | --- |
-| Barrier on entry to `warp_specialize` | A twin of the patch above. I had measured that it changed no generated code. |
-| 8-bit loads through block pointers | Block pointers are being removed. |
-| Error path in `global_scratch_alloc` | A maintainer closed it: the check cannot be reached from generated code. |
-| A separate exit per lane | Asked for as an extension, and shipped as one. |
+| Barrier on entry to `warp_specialize` | It changed no generated code. |
+| Error path in `global_scratch_alloc` | Generated code cannot reach the check. |
+| A separate exit per lane | [An extension](https://github.com/alepot55/triton-perlane-retire) now, as a maintainer asked. |
 
-## Every state on this page was read from GitHub on 22 December 2026
+States as of 22 December 2026. PyTorch lands through a bot that closes the pull request, so there a landed patch looks closed; its commits are linked above.

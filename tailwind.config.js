@@ -1,6 +1,8 @@
+const plugin = require("tailwindcss/plugin")
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}", "./data/**/*.ts"],
+  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
   theme: {
     // replaced, not extended: these are the only colours, sizes and faces there are
     colors: {
@@ -26,9 +28,13 @@ module.exports = {
       page: ["clamp(2.25rem, 1.4rem + 3.2vw, 4rem)", { lineHeight: "1", letterSpacing: "-0.03em" }],
     },
     extend: {
-      maxWidth: { read: "38rem", figure: "72rem" },
+      maxWidth: { read: "38rem" },
       spacing: { bar: "3.5rem" },
     },
   },
-  plugins: [],
+  plugins: [
+    // a laptop window, where the index has to fit beside the page. A variant and not a screen:
+    // one raw screen in the theme switches off every max-* variant.
+    plugin(({ addVariant }) => addVariant("short", "@media (min-width: 1024px) and (max-height: 940px)")),
+  ],
 }

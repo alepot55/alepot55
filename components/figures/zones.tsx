@@ -7,12 +7,14 @@ const H = y1 - y0
 const label: Record<string, [number, number]> = {
   NORD: [61, 6],
   CNOR: [64, 33],
-  CSUD: [73, 41.5],
+  CSUD: [74.5, 40.5],
   SUD: [90, 50],
   CALA: [91, 74],
   SICI: [78, 91],
   SARD: [13, 80.5],
 }
+
+const removed = (rmae: number) => `${Math.round((1 - rmae) * 100)}%`
 
 /**
  * The seven bidding zones, each one its own gauge: the green part of its area is the share of the
@@ -26,8 +28,8 @@ export function Zones() {
           viewBox={`${x0} ${y0} ${W} ${H}`}
           className="block h-auto w-full"
           role="img"
-          aria-label={`Map of Italy in seven power bidding zones. Error left, as a share of the weekly naive: ${data.zones
-            .map((z) => `${z.name} ${z.rmae.toFixed(2)}`)
+          aria-label={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${data.zones
+            .map((z) => `${z.name} ${removed(z.rmae)}`)
             .join(", ")}.`}
         >
           {data.zones.map((z) => (
@@ -44,7 +46,7 @@ export function Zones() {
           {data.zones.map((z) => (
             <li key={z.id} className="absolute" style={{ left: `${label[z.id][0]}%`, top: `${label[z.id][1]}%` }}>
               {z.name}
-              <span className="block font-semibold">{z.rmae.toFixed(2)}</span>
+              <span className="block font-semibold text-out">{removed(z.rmae)}</span>
             </li>
           ))}
         </ul>

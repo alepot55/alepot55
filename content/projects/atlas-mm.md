@@ -1,23 +1,23 @@
 ## 134,000 orders per second, in plain Python
 
-The book matches by price and then by time, and takes limit orders, market orders and cancellations. Prices follow a volatility model, GARCH(1,1), and background traders arrive at random. 85 tests cover the engine.
+The book matches by price and then by time, and takes limit orders, market orders and cancellations. Prices follow a volatility model, GARCH(1,1), and background traders arrive at random. Of the 85 tests, 23 are on the book and the matching.
 
-## The formula drifts back to flat, the learner sits at its limits
+## The formula holds 5 units or fewer for 85 percent of the run, PPO for 24
 
-Avellaneda and Stoikov solved the problem in 2008: when you hold too much, lower both of your prices, so the next trade is more likely a sale. PPO learned its own rule in 500,000 steps on the same simulator.
+Avellaneda and Stoikov solved the problem in 2008: when you hold too much, lower both of your prices, so the next trade is more likely a sale. The correction shrinks as the end of the run approaches, and the formula finishes at -51. PPO learned its own rule in 500,000 steps on the same simulator.
 
 | Over 5,000 steps | Formula | PPO | Random quotes |
 | --- | --- | --- | --- |
 | Fills | 284 | 1,424 | |
-| Spread of the inventory | 7.19 | 22.40 | 40.97 |
+| Standard deviation of the inventory | 7.19 | 22.40 | 40.97 |
 | Final profit | -1.69 | -19.23 | -5.78 |
 
 It is one seed. The two runs replay from the public code to the last digit.
 
-## Nobody earns, and PPO loses more than quoting at random
+## PPO loses 19.23, more than quoting at random
 
-It holds less than the random agent and pays for it. The reward explains why: the penalty for inventory averages about 5 per step and the profit about 0.01, so the agent learned to manage a penalty and hardly saw the money.
+PPO holds less inventory than the random agent and loses more. In the reward, the inventory penalty averages about 5 per step and the profit about 0.01, so training mostly reduced the penalty.
 
-## Z3 proves 4 properties of a simplified model
+## Z3 checks four properties of a simplified model
 
-Two concern the book: it never crosses, and older orders go first. Two concern the formula: the spread stays positive, and the price leans against the inventory. They hold for every input of the model, which is smaller than the engine; the engine itself is tested, not proved.
+Two concern the book: it never crosses, and the better price fills first. Two concern the formula: the spread stays positive, and the price leans against the inventory. The matching rule is written into the model, so its check only rules out contradictions. The engine itself is larger than the model, and is tested.

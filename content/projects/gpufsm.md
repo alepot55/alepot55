@@ -1,28 +1,32 @@
-## Triton takes 7.1 times as long as CUDA, and Warp takes 0.85
+## Triton takes 6 to 8 times as long as CUDA, and Warp 0.85 to 0.9
 
-The anchor is a nondeterministic automaton, simulated with one algorithm written in each language and checked against a CPU reference. The ratios are medians over five random automata per size, on an RTX 4070. The fourth language, Gluon, sits on Triton's stack with more control over memory, and it cannot express this kernel at all.
+The workload is a nondeterministic automaton, with one algorithm in every language. Each version has to agree with a CPU reference before it is timed on an RTX 4070. On an A100 the ratio is 3.2x for Triton and 0.80 to 0.83 for Warp. Triton gives each program 4 warps by default, and here all four repeat the work of one string. Only the worklist below is timed with one. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
 
-## The cost follows the paradigm, in both of the 2 workloads
+## Going lower inside the tile recovers 2.6x and leaves 2.7x
 
 | Level | You program a thread | You program a tile |
 | --- | --- | --- |
-| Low | CUDA, 1x | Gluon, cannot express it |
-| High | Warp, 0.8 to 0.9x | Triton, 6 to 8x |
+| Low | CUDA, 1x | Gluon, 2.7x |
+| High | Warp, 0.85 to 0.9x | Triton, 6 to 8x |
 
-The nondeterministic automaton is bound by control flow, the deterministic one by memory. Triton pays on both. What it lacks is a scalar step inside a tile that depends on the data of one lane.
+Gluon sits on Triton's compiler stack and adds control over memory and layout. Here both languages that program a tile are slower than CUDA, and Warp is not.
 
-## A better algorithm leaves a gap of 10.1x to 26x
+## A deterministic automaton costs both Python languages 1.2 to 1.5x
 
-A worklist only visits the active states, and there the gap grows with the batch: 10.1x at 4,096 strings, 26x at 16,384. At the larger batch it splits into three factors: 3.7x from the default number of warps, 3.0x from packing one string per lane, and 2.4x that survives both. The surviving part is waiting: at equal occupancy the Triton kernel issues 9.9 percent of the time, CUDA 41.
+The paper reports a much larger gap here. A later control run showed that the Triton kernel read the whole input, while CUDA and Warp stopped at the first match. With every kernel reading the same bytes, on an A100, Warp and Triton are level, and both trail CUDA by 1.2 to 1.5x.
 
-## The pass returns 2.3 to 6.7x on divergent loops and nothing on the rest
+## With a faster algorithm the gap stays near 7x, and one warp recovers 2.8 to 3.7x
 
-Triton's loop condition is one bit for the whole tile. My pass works below that level, in the lowering from TritonGPU to LLVM, and gives each lane its own exit. The range comes from one synthetic loop under six distributions of work on an RTX 4070; an A100 gives 1.6 to 3.8x, and sparse matrix products and expert routing stay near 1.0x.
+A worklist visits only the active states. On automata of up to 64 states CUDA reaches 164 to 170 gigabits per second, Gluon 51 and Triton 24 to 25. With one warp instead of the default four, the Triton kernel runs 2.8 to 3.7 times faster. Profiled later at equal occupancy, the Triton kernel issues an instruction in 9.9 percent of the cycles and CUDA in 41.
 
-## Triton asked for it outside the tree, so it is a plugin for version 3.8
+## The pass makes a divergent loop 2.5 to 4.2x faster
 
-I opened a design discussion, [issue 10773](https://github.com/triton-lang/triton/issues/10773), and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A maintainer preferred an extension, and the pull request is closed. The pass now loads into a stock Triton.
+Triton's loop condition is one bit for the whole tile, and every iteration pays a reduction across the warp to compute it. [The pass](https://github.com/alepot55/triton-perlane-retire) runs during the lowering to LLVM. Once a verifier has shown that the result cannot change, it gives each lane its own exit and deletes the reduction, and the loop issues 39 times fewer instructions. On sparse matrix products and mixture-of-experts routing, where memory sets the pace, it gains 1.25x at most. I have not published a measurement on the automaton itself.
+
+## The pass is a plugin for Triton 3.8, outside the tree
+
+I opened a design discussion, [issue 10773](https://github.com/triton-lang/triton/issues/10773), and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A maintainer preferred an extension, and the pull request is closed.
 
 ## It began as a course project in 2025
 
-I worked on it with Francesco Poloni for the Advanced Computer Architectures course. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. The 13 benchmarks above are from that phase, where each side runs its best technique, so they also compare algorithms. The paper that followed is mine alone, and I presented it as an oral talk.
+I worked on it with Francesco Poloni for the Advanced Computer Architectures course. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. The 13 benchmarks above are from that phase, where each side runs its best technique, so they also compare algorithms. I am the paper's only author, and gave the oral talk.

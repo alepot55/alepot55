@@ -1,7 +1,7 @@
 import { education } from "@/data/education"
 import { experiences } from "@/data/experiences"
 import { projects } from "@/data/projects"
-import type { Highlight, ItemLink } from "@/lib/constants"
+import type { ItemLink } from "@/lib/types"
 import { GROUPS, detailHref, type Entry } from "@/lib/works"
 
 /** What every page needs to know about a work, whichever data file it lives in. */
@@ -12,8 +12,8 @@ export interface Item {
   summary: string
   text: string
   href: string | null
-  highlights?: Highlight[]
   links?: ItemLink[]
+  note?: string
   tools?: string[]
 }
 
@@ -22,17 +22,17 @@ export function item(entry: Entry): Item {
   if (entry.kind === "projects") {
     const p = projects.find((x) => x.id === entry.id)
     if (p)
-      return { ...base, title: p.title, meta: p.period, summary: p.summary, text: p.description, highlights: p.highlights, links: p.links, tools: p.technologies }
+      return { ...base, title: p.title, meta: p.period, summary: p.summary, text: p.description, links: p.links, note: p.note, tools: p.technologies }
   }
   if (entry.kind === "experience") {
     const e = experiences.find((x) => x.id === entry.id)
     if (e)
-      return { ...base, title: e.title, meta: `${e.company}, ${e.period}`, summary: e.summary, text: e.description, highlights: e.highlights, links: e.links }
+      return { ...base, title: e.title, meta: `${e.company}, ${e.period}`, summary: e.summary, text: e.description, links: e.links, note: e.note }
   }
   if (entry.kind === "education") {
     const e = education.find((x) => x.id === entry.id)
     if (e)
-      return { ...base, title: e.degree, meta: `${e.institution}, ${e.period}`, summary: e.summary, text: e.description, highlights: e.highlights, links: e.links }
+      return { ...base, title: e.degree, meta: `${e.institution}, ${e.period}, ${e.grade}`, summary: e.summary, text: e.description }
   }
   throw new Error(`lib/works.ts lists ${entry.id}, which has no entry in data/`)
 }

@@ -3,9 +3,8 @@
 @tailwind utilities;
 
 /*
-  White paper, black ink, three greys, and one colour. The colour always means the same thing:
-  what came out. The steps a pass gives back, the patches that landed, the parcels that survived
-  the law, the objects that were found. It is never decoration.
+  White, black, three greys and one colour. --out is the result in a figure; in the page it is the
+  current entry, link hover, selection and the focus ring.
 */
 :root {
   --paper: #ffffff;
@@ -20,7 +19,6 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
 
@@ -63,10 +61,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
     *,
     *::before,
     *::after {
@@ -112,73 +106,86 @@
   /* ---- the tile: 32 lanes, one character per step ---- */
 
   .tile {
-    --row: 1.24em;
     container-type: inline-size;
   }
 
+  .tile-body {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .tile-key {
+    max-width: 38rem;
+  }
+
+  .tile-figure {
+    width: 100%;
+  }
+
   .tile-lanes {
-    position: relative;
     width: 79ch;
-    max-width: 100%;
     font-family: var(--font-mono);
-    font-size: min(calc(100cqw / 47.42), calc((100svh - 12.5rem) / 39.7));
+    /* 79 characters are 47.42em wide, 32 lines are 39.7em tall */
+    font-size: min(calc(100cqw / 47.42), calc((100svh - 19rem) / 39.7));
     line-height: 1.24;
     white-space: pre;
     font-variant-ligatures: none;
   }
 
-  .tile-lane {
-    position: relative;
-    display: block;
-    height: var(--row);
-  }
-
-  .tile-lane a {
+  .tile-lanes a {
     display: inline-block;
     height: 100%;
   }
 
-  .tile-lane a:hover {
+  .tile-lanes a:hover {
     background: var(--ink);
     color: var(--paper);
   }
 
-  .tile-idle {
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    fill: var(--out);
-    background: var(--out);
-    transition: background-color 500ms, fill 500ms;
+  @media (min-width: 768px) {
+    .tile-figure {
+      width: fit-content;
+    }
   }
 
-  .tile[data-mode="tile"] .tile-idle {
-    background: var(--field);
-    fill: var(--field);
+  /* with room to spare, the key stands at the right of the tile */
+  @container (min-width: 54rem) {
+    .tile-body {
+      grid-template: "figure head" auto "figure key" 1fr / auto minmax(14.5rem, 1fr);
+      column-gap: 2rem;
+    }
+
+    .tile-head {
+      grid-area: head;
+    }
+
+    .tile-figure {
+      grid-area: figure;
+    }
+
+    .tile-key {
+      grid-area: key;
+      align-self: end;
+    }
+
+    .tile-lanes {
+      font-size: min(calc((100cqw - 16.5rem) / 47.42), calc((100svh - 11rem) / 39.7));
+    }
   }
 
-  .tile[data-play="true"] .tile-sweep {
-    animation: tile-sweep 2800ms steps(79, end) both;
+  .tile-wait {
+    clip-path: inset(0);
+    transition: clip-path 1200ms linear;
+    animation: tile-wait 1200ms 400ms linear backwards;
   }
 
-  .tile[data-play="true"] .tile-idle {
-    animation: tile-return 600ms 3300ms ease-out backwards;
+  .tile[data-mode="tile"] .tile-wait {
+    clip-path: inset(0 100% 0 0);
   }
 
-  @keyframes tile-sweep {
+  @keyframes tile-wait {
     from {
       clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-
-  @keyframes tile-return {
-    from {
-      background: var(--field);
-      fill: var(--field);
     }
   }
 }

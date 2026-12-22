@@ -1,9 +1,21 @@
+import { Fragment, type ReactNode } from "react"
 import Link from "next/link"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { glue } from "@/lib/site"
 
-/** The write-ups. Every element is styled here, so a new one looks like nothing until it is added. */
+/** inline code wraps after a space, a dot or an underscore, and nowhere else */
+function breakable(code: ReactNode) {
+  if (typeof code !== "string" || code.includes("\n")) return code
+  return code.split(/(?<=[ _.])/).map((part, i) => (
+    <Fragment key={i}>
+      <wbr />
+      <span className="whitespace-nowrap">{part}</span>
+    </Fragment>
+  ))
+}
+
+/** The write-ups. Tailwind resets every element, so one that is not listed here comes out unstyled. */
 export function MarkdownRenderer({ content }: { content: string }) {
   return (
     <ReactMarkdown
@@ -34,14 +46,14 @@ export function MarkdownRenderer({ content }: { content: string }) {
         thead: ({ children }) => <thead className="border-b border-ink">{children}</thead>,
         tr: ({ children }) => <tr className="border-b border-line last:border-0">{children}</tr>,
         th: ({ children }) => <th className="py-2 pr-6 align-bottom font-semibold last:pr-0">{children}</th>,
-        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0">{children}</td>,
+        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0 max-sm:first:w-2/5">{children}</td>,
         // a fenced block arrives as pre > code; the inline rule must not style it twice
         pre: ({ children }) => (
-          <pre tabIndex={0} className="mt-6 overflow-x-auto bg-field p-4 font-mono text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]">
+          <pre tabIndex={0} className="mt-6 overflow-x-auto bg-field p-4 font-mono max-sm:whitespace-pre-wrap text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em] [&_code]:[white-space:inherit]">
             {children}
           </pre>
         ),
-        code: ({ children }) => <code className="bg-field px-1 py-0.5 font-mono text-[0.875em]">{children}</code>,
+        code: ({ children }) => <code className="bg-field px-1 py-0.5 font-mono text-[0.875em]">{breakable(children)}</code>,
       }}
     >
       {glue(content)}

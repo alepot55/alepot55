@@ -15,18 +15,18 @@ function wilson(k: number, n: number): [number, number] {
 }
 
 const NAMES: Record<string, string> = {
-  "simple-math": "Simple maths",
+  "simple-math": "247 x 18",
   "capital-lookup": "Capital lookup",
-  "multi-step-calculation": "Many-step sum",
+  "multi-step-calculation": "Price with tax",
   "unit-conversion": "Unit conversion",
-  "compound-reasoning": "Compound",
+  "compound-reasoning": "Recipe for seven",
   "ambiguous-query": "Ambiguous query",
   "unnecessary-tool-call": "No tool needed",
 }
 
 /** A recorded run: what is known about each case after n trials, with the slider choosing n. */
 export function Trials() {
-  const [n, setN] = useState(20)
+  const [n, setN] = useState(3)
   return (
     <div>
       <ul role="list" className="space-y-[7px]">

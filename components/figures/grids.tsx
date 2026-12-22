@@ -30,7 +30,7 @@ function Grid({ cell }: { cell: number }) {
 export function Grids() {
   return (
     <div
-      className="grid grid-cols-2 gap-4 sm:gap-8"
+      className="grid grid-cols-2 gap-4 sm:gap-10 xl:gap-14"
       role="img"
       aria-label="The same 210 metre scene cut in cells of 38.4 metres and in cells of 9.6 metres. A 7.5 metre object fills a small corner of the first cell and most of the second."
     >
@@ -61,7 +61,6 @@ export function Recall() {
       aria-label="Objects found in the top 10 percent of the map. At 120 cm, 28 percent before and 66 after. At 60 cm, 57 before and 79 after. The 30 cm teacher finds 82."
     >
       <div className="relative" aria-hidden="true">
-        <div className="absolute inset-y-0 w-px bg-ink" style={{ left: `${TEACHER * 100}%` }} />
         <ul role="list" className="space-y-5 pb-1 pt-7">
           {RECALL.map((r) => (
             <li key={r.label}>
@@ -80,7 +79,8 @@ export function Recall() {
             </li>
           ))}
         </ul>
-        <span className="narrow absolute top-0 -translate-x-full pr-2 text-data" style={{ left: `${TEACHER * 100}%` }}>
+        <div className="absolute inset-y-0 w-px bg-ink" style={{ left: `${TEACHER * 100}%` }} />
+        <span className="narrow absolute top-0 -translate-x-full whitespace-nowrap pr-2 text-data" style={{ left: `${TEACHER * 100}%` }}>
           The teacher, on 30 cm images: 82%
         </span>
       </div>

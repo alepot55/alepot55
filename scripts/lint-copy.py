@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""Check the site copy against the rules the presentation research produced.
+"""Check the site copy: banned phrases, summary length, write-up length.
 
 Run: python3 scripts/lint-copy.py
-Exit code 1 if anything fails, so it can gate a build.
-
-Every rule here traces to a source: Morkes and Nielsen 1997 on objective and
-concise style, Gopen and Swan on topic and stress position, the Federal Plain
-Language Guidelines on tables, and NN/g on scanning.
+Exits 1 if anything fails.
 """
-import re, sys, pathlib, json
+import re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FAIL = []
@@ -79,23 +75,17 @@ def check_data():
                 r"\b(npm|PyPI|published|merged|accepted)\b", s.group(1), re.I)
             if not checkable:
                 fail(f"data/projects.ts:{pid}", "summary-has-nothing-checkable", s.group(1))
-        r = re.search(r'result:\s*\n?\s*"(.*?)",\n', body, re.S)
-        if r:
-            first4 = " ".join(r.group(1).split()[:4])
-            if not re.search(r"\d", first4):
-                fail(f"data/projects.ts:{pid}", "number-not-in-first-four-words", r.group(1))
 
 # --- content/*.md: the write-ups --------------------------------------------
 
-# 500, not the 450 the spec proposed: at 462 words gpufsm is still shorter than
-# the blocks printed above it, which was the actual reason for the cap.
 WRITEUP_WORD_CAP = 500
 
 def check_writeups():
     for f in sorted((ROOT / "content").rglob("*.md")):
         text = f.read_text()
         rel = str(f.relative_to(ROOT))
-        n = len(text.split())
+        # words a reader sees: table rules, pipes and heading marks are not words
+        n = len(re.sub(r"[|#]|-{3,}", " ", text).split())
         if n > WRITEUP_WORD_CAP:
             fail(rel, "write-up-over-budget", f"{n} words (cap {WRITEUP_WORD_CAP})")
         check_prose(rel, text)

@@ -15,7 +15,7 @@ export function Launches() {
     <div>
       <Field segments={SEGMENTS} rows={73} label={LABEL} className="hidden sm:block" />
       <Field segments={SEGMENTS} rows={143} label={LABEL} className="sm:hidden" />
-      <ul role="list" className="narrow mt-4 grid gap-x-8 gap-y-1.5 text-note sm:grid-cols-2 xl:grid-cols-4">
+      <ul role="list" className="narrow mt-4 grid gap-x-8 gap-y-1.5 text-note sm:grid-cols-2 xl:flex xl:flex-wrap">
         {SEGMENTS.map((s) => (
           <li key={s.text} className="flex gap-2.5">
             <span className={`mt-[0.32rem] size-3 shrink-0 ${s.key}`} aria-hidden="true" />

@@ -1,29 +1,39 @@
-/** Times relative to CUDA for the same automaton and the same algorithm. Longer is slower. */
+/** Times relative to CUDA for the same automaton and the same algorithm, from table 2 of the paper. */
 const LANGUAGES = [
-  { name: "NVIDIA Warp", unit: "a thread", x: 0.85 },
-  { name: "CUDA", unit: "a thread", x: 1 },
-  { name: "Triton", unit: "a tile of 32 lanes", x: 7.1 },
+  { name: "NVIDIA Warp", unit: "a thread", from: 0.85, to: 0.9 },
+  { name: "CUDA", unit: "a thread", from: 1, to: 1 },
+  { name: "Gluon", unit: "a tile", from: 2.7, to: 2.7 },
+  { name: "Triton", unit: "a tile", from: 6, to: 8 },
 ]
 
 export function Languages() {
   return (
-    <ul
-      role="list"
-      className="space-y-4"
-      aria-label="Time relative to CUDA: Warp 0.85, CUDA 1, Triton 7.1. Warp and CUDA program a thread, Triton programs a tile."
-    >
-      {LANGUAGES.map((l) => (
-        <li key={l.name} className="narrow">
-          <p className="flex justify-between gap-4 text-note">
-            <span>
-              <span className="font-semibold">{l.name}</span> <span className="text-mute">programs {l.unit}</span>
+    <figure>
+      <ul
+        role="list"
+        className="space-y-4"
+        aria-label="Time relative to CUDA: Warp 0.85 to 0.9, CUDA 1, Gluon 2.7, Triton 6 to 8. Warp and CUDA code is for a thread, Gluon and Triton code for a tile."
+      >
+        {LANGUAGES.map((l) => (
+          <li key={l.name} className="narrow">
+            <p className="flex justify-between gap-4 text-note">
+              <span>
+                <span className="font-semibold">{l.name}</span> <span className="text-mute">code for {l.unit}</span>
+              </span>
+              <span className="font-semibold">{l.from === l.to ? l.to : `${l.from} to ${l.to}`}x</span>
+            </p>
+            <span className="mt-1.5 flex h-9" aria-hidden="true">
+              <span className="bg-ink" style={{ width: `${(l.from / 8) * 100}%` }} />
+              <span className="bg-[#a3a3a3]" style={{ width: `${((l.to - l.from) / 8) * 100}%` }} />
             </span>
-            <span className="font-semibold">{l.x}x</span>
-          </p>
-          <span className="mt-1.5 block h-9 bg-ink" style={{ width: `${(l.x / 7.1) * 100}%` }} aria-hidden="true" />
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+      <figcaption className="mt-4 text-note text-mute">
+        Time for the same automaton and the same algorithm, relative to CUDA, on an RTX 4070. The grey end of
+        Triton&apos;s bar is the range. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
+      </figcaption>
+    </figure>
   )
 }
 

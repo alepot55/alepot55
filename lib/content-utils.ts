@@ -4,7 +4,7 @@ import path from "path"
 // the folder is plural and the route is not
 const DIR = { projects: "projects", experience: "experiences", education: "education" } as const
 
-type Kind = keyof typeof DIR
+export type Kind = keyof typeof DIR
 
 const file = (kind: Kind, id: string) => path.join(process.cwd(), "content", DIR[kind], `${id}.md`)
 

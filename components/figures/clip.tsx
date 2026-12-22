@@ -1,10 +1,9 @@
 "use client"
 
 import { useRef, useState } from "react"
+import { base } from "@/lib/site"
 
-const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
-
-/** The reconstruction, played on request: 1.4 MB is not worth sending to everyone who scrolls past. */
+/** The clip is 1.5 MB, so it loads on click. */
 export function Clip() {
   const video = useRef<HTMLVideoElement>(null)
   const [started, setStarted] = useState(false)
@@ -36,7 +35,7 @@ export function Clip() {
             <svg viewBox="0 0 10 12" className="h-3.5 w-3" aria-hidden="true">
               <path d="M0 0l10 6-10 6z" fill="currentColor" />
             </svg>
-            Fly through it, 17 seconds
+            Play the clip, 17 seconds
           </span>
         </button>
       )}

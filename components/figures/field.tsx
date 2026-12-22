@@ -6,8 +6,8 @@ export interface Segment {
 }
 
 /**
- * A count drawn as itself: one cell per thing, no bar standing in for it. Cells fill column by
- * column. A pattern paints them, so 14,235 cells cost a handful of path commands.
+ * One cell per item, filled column by column. The cells are a mask pattern, so each segment is one
+ * path.
  */
 export function Field({
   segments,

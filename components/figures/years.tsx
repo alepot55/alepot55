@@ -4,7 +4,7 @@ const ROWS = [
   { label: "BSc, Sapienza", from: 2021, to: 2024, tone: "bg-ink" },
   { label: "MSc, Politecnico di Milano", from: 2024, to: 2026, tone: "bg-ink" },
   { label: "Teaching and client work", from: 2022, to: 2026, tone: "bg-[#a3a3a3]" },
-  { label: "BCG X", from: 2026, to: 2026, tone: "bg-out" },
+  { label: "BCG X", from: 2026, to: 2026, tone: "bg-ink" },
 ]
 
 /** Study and work, one cell per calendar year touched. */

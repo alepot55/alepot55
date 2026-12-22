@@ -5,28 +5,34 @@ import Link from "next/link"
 
 export interface ToolWork {
   id: string
-  title: string
+  /** the name in the index */
+  label: string
   href: string
   tools: string[]
 }
 
-/** Which tool was used where. One column per work, in the order of the index. */
+/** Which tool was used where: a table on a wide screen, and the same facts as a list on a phone. */
 export function Tools({ works, tools }: { works: ToolWork[]; tools: string[] }) {
   const [at, setAt] = useState<string | null>(null)
-  const work = works.find((w) => w.id === at)
   return (
-    <div onPointerLeave={() => setAt(null)}>
-      <p className="narrow mb-3 min-h-[1.4em] text-note" aria-hidden="true">
-        {work ? <span className="font-semibold">{work.title}</span> : <span className="text-mute">Each column is one work, in the order of this page</span>}
-      </p>
-      <table className="narrow w-full border-separate border-spacing-x-[2px] border-spacing-y-[2px] text-data">
+    <>
+      <table
+        className="narrow hidden w-full table-fixed border-separate border-spacing-[2px] text-note md:table"
+        onPointerLeave={() => setAt(null)}
+      >
         <caption className="sr-only">Tools used in each work</caption>
-        <thead className="sr-only">
+        <thead>
           <tr>
-            <th scope="col">Tool</th>
+            <td className="w-44" />
             {works.map((w) => (
-              <th key={w.id} scope="col">
-                {w.title}
+              <th key={w.id} scope="col" className="h-44 pb-2 align-bottom font-normal">
+                <Link
+                  href={w.href}
+                  onPointerEnter={() => setAt(w.id)}
+                  className={`mx-auto block w-fit rotate-180 whitespace-nowrap text-left [writing-mode:vertical-rl] ${at === w.id ? "text-out" : ""}`}
+                >
+                  {w.label}
+                </Link>
               </th>
             ))}
           </tr>
@@ -34,23 +40,19 @@ export function Tools({ works, tools }: { works: ToolWork[]; tools: string[] }) 
         <tbody>
           {tools.map((t) => (
             <tr key={t}>
-              <th scope="row" className="w-[6.75rem] pr-2 text-left font-normal leading-tight sm:w-44 sm:text-note">
+              <th scope="row" className="pr-2 text-left font-normal leading-tight">
                 {t}
               </th>
               {works.map((w) => {
                 const used = w.tools.includes(t)
+                const on = at === w.id
                 return (
-                  <td key={w.id} className="h-6 p-0 sm:h-7" onPointerEnter={() => setAt(w.id)}>
-                    {used ? (
-                      <Link
-                        href={w.href}
-                        tabIndex={-1}
-                        className={`block h-full ${at === w.id ? "bg-out" : "bg-ink"}`}
-                        aria-label={`${t} in ${w.title}`}
-                      />
-                    ) : (
-                      <span className={`block h-full ${at === w.id ? "bg-line" : "bg-field"}`} />
-                    )}
+                  <td
+                    key={w.id}
+                    className={`h-7 p-0 ${used ? (on ? "bg-out" : "bg-ink") : on ? "bg-line" : "bg-field"}`}
+                    onPointerEnter={() => setAt(w.id)}
+                  >
+                    {used && <span className="sr-only">Used</span>}
                   </td>
                 )
               })}
@@ -58,6 +60,20 @@ export function Tools({ works, tools }: { works: ToolWork[]; tools: string[] }) 
           ))}
         </tbody>
       </table>
-    </div>
+
+      <dl className="narrow space-y-4 text-note md:hidden">
+        {tools.map((t) => (
+          <div key={t}>
+            <dt className="font-semibold">{t}</dt>
+            <dd className="text-mute">
+              {works
+                .filter((w) => w.tools.includes(t))
+                .map((w) => w.label)
+                .join(", ")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
   )
 }

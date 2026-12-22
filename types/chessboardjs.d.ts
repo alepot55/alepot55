@@ -32,7 +32,7 @@ declare module "@alepot55/chessboardjs" {
     onDrop?: (...args: unknown[]) => void
   }
 
-  interface ChessboardInstance {
+  export interface ChessboardInstance {
     // Position & State
     fen: () => string
     turn: () => "w" | "b"

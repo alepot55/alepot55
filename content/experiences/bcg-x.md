@@ -7,11 +7,11 @@
 | Content generation | For fashion and luxury, inside the rules of each brand |
 | Fraud prediction | 5 models compared on one problem |
 
-I joined the Milan office in April as a visiting engineer and have been permanent since October. I sit with the client, from the first conversation to the system in use. The stack is Google Cloud and Vertex AI.
+I joined the Milan office in April as a visiting engineer and have been permanent since October. I sit with the client from the first conversation until the system is in use. The stack is Google Cloud and Vertex AI. I also run an internal Tech Hour for senior BCG X engineers, on how agents are built, where they break and how to evaluate them.
 
-## Five parts every agent shares, 3 that are its own
+## Five parts every agent shares, three of its own
 
-An agent needs a way to call tools, limits on what it may do, a test of whether it works, a path to production, and a record of which step failed. Those five are nearly the same every time, so the platform keeps them. What is left to write is the task, the tools it may touch, and the checks that say it did the job.
+An agent needs a way to call tools, limits on what it may do, a test of whether it works, a path to production, and a record of which step failed. Those five are nearly the same every time, so the platform keeps them. A new agent adds its task, the tools it may touch, and the checks that say it did the job.
 
 ## Evaluation is about half of the work
 

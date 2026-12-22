@@ -23,8 +23,8 @@ export function Rounding() {
         ))}
       </div>
       <p className="narrow mt-3 flex flex-wrap justify-between gap-x-6 text-data">
-        <span className="text-out">19 settled by Z3</span>
-        <span className="text-mute">23 by sampling, after Z3 timed out</span>
+        <span className="text-out">19 pairs settled by Z3</span>
+        <span className="text-mute">23 by sampling, after Z3 ran out of time</span>
       </p>
     </div>
   )

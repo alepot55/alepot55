@@ -3,13 +3,12 @@ import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { Colophon } from "@/components/colophon"
 import { SiteIndex } from "@/components/site-index"
-import { preview, siteUrl } from "@/lib/site"
+import { base, preview, siteUrl } from "@/lib/site"
 import { indexGroups } from "@/lib/works"
 import "./globals.css"
 
-// Both faces are from Omnibus-Type, both OFL, both self-hosted so the build never depends on
-// reaching a font server. Archivo carries a width axis, and the design uses it: normal for
-// reading, narrow for anything that is data.
+// Archivo and Chivo Mono, by Omnibus-Type, OFL. Self-hosted, so a build needs no font server.
+// The width axis of Archivo is used by .narrow.
 const archivo = localFont({
   src: [{ path: "./fonts/Archivo-Variable.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-sans",
@@ -24,10 +23,8 @@ const chivoMono = localFont({
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 })
 
-const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
-
 const description =
-  "GPU kernels, compiler patches in LLVM, Triton and PyTorch, and AI systems for clients. Forward Deployed AI Engineer at BCG X, MSc at Politecnico di Milano."
+  "Forward Deployed AI Engineer at BCG X, MSc at Politecnico di Milano. AI systems for clients, and compiler patches in LLVM, Triton and PyTorch."
 
 export const metadata: Metadata = {
   title: { default: "Alessandro Potenza", template: "%s | Alessandro Potenza" },

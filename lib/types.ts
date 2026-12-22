@@ -4,10 +4,17 @@ export interface ItemLink {
   href: string
 }
 
-/** one fact to lead a detail page with: the number, what it is, the qualifier */
-export interface Highlight {
-  value: string
-  label: string
+export interface Project {
+  id: string
+  title: string
+  /** one line with a number in it, for the page metadata */
+  summary: string
+  /** the caption on the home page and the opening of the detail page */
+  description: string
+  technologies: string[]
+  period: string
+  links?: ItemLink[]
+  /** stands where the source link would be, when there is none */
   note?: string
 }
 
@@ -16,13 +23,13 @@ export interface Experience {
   title: string
   company: string
   period: string
-  /** one line, for the list */
+  /** one line with a number in it, for the page metadata */
   summary: string
-  /** the full paragraph, for the detail page and the page metadata */
+  /** the caption on the home page and the opening of the detail page */
   description: string
-  /** the two or three facts the detail page leads with */
-  highlights?: Highlight[]
   links?: ItemLink[]
+  /** stands where a link would be, when there is none */
+  note?: string
 }
 
 export interface Education {
@@ -30,11 +37,9 @@ export interface Education {
   degree: string
   institution: string
   period: string
+  grade: string
   summary: string
   description: string
-  /** the two or three facts the detail page leads with */
-  highlights?: Highlight[]
-  links?: ItemLink[]
 }
 
 export interface Achievement {
@@ -42,9 +47,6 @@ export interface Achievement {
   title: string
   organization: string
   date: string
-  summary: string
   description: string
-  /** the two or three facts the detail page leads with */
-  highlights?: Highlight[]
   links?: ItemLink[]
 }

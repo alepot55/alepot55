@@ -1,20 +1,9 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
+import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
-
-interface Board {
-  reset: (opts?: { animate?: boolean }) => void
-  undoMove: (opts?: { animate?: boolean }) => unknown
-  getHistory: () => string[]
-  turn: () => "w" | "b"
-  isGameOver: () => boolean
-  isCheckmate: () => boolean
-  isDraw: () => boolean
-  inCheck: () => boolean
-  destroy: () => void
-  flip: (opts?: { animate?: boolean; mode?: string }) => void
-}
+import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
 // Declaring them on the container shadows that for this board only.
@@ -30,9 +19,7 @@ const PAINT = {
   "--hintColor": "rgb(0 133 74 / 0.75)",
 } as CSSProperties
 
-const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
-
-function status(b: Board): string {
+function status(b: ChessboardInstance): string {
   const side = b.turn() === "w" ? "White" : "Black"
   if (b.isCheckmate()) return `Checkmate, ${side === "White" ? "Black" : "White"} wins`
   if (b.isDraw()) return "Draw"
@@ -42,7 +29,7 @@ function status(b: Board): string {
 
 /** The published package, running. */
 export function Chess() {
-  const board = useRef<Board | null>(null)
+  const board = useRef<ChessboardInstance | null>(null)
   const [moves, setMoves] = useState<string[]>([])
   const [line, setLine] = useState("White to move")
   const list = useRef<HTMLParagraphElement>(null)
@@ -61,12 +48,15 @@ export function Chess() {
     let gone = false
     // the library draws its pieces without an alternative text; the board as a whole has one
     const name = () => document.querySelectorAll("#chess-board img:not([alt])").forEach((img) => img.setAttribute("alt", ""))
+    const container = document.getElementById("chess-board")!
     const pieces = new MutationObserver(name)
-    pieces.observe(document.getElementById("chess-board")!, { childList: true, subtree: true })
+    pieces.observe(container, { childList: true, subtree: true })
+    // the library answers both the touch and the click of one tap, and the second undoes the first
+    const once = (e: TouchEvent) => e.stopPropagation()
+    container.addEventListener("touchstart", once, { capture: true, passive: true })
     import("@alepot55/chessboardjs").then((mod) => {
       if (gone) return
-      const Chessboard = mod.default || mod.Chessboard
-      board.current = Chessboard("chess-board", {
+      board.current = mod.default("chess-board", {
         position: "start",
         size: "auto",
         orientation: "w",
@@ -80,12 +70,13 @@ export function Chess() {
           read()
           return true
         },
-      }) as unknown as Board
+      })
       read()
     })
     return () => {
       gone = true
       pieces.disconnect()
+      container.removeEventListener("touchstart", once, { capture: true })
       try {
         board.current?.destroy()
       } catch {
@@ -95,22 +86,22 @@ export function Chess() {
     }
   }, [read])
 
-  const act = (f: (b: Board) => void) => () => {
+  const act = (f: (b: ChessboardInstance) => void) => () => {
     if (!board.current) return
     f(board.current)
     read()
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,34rem)_1fr] md:gap-10">
+    <div>
       <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="aspect-square w-full" />
-      <div className="flex min-w-0 flex-col">
-        <p className="text-lead" aria-live="polite">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note">
+        <p className="font-semibold" aria-live="polite">
           {line}
         </p>
-        <p ref={list} className="narrow mt-2 max-h-28 overflow-y-auto text-note text-mute md:max-h-80">
+        <p ref={list} className="narrow order-last max-h-12 min-h-[1.45em] w-full overflow-y-auto text-mute">
           {moves.length === 0
-            ? "Tap a piece to see where it can go."
+            ? "Pick a piece to see where it can go."
             : moves.map((m, i) => (
                 <span key={i} className={i === moves.length - 1 ? "text-ink" : ""}>
                   {i % 2 === 0 ? `${i / 2 + 1}. ` : ""}
@@ -118,7 +109,7 @@ export function Chess() {
                 </span>
               ))}
         </p>
-        <div className="mt-3 flex gap-6 text-note md:mt-auto">
+        <div className="flex gap-6">
           {(
             [
               ["Undo", act((b) => b.undoMove())],
