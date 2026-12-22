@@ -1,15 +1,7 @@
-## Neldiritto Editore commissioned it in 2025 and published it in 2026
+## 432 pages, 70 of them questions
 
-The publisher came to me with the brief, and I wrote the manual alone for candidates sitting Italian public administration competitive exams (*Concorsi Pubblici*). It came out under the NLD Concorsi imprint as *Informatica per i concorsi pubblici 2026, Manuale di teoria e quiz commentati*. The readers are working professionals who need computing fundamentals solid enough to pass an exam, and that audience fixed the level of every chapter.
+Italian public administrations hire through exams, and computer science is one of the subjects. The manual starts from how a signal becomes a number and ends with the standards for running an IT department. Every chapter closes with a quiz, and the last part is commented questions only.
 
-## Every chapter is built from the same three parts
+## From hardware to digital law, in 17 chapters
 
-| Part | What it holds |
-| --- | --- |
-| Core concept | first principles, with no prior knowledge assumed |
-| Progressive depth | intuition first, then technical precision |
-| Exam practice | worked examples and the common pitfalls |
-
-## Over 800 hours of teaching decided which details earned the page
-
-Calibrating the level was the hard part: too technical and the reader is gone, too simplified and the reader gets a mental model that breaks a chapter later. Rigor wants precision and completeness, accessibility wants fewer moving parts on the page, so each chapter is a decision about which detail stays. I settled most of those decisions from mentoring university students since 2022, which showed me where people get stuck, rarely where textbooks assume they will.
+Fifteen are printed and two are online. Office software (65 pages) and networks (53) take the most room. The law part covers digital citizenship and privacy.

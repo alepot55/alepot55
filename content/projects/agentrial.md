@@ -1,22 +1,20 @@
-## Research reports up to 72 percent variance between runs at `temperature=0`
+## 14 of 20 on one product, because of a comma
 
-The same agent, with the same prompt and the same model, can pass on Monday and fail on Wednesday. One green run bounds nothing, and it does not name the step that broke. I built agentrial in 2026 to run the agent N times and put an interval around the pass rate.
+The figure is a recorded run of a small agent on Claude 3 Haiku: seven cases, 20 trials each, 132 passes out of 140. The model gets 247 x 18 right every time, but in 6 runs of 20 it writes 4,446 and the test expects 4446. A single run would most likely have shown that case green.
 
-## Wilson bounds the rate, Fisher names the step, three detectors watch drift
+## 20 passes out of 20 still allow a true rate of 84 percent
 
-| Statistic | What it decides |
+agentrial reports the Wilson interval, which holds up when the count is small or the rate is near 100 percent. Published work has measured swings of up to 15 percent in accuracy between identical runs at temperature zero ([Atil et al., 2024](https://arxiv.org/abs/2408.04667)).
+
+## Four outputs and the statistics behind them
+
+| Statistic | Output |
 | --- | --- |
-| Wilson interval | the pass rate over N trials, with an upper and a lower bound |
-| Fisher exact test | whether one step of the pipeline fails more often than the others |
-| CUSUM, Page-Hinkley, Kolmogorov-Smirnov | whether production traffic has drifted away from what was tested |
-| Agent Reliability Score | success rate, latency, cost and consistency, folded into 0 to 100 |
+| Wilson interval | The range of the true pass rate |
+| Fisher's exact test, with Benjamini-Hochberg | The step where failing runs act differently |
+| CUSUM, Page-Hinkley, Kolmogorov-Smirnov | Drift between production and what was tested |
+| Reliability score, 0 to 100 | One number from six components, for a dashboard |
 
-The method is borrowed from clinical trials: repeat the run, bound the pass rate, then isolate the step that carries the failure.
+## 450 tests, a price table for 45 models, and an MIT licence
 
-## Six built-in adapters, and about 50 lines to add a seventh
-
-The adapters cover LangGraph, CrewAI, AutoGen, the OpenAI Agents SDK and custom stacks, so the agent under test is not rewritten to be measured. Trials run in parallel at a configurable width, and the real cost of each one lands in a per-test breakdown. A built-in scanner checks the agent's MCP tools for common vulnerabilities before they reach production.
-
-## Two test formats, and nothing leaves the machine
-
-Tests are defined in YAML or in Python, and results, traces and cost tables stay on local disk: no SaaS, no telemetry, no cloud dependency. The runner reports into GitHub Actions for CI, and the VS Code extension shows results inline in the editor, under an MIT licence.
+Cases are written in YAML or Python and run on your own machine. Adapters cover LangGraph, CrewAI, AutoGen and the OpenAI Agents SDK, and the price table turns tokens into cost per case. There is a GitHub Action and a sidebar for VS Code.

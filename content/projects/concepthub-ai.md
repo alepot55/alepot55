@@ -1,22 +1,18 @@
-## 2 of the 4 features are Gemini output, and the mind map needed few-shot prompting
-
-Pulling structured knowledge out of a book is manual work, so in 2024 I built ConceptHub to take a pasted text and hand the structure back.
+## Two of the four features call Gemini
 
 | Feature | Comes from |
 | --- | --- |
-| Summary of a book text | Gemini API |
-| Mind map of concepts, themes and relationships | Gemini API |
-| Quotes with annotations, shareable | PostgreSQL |
-| Knowledge base with search | PostgreSQL |
+| Summary of a text | Gemini |
+| Map of concepts and how they connect | Gemini |
+| Quotes with notes, to share | PostgreSQL |
+| Library with search | PostgreSQL |
 
-The mind map came back in the same shape on every call only after the prompt carried worked examples, and which model I called mattered less than that.
+The map came back in a consistent shape only after I put worked examples in the prompt.
 
-## 3 record types share one relational shape, so PostgreSQL over a document store
+## Three services on two clouds
 
-Mind maps, quotes and annotations were structured content from the start, so all three live in a PostgreSQL instance on Vercel and are read in SQL.
+The Python service ran in Docker on Google Cloud, the site and the database on Vercel. I ran all three alone.
 
-## 3 deployments across 2 providers, for one 2024 project
+## Only the first page is up in 2026
 
-The Python and FastAPI service runs in Docker containers on GCP, while the React frontend and the PostgreSQL instance both sit on Vercel.
-Authentication, session management and content persistence are implemented, and the deployment is public.
-It was my first full-stack project wired to a production LLM API, and keeping that split running took more operating time than the size of the project justified.
+The service behind it no longer runs, so signing in fails.

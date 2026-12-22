@@ -1,300 +1,161 @@
-import type { Highlight, ItemLink } from "@/lib/constants"
-
-export interface Project {
-  id: string
-  title: string
-  /** one line, for the list. What it is, not why it matters. */
-  summary: string
-  /** the full paragraph, for the detail page */
-  description: string
-  /** the two or three facts the detail page leads with */
-  highlights?: Highlight[]
-  technologies: string[]
-  period: string
-  category: "ai-ml" | "systems" | "data" | "web" | "research"
-  /** what a reader can open: source, package, demo, paper */
-  links?: ItemLink[]
-  featured?: boolean
-}
+import type { Project } from "@/lib/types"
 
 export const projects: Project[] = [
   {
     id: "gpufsm",
-    title: "gpufsm",
-        summary:
-      "A Triton pass that recovers 2.3-6.7x on automata kernels",
-        description:
-      "I traced the 10.2x gap between Triton and hand-written CUDA on finite automata to one thing the tile IR cannot express, then built the compiler pass that recovers 2.3 to 6.7x of it. The work started as a 2025 Advanced Computer Architectures course project with Francesco Poloni that Davide Conficconi and Filippo Del Nero (NECST Laboratory) proposed and supervised. The measurement paper was presented at IEEE HPEC 2026 and is in IEEE Xplore.",
-    highlights: [
-      {
-        value: "2.3-6.7x",
-        label: "on control-bound kernels",
-        note: "RTX 4070, oracle-gated in both modes",
-      },
-      {
-        value: "15.3x",
-        label: "more cycles stalled than CUDA",
-        note: "at matched occupancy, issuing fewer instructions",
-      },
-      {
-        value: "1.00x",
-        label: "on the pointer-chase control",
-        note: "maximal memory irregularity, no scalar control, no gain: the prediction held",
-      },
-    ],
-    technologies: ["OpenAI Triton", "CUDA", "C++", "MLIR", "LLVM", "Python", "Nsight Compute"],
-    period: "2025 - 2026",
-    category: "research",
-    featured: true,
+    title: "Finite automata on the GPU",
+    summary: "One automaton in 4 GPU languages, a paper at IEEE HPEC 2026",
+    description:
+      "A finite automaton looks for many patterns in a text at once. In OpenAI's Triton, at its default settings, it takes 6 to 8 times as long as the same algorithm in CUDA on an RTX 4070, and 3.2 times on an A100. NVIDIA Warp, also Python, takes 0.85 to 0.9 times as long as CUDA on the RTX 4070. Warp and CUDA code is for one thread, Triton code for a tile, which groups of 32 lanes run together. The measurements are in my paper at IEEE HPEC 2026, and my later compiler pass lets each lane leave a loop on its own.",
+    technologies: ["OpenAI Triton", "CUDA", "NVIDIA Warp", "C++", "MLIR", "LLVM", "Python", "Nsight Compute"],
+    period: "2025 to 2026",
     links: [
-      { label: "Paper, IEEE Xplore", href: "https://doi.org/10.1109/HPEC72120.2026.11802060" },
-      { label: "triton#10773, declined", href: "https://github.com/triton-lang/triton/issues/10773" },
+      { label: "Paper on IEEE Xplore", href: "https://doi.org/10.1109/HPEC72120.2026.11802060" },
+      { label: "Artifact", href: "https://github.com/alepot55/abstraction-regret" },
       { label: "Compiler pass", href: "https://github.com/alepot55/triton-perlane-retire" },
     ],
   },
   {
-    id: "flash-reasoning",
-    title: "Flash-Reasoning",
-        summary:
-      "2.54x on reasoning attention by sharing the KV prefix",
-        description:
-      "Triton attention kernels for reasoning LLMs that reuse the KV prefix branches share. 2.54x over standard attention and 1,194 GB/s effective, above the card's 900 GB/s HBM peak, because the shared blocks stay in L2.",
-    technologies: ["OpenAI Triton", "CUDA", "PyTorch", "Python", "LLM Inference"],
+    id: "upstream-compilers",
+    title: "Patches in LLVM, Triton and PyTorch",
+    summary: "21 patches landed in LLVM, Triton and PyTorch",
+    description:
+      "Most of these fix bugs found by fuzzers, by my interpreter ttsem or by an audit of the compiler, and each fix has a test that shows the wrong result. Since June 2026, 21 patches have landed: seven in LLVM, seven in Triton and seven in PyTorch. Another 29 are open, seven of them backports to Triton 3.8. Other people fixed nine more bugs from my reports.",
+    technologies: ["C++", "MLIR", "LLVM", "OpenAI Triton", "PyTorch", "Python"],
     period: "2026",
-    category: "systems",
-    featured: true,
-    links: [{ label: "Source", href: "https://github.com/alepot55/flash-reasoning" }],
+    links: [
+      { label: "Merged in LLVM", href: "https://github.com/llvm/llvm-project/pulls?q=is%3Apr+author%3Aalepot55+is%3Amerged" },
+      { label: "in Triton", href: "https://github.com/triton-lang/triton/pulls?q=is%3Apr+author%3Aalepot55+is%3Amerged" },
+      { label: "in PyTorch", href: "https://github.com/pytorch/pytorch/commits/main/?author=alepot55" },
+    ],
+  },
+  {
+    id: "ttsem",
+    title: "ttsem: test Triton kernels without a GPU",
+    summary: "14,235 kernel launches checked against a GPU, on PyPI",
+    description:
+      "ttsem compiles a Triton kernel with Triton's own frontend, then interprets the resulting MLIR on a CPU, one operation at a time. It names the source line that reads past a tensor or races with another program, and the compiler pass that changed what a kernel computes. The figure is every launch in Triton's core test file, which I also developed against, compared with what an RTX PRO 6000 returned.",
+    technologies: ["Python", "OpenAI Triton", "MLIR", "PyTorch", "NumPy"],
+    period: "2026",
+    links: [
+      { label: "Source", href: "https://github.com/alepot55/ttsem" },
+      { label: "PyPI", href: "https://pypi.org/project/ttsem/" },
+    ],
   },
   {
     id: "flash-sae",
     title: "Flash-SAE",
-        summary:
-      "13.6x on the SAE decoder forward, 1.78x end to end",
-        description:
-      "Triton kernels for sparse autoencoders. PyTorch materialises the dense latent matrix even though 99 percent of features are inactive; fusing the gather removes it. 13.6x faster decoder forward and 97 percent less memory, drop-in with autograd.",
-    technologies: ["OpenAI Triton", "CUDA", "PyTorch", "Python", "Mechanistic Interpretability"],
+    summary: "A sparse decoder in Triton, 13.6x over the dense one",
+    description:
+      "A sparse autoencoder with 65,536 features uses 64 of them per token. A dense decoder multiplies through all of them, while this Triton kernel gathers the 64. On an RTX 4070 the decoder's forward pass takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. The encoder is still PyTorch, so the two together go from 40.9 to 23.0.",
+    technologies: ["OpenAI Triton", "CUDA", "PyTorch", "Python"],
     period: "2026",
-    category: "systems",
-    featured: true,
     links: [{ label: "Source", href: "https://github.com/alepot55/flash-sae" }],
   },
   {
-    id: "perivallon-thesis",
-    title: "Reading landfills off a satellite",
-        summary:
-      "Master's thesis: landfill localisation 28 to 66 percent at 120 cm",
-        description:
-      "My master's thesis at Politecnico di Milano, defended in December 2026, with Piero Fraternali as advisor and Thomas Martinoli and Enrico Targhini as co-advisors. A classifier trained on 120 cm satellite images with one yes or no label each learns where the waste is from a teacher that sees the same scene at 30 cm, during training only. The objects found in the top 10 percent of its map go from 28 to 66 percent. It builds on the waste detection pipeline of PERIVALLON, a Horizon Europe project.",
-    highlights: [
-      { value: "0.28 to 0.66", label: "recall at 120 cm", note: "top 10 percent of the area, mean of six runs" },
-      { value: "0.57 to 0.79", label: "recall at 60 cm", note: "the 30 cm teacher reaches 0.82" },
-      { value: "0.10", label: "same head, no teacher", note: "at 60 cm, the score of a random map" },
-    ],
-    technologies: [
-      "Python",
-      "PyTorch",
-      "Swin Transformer",
-      "Computer Vision",
-      "Knowledge Distillation",
-      "Weakly Supervised Learning",
-      "Remote Sensing",
-    ],
+    id: "flash-reasoning",
+    title: "Flash-Reasoning",
+    summary: "Cache of 256 branches cut from 540,672 tokens to 18,432",
+    description:
+      "If each of 256 branches keeps its own cache, the prompt they share is stored 256 times. Here the branches point at one copy, and the cache goes from 540,672 tokens to 18,432. The green area is the memory saved, drawn to scale.",
+    technologies: ["OpenAI Triton", "CUDA", "PyTorch", "Python"],
     period: "2026",
-    category: "research",
-    featured: true,
+    links: [{ label: "Source", href: "https://github.com/alepot55/flash-reasoning" }],
+  },
+  {
+    id: "pvsite",
+    title: "pvsite: where a solar plant may go",
+    summary: "677,534 parcels of one province read, 45,728 ranked",
+    description:
+      "Italian law opens only certain land to ground-mounted solar. pvsite, built for a renewable energy developer, checks every parcel of the land registry against it. In the province of Viterbo 677,534 parcels go in, 45,728 come out ranked, and 611 are big enough for a plant on their own. The developer opens the map in a browser, with a report for each parcel.",
+    technologies: ["Python", "GeoPandas", "Shapely", "DuckDB", "FastAPI", "TypeScript", "MapLibre GL", "Docker"],
+    period: "2026",
+    note: "Private code, delivered to the client",
   },
   {
     id: "energy-forecast",
     title: "Energy Forecast IT",
-        summary:
-      "rMAE 0.34 to 0.39 across all 7 Italian power zones",
-        description:
-      "Day-ahead electricity price forecasting for a client, one model per Italian bidding zone. On real ENTSO-E history from 2022 to April 2026 the models land at rMAE 0.34 to 0.39, a third of the weekly naive's error.",
-    technologies: [
-      "Python",
-      "LightGBM",
-      "TimescaleDB",
-      "FastAPI",
-      "Celery",
-      "Streamlit",
-      "Docker",
-      "Time-Series Forecasting",
-    ],
+    summary: "Power prices for the 7 Italian zones, 96 hours ahead, every day",
+    description:
+      "Electricity in Italy has a different price in each of seven zones, so each has its own model, and every day the system forecasts the next 96 hours. The map shows the easiest test, one hour ahead, when the auction of the day before has already fixed the price. The green part of a zone is the share of error the model removes, compared with repeating the price of a week before.",
+    technologies: ["Python", "LightGBM", "TimescaleDB", "FastAPI", "Celery", "React", "Docker"],
     period: "2026",
-    category: "ai-ml",
-    featured: true,
+    note: "Private code, delivered to the client",
   },
   {
-    id: "pvsite",
-    title: "pvsite",
-        summary:
-      "677,534 parcels read, 611 big enough to build on",
-        description:
-      "I read the whole cadastre of an Italian province for a client, 677,534 parcels on Viterbo, and returned the ones where a photovoltaic plant is legally buildable. 611 are on their own large enough for his smallest plant. None has been built on yet.",
-    highlights: [
-      {
-        value: "677,534",
-        label: "parcels read on Viterbo",
-        note: "the whole cadastre of one province, one run",
-      },
-      {
-        value: "628,168",
-        label: "out before any scoring runs",
-        note: "statutory eligibility alone, 92.7 percent of the input",
-      },
-      {
-        value: "611",
-        label: "large enough on their own",
-        note: "2.25 usable hectares, the client's smallest plant at 1.5 MWp",
-      },
-    ],
-    technologies: [
-      "Python",
-      "GeoPandas",
-      "Shapely",
-      "DuckDB",
-      "FastAPI",
-      "TypeScript",
-      "MapLibre GL",
-      "Docker",
-    ],
+    id: "perivallon-thesis",
+    title: "Finding landfills in a satellite image",
+    summary: "Master's thesis: objects found go from 28 to 66 percent",
+    description:
+      "My master's thesis. At 120 cm per pixel, one cell of a classifier's map covers 38 metres of ground, and a typical heap of waste is 7.5 metres wide. I trained the classifier next to a teacher that sees the same scene at 30 cm. Afterwards, from the coarse image alone, the hottest tenth of its map holds 66 percent of the objects, up from 28.",
+    technologies: ["Python", "PyTorch", "Swin Transformer", "Knowledge Distillation", "Remote Sensing"],
     period: "2026",
-    category: "data",
-    featured: true,
+    note: "Private code",
+  },
+  {
+    id: "slam-gaussian-splatting",
+    title: "SplatSLAM",
+    summary: "An apartment rebuilt from RGB video, bachelor's thesis, 2024",
+    description:
+      "My bachelor's thesis at Sapienza rebuilds rooms from ordinary video as a cloud of 3D Gaussians, with no depth sensor. Every frame of this clip is rendered from that map, from viewpoints where the camera never was.",
+    technologies: ["Python", "PyTorch", "Nerfstudio", "CUDA"],
+    period: "2024",
+    links: [{ label: "Source", href: "https://github.com/alepot55/SplatSLAM" }],
   },
   {
     id: "atlas-mm",
-    title: "atlas-mm",
-        summary:
-      "134K orders per second, 4 book invariants proved in Z3",
-        description:
-      "A limit order book simulator with a formally verified market maker. From-scratch L2 matching at 134,000 orders per second, the Avellaneda-Stoikov model against a PPO agent, and four book invariants proved in Z3 for every input.",
-    technologies: [
-      "Python",
-      "Z3 SMT Solver",
-      "Formal Verification",
-      "Gymnasium",
-      "Stable-Baselines3",
-      "GARCH",
-      "Quantitative Finance",
-    ],
+    title: "atlas-mm: two market makers in a simulator",
+    summary: "An order book at 134,000 orders per second, 2 market makers",
+    description:
+      "A limit order book simulator and two agents that quote into it: one follows the formula of Avellaneda and Stoikov, the other learned with PPO. The lines are what each one holds over the same run. The formula falls to -38, comes back and ends at -51. PPO moves between -53 and 10, and both lose money.",
+    technologies: ["Python", "Z3 SMT Solver", "Gymnasium", "Stable-Baselines3"],
     period: "2026",
-    category: "ai-ml",
-    featured: true,
     links: [{ label: "Source", href: "https://github.com/alepot55/atlas-mm" }],
   },
   {
-    id: "verify-cbl",
-    title: "Verify-CBL",
-        summary:
-      "Z3 proved 42 of 42 LLM translations of legacy code",
-        description:
-      "An LLM translates legacy financial code, then Z3 proves the translation behaves identically for every input. It agreed with the ground truth on all 42 benchmark cases, including ones with penny drift no test suite would catch.",
-    technologies: [
-      "Python",
-      "Z3 SMT Solver",
-      "LLM Integration",
-      "Formal Verification",
-      "Neuro-Symbolic AI",
-    ],
-    period: "2026",
-    category: "ai-ml",
-    featured: true,
-    links: [{ label: "Source", href: "https://github.com/alepot55/verify-cbl" }],
-  },
-  {
     id: "agentrial",
-    title: "agentrial",
-        summary:
-      "Wilson intervals for agents, on PyPI, 450 tests",
-        description:
-      "The pytest for AI agents. Run an agent a hundred times and get Wilson confidence intervals instead of anecdotes, with step-level failure attribution by Fisher exact test. Published on PyPI, 450 tests, 45 models tracked.",
-    technologies: [
-      "Python",
-      "Statistics",
-      "LLM APIs",
-      "FastAPI",
-      "VS Code Extension",
-      "CI/CD",
-      "PyPI",
-    ],
-    period: "2026",
-    category: "ai-ml",
+    title: "agentrial: test an AI agent more than once",
+    summary: "Confidence intervals for AI agents, 450 tests, on PyPI",
+    description:
+      "agentrial runs every test of an AI agent more than once and reports a 95 percent confidence interval for its pass rate. In this recorded run, after 3 trials 247 x 18 has passed every time and the price with tax has failed once. After 20 trials 247 x 18 has failed six times, because the model wrote 4,446 and the test expected 4446.",
+    technologies: ["Python", "Statistics", "LLM APIs", "CI/CD"],
+    period: "2025 to 2026",
     links: [
       { label: "Source", href: "https://github.com/alepot55/agentrial" },
       { label: "PyPI", href: "https://pypi.org/project/agentrial/" },
     ],
   },
   {
-    id: "slam-gaussian-splatting",
-    title: "SplatSLAM",
-        summary:
-      "Dense SLAM from RGB video using 3D Gaussian Splatting",
-        description:
-      "Real-time 3D mapping from monocular RGB video using 3D Gaussian Splatting, built as a Nerfstudio extension. My bachelor's thesis at Sapienza. Dense photo-realistic reconstruction without a depth sensor.",
-    technologies: [
-      "Python",
-      "PyTorch",
-      "Computer Vision",
-      "SLAM",
-      "3D Reconstruction",
-      "CUDA",
-      "Nerfstudio",
+    id: "verify-cbl",
+    title: "Verify-CBL",
+    summary: "42 of 42 rounding cases classified, 19 of them by Z3",
+    description:
+      "COBOL and Java round money differently, so a translated program can be one cent off. This tool translates one COBOL statement to Java with a language model, then looks for an input where the two disagree, first with the Z3 solver and then, if Z3 runs out of time, by random sampling. The figure is its 42 test pairs.",
+    technologies: ["Python", "Z3 SMT Solver", "LLM APIs", "Formal Verification"],
+    period: "2026",
+    links: [
+      { label: "Source", href: "https://github.com/alepot55/verify-cbl" },
+      { label: "Video", href: "https://youtu.be/2Tv3cGaI6PM" },
     ],
-    period: "2024",
-    category: "research",
-    links: [{ label: "Source", href: "https://github.com/alepot55/SplatSLAM" }],
-  },
-  {
-    id: "concepthub-ai",
-    title: "ConceptHub",
-        summary:
-      "Book summaries and concept maps, 3 record types, 2024",
-        description:
-      "A platform that turns plain text into book summaries and concept maps, built end to end.",
-    technologies: [
-      "React",
-      "TypeScript",
-      "PostgreSQL",
-      "Python",
-      "FastAPI",
-      "GCP",
-      "Docker",
-      "LLM APIs",
-    ],
-    period: "2024",
-    category: "web",
-    links: [{ label: "Live demo", href: "https://concepthub-chi.vercel.app/" }],
   },
   {
     id: "music-genre-classification",
-    title: "Music Genre Classification",
-        summary:
-      "82 to 83 percent on GTZAN, with a leak-free split",
-        description:
-      "Music genre classification on GTZAN with the track-level split the published numbers usually skip. The leakage-free score is lower than the literature's and it is the one reported here.",
-    technologies: [
-      "Python",
-      "PyTorch",
-      "Scikit-learn",
-      "Computer Vision",
-      "Jupyter",
-      "Mel-Spectrograms",
-    ],
-    period: "2024",
-    category: "ai-ml",
+    title: "Naming the genre of a song",
+    summary: "82.3 percent on GTZAN with whole songs held out",
+    description:
+      "A network trained on GTZAN names the genre of 82.3 percent of 2,000 clips, all from held-out songs. It gets all 200 classical clips right and only 114 of the 200 rock clips, which it takes most often for country.",
+    technologies: ["Python", "TensorFlow", "Keras", "Scikit-learn"],
+    period: "2025",
     links: [{ label: "Source", href: "https://github.com/alepot55/MGC-GTZAN" }],
   },
   {
     id: "chessboard-js",
     title: "Chessboard.js",
-        summary:
-      "A dependency-free chess board, published on npm",
-        description:
-      "A chess board component for the web with no dependencies: FEN positions, move handling, programmatic control. Published on npm.",
-    technologies: ["JavaScript", "TypeScript", "npm", "Node.js"],
-    period: "2023",
-    category: "web",
+    summary: "A chess board for the web, on npm since 2024",
+    description:
+      "A chess board for web pages: it refuses an illegal move and recognises checkmate. This is the published package, and you can play a move.",
+    technologies: ["JavaScript", "npm", "Rollup", "Jest"],
+    period: "2024 to 2026",
     links: [
       { label: "Source", href: "https://github.com/alepot55/Chessboard.js" },
       { label: "npm", href: "https://www.npmjs.com/package/@alepot55/chessboardjs" },
@@ -302,25 +163,26 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "upstream-compilers",
-    title: "Upstream compiler patches",
-        summary:
-      "20 patches merged in LLVM, Triton and PyTorch",
-        description:
-      "Bugs I hit while building on Triton, MLIR and PyTorch, sent upstream instead of worked around. Twenty patches merged, three more bugs fixed by others from my reproducers, 29 changes still open.",
-    highlights: [
-      { value: "20", label: "patches merged", note: "7 in LLVM, 7 in Triton, 6 in PyTorch" },
-      { value: "3", label: "bugs fixed by others", note: "reported with a reproducer" },
-      { value: "29", label: "still open", note: "7 are backports to Triton 3.8" },
-    ],
-    technologies: ["C++", "MLIR", "LLVM", "OpenAI Triton", "CUDA", "Compilers"],
-    period: "2026",
-    category: "systems",
-    featured: true,
+    id: "foodwise",
+    title: "Foodwise",
+    summary: "An app against food waste, Huawei Tech4Good finalist 2024",
+    description:
+      "An app that keeps track of what is in the kitchen and when it expires, and suggests what to cook with it. I led the team that took it to Huawei's Tech4Good in 2024: we won in Italy and went to the global finals in China. The prototype runs on sample data.",
+    technologies: ["React", "Vite", "Tailwind CSS"],
+    period: "2024",
     links: [
-      { label: "Triton PRs", href: "https://github.com/triton-lang/triton/pulls?q=is%3Apr+author%3Aalepot55" },
-      { label: "LLVM PRs", href: "https://github.com/llvm/llvm-project/pulls?q=is%3Apr+author%3Aalepot55" },
-      { label: "PyTorch PRs", href: "https://github.com/pytorch/pytorch/pulls?q=is%3Apr+author%3Aalepot55" },
+      { label: "Prototype", href: "https://alepot55.github.io/foodwise.github.io/" },
+      { label: "Source", href: "https://github.com/alepot55/foodwise.github.io" },
     ],
+  },
+  {
+    id: "concepthub-ai",
+    title: "ConceptHub",
+    summary: "Books into summaries and mind maps, 2024",
+    description:
+      "It turned the text of a book into a summary and a map of its ideas, and was my first full product built on a language model. Only the first page is still online.",
+    technologies: ["React", "TypeScript", "PostgreSQL", "Python", "FastAPI", "GCP", "Docker", "LLM APIs"],
+    period: "2024",
+    links: [{ label: "Site", href: "https://concepthub-chi.vercel.app/" }],
   },
 ]

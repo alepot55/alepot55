@@ -1,0 +1,18 @@
+/** The address the site is published at. Canonical links and link previews need it whole. */
+export const siteUrl = "https://alepot55.github.io/alepot55"
+
+/** the path the site is served under, for assets that do not go through Next */
+export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
+
+/** The picture a chat or a feed shows next to a link. Drawn by scripts/profile/build.py. */
+export const preview = {
+  url: `${siteUrl}/preview.png`,
+  width: 1200,
+  height: 630,
+  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan, under a picture of 32 pull requests",
+}
+
+/** Keep a number on the same line as its unit, and a name in one piece. */
+export function glue(text: string) {
+  return text.replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|percent|times|x \d)\b)/g, "$1\u00a0").replace(/\bx (?=\d)/g, "x\u00a0").replace(/BCG X/g, "BCG\u00a0X")
+}

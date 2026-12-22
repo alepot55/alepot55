@@ -1,32 +1,26 @@
-## Slicing before the split moves GTZAN accuracy by 5 to 10 percent
+## 82.3 percent on 200 held-out songs
 
-The usual pipeline cuts each track into segments and then draws the train and test sets, so segments of one song sit on both sides of the split. Reordering the two steps changes the reported number by 5 to 10 percent. Published GTZAN scores above 90 percent generally come from the leaky ordering.
+GTZAN has 1,000 songs of 30 seconds in ten genres. Each song is cut into ten clips, and 200 songs are held out before the cut. On those 2,000 clips the best network, a U-Net encoder, gets 82.3 percent right.
 
-## 60/20/20 across tracks first, then 10 segments of 3 seconds
+## Split by clip, a network a tenth of the size reads 90.4
 
-| Stage | Choice |
+If the clips are shuffled first, pieces of one song end up in both training and test, and the network recognises the recording. Our own cross-validation did that, with a smaller U-Net, and gave 90.4.
+
+## Three architectures, 7 points apart
+
+| Network | Test accuracy |
 | --- | --- |
-| Split | 60/20/20 across tracks, before any audio is cut |
-| Slice | each 30-second track becomes 10 segments of 3 seconds |
-| Features | 128-bin log Mel-spectrogram per segment |
-| Normalisation | scaler fitted on the training segments only |
+| U-Net encoder, with augmentation | 82.3 |
+| U-Net encoder | 81.8 |
+| Residual blocks with attention | 79.8 |
+| Small VGG | 75.2 |
 
-The scaler is the second leak, and it survives a correct track-level split.
+All of them read a Mel spectrogram, a picture of the sound with 128 bands of pitch.
 
-## 3 architectures trained on the same leak-free split
+## Rock has the lowest score, 114 of 200
 
-| Model | Design |
-| --- | --- |
-| Efficient_VGG | VGG-inspired baseline with reduced parameters |
-| ResSE_AudioCNN | residual blocks with squeeze-and-excitation attention |
-| UNet_Audio_Classifier | a U-Net encoder repurposed for classification |
+The network takes it most often for country (30 clips) and disco (17). Classical gets all 200, jazz 193.
 
-Each is scored on segments from tracks held out before slicing.
+## Three more datasets, after retraining
 
-## 82 to 83 percent test accuracy, cross-validation mean near 90 percent
-
-The U-Net encoder was the best of the three: 82 to 83 percent on the GTZAN test tracks, and a cross-validation mean around 90 percent over the same track-level folds.
-
-## The same model transfers to 2 further datasets without fine-tuning
-
-It classifies Indian Classical Music and Tabla Taala recordings with no fine-tuning on either. I built this with Camilla Sed in 2024.
+Starting from these weights and training again, the network reaches 72.2 percent on Indian classical music, 96.5 on tabla rhythms (57 clips) and 41.1 on the eight genres of FMA Small. I built this with Camilla Sed in 2025.

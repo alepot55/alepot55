@@ -1,23 +1,18 @@
-## Four strands since April 2026, one stack underneath
+## Four systems since April 2026
 
-I joined BCG X, the build-and-design arm of Boston Consulting Group, at the Milan office in April 2026 as a visiting forward deployed engineer, and have been permanent since October. I sit with the client rather than behind a delivery team. The four strands share their engineering: multi-agent automation on Google Cloud and Vertex AI, with LLM-based generation on top.
+| System | What it does |
+| --- | --- |
+| Agent platform | Takes the description of an agent and deploys it |
+| Content platform | Began with one client, and is now a product used by 6 global luxury fashion brands |
+| Content generation | For fashion and luxury, inside the rules of each brand |
+| Fraud prediction | 5 models compared on one problem |
 
-## The agent platform factors out five parts and leaves three per agent
+I joined the Milan office in April as a visiting engineer and have been permanent since October. I sit with the client from the first conversation until the system is in use. The stack is Google Cloud and Vertex AI. I also run an internal Tech Hour for senior BCG X engineers, on how agents are built, where they break and how to evaluate them.
 
-Five parts repeat almost unchanged from one agent to the next, and rebuilding them per engagement is where the time goes:
+## Five parts every agent shares, three of its own
 
-- tool surface
-- guardrails
-- evaluation harness
-- deployment path
-- observability that names the step that failed and why
+An agent needs a way to call tools, limits on what it may do, a test of whether it works, a path to production, and a record of which step failed. Those five are nearly the same every time, so the platform keeps them. A new agent adds its task, the tools it may touch, and the checks that say it did the job.
 
-What is left per agent is the task, the tools it may touch, and the checks that say it did the job. An agent leaves the platform deployed, with its evaluation attached.
+## Evaluation is about half of the work
 
-## Evaluation is half the build on two of the four strands
-
-Brand voice in fashion and luxury is an asset with legal and commercial weight, so the guardrails and the evaluation harness take as much of the work as the generation does. On fraud prediction I built five models on one problem and compared them. The comparison showed what the winner was winning against, and the cases where the ranking between models flips.
-
-## An internal Tech Hour for senior BCG X engineers
-
-I run it on agentic AI: how agents are built, where they break, and how to evaluate them.
+For a luxury brand a sentence in the wrong voice is a real mistake, so the rules and the tests around a model take as long as the model does. For fraud I compared five models on the same data, and looked at the cases where their order changes.

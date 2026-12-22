@@ -1,27 +1,32 @@
-## The gap is 10.2x median and 32.8x worst, across 13 benchmarks
+## Triton takes 6 to 8 times as long as CUDA, and Warp 0.85 to 0.9
 
-Thirteen automata benchmarks on an RTX 4070, each checked against a CPU oracle before it is timed, measured in a 2025 Advanced Computer Architectures course project with Francesco Poloni that Davide Conficconi and Filippo Del Nero (NECST Laboratory) proposed and supervised. Triton's median is 10.2x slower than hand-written CUDA and its worst is 32.8x, on hamming. The number circulated already; the mechanism did not.
+The workload is a nondeterministic automaton, with one algorithm in every language. Each version has to agree with a CPU reference before it is timed on an RTX 4070. On an A100 the ratio is 3.2x for Triton and 0.80 to 0.83 for Warp. Triton gives each program 4 warps by default, and here all four repeat the work of one string. Only the worklist below is timed with one. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
 
-## Two thirds of the gap is a launch flag and a packing loss
+## Going lower inside the tile recovers 2.6x and leaves 2.7x
 
-The anchor kernel is a work-efficient NFA worklist, and its regret is batch dependent: 10.1x at batch 4096, 26x at saturation. It splits three ways: the default `num_warps` costs 2.8 to 3.7x and is free to fix, warp-redundant scalar execution costs a lane-packing component, and about 2x survives both.
+| Level | You program a thread | You program a tile |
+| --- | --- | --- |
+| Low | CUDA, 1x | Gluon, 2.7x |
+| High | Warp, 0.85 to 0.9x | Triton, 6 to 8x |
 
-## The residual is 2x of stall, not of instructions
+Gluon sits on Triton's compiler stack and adds control over memory and layout. Here both languages that program a tile are slower than CUDA, and Warp is not.
 
-At matched occupancy the Triton worklist issues fewer warp instructions than CUDA and sits below both roofline ceilings, so the objection that I wrote a worse kernel does not hold. It still spends 15.3x more cycles stalled on the dependent load and issues at 9.9 percent of peak against CUDA's 41. A CUDA warp holds 32 independent loads in flight; a lock-step tile serialises them.
+## A deterministic automaton costs both Python languages 1.2 to 1.5x
 
-## Swap the NFA for a DFA and the residual falls to 1.05x
+The paper reports a much larger gap here. A later control run showed that the Triton kernel read the whole input, while CUDA and Warp stopped at the first match. With every kernel reading the same bytes, on an A100, Warp and Triton are level, and both trail CUDA by 1.2 to 1.5x.
 
-The same lane-packed Triton kernel matches CUDA at 1.05x once the transition table spills to DRAM: when the kernel waits on memory anyway, losing intra-warp overlap costs nothing. That regime dependence also answers why Triton is excellent at flash-attention and poor at automata.
+## With a faster algorithm the gap stays near 7x, and one warp recovers 2.8 to 3.7x
 
-## `scf.condition` carries one `i1`, so the fix cannot live in the tile IR
+A worklist visits only the active states. On automata of up to 64 states CUDA reaches 164 to 170 gigabits per second, Gluon 51 and Triton 24 to 25. With one warp instead of the default four, the Triton kernel runs 2.8 to 3.7 times faster. Profiled later at equal occupancy, the Triton kernel issues an instruction in 9.9 percent of the cycles and CUDA in 41.
 
-A per-lane exit needs a per-lane predicate, and `scf.condition` carries one `i1`. So I built the cure below the tile IR: a TritonGPU to LLVM per-lane retirement pass in `libtriton`, gated against the CPU oracle and guarded by a verifier that makes it a no-op when it cannot prove safety.
+## The pass makes a divergent loop 2.5 to 4.2x faster
 
-## The pass gives 2.3 to 6.7x where it should and 1.0x where it should not
+Triton's loop condition is one bit for the whole tile, and every iteration pays a reduction across the warp to compute it. [The pass](https://github.com/alepot55/triton-perlane-retire) runs during the lowering to LLVM. Once a verifier has shown that the result cannot change, it gives each lane its own exit and deletes the reduction, and the loop issues 39 times fewer instructions. On sparse matrix products and mixture-of-experts routing, where memory sets the pace, it gains 1.25x at most. I have not published a measurement on the automaton itself.
 
-Same source, lowered to the thread model: 2.3 to 6.7x on control-bound kernels on the 4070, 1.6 to 3.8x on an A100, and about 1.0x on gather-bound SpMV and MoE. Across eight workloads the regret tracks per-step scalar control, not memory irregularity: a graph pointer chase at 1.00x, MoE top-k routing at 2.36x, ragged attention at 0.64x where the tile wins.
+## The pass is a plugin for Triton 3.8, outside the tree
 
-## Upstream declined the in-tree pass, and was right to
+I opened a design discussion, [issue 10773](https://github.com/triton-lang/triton/issues/10773), and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A maintainer preferred an extension, and the pull request is closed.
 
-I opened an RFC and a pull request on `triton-lang/triton` asking for the pass in tree. The maintainers declined, so it ships out of tree as a loadable plugin; separate patches from the same work did land, in Triton and in LLVM's MLIR. The measurement paper, given as an oral talk at IEEE HPEC 2026 and published in IEEE Xplore, grew out of that course project.
+## It began as a course project in 2025
+
+I worked on it with Francesco Poloni for the Advanced Computer Architectures course. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. The 13 benchmarks above are from that phase, where each side runs its best technique, so they also compare algorithms. I am the paper's only author, and gave the oral talk.

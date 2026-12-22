@@ -1,58 +1,33 @@
-import type { Experience } from "@/lib/constants"
+import type { Experience } from "@/lib/types"
 
 export const experiences: Experience[] = [
   {
     id: "bcg-x",
-    title: "Forward Deployed AI Engineer",
-    company: "BCG X",
-    period: "Apr 2026 - Present",
-        summary:
-      "Four GenAI systems for enterprise clients, one productized",
-        description:
-      "I advise enterprise clients in luxury retail and industry on where generative AI creates value, then build the system that delivers it. Four strands so far: an internal platform that builds and deploys agents; a content platform, which I productized out of one engagement; content generation for fashion and luxury; and fraud prediction, five models compared on one problem.",
-    highlights: [
-      {
-        value: "6",
-        label: "global luxury fashion brands",
-        note: "on a content platform that began as one engagement",
-      },
-      {
-        value: "5",
-        label: "parts shared by every agent",
-        note: "a described agent becomes a deployed one",
-      },
-      { value: "5", label: "models for fraud prediction", note: "built and compared on one problem" },
-    ],
-    links: [{ label: "BCG X", href: "https://www.bcg.com/x" }],
+    title: "AI systems for clients, at BCG X",
+    company: "Forward Deployed AI Engineer, BCG X",
+    period: "April 2026 to today",
+    summary: "4 AI systems for enterprise clients, one now a product",
+    description:
+      "I decide with enterprise clients where to use generative AI, and build the systems: four since April 2026. One began with a single client and is now a product used by six global luxury fashion brands. The figure is another, a platform that takes the description of an agent and deploys it. Five parts are shared, so a new agent only brings its task, its tools and its checks.",
+    note: "Client names and results are confidential",
   },
   {
     id: "independent-work",
-    title: "Software Engineer",
-    company: "Self-Employed",
-    period: "Feb 2022 - Present",
-        summary:
-      "800+ hours taught, and 2 systems for an energy client",
-        description:
-      "Software engineering on my own terms, taught and built. Most of it is teaching: machine learning, Python and algorithms to university students, and technical lead on their theses, over 800 hours across four years. The rest is client work: pvsite and Energy Forecast IT, both running on his machines.",
-    highlights: [
-      { value: "800+", label: "hours taught", note: "since 2022, plus thesis supervision" },
-      { value: "677,534", label: "parcels screened", note: "one province, cadastre to ranked shortlist" },
-      { value: "7", label: "bidding zones forecast", note: "rMAE 0.34 to 0.39 on real history" },
-    ],
+    title: "800 hours of teaching",
+    company: "Self-employed",
+    period: "February 2022 to today",
+    summary: "800+ hours taught to university students since 2022",
+    description:
+      "I have taught machine learning, Python and algorithms to university students since 2022, and supervised the technical side of their theses. One square is one hour. In 2026 I also built two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
   },
   {
     id: "book-author",
-    title: "Technical Book Author",
-    company: "NLD Concorsi, Neldiritto Editore",
-    period: "2025 - 2026",
-        summary:
-      "A 432-page Computer Science manual, published 2026",
-    highlights: [
-      { value: "432", label: "pages", note: "theory plus commented quizzes" },
-      { value: "2026", label: "edition", note: "NLD Concorsi, Neldiritto Editore" },
-    ],
-        description:
-      "I wrote a Computer Science manual for Italian public-sector competitive exams: computer architecture, operating systems, algorithms, networking and databases, with commented practice quizzes. 432 pages, published by Neldiritto Editore in 2026.",
+    title: "A computer science manual",
+    company: "Author, for NLD Concorsi, Neldiritto Editore",
+    period: "2025 to 2026",
+    summary: "432 pages for Italian public-sector exams, 2026",
+    description:
+      "432 pages for people who sit Italian public-sector exams: architecture, operating systems, algorithms, networks, databases, security and digital law, with commented quizzes for each.",
     links: [
       {
         label: "The book",

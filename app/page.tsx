@@ -1,178 +1,138 @@
-import { SiteHeader } from "@/components/site-header"
-import { HeroSection } from "@/components/hero-section"
-import { SectionHeader } from "@/components/section-header"
-import { Row } from "@/components/row"
-import { CompactRow } from "@/components/compact-row"
-import { SkillsList } from "@/components/skills-list"
-import { projects } from "@/data/projects"
-import { experiences } from "@/data/experiences"
-import { education } from "@/data/education"
+import type { ReactNode } from "react"
+import Link from "next/link"
+import { HOME_FIGURES } from "@/components/figures"
+import { Teams } from "@/components/figures/counts"
+import { Tools } from "@/components/figures/tools"
+import { Years } from "@/components/figures/years"
+import { Contact } from "@/components/site-index"
+import { Links, Work } from "@/components/work"
 import { achievements } from "@/data/achievements"
+import { projects } from "@/data/projects"
 import { skills } from "@/data/skills"
-import { hasContentFile } from "@/lib/content-utils"
-import { CATEGORY_LABELS } from "@/lib/constants"
+import { degrees, item, pages } from "@/lib/entries"
+import { GROUPS, type Entry } from "@/lib/works"
 
-const SECTION = "scroll-mt-[4.5rem] pb-section-sm sm:pb-section-md lg:pb-section"
-
-type ContentType = "projects" | "experiences" | "education"
-
-/** open-source work gets its own section, not a slot in the project list */
-const OPEN_SOURCE_ID = "upstream-compilers"
-/** how many projects get a full row before the list turns compact */
-const LEAD_PROJECTS = 6
-
-function detail(type: ContentType, id: string, base: string) {
-  return hasContentFile(type, id) ? `${base}/${id}` : undefined
+/** full works take the column, halves pair up */
+function rows(entries: Entry[]): Entry[][] {
+  const out: Entry[][] = []
+  for (const e of entries) {
+    const last = out[out.length - 1]
+    if (e.half && last?.length === 1 && last[0].half) last.push(e)
+    else out.push([e])
+  }
+  return out
 }
 
-export default function Home() {
-  const listed = projects.filter((p) => p.id !== OPEN_SOURCE_ID)
-  const lead = listed.slice(0, LEAD_PROJECTS)
-  const rest = listed.slice(LEAD_PROJECTS)
-  const openSource = projects.find((p) => p.id === OPEN_SOURCE_ID)
+function block(entry: Entry): ReactNode {
+  const w = item(entry)
+  const figure = HOME_FIGURES[w.id]
+  const layout = !figure ? "text" : entry.half ? "half" : entry.aside ? "aside" : "wide"
+  return (
+    <Work key={w.id} id={w.id} title={w.title} meta={w.meta} text={w.text} href={w.href} links={w.links} note={w.note} layout={layout}>
+      {figure}
+    </Work>
+  )
+}
+
+// tools used in more than one work, most used first
+function sharedTools(): string[] {
+  const count = new Map<string, number>()
+  for (const p of projects) for (const t of p.technologies) count.set(t, (count.get(t) ?? 0) + 1)
+  return [...count].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).map(([t]) => t)
+}
+
+// the skills that are not in the table
+function otherTools(): string[] {
+  const shared = new Set(sharedTools())
+  return Object.values(skills).flat().filter((s) => !shared.has(s))
+}
+
+export default function Page() {
+  // the index label up to its comma; this one is a list of its own
+  const label = new Map(GROUPS.flatMap((g) => g.entries).map((e) => [e.id, e.label.split(",")[0]]))
+  label.set("upstream-compilers", "Compiler patches")
+  const works = pages()
+    .filter((w) => w.tools)
+    .map((w) => ({ id: w.id, label: label.get(w.id)!, href: w.href!, tools: w.tools! }))
 
   return (
     <>
-      <SiteHeader />
-
-      <main id="main" tabIndex={-1} className="mx-auto max-w-content px-5 sm:px-8">
-        <HeroSection />
-
-        <section className={SECTION} id="experience" aria-labelledby="experience-heading">
-          <SectionHeader id="experience-heading">Experience</SectionHeader>
-          <ul role="list">
-            {experiences.map((e) => (
-              <Row
-                key={e.id}
-                title={e.title}
-                period={e.period}
-                meta={e.company}
-                summary={e.summary}
-                links={e.links}
-                href={detail("experiences", e.id, "/experience")}
-              />
-            ))}
-          </ul>
-        </section>
-
-        <section className={SECTION} id="education" aria-labelledby="education-heading">
-          <SectionHeader id="education-heading">Education</SectionHeader>
-          <ul role="list">
-            {education.map((e) => (
-              <Row
-                key={e.id}
-                title={e.degree}
-                period={e.period}
-                meta={e.institution}
-                summary={e.summary}
-                links={e.links}
-                href={detail("education", e.id, "/education")}
-              />
-            ))}
-          </ul>
-        </section>
-
-        <section className={SECTION} id="projects" aria-labelledby="projects-heading">
-          <SectionHeader id="projects-heading" note={String(listed.length)}>
-            Projects
-          </SectionHeader>
-          <ul role="list">
-            {lead.map((p) => (
-              <Row
-                key={p.id}
-                title={p.title}
-                period={p.period}
-                meta={CATEGORY_LABELS[p.category]}
-                summary={p.summary}
-                links={p.links}
-                href={detail("projects", p.id, "/projects")}
-              />
-            ))}
-          </ul>
-
-          {rest.length > 0 && (
-            <>
-              <p className="mt-10 font-mono text-meta text-ref">Also</p>
-              <ul role="list" className="mt-2 sm:grid sm:grid-cols-2 sm:gap-x-10">
-                {rest.map((p) => (
-                  <CompactRow
-                    key={p.id}
-                    title={p.title}
-                    meta={CATEGORY_LABELS[p.category]}
-                    summary={p.summary}
-                    href={detail("projects", p.id, "/projects")}
-                  />
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-
-        {openSource && (
-          <section className={SECTION} id="open-source" aria-labelledby="open-source-heading">
-            <SectionHeader id="open-source-heading">Open source</SectionHeader>
-            <ul role="list">
-              <Row
-                title={openSource.title}
-                period={openSource.period}
-                meta={CATEGORY_LABELS[openSource.category]}
-                summary={openSource.summary}
-                links={openSource.links}
-                href={detail("projects", openSource.id, "/projects")}
-              />
-            </ul>
+      {/* on wide screens these stand under the name, in the index */}
+      <div className="mb-5 lg:hidden">
+        <p className="text-note text-mute">Forward Deployed AI Engineer, BCG&nbsp;X, Milan</p>
+        <Contact roomy />
+      </div>
+      <div className="space-y-[5.5rem] lg:space-y-[8.5rem]">
+        {GROUPS.slice(0, -1).map((g) => (
+          <section key={g.id} id={g.id} aria-labelledby={`${g.id}-label`}>
+            <h2 id={`${g.id}-label`} className="sr-only">
+              {g.label}
+            </h2>
+            <div className="space-y-[5.5rem] lg:space-y-[8.5rem]">
+              {rows(g.entries).map((row) =>
+                row.length === 1 ? (
+                  block(row[0])
+                ) : (
+                  <div key={row[0].id} className="grid gap-x-10 gap-y-[5.5rem] xl:gap-x-14 md:grid-cols-2">
+                    {row.map(block)}
+                  </div>
+                ),
+              )}
+            </div>
           </section>
-        )}
+        ))}
 
-        <section className={SECTION} id="skills" aria-labelledby="skills-heading">
-          <SectionHeader id="skills-heading">Skills</SectionHeader>
-          <SkillsList skills={skills} />
+        <section aria-labelledby="degrees-title" id="education">
+          <Years />
+          <h2 id="degrees-title" className="mt-8 text-work">
+            Degrees
+          </h2>
+          <div className="mt-5 grid gap-x-10 gap-y-10 md:grid-cols-2 xl:gap-x-14">
+            {degrees().map((d) => (
+              <article key={d.id} id={d.id}>
+                <h3 className="text-lead">{d.title}</h3>
+                <p className="narrow mt-1 text-note text-mute">{d.meta}</p>
+                <p className="mt-3">{d.text}</p>
+                <Links
+                  className="mt-1.5"
+                  first={
+                    <Link href={d.href!} className="link inline-block py-2.5 font-semibold">
+                      Read more<span className="sr-only"> about the {d.title}</span>
+                    </Link>
+                  }
+                />
+              </article>
+            ))}
+          </div>
         </section>
 
-        <section className={SECTION} id="achievements" aria-labelledby="achievements-heading">
-          <SectionHeader id="achievements-heading">Achievements</SectionHeader>
-          <ul role="list">
+        <section aria-labelledby="prizes-title" id="achievements">
+          <h2 id="prizes-title" className="text-work">
+            Paper and prizes
+          </h2>
+          <ul role="list" className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2 xl:gap-x-14">
             {achievements.map((a) => (
-              <Row
-                key={a.id}
-                title={a.title}
-                period={a.date}
-                meta={a.organization}
-                summary={a.summary}
-                links={a.links}
-              />
+              <li key={a.id}>
+                <h3 className="text-body">{a.title}</h3>
+                <p className="narrow mt-1 text-note text-mute">
+                  {a.organization}, {a.date}
+                </p>
+                <p className="mt-2">{a.description}</p>
+                <Links links={a.links} />
+                {a.id === "airlab-competition" && <Teams />}
+              </li>
             ))}
           </ul>
         </section>
 
-        <footer className="flex flex-col gap-4 border-t border-rail py-8 font-mono text-meta sm:flex-row sm:items-baseline sm:justify-between">
-          <p className="text-ref">Alessandro Potenza · Milano, Italy</p>
-          <div className="flex gap-6">
-            <a
-              href="mailto:ap.alessandro.potenza@gmail.com"
-              className="text-ref underline decoration-rail underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
-            >
-              Email
-            </a>
-            <a
-              href="https://github.com/alepot55"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ref underline decoration-rail underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://linkedin.com/in/alepot55"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ref underline decoration-rail underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
-            >
-              LinkedIn
-            </a>
-          </div>
-        </footer>
-      </main>
+        <section aria-labelledby="tools-title" id="skills">
+          <Tools works={works} tools={sharedTools()} />
+          <h2 id="tools-title" className="mt-6 text-work">
+            What each work was made with
+          </h2>
+          <p className="mt-3 max-w-read">Also used, in courses or in one work only: {otherTools().join(", ")}.</p>
+        </section>
+      </div>
     </>
   )
 }

@@ -1,19 +1,18 @@
-## A 2,000-token prefix shared by ten branches is stored once per branch
+## 2,112 MB of cache per layer become 72
 
-Reasoning models like DeepSeek-R1 and o1 generate a branch, backtrack, and retry, so branches that fork late share almost their whole prefix. A standard inference engine treats each branch as an independent sequence and writes the shared prefix again for each one, so KV-cache waste grows as `O(n * b)` in prefix length and branch count until VRAM runs out.
+A model that explores alternatives keeps a cache of keys and values for each branch. With 256 branches of 64 tokens after a prompt of 2,048, one copy per branch holds 540,672 tokens, and one shared copy holds 18,432. At 4,096 bytes per token and layer the calculated size is 2,112 MB against 72.
 
-## Reference counting on the block pool removes 96.6 percent of the KV-cache
+## 2.54 times faster at 256 branches, and level at 1
 
-Every branch draws its KV blocks from one pool. Forking off an existing prefix increments a reference count instead of copying the blocks, pruning a branch decrements it, and a block is freed only at zero. Against the same tree stored per branch, that is 96.6 percent less VRAM.
+| Branches | A copy per branch | One shared copy | Ratio |
+| --- | --- | --- | --- |
+| 1 | 0.091 ms | 0.089 ms | 1.02x |
+| 16 | 0.301 ms | 0.184 ms | 1.64x |
+| 64 | 1.102 ms | 0.483 ms | 2.28x |
+| 256 | 4.729 ms | 1.859 ms | 2.54x |
 
-## Gather, GQA head expansion and softmax fuse into one launch instead of three
+Both columns run the same Triton kernel, and in the second every branch reads the same prefix. I did not record which GPU ran this. Serving engines such as vLLM share prefixes too, and are not in the table.
 
-A standard engine materialises an intermediate tensor between each launch, while the Triton kernel does the gather, the GQA head expansion and the scaled dot-product in a single pass. The softmax runs online in FlashAttention's numerically stable form, so memory tracks the block size and not the sequence length. The 2.54x traces to the removed launch overhead and the removed intermediate allocations.
+## Branches point to shared blocks, freed by a reference count
 
-## The reads that beat the HBM peak land in L2 at about 5 TB/s
-
-Shared prefix blocks are read by every branch that references them, so they stay resident in L2 at roughly 5 TB/s. The effective bandwidth counts the bytes the kernel consumed, so a single HBM fetch is charged to every branch that reads the block.
-
-## One kernel source autotunes across A100, H100 and RTX
-
-I wrote the kernel in Triton. Its autotuner searches the launch configuration per target, so a new architecture costs a re-tune and no second kernel.
+Forking a branch adds one to the count of the blocks it shares, and dropping it subtracts one. The kernel follows each branch's list of blocks, expands the grouped heads, and computes the softmax in one pass.
