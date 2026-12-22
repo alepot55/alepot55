@@ -11,13 +11,18 @@ const CONTACT = [
 const EVIDENCE = [
   {
     label: "llvm/llvm-project",
-    note: "3 patches merged",
+    note: "7 patches merged",
     href: "https://github.com/llvm/llvm-project/pulls?q=is%3Apr+author%3Aalepot55+is%3Amerged",
   },
   {
     label: "triton-lang/triton",
-    note: "2 patches merged",
+    note: "7 patches merged",
     href: "https://github.com/triton-lang/triton/pulls?q=is%3Apr+author%3Aalepot55+is%3Amerged",
+  },
+  {
+    label: "pytorch/pytorch",
+    note: "6 patches landed through the merge bot",
+    href: "https://github.com/pytorch/pytorch/pulls?q=is%3Apr+author%3Aalepot55+is%3Aclosed",
   },
   {
     label: "IEEE HPEC 2026",
