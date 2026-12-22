@@ -1,26 +1,19 @@
-## The dense path allocates a latent matrix 1,024x larger than the arithmetic
+## 64 features in use, 65,536 multiplied
 
-Anthropic's *Scaling Monosemanticity* showed that sparse autoencoders pull human-interpretable features out of a language model's activations. The encoder already selects the top-`k` latents, and the PyTorch decoder then multiplies through the full dense latent matrix anyway.
+A sparse autoencoder rewrites one activation of a language model as a few features out of a very long list, so that a person can read them. The encoder keeps the 64 largest. The usual decoder then multiplies a matrix that is 99.9 percent zeros.
 
-## Two fused Triton kernels take decoder memory to O(batch * k * d_model)
+## The decoder goes from 18.0 to 1.3 milliseconds
 
-One kernel computes the projection, selects the top-`k`, and returns only the sparse indices and values, so the dense hidden state is never written. The decoder scatter-gathers the `k` active columns directly instead of building a `[batch, n_features]` intermediate, taking its memory down from `O(batch * n_features * d_model)`.
+The kernel receives the 64 indices and their values, reads those 64 columns, and adds them up. The bytes it reads grow with `batch * k * d_model`, and the length of the feature list drops out.
 
-## Ghost gradients revive dead latents at zero added memory
+| Step | PyTorch | Flash-SAE | Ratio |
+| --- | --- | --- | --- |
+| Encoder | 22.9 ms | 21.7 ms | 1.06x |
+| Decoder | 18.0 ms | 1.3 ms | 13.6x |
+| Both | 40.9 ms | 23.0 ms | 1.78x |
 
-Dead latents, features that stop firing, are a known failure mode in SAE training. The kernel tracks activation over a sliding window and injects a small gradient into the latents that show none, inside the same fused pass.
+These are forward passes on one RTX 4070, in bfloat16, with a batch of 1,024 and a model width of 4,096.
 
-## 1.78x on the full forward pass and 25 percent less memory, on one RTX 4070
+## The encoder is still PyTorch, and it is now 94 percent of the time
 
-I measured in bfloat16 at one shape, on one consumer card. The decoder gain drives the total.
-
-| parameter | value |
-| --- | --- |
-| `batch` | 1024 |
-| `d_model` | 4096 |
-| `n_features` | 65,536 |
-| `k` | 64 |
-
-## One import line switches it in, and the FP8 path is unmeasured
-
-Existing training loops run unchanged. FP8 quantization on Ada Lovelace and later cuts memory further, and I have not measured by how much.
+It is a dense product followed by a top 64, and only the decoder is a Triton kernel. Making training faster end to end would have to start there.

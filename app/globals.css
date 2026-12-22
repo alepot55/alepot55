@@ -3,92 +3,63 @@
 @tailwind utilities;
 
 /*
-  One theme, five tokens. Light only: this page is a calling card, and a theme
-  switch is a control nobody asked for.
+  White paper, black ink, three greys, and one colour. The colour always means the same thing:
+  what came out. The steps a pass gives back, the patches that landed, the parcels that survived
+  the law, the objects that were found. It is never decoration.
 */
-
 :root {
-  --bg: 0 0% 100%;
-  --surface: 30 12% 97%;
-  --ink: 220 14% 10%;
-  --ref: 220 6% 45%;
-  --rail: 220 12% 90%;
-  --accent: 340 72% 38%;
-
-  /* aliases kept so bg-background / text-foreground / border-border keep working */
-  --background: var(--bg);
-  --foreground: var(--ink);
-  --card: var(--surface);
-  --card-foreground: var(--ink);
-  --popover: var(--surface);
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--bg);
-  --secondary: var(--surface);
-  --secondary-foreground: var(--ink);
-  --muted: var(--surface);
-  --muted-foreground: var(--ref);
-  --accent-foreground: var(--ink);
-  --destructive: var(--accent);
-  --destructive-foreground: 0 0% 100%;
-  --border: var(--rail);
-  --input: var(--rail);
-  --ring: var(--accent);
-
-  --radius: 3px;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .tnum {
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-
-  /* recharts writes fill and stroke as SVG presentation attributes, where
-     var() is not reliable. these are real CSS rules, so they always resolve. */
-  .chart-ink {
-    fill: hsl(var(--ink));
-  }
-  .chart-ref {
-    fill: hsl(var(--ref));
-  }
-  .chart-accent {
-    fill: hsl(var(--accent));
-  }
-  .chart-rail-stroke {
-    stroke: hsl(var(--rail));
-  }
-  .chart-ref-stroke {
-    stroke: hsl(var(--ref));
-  }
-  .chart-accent-stroke {
-    stroke: hsl(var(--accent));
-  }
-  .chart-ink-stroke {
-    stroke: hsl(var(--ink));
-  }
+  --paper: #ffffff;
+  --ink: #000000;
+  --mute: #666666;
+  --line: #cfcfcf;
+  --field: #ededed;
+  --out: #00854a;
 }
 
 @layer base {
   html {
-    font-family: var(--font-sans), system-ui, sans-serif;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
-  * {
-    @apply border-border;
-    box-sizing: border-box;
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 2.5rem;
+    }
   }
 
   body {
-    @apply bg-background text-foreground;
-    overflow-x: hidden;
+    @apply bg-paper font-sans text-body text-ink antialiased;
     min-width: 320px;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--out);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--out);
+    outline-offset: 3px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -99,17 +70,29 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+      animation: none !important;
+      transition: none !important;
     }
   }
+}
 
-  *:focus-visible {
-    outline: 2px solid hsl(var(--accent));
-    outline-offset: 2px;
-    border-radius: 2px;
+@layer components {
+  /* the narrow cut of the same family: anything that is data, an axis, or a list to scan */
+  .narrow {
+    font-stretch: 82%;
+    letter-spacing: 0.004em;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 120ms;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
   }
 
   .skip-link {
@@ -117,48 +100,85 @@
     left: -9999px;
     top: 0;
     z-index: 100;
-    background: hsl(var(--bg));
-    color: hsl(var(--ink));
-    padding: 0.5rem 0.75rem;
-    border: 1px solid hsl(var(--ref));
-    border-radius: 3px;
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.75rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.75rem 1rem;
   }
 
   .skip-link:focus {
-    left: 0.75rem;
-    top: 0.75rem;
+    left: 0;
   }
 
-  /*
-    KaTeX ships Computer Modern, which reads as a third typeface next to the
-    mono and the sans. Real formulas keep it, because the symbols need it, but
-    they are set at the surrounding size and colour so the jump is a change of
-    notation and not a change of voice. Simple multipliers and percentages do
-    not go through KaTeX at all: they are written as text.
-  */
-  .katex {
-    font-size: 1em !important;
-    color: hsl(var(--ink));
+  /* ---- the tile: 32 lanes, one character per step ---- */
+
+  .tile {
+    --row: 1.24em;
+    container-type: inline-size;
   }
 
-  .katex-display {
-    margin: 1.5rem 0;
-    padding: 0.875rem 1rem;
-    background: hsl(var(--surface));
-    border: 1px solid hsl(var(--rail));
-    border-radius: var(--radius);
-    overflow-x: auto;
-    overflow-y: hidden;
+  .tile-lanes {
+    position: relative;
+    width: 79ch;
+    max-width: 100%;
+    font-family: var(--font-mono);
+    font-size: min(calc(100cqw / 47.42), calc((100svh - 12.5rem) / 39.7));
+    line-height: 1.24;
+    white-space: pre;
+    font-variant-ligatures: none;
   }
 
-  .katex-display > .katex {
-    text-align: left;
+  .tile-lane {
+    position: relative;
+    display: block;
+    height: var(--row);
   }
 
-  pre {
-    @apply overflow-x-auto;
-    scrollbar-width: thin;
+  .tile-lane a {
+    display: inline-block;
+    height: 100%;
+  }
+
+  .tile-lane a:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tile-idle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    fill: var(--out);
+    background: var(--out);
+    transition: background-color 500ms, fill 500ms;
+  }
+
+  .tile[data-mode="tile"] .tile-idle {
+    background: var(--field);
+    fill: var(--field);
+  }
+
+  .tile[data-play="true"] .tile-sweep {
+    animation: tile-sweep 2800ms steps(79, end) both;
+  }
+
+  .tile[data-play="true"] .tile-idle {
+    animation: tile-return 600ms 3300ms ease-out backwards;
+  }
+
+  @keyframes tile-sweep {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes tile-return {
+    from {
+      background: var(--field);
+      fill: var(--field);
+    }
   }
 }

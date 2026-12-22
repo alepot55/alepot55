@@ -2,29 +2,14 @@ import Link from "next/link"
 
 export default function NotFound() {
   return (
-    <main
-      id="main"
-      tabIndex={-1}
-      className="mx-auto flex min-h-screen max-w-content flex-col justify-center px-5 sm:px-8"
-    >
-      <p className="font-mono text-meta text-ref">404</p>
-
-      <h1 className="mt-2 font-mono text-[clamp(1.5rem,3.6vw,2.25rem)] font-semibold leading-[1.1] tracking-snug text-ink">
-        Page not found
-      </h1>
-
-      <p className="mt-5 max-w-measure text-body leading-relaxed text-ink sm:text-lead">
-        The page you&apos;re looking for doesn&apos;t exist or has been moved.
-      </p>
-
-      <div className="mt-6">
-        <Link
-          href="/"
-          className="inline-flex min-h-[44px] items-center font-mono text-nav text-ref underline decoration-rail underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
-        >
-          Back to portfolio
+    <div className="pt-4 lg:pt-0">
+      <h1 className="max-w-[18ch] text-page">There is nothing at this address</h1>
+      <p className="mt-6 max-w-read text-lead">The page may have moved. Everything on the site is in the index.</p>
+      <p className="mt-4">
+        <Link href="/" className="link inline-block py-2.5">
+          Go to the first page
         </Link>
-      </div>
-    </main>
+      </p>
+    </div>
   )
 }

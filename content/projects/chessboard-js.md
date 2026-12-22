@@ -1,19 +1,20 @@
-## I wrote it in 2023 against a jQuery plugin from 2013
+## 22 versions since July 2024
 
-I wanted to drive a chess board from a script. The options I found required jQuery or another framework, exposed little programmatic control, or could not enforce legality. It was the first open-source package I published, as `@alepot55/chessboardjs`.
+I wanted to drive a chess board from a script, and what I found either needed jQuery or drew the pieces and left the rules to someone else. It was the first package I published, as `@alepot55/chessboardjs`.
 
-## Four rule systems ship inside the same package
+## One call puts a board on the page
 
-Move validation, checkmate detection, draw detection and game history run in the package that draws the board. Libraries that render only leave legality to a chess engine the consumer wires in; this one refuses an illegal move on its own.
+```js
+import Chessboard from "@alepot55/chessboardjs"
 
-## Six methods drive a whole game from code
+const board = new Chessboard({ id: "board", position: "start", piecesPath: "/pieces" })
+board.movePiece("e2e4")
+board.getLegalMoves("g8")
+board.isCheckmate()
+```
 
-`getPosition`, `movePiece`, `undoMove`, `getLegalMoves`, `fen` and `isCheckmate` cover reading the position, mutating it, undoing, legality and terminal state. I designed the API before the rendering, so a chess engine, an analysis tool or a teaching app can drive the board entirely through code.
+Moves, legality, undo, history and the end of the game all have a method, so a puzzle or a lesson can play the board without a mouse.
 
-## Three static factories manage the boards on one page
+## The rules are chess.js, bundled in
 
-`Chessboard.create()`, `Chessboard.fromTemplate()` and `Chessboard.listInstances()` construct boards and enumerate the live ones, which a puzzle set or a tournament display needs.
-
-## Two input paths, drag and click, on the same board
-
-A piece moves by drag-and-drop or by click-to-move, and the movement animates. Board colours, piece sets, orientation and square highlighting are set by the caller.
+The package includes [chess.js](https://github.com/jhlywa/chess.js) and checks every move against it. You install one thing, and an illegal move goes back to its square. It is written in JavaScript, with styles you can replace.

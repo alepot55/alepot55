@@ -11,22 +11,6 @@ export interface Highlight {
   note?: string
 }
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  "ai-ml": "AI/ML",
-  systems: "Systems",
-  data: "Data",
-  web: "Web",
-  research: "Research",
-}
-
-export const CATEGORY_LABELS_FULL: Record<string, string> = {
-  "ai-ml": "AI / Machine Learning",
-  systems: "Systems / GPU",
-  data: "Data / Geospatial",
-  web: "Web Development",
-  research: "Research",
-}
-
 export interface Experience {
   id: string
   title: string

@@ -1,23 +1,15 @@
-## Two classical SLAM outputs, sparse points and meshes, localize without resembling the room
+## Two usual outputs, points and meshes, and neither looks like the room
 
-Sparse point clouds and geometric meshes both place a camera in space, and neither looks like the scene it came from. 3D Gaussian Splatting was the alternative: photo-realistic quality at fast render times, published for offline reconstruction from images captured in advance.
+A camera can find its place in a cloud of points or in a mesh, but nobody would mistake either for a photograph. 3D Gaussian Splatting renders like one, and in 2024 it was mostly a method for photos taken in advance. I built on `splatfacto`, the version that ships with Nerfstudio.
 
-## Tracking runs on one photometric error term and zero feature detectors
+## Four properties per Gaussian, fitted to the video
 
-The pose for each incoming frame comes from minimizing the photometric error between that frame and a view rendered from the map as it currently stands. Nothing is detected or matched, and the alignment runs pixel against pixel.
+Each Gaussian has a position, a shape, a colour that depends on the viewpoint, and an opacity. The map is rendered from the camera's position, compared with the real frame, and corrected where they differ. New Gaussians appear where the map is too coarse.
 
-## Mapping optimizes four parameters per Gaussian, from covisibility-selected keyframes
+## A window of 10 frames at a time
 
-Every Gaussian in the map carries a position, a covariance, a color as spherical harmonics, and an opacity. A covisibility heuristic decides which keyframes enter the optimization, and each new view refines those four parameters for the Gaussians it touches.
+Instead of all the images at once, training works on the last ten frames and on earlier ones that see the same surfaces. Camera positions start from COLMAP or from the phone's own tracking, and are refined together with the map. It does not run in real time.
 
-## I rewrote one offline method, `splatfacto`, into an incremental loop
+## Three rooms, and no error metric
 
-Nerfstudio ships `splatfacto` for the offline case, where the full image set exists before optimization begins. Making it accept frames as the camera moves, and interleaving that with tracking, was the work.
-
-## Three indoor sequences: room, kitchen, living room
-
-The demonstrations cover indoor scenes of differing scale and clutter, and the finished map renders from any viewpoint as continuous surfaces. I compared it against mesh-based and point cloud SLAM by looking at the renders; there is no error metric behind that comparison.
-
-## The 2024 bottleneck sent me to Triton and CUDA
-
-I built this for the excellence program at Sapienza University of Rome. The performance bottlenecks in dense mapping pushed me toward Triton and CUDA, where my later work on GPU kernel optimization started.
+I filmed a room, a kitchen and a living room, the one in the clip. I judged the results by looking at the renders, so there is no number here to compare with other methods. It is also where I first ran into the limits of GPU kernels, which became most of my work since.

@@ -1,11 +1,15 @@
-## Third of 193 teams in the AIRLab neural networks challenge
+## 110/110, on the Artificial Intelligence track
 
-A custom Vision Transformer ensemble for medical image classification, in the Politecnico di Milano AIRLab challenge. I also hold a merit-based scholarship, awarded in December 2025 on grade average and credits earned.
+Computer Science and Engineering at Politecnico di Milano, from 2024 to December 2026, with a merit scholarship awarded in 2025 on grade average and credits earned.
 
-## The thesis takes landfill localisation from 28 to 66 percent at 120 cm
+## The thesis finds 66 percent of the waste where 28 was visible
 
-The title is "Weakly supervised illegal landfill localization in remote sensing imagery with a finer-resolution teacher", with Piero Fraternali as advisor and Thomas Martinoli and Enrico Targhini as co-advisors. A classifier of coarse satellite images learns where the waste is from a teacher trained at 30 cm, which is used during training only. It is written up as its own project on this site.
+A classifier of coarse satellite images learns where illegal landfills are from a teacher that sees finer ones. The [full work](/projects/perivallon-thesis/) has its own page.
 
-## What the coursework turned into
+## Third of 193 teams in the neural networks challenge
 
-Flash-Reasoning and Flash-SAE both started as course projects in high-performance computing and deep learning, and both ended as Triton kernel libraries with measured speedups. The gpufsm work grew out of a 2025 Advanced Computer Architectures course project with Francesco Poloni that Davide Conficconi and Filippo Del Nero (NECST Laboratory) proposed and supervised, and became a paper published at IEEE HPEC 2026.
+The AIRLab challenge of 2025 asked to classify medical images. Our entry was an ensemble of Vision Transformers.
+
+## A course project became a paper in 2026
+
+The [study of automata on GPUs](/projects/gpufsm/) began in Advanced Computer Architectures, with Francesco Poloni, on a project proposed and supervised by Davide Conficconi and Filippo Del Nero at NECST Laboratory.

@@ -1,0 +1,33 @@
+{
+ "source": "agentrial examples/benchmark/results_haiku.json, claude-3-haiku-20240307, 7 cases of 20 trials, 6 Feb 2026",
+ "cases": [
+  {
+   "name": "simple-math",
+   "passed": "11111011100101101110"
+  },
+  {
+   "name": "capital-lookup",
+   "passed": "11111111111111111111"
+  },
+  {
+   "name": "multi-step-calculation",
+   "passed": "01111111111111111111"
+  },
+  {
+   "name": "unit-conversion",
+   "passed": "11111111111111111111"
+  },
+  {
+   "name": "compound-reasoning",
+   "passed": "11111111011111111111"
+  },
+  {
+   "name": "ambiguous-query",
+   "passed": "11111111111111111111"
+  },
+  {
+   "name": "unnecessary-tool-call",
+   "passed": "11111111111111111111"
+  }
+ ]
+}
