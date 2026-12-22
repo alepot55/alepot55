@@ -3,22 +3,22 @@ import type { Experience } from "@/lib/constants"
 export const experiences: Experience[] = [
   {
     id: "bcg-x",
-    title: "Visiting Forward Deployed AI Engineer",
+    title: "Forward Deployed AI Engineer",
     company: "BCG X",
     period: "Apr 2026 - Present",
         summary:
       "Four GenAI systems for enterprise clients, one productized",
         description:
-      "I advise enterprise clients in luxury retail and industry on where generative AI creates value, then build the system that delivers it. Four strands so far: Dark Factory, an internal agent factory; Content Studio, which I productized out of one engagement into a platform; content generation for fashion and luxury; and fraud prediction, five models compared on one problem.",
+      "I advise enterprise clients in luxury retail and industry on where generative AI creates value, then build the system that delivers it. Four strands so far: an internal platform that builds and deploys agents; a content platform, which I productized out of one engagement; content generation for fashion and luxury; and fraud prediction, five models compared on one problem.",
     highlights: [
       {
-        value: "Content Studio",
-        label: "one engagement, then a platform",
-        note: "adopted by 6 global luxury fashion brands",
+        value: "6",
+        label: "global luxury fashion brands",
+        note: "on a content platform that began as one engagement",
       },
       {
-        value: "Dark Factory",
-        label: "an agent factory",
+        value: "5",
+        label: "parts shared by every agent",
         note: "a described agent becomes a deployed one",
       },
       { value: "5", label: "models for fraud prediction", note: "built and compared on one problem" },

@@ -40,7 +40,7 @@ export function HeroSection() {
 
       <p className="mt-5 max-w-lead text-lead text-ink">
         I build production software and own it after it ships, from the client&rsquo;s problem down
-        to the compiler when that is where it sits. MSc at Politecnico di Milano, now Visiting
+        to the compiler when that is where it sits. MSc at Politecnico di Milano, now
         Forward Deployed AI Engineer at BCG&nbsp;X.
       </p>
 
