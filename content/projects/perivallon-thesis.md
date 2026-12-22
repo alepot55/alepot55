@@ -1,29 +1,31 @@
-## At 120 cm and a 176 pixel input, the activation map is a 6 by 6 grid
+## At 120 cm one cell of the map is 38.4 m wide, and the median object is 7.5 m
 
-The annotations are image-level labels, so where comes out of the classifier's activation map, whose resolution the network stride sets. A landfill covers part of one cell, and the map cannot point at it even when the classifier is confident. Enlarging the input at inference makes the grid finer without touching a weight, at a compute cost quadratic in the side.
+Labels say only whether a 210 m patch contains waste, so the position comes from the classifier's activation map. At 120 cm the classifier still recognises 80 percent of annotated patches, against 89 at 30 cm. The objects inside the hottest 10 percent of the map fall from 75 to 28 percent.
 
-## The readout law is `cell = max(0.47 * object_size, 5.5 * GSD)`, fitted on 26,041 objects
+## A head of 577 parameters copies the teacher's map on a shared 22 by 22 grid
 
-I fitted the law on per-object observations from five sources: it sets the output cell for a given object size and ground sampling distance, and its error is 0.409 doublings on the fit against 0.411 on held-out aerial data.
+Grid-matched distillation trains the coarse model next to a frozen teacher that sees the same patch at 30 cm. At 120 cm the student's second stage shares the grid of the teacher's last, so a small head there learns the map cell by cell, with no upsampling. At inference the teacher is gone: an agency would buy 30 cm imagery once, for the training area.
 
-## The readout that moves the pointing game 0.080 to 0.307 drops AUROC 0.790 to 0.719
+## Recall goes from 0.28 to 0.66 at 120 cm and from 0.57 to 0.79 at 60 cm
 
-Both at 120 cm, six seeds per readout size: the change that fixes pointing hurts deciding. At 30 cm the classifier falls to chance, AUROC 0.581 and F1 0.000, while the map still places 71.6 percent of annotated sites inside the hottest 10 percent of area. On a second dataset and a second sensor, aerial orthophotos, AUROC moves minus 17.8 percent and the pointing game plus 148.8 percent, bootstrap interval minus 0.210 to minus 0.144.
+Recall is the share of 351 objects, on 50 satellite test patches, whose centre falls in the hottest 10 percent of the map. Rows are means of six runs; the teacher is one model. The grid-matched head beats the three rows above it in all six, with no detectable loss in classification.
 
-## At 1 percent of territory visited the enlarged readout finds about 2.5 times as much at 120 cm
-
-An inspector asks what share of sites a given amount of territory visited turns up. At 5 percent visited:
-
-| Ground resolution | Native readout | Enlarged readout |
+| Model | 60 cm | 120 cm |
 | --- | --- | --- |
-| 120 cm | 0.243 | 0.463 |
-| 60 cm | 0.550 | 0.736 |
-| 30 cm | 0.709 | 0.762 |
+| Baseline classifier | 0.57 | 0.28 |
+| Best published map method | 0.66 | 0.31 |
+| Student, last stage | 0.68 | 0.39 |
+| Student, grid-matched head | 0.79 | 0.66 |
+| Teacher, 30 cm image | 0.82 | 0.82 |
 
-## A model beat the oracle of its own grid on 2026-07-25, and the rewrite found three defects
+## Without the teacher the same head scores 0.10 at 60 cm, as a random map does
 
-Every experiment registers its prediction before the measurement, and the log keeps both. That impossible score sent me back through the localisation evaluation, where one of three defects biased the IoU by an amount that depended on grid size, and grid size is what the thesis compares. Only post-rewrite numbers appear here, and a per-object ceiling of 0.772 was retracted afterwards as a best-of-four that chance beats.
+At 120 cm it reaches 0.23, and at both resolutions it is below the baseline in all six runs. The gain therefore comes from the teacher's map. A small F1 gain at 60 cm comes from the training schedule: a baseline on that schedule shows the same one.
 
-## Validation rank predicts test rank at Spearman 0.966 across 44 configurations
+## On aerial images a 20 cm teacher takes recall from 0.36 to 0.53 at 120 cm
 
-On recall at 10 percent of area, the configuration picked on validation is also the best on test. The work sits inside PERIVALLON, a Horizon Europe project; the repository is private and the thesis is in writing for December 2026.
+That test set has 370 annotated images and 4,032 objects. On the satellite patches, with no retraining, the aerial students beat the aerial baselines in all six runs, 0.46 against 0.24 at 120 cm. Their decision threshold does not transfer: F1 at 120 cm drops to 0.44, below the 0.57 of calling every patch waste.
+
+## Of 124 predictions written before the runs, 37 were wrong
+
+I wrote each expected result with a numeric threshold before training, and a script checked it. The teacher, fixed by convention, turned out to be the best of six; when each student learns from the 30 cm model of its own seed, recall at 120 cm is 0.64. Retraining with the same seeds moved single runs by up to 0.03, so smaller gaps are noise.

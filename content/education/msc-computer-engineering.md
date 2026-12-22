@@ -2,9 +2,9 @@
 
 A custom Vision Transformer ensemble for medical image classification, in the Politecnico di Milano AIRLab challenge. I also hold a merit-based scholarship, awarded in December 2025 on grade average and credits earned.
 
-## The thesis measures how localisation degrades with satellite resolution
+## The thesis takes landfill localisation from 28 to 66 percent at 120 cm
 
-It sits inside PERIVALLON, a Horizon Europe project. Seventy logged experiments ask how far a weakly supervised classifier can point at an illegal landfill as ground resolution drops from 30 cm to 120 cm. The result is a readout law and a retraining-free lever that doubles recall at 120 cm. It is written up as its own project on this site.
+The title is "Weakly supervised illegal landfill localization in remote sensing imagery with a finer-resolution teacher", with Piero Fraternali as advisor and Thomas Martinoli and Enrico Targhini as co-advisors. A classifier of coarse satellite images learns where the waste is from a teacher trained at 30 cm, which is used during training only. It is written up as its own project on this site.
 
 ## What the coursework turned into
 
