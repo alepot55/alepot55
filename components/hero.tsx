@@ -16,10 +16,13 @@ interface Plate {
   id: string
   /** what the system does, in words anyone reads: in the index, and over the figure */
   line: string
-  /** whose it is, in the index */
-  kind: string
-  /** its name and whose it is, over the figure */
-  whose: string
+  /** its name, or whose it is, and what kind of work: in the index, beside the line */
+  name: string
+  kind?: string
+  /** its short name, where the index is six names under the figure */
+  short: string
+  /** its name and whose it is, over the figure. The second one is for a phone, where this is one row */
+  whose: [long: string, short?: string]
   /** what each colour stands for */
   key: [swatch: ReactNode, text: ReactNode][]
   /** what the figure shows */
@@ -40,20 +43,24 @@ const PLATES: Plate[] = [
   {
     id: "pvsite",
     line: "Where a solar plant may go",
-    kind: "independent, for a client",
-    whose: "pvsite, independent work for a renewable energy developer",
+    name: "pvsite",
+    kind: "for a client",
+    short: "pvsite",
+    whose: ["pvsite, independent work for a renewable energy developer", "pvsite, independent, for a client"],
     key: [
       [<Swatch tones={["bg-out-1", "bg-out-2", "bg-out", "bg-out-4"]} />, <>usable land<i>, less to more</i></>],
       [<Swatch tones={["bg-field"]} />, <><i>the rest of </i>Viterbo province</>],
     ],
-    shows: "The law leaves 45,728 of 677,534 parcels. One square is 600\u00a0metres.",
+    shows: "The law leaves 45,728 of 677,534 parcels. One square is 600\u00a0metres wide.",
     still: <Province />,
   },
   {
     id: "energy-forecast",
     line: "Power prices in Italy's 7\u00a0zones",
-    kind: "independent, for a client",
-    whose: "Energy Forecast IT, independent work for a renewable energy developer",
+    name: "Energy Forecast IT",
+    kind: "for a client",
+    short: "Energy Forecast IT",
+    whose: ["Energy Forecast IT, independent work for a renewable energy developer", "Energy Forecast IT, independent, for a client"],
     key: [
       [<Swatch tones={["bg-out"]} />, "error the forecast removes"],
       [<Swatch tones={["bg-line"]} />, "error that is left"],
@@ -64,8 +71,10 @@ const PLATES: Plate[] = [
   {
     id: "agentrial",
     line: "AI agents, tested more than once",
+    name: "agentrial",
     kind: "open source",
-    whose: "agentrial, open source, on PyPI",
+    short: "agentrial",
+    whose: ["agentrial, open source, on PyPI"],
     key: [
       [<Swatch tones={["bg-out"]} />, "a trial that passed"],
       [<Swatch tones={["bg-ink"]} />, "a trial that failed"],
@@ -76,8 +85,10 @@ const PLATES: Plate[] = [
   {
     id: "perivallon-thesis",
     line: "Landfills found from a satellite",
+    name: "Politecnico di Milano",
     kind: "master's thesis",
-    whose: "My master's thesis, Politecnico di Milano",
+    short: "Landfills",
+    whose: ["My master's thesis, Politecnico di Milano"],
     key: [
       [<Swatch tones={["bg-ink"]} />, "the cell a classifier points at"],
       [<Swatch tones={["bg-out"]} />, <>a <i>typical </i>heap of waste</>],
@@ -88,8 +99,9 @@ const PLATES: Plate[] = [
   {
     id: "upstream-compilers",
     line: `${patches.length} compiler patches landed`,
-    kind: "open source",
-    whose: "Open source, in LLVM, Triton and PyTorch",
+    name: "LLVM, Triton, PyTorch",
+    short: "Compiler patches",
+    whose: ["Open source, in LLVM, Triton and PyTorch"],
     key: [[<Swatch tones={["bg-out"]} />, "one patch that landed"]],
     shows: "Seven in each. The three turn code into programs for processors and GPUs.",
     still: <Shapes shape={landed()} />,
@@ -97,8 +109,10 @@ const PLATES: Plate[] = [
   {
     id: "slam-gaussian-splatting",
     line: "Rooms rebuilt from a video",
+    name: "SplatSLAM",
     kind: "bachelor's thesis",
-    whose: "SplatSLAM, my bachelor's thesis, Sapienza",
+    short: "SplatSLAM",
+    whose: ["SplatSLAM, my bachelor's thesis, Sapienza"],
     key: [],
     shows: "Rendered from an ordinary video, as seen from a place where the camera never was.",
     still: <img src={`${base}/media/splatslam.webp`} width={1400} height={792} alt="" {...LAZY} />,
@@ -107,7 +121,7 @@ const PLATES: Plate[] = [
 
 /** The other things a reader checks first. */
 const FACTS = [
-  { label: "Work", text: "BCG X, for enterprise clients, since April 2026", href: "#experience" },
+  { label: "Work", text: "BCG X, since April 2026", href: "#experience" },
   { label: "Paper", text: "IEEE HPEC 2026, as the only author", href: "#gpufsm" },
   { label: "Degree", text: "MSc, Politecnico di Milano, 110/110", href: "#education" },
 ]
@@ -115,6 +129,13 @@ const FACTS = [
 function Facts() {
   return (
     <dl className="facts narrow">
+      {/* on a wide screen the bar has them */}
+      <div className="fact lg:hidden">
+        <dt>Contact</dt>
+        <dd>
+          <Contact className="gap-x-5" />
+        </dd>
+      </div>
       {FACTS.map((f) => (
         <div key={f.label} className="fact">
           <dt>{f.label}</dt>
@@ -123,12 +144,6 @@ function Facts() {
           </dd>
         </div>
       ))}
-      <div className="fact lg:hidden">
-        <dt>Contact</dt>
-        <dd>
-          <Contact className="gap-x-5" />
-        </dd>
-      </div>
     </dl>
   )
 }
@@ -138,8 +153,9 @@ const percent = (rmae: number) => `${Math.round((1 - rmae) * 100)}%`
 
 /** where the name of each zone starts, in percent of the map, or ends for the one that stands west of its zone */
 const ZONE: Record<string, [number, number, "end"?]> = { NORD: [62, 22], CNOR: [63, 33.5], CSUD: [46, 47, "end"], SUD: [71, 43.5], CALA: [53, 74], SICI: [77.5, 94], SARD: [4, 80.5] }
-/** a place on a figure whose cells are whole pixels, which can be a little smaller than its box */
-const on = (x: number, y: number): CSSProperties => ({ left: `calc(${x}% * var(--fit, 1))`, top: `calc(${y}% * var(--fit, 1))` })
+const along = (percent: number) => `calc(${percent}% * var(--fit, 1) + (100% - 100% * var(--fit, 1)) * var(--anchor, 0))`
+/** a place on a figure whose cells are whole pixels, which can be a little smaller than its box. A name never ends under the figure */
+const on = (x: number, y: number): CSSProperties => ({ left: along(x), top: `min(${along(y)}, 100% - 1.4em)` })
 const metres = (m: number) => (m / SCENE.side) * 100
 
 /** the names of the rows, each over its own */
@@ -179,8 +195,9 @@ function Slots() {
         <Rows names={TESTS.map((t) => CASES[t.name])} />
       </div>
       <div data-slot="perivallon-thesis" className="slot">
-        <span className="tag" style={on(metres(x + SCENE.object) + 0.8, metres(y) + 0.6)}>
-          7.5 m
+        {/* over the heap, outside the cell it is measured against */}
+        <span className="tag" style={on(metres(x), metres(edge - SCENE.cell) - 0.8)} data-over="">
+          <b>7.5 m</b>
         </span>
         <span className="tag" style={on(metres(Math.floor(x / SCENE.cell) * SCENE.cell), metres(edge) + 0.8)}>
           38 m
@@ -209,7 +226,11 @@ function Words({ plate: p, first }: { plate: Plate; first: boolean }) {
         </h2>
         <p className="plate-whose narrow">
           <span className="cut">
-            <span>{p.whose}</span>
+            {p.whose.map((text, i) => (
+              <span key={i} className={p.whose.length > 1 ? (i ? "if-narrow" : "if-wide") : undefined}>
+                {text}
+              </span>
+            ))}
           </span>
         </p>
       </header>
@@ -256,63 +277,74 @@ function Play() {
  */
 export function Hero() {
   return (
-    <section className="hero" aria-label="Alessandro Potenza, and six of his works">
-      <div className="person">
-        <h1 id="name">
-          <span data-row className="name-first">
-            Alessandro
-          </span>{" "}
-          <span className="name-last">
-            <span className="cut">
-              <span>Potenza</span>
+    <div className="hero-box">
+      <section className="hero" aria-label="Alessandro Potenza, and six of his works">
+        <div className="person">
+          <h1 id="name">
+            <span data-row className="name-first">
+              Alessandro
+            </span>{" "}
+            <span className="name-last">Potenza</span>
+            <span className="sr-only">, </span>
+            <span className="role narrow">
+              <span>Forward Deployed</span> <span>AI Engineer,</span> <span>BCG&nbsp;X, Milan</span>
             </span>
-          </span>
-          <span className="sr-only">, </span>
-          <span className="role narrow">
-            <span>Forward Deployed</span> <span>AI Engineer,</span> <span>BCG&nbsp;X, Milan</span>
-          </span>
-        </h1>
-        <p className="job narrow">I work with enterprise clients on generative AI, from the first conversation until the system is in use.</p>
-      </div>
-      <Facts />
-      <nav className="index narrow" aria-label="Six works">
-        <div className="index-head">
-          <h2>Six works</h2>
-          <Play />
+          </h1>
+          <p className="job narrow">I work with enterprise clients on generative AI, from the first conversation until the system is in use.</p>
         </div>
-        <ol role="list">
+        <Facts />
+        <nav className="index narrow" aria-label="Six works">
+          <div className="index-head">
+            <h2>Six works</h2>
+            <p>Press a line to open it</p>
+            <Play />
+          </div>
+          <ol role="list">
+            {PLATES.map((p, i) => (
+              <li key={p.id}>
+                <Link href={hrefs.get(p.id)!} prefetch={false} aria-current={i === 0 ? "true" : undefined}>
+                  <span className="index-line" data-label={glue(p.line)}>
+                    {glue(p.line)}
+                  </span>
+                  <span className="index-name">
+                    <span className="sr-only">: </span>
+                    {p.name}
+                    {p.kind && <span className="index-kind">, {p.kind}</span>}
+                  </span>
+                  <span className="run" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="plate">
+          <Stage>
+            <Slots />
+          </Stage>
           {PLATES.map((p, i) => (
-            <li key={p.id}>
-              <Link href={hrefs.get(p.id)!} prefetch={false} aria-current={i === 0 ? "true" : undefined}>
-                <span className="index-line">{glue(p.line)}</span>
-                <span className="index-kind">
-                  <span className="sr-only">, </span>
-                  {p.kind}
-                </span>
-                <span className="run" aria-hidden="true" />
-              </Link>
-            </li>
+            <Words key={p.id} plate={p} first={i === 0} />
           ))}
-        </ol>
-      </nav>
-      <div className="plate">
-        <Stage>
-          <Slots />
-        </Stage>
-        {PLATES.map((p, i) => (
-          <Words key={p.id} plate={p} first={i === 0} />
-        ))}
-        <div className="ticks">
-          {PLATES.map((p, i) => (
-            <button key={p.id} type="button" aria-pressed={i === 0} aria-label={p.line}>
-              <span className="run" aria-hidden="true" />
-            </button>
-          ))}
-          <Play />
+          <div className="names narrow" role="group" aria-label="Six works">
+            <div className="names-head">
+              <p aria-hidden="true">Six works</p>
+              <Play />
+            </div>
+            <div className="names-row">
+              {PLATES.map((p, i) => (
+                <button key={p.id} type="button" aria-pressed={i === 0}>
+                  <span className="run" aria-hidden="true" />
+                  <span className="names-name" data-label={p.short}>
+                    {p.short}
+                  </span>
+                  <span className="sr-only">: {p.line}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-      {/* without scripts there is no plate to turn: the six stand one under the other */}
-      <noscript dangerouslySetInnerHTML={{ __html: "<style>.hero{height:auto!important}.stage,.ticks,[data-press=play]{display:none!important}.index{align-self:start!important;margin-top:1rem}.plate{display:block!important}.plate>article{display:block!important;visibility:visible!important;opacity:1!important;margin-bottom:3rem}.plate>article a{pointer-events:auto!important}.plate>article>.still{display:block!important;max-width:36rem}</style>" }} />
-    </section>
+        {/* without scripts there is no plate to turn: the six stand one under the other */}
+        <noscript dangerouslySetInnerHTML={{ __html: "<style>.hero{height:auto!important}.stage,.names,[data-press=play]{display:none!important}.index{align-self:start!important;margin-top:1rem}.index a::before{display:none!important}.index a[aria-current]{color:inherit!important}.index-kind{color:var(--mute)!important}.plate{display:block!important}.plate>article{display:block!important;visibility:visible!important;opacity:1!important;margin-bottom:3rem}.plate>article a{pointer-events:auto!important}.plate>article>.still{display:block!important;max-width:36rem}</style>" }} />
+      </section>
+    </div>
   )
 }
