@@ -1606,6 +1606,13 @@
       }
     }
 
+    /* from a mark to its card */
+    @media (prefers-reduced-motion: no-preference) {
+      .row {
+        scroll-behavior: smooth;
+      }
+    }
+
     /* the marks take the place of the rule above each card */
     @supports selector(::scroll-marker) {
       .row > * {
@@ -1628,10 +1635,18 @@
       height: 2.75rem;
       padding: 1.3125rem 1px;
       background: var(--line) content-box;
+      transition: background-color var(--turn);
+      cursor: pointer;
     }
 
     .row > *::scroll-marker:target-current {
       background-color: var(--ink);
+    }
+
+    /* the ring of the browser covers the words above it */
+    .row > *::scroll-marker:focus-visible {
+      outline: 2px solid var(--out-text);
+      outline-offset: -2px;
     }
 
     /* the page of the work has the text, and the lines one can touch */

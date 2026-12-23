@@ -11,7 +11,7 @@ export function Row({ id, className = "", children }: { id: string; className?: 
 
   useLayoutEffect(() => {
     const el = row.current!
-    el.scrollLeft = kept.get(id) ?? 0
+    el.scrollTo({ left: kept.get(id) ?? 0, behavior: "instant" })
     const keep = () => kept.set(id, el.scrollLeft)
     el.addEventListener("scroll", keep, { passive: true })
     return () => el.removeEventListener("scroll", keep)
