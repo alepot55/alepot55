@@ -586,7 +586,7 @@
     transition-duration: 0s;
   }
 
-  /* a name of one line is as tall as a finger too */
+  /* a name of one line is as tall as a finger too. More of it below: a row cuts what is above its cards */
   article[data-work] h3 > a {
     position: relative;
   }
@@ -594,7 +594,7 @@
   article[data-work] h3 > a::before {
     content: "";
     position: absolute;
-    inset: -0.5rem 0;
+    inset: -0.5rem 0 -1rem;
   }
 
   /* here in the bar, or somewhere else: what leaves the page comes here */
