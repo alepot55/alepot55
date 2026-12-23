@@ -90,7 +90,7 @@ sent. Never rename an id.
 `scripts/figures/upstream.py` turns a GitHub search response into `data/figures/upstream.json`.
 PyTorch lands through a bot, so its landed numbers are a list in that script, each checked by hand.
 The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
-`content/projects/upstream-compilers.md` and `scripts/profile/words.md`. The
+`content/projects/upstream-compilers.md`, `scripts/profile/words.md` and `SCENES` in `scripts/profile/build.py`. The
 11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
 The line of the patches on the first screen draws `data/figures/landed.json`, which the same script writes.
 
