@@ -158,7 +158,7 @@
     }
 
     a:active,
-    button:active {
+    button:not([aria-disabled="true"]):active {
       opacity: 0.55;
     }
 
@@ -267,12 +267,20 @@
     break-inside: avoid;
   }
 
-  .site-bar {
-    position: static;
+  /* a heading goes with what it names */
+  h2,
+  h3,
+  div:has(> h2) {
+    break-after: avoid;
   }
 
-  .landed {
-    animation: none !important;
+  .peek {
+    max-height: none !important;
+    mask-image: none;
+  }
+
+  .site-bar {
+    position: static;
   }
 
   [data-armed] .grow-x,
@@ -284,6 +292,33 @@
   [data-armed] .wipe,
   [data-armed] .fall {
     clip-path: none !important;
+  }
+
+  /* a canvas has the width and the colours of the screen. The flat blocks under it are the same figure */
+  .fall:has(> canvas) {
+    --side: 27% !important;
+    height: 15rem !important;
+  }
+
+  .fall > canvas {
+    display: none;
+  }
+}
+
+/*
+  A reader who has the system choose the colours loses every background, and here the backgrounds are the figures. They
+  keep the colours of the page, on a ground of their own: the one around them belongs to the system.
+*/
+@layer components {
+  @media (forced-colors: active) {
+    .figure,
+    .stage,
+    .control,
+    .play-board {
+      forced-color-adjust: none;
+      background-color: var(--paper);
+      color: var(--ink);
+    }
   }
 }
 
@@ -1065,9 +1100,12 @@
 
   /* ---- a phone ---- */
 
+  .tabs {
+    scrollbar-width: none;
+  }
+
   @media (max-width: 1023px) {
     .tabs {
-      scrollbar-width: none;
       mask-image: linear-gradient(to left, transparent, #000 2.5rem);
     }
   }
@@ -1128,25 +1166,19 @@
       }
     }
 
-    /* the patch whose title is written under the figure */
-    .landed-at {
-      --on: var(--paper);
-      background: var(--ink-area);
-    }
-
     /* one mark for each card, the current one in ink: they can be tapped */
     .row::scroll-marker-group {
       display: flex;
-      height: 2rem;
-      margin-bottom: 0.25rem;
+      height: 2.75rem;
+      margin-block: -0.375rem -0.125rem;
     }
 
     .row > *::scroll-marker {
       content: "";
       box-sizing: border-box;
       flex: 1;
-      height: 2rem;
-      padding: 0.9375rem 1px;
+      height: 2.75rem;
+      padding: 1.3125rem 1px;
       background: var(--line) content-box;
     }
 
@@ -1252,13 +1284,14 @@
     }
   }
 
-  /* a tall figure fades out where the next page cuts it */
+  /* a tall figure fades out where the next page cuts it, and one that fits is whole */
   .peek {
-    mask-image: linear-gradient(#000 23rem, transparent 28rem);
+    mask-image: linear-gradient(#000 27.5rem, transparent 31rem);
   }
 
   /* seen from another page a figure is a picture: nothing to press */
   .peek .control,
+  .peek .bleed > a,
   .peek .reader,
   .peek figcaption {
     display: none;

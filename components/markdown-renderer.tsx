@@ -41,14 +41,15 @@ export function MarkdownRenderer({ content, inline }: { content: string; inline?
             </a>
           ),
         table: ({ children }) => (
-          <div className="mt-6 overflow-x-auto first:mt-0">
+          <div className="-mx-2 mt-6 overflow-x-auto px-2 first:mt-0">
             <table className="narrow w-full text-left text-note">{children}</table>
           </div>
         ),
         thead: ({ children }) => <thead className="border-b border-ink">{children}</thead>,
         tr: ({ children }) => <tr className="border-b border-line last:border-0">{children}</tr>,
         th: ({ children }) => <th className="py-2 pr-6 align-bottom font-semibold last:pr-0">{children}</th>,
-        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0">{children}</td>,
+        // a link in a table may be a number of five digits: what a finger can press is larger than what is read
+        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0 max-lg:py-2.5 [&_a]:-mx-2 [&_a]:-my-3 [&_a]:inline-block [&_a]:px-2 [&_a]:py-3">{children}</td>,
         // a fenced block arrives as pre > code; the inline rule must not style it twice
         pre: ({ children }) => (
           <pre tabIndex={0} className="mt-6 overflow-x-auto bg-field first:mt-0 p-4 font-mono max-sm:whitespace-pre-wrap text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em] [&_code]:[white-space:inherit]">

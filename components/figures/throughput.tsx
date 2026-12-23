@@ -19,7 +19,7 @@ const TICKS: [number, string][] = [
   [0.01, "0.01"],
   [0.0001, "0.0001"],
 ]
-// where each name stands, in percent of the plot
+// where each name stands, in percent of the plot, and never past its end: the longest is 8.2rem
 const AT: [number, number][] = [
   [52, 9],
   [28.5, 21.5],
@@ -63,7 +63,7 @@ export function Throughput() {
             </span>
           ))}
           {LINES.map((l, i) => (
-            <span key={l.name} className={`absolute whitespace-nowrap bg-paper px-1 ${l.className.includes("rest") ? "text-mute" : ""}`} style={{ left: `${AT[i][0]}%`, top: `${AT[i][1]}%` }}>
+            <span key={l.name} className={`absolute whitespace-nowrap bg-paper px-1 ${l.className.includes("rest") ? "text-mute" : ""}`} style={{ left: `min(${AT[i][0]}%, 100% - 8.2rem)`, top: `${AT[i][1]}%` }}>
               {l.name}
             </span>
           ))}

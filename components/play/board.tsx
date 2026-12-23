@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { PAINT } from "@/components/figures/chess"
+import { STILL, calm, destroy, patch } from "@/components/play/patch"
 import { Position } from "@/lib/chess/engine"
 import { base } from "@/lib/site"
 
@@ -16,7 +17,6 @@ const squares = (black: boolean) =>
 
 const square = (id: string) => document.querySelector<HTMLElement>(`#${HOME} #${id}`)
 const picked = () => document.querySelector(`#${HOME} .selectedSquareWhite, #${HOME} .selectedSquareBlack`)?.id ?? null
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /** a finger that moves this far drags the piece. Less is a tap. */
 const SLIP = 8
@@ -66,13 +66,7 @@ export function Board({
 
   useEffect(() => {
     let gone = false
-    const box = document.getElementById(HOME)!
-    // the package gives its pieces no alternative text. The names are on the squares below
-    const nameless = new MutationObserver(() => box.querySelectorAll("img:not([alt])").forEach((img) => img.setAttribute("alt", "")))
-    nameless.observe(box, { childList: true, subtree: true })
-    // the package answers both the touch and the click of one tap, and the second undoes the first
-    const once = (e: TouchEvent) => e.stopPropagation()
-    box.addEventListener("touchstart", once, { capture: true, passive: true })
+    const unpatch = patch(document.getElementById(HOME)!)
     import("@alepot55/chessboardjs")
       .then((mod) => {
         if (gone) return
@@ -81,8 +75,9 @@ export function Board({
           orientation: first.current.black ? "b" : "w",
           size: "auto",
           piecesPath: `${base}/pieces`,
-          moveTime: calm() ? 0 : 200,
+          moveTime: 200,
           simultaneousAnimationDelay: 0,
+          ...(calm() ? STILL : {}),
           onMoveEnd: (m) => {
             const { from, to, promotion = "" } = m as { from: string; to: string; promotion?: string }
             shown.current.line += ` ${from}${to}${promotion}`
@@ -96,13 +91,8 @@ export function Board({
       .catch(() => setFailed(true))
     return () => {
       gone = true
-      nameless.disconnect()
-      box.removeEventListener("touchstart", once, { capture: true })
-      try {
-        board.current?.destroy()
-      } catch {
-        /* it throws when its container is already gone */
-      }
+      unpatch()
+      destroy(board.current)
       board.current = null
     }
   }, [])

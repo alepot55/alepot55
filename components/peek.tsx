@@ -26,7 +26,7 @@ export function Peek({ work, label, className = "" }: { work: Item; label?: stri
         <p className="mt-2 max-w-read">{glue(work.summary)}</p>
       </div>
       {figure && (
-        <div data-part="figure" className={`figure peek mt-6 max-h-[28rem] min-w-0 overflow-hidden lg:col-span-8 ${label ? "lg:mt-0" : ""}`} aria-hidden="true" {...still}>
+        <div data-part="figure" className={`figure peek mt-6 max-h-[31rem] min-w-0 overflow-hidden lg:col-span-8 ${label ? "lg:mt-0" : ""}`} aria-hidden="true" {...still}>
           {figure}
         </div>
       )}

@@ -57,7 +57,7 @@ function words(san: string): string {
 function useEngine() {
   const worker = useRef<Worker | null>(null)
   const asked = useRef(0)
-  const waiting = useRef<{ id: number; done: (a: Answer) => void } | null>(null)
+  const waiting = useRef<{ id: number; done: (a: Answer) => void; here: () => Answer } | null>(null)
   useEffect(() => {
     try {
       const w = new Worker(new URL("./worker.ts", import.meta.url))
@@ -66,7 +66,13 @@ function useEngine() {
         waiting.current.done(e.data.answer)
         waiting.current = null
       }
-      w.onerror = () => (worker.current = null)
+      // the thread did not load, or stopped. What it was asked is answered here, and so is the rest of the game
+      w.onerror = () => {
+        worker.current = null
+        const left = waiting.current
+        waiting.current = null
+        left?.done(left.here())
+      }
       worker.current = w
     } catch {
       /* ask() thinks here */
@@ -75,9 +81,11 @@ function useEngine() {
   }, [])
   return useCallback((fen: string, moves: string[], limits: Limits, done: (a: Answer) => void) => {
     const id = ++asked.current
-    waiting.current = { id, done }
-    if (worker.current) worker.current.postMessage({ id, fen, moves, limits })
-    else done(think(fen, moves, limits))
+    const here = () => think(fen, moves, limits)
+    if (worker.current) {
+      waiting.current = { id, done, here }
+      worker.current.postMessage({ id, fen, moves, limits })
+    } else done(here())
     return () => {
       if (waiting.current?.id === id) waiting.current = null
     }
@@ -236,27 +244,27 @@ export function Game() {
           {line()}
         </p>
         <div className="mt-1 flex gap-2 lg:mt-4">
-          <Press onClick={takeBack} disabled={!canTakeBack} className="max-sm:px-2">
+          <Press onClick={takeBack} disabled={!canTakeBack} className="max-xl:px-2">
             Take back
           </Press>
-          <Press onClick={() => setState((s) => ({ ...s, moves: [], answer: false }))} disabled={!state.moves.length && !state.answer} className="max-sm:px-2">
+          <Press onClick={() => setState((s) => ({ ...s, moves: [], answer: false }))} disabled={!state.moves.length && !state.answer} className="max-xl:px-2">
             Start over
           </Press>
           {next ? (
-            <Press onClick={() => go(next)} className="bg-ink text-paper enabled:hover:bg-out max-sm:px-2">
+            <Press onClick={() => go(next)} className="border-ink bg-ink text-paper hover:bg-out max-xl:px-2">
               {next === "game" ? "Full game" : "Next one"}
             </Press>
           ) : puzzle ? (
-            <Press onClick={() => setState((s) => ({ ...s, moves: [], answer: true }))} disabled={state.answer} className="max-sm:px-2">
+            <Press onClick={() => setState((s) => ({ ...s, moves: [], answer: true }))} disabled={state.answer} className="max-xl:px-2">
               Show answer
             </Press>
           ) : (
-            <Press onClick={() => setState((s) => ({ ...s, black: !s.black }))} disabled={!!over} className="max-sm:px-2">
+            <Press onClick={() => setState((s) => ({ ...s, black: !s.black }))} disabled={!!over} className="max-xl:px-2">
               Change sides
             </Press>
           )}
         </div>
-        <div className="mt-4 flex flex-col gap-3 lg:mt-8 [&_button]:px-1.5 sm:[&_button]:min-w-24">
+        <div className="mt-4 flex flex-col gap-3 lg:mt-8 [&_button]:px-1.5 xl:[&_button]:min-w-[5.5rem]">
           <Choice label="Which position" options={ids.map((id) => [id, POSITIONS.find((p) => p.id === id)?.place ?? "Full\u00a0game"] as const)} value={state.id} onChange={go} />
           {!puzzle && (
             <Choice
