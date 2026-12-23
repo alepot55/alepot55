@@ -1,12 +1,12 @@
 **Forward Deployed AI Engineer at BCG X, Milan.**
 
 <p><a href="https://alepot55.github.io/alepot55/"><picture
-><source media="(prefers-reduced-motion: reduce) and (min-width: 1012px) and (prefers-color-scheme: dark)" srcset="profile/still-wide-dark.svg"
-><source media="(prefers-reduced-motion: reduce) and (min-width: 1012px) and (prefers-color-scheme: light)" srcset="profile/still-wide-light.svg"
-><source media="(prefers-reduced-motion: reduce) and (min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/still-wide-dark.svg"
-><source media="(prefers-reduced-motion: reduce) and (min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: light)" srcset="profile/still-wide-light.svg"
-><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="profile/still-phone-dark.svg"
-><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="profile/still-phone-light.svg"
+><source media="(prefers-reduced-motion: reduce) and (min-width: 1012px) and (prefers-color-scheme: dark)" srcset="profile/calm-wide-dark.svg"
+><source media="(prefers-reduced-motion: reduce) and (min-width: 1012px) and (prefers-color-scheme: light)" srcset="profile/calm-wide-light.svg"
+><source media="(prefers-reduced-motion: reduce) and (min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/calm-wide-dark.svg"
+><source media="(prefers-reduced-motion: reduce) and (min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: light)" srcset="profile/calm-wide-light.svg"
+><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="profile/calm-phone-dark.svg"
+><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="profile/calm-phone-light.svg"
 ><source media="(min-width: 1012px) and (prefers-color-scheme: dark)" srcset="profile/film-wide-dark.svg"
 ><source media="(min-width: 1012px) and (prefers-color-scheme: light)" srcset="profile/film-wide-light.svg"
 ><source media="(min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/film-wide-dark.svg"
@@ -34,8 +34,8 @@ I work with enterprise clients on generative AI, from the first conversation unt
 **[Verify-CBL](https://github.com/alepot55/verify-cbl)** looks for an amount that COBOL and its Java translation round differently.
 
 <p><a href="https://alepot55.github.io/alepot55/projects/slam-gaussian-splatting/"><picture
-><source media="(min-width: 1012px) and (prefers-reduced-motion: reduce)" width="50%" srcset="profile/room.webp"
-><source media="(prefers-reduced-motion: reduce)" width="100%" srcset="profile/room.webp"
+><source media="(min-width: 1012px) and (prefers-reduced-motion: reduce)" type="image/avif" width="50%" srcset="profile/room-calm.avif"
+><source media="(prefers-reduced-motion: reduce)" type="image/avif" width="100%" srcset="profile/room-calm.avif"
 ><source media="(min-width: 1012px)" type="image/avif" width="50%" srcset="profile/room.avif"
 ><source type="image/avif" width="100%" srcset="profile/room.avif"
 ><source media="(min-width: 1012px)" width="50%" srcset="profile/room.webp"

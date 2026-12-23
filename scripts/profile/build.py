@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draw the film of the GitHub profile, its still, and the README that shows them.
+"""Draw the film of the GitHub profile, its calm version, and the README that shows them.
 
-Run:    python3 scripts/profile/build.py          the film, its still and the README
-        python3 scripts/profile/build.py CLIP     also the clip of SplatSLAM, from the video of the thesis (ffmpeg)
+Run:    python3 scripts/profile/build.py          the film, its calm version and the README
+        python3 scripts/profile/build.py CLIP     also the two clips of SplatSLAM, from the video of the thesis (ffmpeg)
 Needs:  pip install fonttools brotli numpy
 
 The film is the first screen of the site, moving: the same works in the same order, the words cut into the
@@ -15,6 +15,8 @@ agentrial are then nine squares each.
 - The crowd flies in 21 crews, one for each patch. A crew is a <path> for each colour, and a square in it
   is a stroke of almost no length with square ends: a place and nothing else to write, so the film weighs a third
   of what it did with outlines.
+- A reader who asked the system for less motion gets the calm version (`calm`): the same five works, and nothing
+  travels. A figure fades in as it was before, then what came out of it fades in, then the next work.
 - No script. SMIL runs inside an <img>, and a reader that ignores it sees the first frame.
 
 Every number comes from data/ and content/ in the repo. The words are in SCENES, the pace in SCRIPT, the
@@ -554,24 +556,25 @@ def leaves(stop, crew):
     return TIMES[stop][3] + SCRIPT[(stop + 1) % len(SCRIPT)][1] * crew / (CREWS - 1)
 
 
-def animate(what, stops, ease=None, tag="animate", extra="", begin=0):
+def animate(what, stops, ease=None, tag="animate", extra="", begin=0, loop=None):
     """stops are (second, value). The first is at 0 and the last at the end of the loop. `ease` is a spline, "step" or nothing"""
+    loop = loop or LOOP
     extra += f' begin="{num(begin)}s"' if begin else ""
-    stops = [(max(0, min(t, LOOP)), v) for t, v in stops]
-    stops = ([] if stops[0][0] == 0 else [(0, stops[0][1])]) + stops + ([] if stops[-1][0] == LOOP else [(LOOP, stops[-1][1])])
+    stops = [(max(0, min(t, loop)), v) for t, v in stops]
+    stops = ([] if stops[0][0] == 0 else [(0, stops[0][1])]) + stops + ([] if stops[-1][0] == loop else [(loop, stops[-1][1])])
     if ease == "step":
         kept = [q for i, q in enumerate(stops) if i == 0 or q[1] != stops[i - 1][1]]
     else:
         kept = [q for i, q in enumerate(stops) if not (0 < i < len(stops) - 1 and stops[i - 1][1] == q[1] == stops[i + 1][1])]
     if len({v for _, v in kept}) == 1:
         return ""
-    keys, mode = ";".join(num(t / LOOP, 4) for t, _ in kept), ""
+    keys, mode = ";".join(num(t / loop, 4) for t, _ in kept), ""
     if ease == "step":
         mode = ' calcMode="discrete"'
     elif ease:
         flat = "0 0 1 1"
         mode = f' calcMode="spline" keySplines="{";".join(ease if a[1] != b[1] else flat for a, b in zip(kept, kept[1:]))}"'
-    return f'<{tag} attributeName="{what}"{extra} dur="{num(LOOP)}s" repeatCount="indefinite"{mode} keyTimes="{keys}" values="{";".join(str(v) for _, v in kept)}"/>'
+    return f'<{tag} attributeName="{what}"{extra} dur="{num(loop)}s" repeatCount="indefinite"{mode} keyTimes="{keys}" values="{";".join(str(v) for _, v in kept)}"/>'
 
 
 def on(a, b):
@@ -759,7 +762,7 @@ def crowd(inner, unit=FINE):
 STAND = {viterbo: stand_viterbo, italy: stand_italy, agentrial: stand_agentrial, landfill: stand_landfill, patches: stand_patches}
 
 
-# ---- the film, and the still --------------------------------------------------------------------
+# ---- the film, and the calm one ------------------------------------------------------------------
 
 
 def opening(cut, c, type_):
@@ -841,55 +844,82 @@ def film(cut, theme, groups):
     return svg(cut.w, cut.h, page + type_.defs() + first + marks + still + words + name)
 
 
-def words_of(cut, scene, x, y, width, c, type_):
-    """the title and the key of a figure at rest, on strips, and where they end"""
-    size, out, paper = 23 if cut.narrow else 24, "", ""
-    small = copy.copy(cut)
-    small.note = 16 if cut.narrow else 17
-    for row in wrap(" ".join(SCENES[scene][0]), TITLE, size, width):
-        out += type_.set(TITLE, row, x - TITLE.edge(row) * size / TITLE.upm, y + size * 0.86, size, c["ink"])
-        paper += strip(y, TITLE.width(row, size) + 8, size + 0.5)
-        y += size
-    more, text, end = notes(small, scene, y + 4, width, c, type_, "7 each in LLVM, Triton and PyTorch" if scene is patches else None)
-    return f'<g transform="translate({num(x)} 0)"><path fill="{c["paper"]}" d="{paper}{more}"/>{text}</g>{out}', end
+# the calm film: seconds a fade takes, seconds the name stands, seconds a work stands, when what came out of it begins to show
+FADE, NAMED, STANDS, SHOWS = 0.7, 3.4, 5.4, 1.5
 
 
-def still(cut, theme):
-    """for those who asked for less motion: his name on the whole province with its land read, and under it the other four, each with its words"""
-    c, type_ = THEMES[theme], Type()
-    first = copy.copy(cut)
+def fade(up, down, loop, long=FADE):
+    """comes in slowly, stays and goes slowly. What is there when the loop begins comes back at its end"""
+    if up is None:
+        return animate("opacity", [(0, 1), (down, 1), (down + long, 0), (loop - long, 0), (loop, 1)], loop=loop)
+    return animate("opacity", [(0, 0), (up, 0), (up + long, 1), (down, 1), (down + long, 0)], loop=loop)
+
+
+def before_after(cut, scene, c, type_):
+    """a figure as it was, and what came out of it. The second lies on the first"""
+    if scene is viterbo:
+        m, (x, y, s) = data("viterbo"), cut.far
+        kept = "".join(f'<path stroke="{c[f"out{i + 1}"]}" d="{drawn(d)}"/>' for i, d in enumerate(m["kept"]))
+        put = lambda inner: f'<g transform="translate({num(x)} {num(y)})scale({num(s, 4)})"><g transform="translate(0 .5)" fill="none">{inner}</g></g>'
+        return put(f'<path stroke="{c["field"]}" d="{drawn(m["base"])}"/>'), put(kept)
+    if scene is agentrial:
+        x, y, p = cut.runs
+        side = p - cut.gap
+        every = [(px + side / 2, py + side / 2) for i in range(7) for j in range(20) for px, py in [place(cut, i, j)]]
+        return crowd(squares(every, side, c["wait"])), stand_agentrial(cut, c, type_, False)
+    if scene is landfill:
+        side = cut.scene[2] - cut.gap
+        cells = lambda hot, tone: squares([(x + side / 2, y + side / 2) for x, y, h in ground(cut) if h in hot], side, c[tone])
+        return crowd(cells((False, True), "field")), stand_landfill(cut, c, type_, False)
+    if scene is patches:
+        squares_, names = stand_patches(cut, c, type_, False)
+        return squares_ + names, ""
+    cells = italy(cut)
+    side = cells[0][2]
+    return crowd(squares([q[:2] for q in cells], side, c["rest"])), stand_italy(cut, c, type_, False)
+
+
+def calm(cut, theme):
+    """for those who asked for less motion: the same works in the same order, and nothing but fades"""
+    c, type_, last = THEMES[theme], Type(), len(SCENE) - 1
+    starts = [0] + [NAMED + STANDS * i for i in range(1, last + 2)]
+    loop, half = starts[-1] + FADE, FADE / 2
+    figures = words = ""
+    for i, scene in enumerate(SCENE):
+        was, came = before_after(cut, scene, c, type_)
+        up, down = starts[i], starts[i + 1]
+        stay = fade(up if i else None, down, loop)
+        if came:
+            shows = up + (0.6 if not i else SHOWS)
+            came = f'<g opacity="0">{came}{animate("opacity", [(0, 0), (shows, 0), (shows + 1.2, 1), (down + FADE, 1), (down + FADE + 0.02, 0)], loop=loop)}</g>'
+        figures += f'<g opacity="{0 if i else 1}">{was}{came}{stay}</g>'
+    # words that leave are gone before the next ones come, so two texts are never read together
+    says = lambda i: ((NAMED if not i else starts[i] + half), starts[i + 1] - half)
+    sheet = lambda d: f'<path fill="{c["paper"]}" d="{d}"/>'
     if cut.narrow:
-        first.far = 0, 38, cut.far[2]  # under his name
-    whole = 354 if cut.narrow else 440  # the height of the first figure
-    out = f'<clipPath id="e"><path d="M0 0h{cut.w}v{whole}H0z"/></clipPath><g clip-path="url(#e)">{stand_viterbo(first, c, type_, False)}</g>{opening(cut, c, type_)}'
-    if cut.narrow:
-        text, y = words_of(cut, viterbo, 0, whole + 16, cut.w, c, type_)
-        out, y = out + text, y + 34
-        wide, tall, across = 171, 140, 2
+        for i, scene in enumerate(SCENE):
+            paper, title, y = heading(SCENES[scene][0], 0, cut.title, cut.lead, type_)
+            beside = scene is agentrial
+            room = 190 if beside else cut.w
+            more, text, _ = notes(cut, scene, cut.h - notes(cut, scene, 0, room, c, type_)[2] if beside else y + 5, room, c, type_)
+            words += f'<g opacity="0">{sheet(paper + more)}<g fill="{c["ink"]}">{title}</g>{text}{fade(*says(i), loop, half)}</g>'
     else:
-        text, low = words_of(cut, viterbo, 0, 0, 300, c, type_)
-        text, _ = words_of(cut, viterbo, 0, whole - low, 300, c, type_)
-        out += text
-        y, wide, tall, across = whole + 40, 195, 150, 4
-    box = copy.copy(cut)
-    box.narrow, box.w, box.h, box.tags, box.gap = False, wide, tall, None, 1
-    box.italy = 0, 0, tall, 0.35
-    box.runs = 0, tall - wide / 20 * 7 + 0.5, wide / 20
-    side = tall * 0.62
-    box.scene = wide - 4.14 * side, tall * 0.24 - 2 * side, side
-    box.shelf = 0, tall - wide / 7 * 3, wide / 7, wide / 7
-    figures = {scene: STAND[scene](box, c, type_, False) for scene in SCENE[1:]}
-    figures[patches] = figures[patches][0]
-    end = 0
-    for i, (scene, figure) in enumerate(figures.items()):
-        x = i % across * (cut.w - wide) / (across - 1)
-        if i and i % across == 0:
-            y, end = end + 32, 0
-        text, low = words_of(cut, scene, x, y + tall + 12, wide, c, type_)
-        out += f'<clipPath id="f{i}"><path d="M0-1h{wide}v{tall + 1}H0z"/></clipPath><g transform="translate({num(x)} {num(y)})" clip-path="url(#f{i})">{figure}</g>{text}'
-        end = max(end, low)
-    h = math.ceil(end + 4)
-    return svg(cut.w, h, f'<path fill="{c["paper"]}" d="M0 0h{cut.w}v{h}H0z"/>' + type_.defs() + out)
+        rows, papers, y = "", "", 0
+        for i, scene in enumerate(SCENE):
+            paper, title, y = heading([" ".join(SCENES[scene][0])], y, cut.title, cut.lead, type_)
+            papers += paper
+            a, b = starts[i], starts[i + 1]
+            tones = [(0, "ink"), (b, "ink"), (b + FADE, "dim"), (loop - 0.02, "dim"), (loop, "ink")] if not i else [(0, "dim"), (a, "dim"), (a + FADE, "ink"), (b, "ink"), (b + FADE, "dim")]
+            lit = [(at, c[tone]) for at, tone in tones]
+            rows += f'<g fill="{c["dim"]}">{title}{animate("fill", lit, loop=loop)}</g>'
+        words += f'<g opacity="0">{sheet(papers)}{rows}{fade(NAMED, starts[-1] - half, loop, half)}</g>'
+        for i, scene in enumerate(SCENE):
+            low = notes(cut, scene, 0, 350, c, type_)[2]
+            paper, text, _ = notes(cut, scene, cut.h - low, 350, c, type_)
+            words += f'<g opacity="0">{sheet(paper)}{text}{fade(*says(i), loop, half)}</g>'
+    name = f'<g>{opening(cut, c, type_)}{fade(None, NAMED - half, loop, half)}</g>'
+    page = f'<path fill="{c["paper"]}" d="M0 0h{cut.w}v{cut.h}H0z"/>'
+    return svg(cut.w, cut.h, page + type_.defs() + figures + words + name)
 
 
 ALT = (
@@ -925,10 +955,11 @@ def picture(link, alt, sources, last, floats=False):
 # showing a frame for longer: a frame made between two would not come from the map.
 FROM, TO, OPENS, RATE, SLOW = 187, 268, 202, 20, [5, 4, 3, 3, 2, 2, 2]
 ROOM = 1000, 540
+VIEWS, HOLD, MELT = (OPENS, 187, 222, 245, 268), 54, 16  # frames of the clip, and for how many frames each stands and fades
 
 
 def clip(video):
-    """room.avif and its still, from the clip of 1518 by 858 pixels. Needs ffmpeg"""
+    """room.avif, its first frame and its calm version, from the clip of 1518 by 858 pixels. Needs ffmpeg"""
     (w, h), n = ROOM, TO - FROM + 1
     cut = f"trim=start_frame={FROM}:end_frame={TO + 1},setpts=PTS-STARTPTS,crop=1500:810:9:20,scale={w}:{h}:flags=lanczos"
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", cut, "-fps_mode", "passthrough", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE, check=True).stdout
@@ -941,7 +972,14 @@ def clip(video):
     source = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(RATE), "-i", "-"]
     subprocess.run([*source, "-c:v", "libsvtav1", "-preset", "3", "-crf", "42", "-g", "600", "-pix_fmt", "yuv420p10le", "-svtav1-params", "tune=0", "-loop", "0", "-f", "avif", str(OUT / "room.avif")], input=b"".join(frames), check=True)
     subprocess.run([*source, "-frames:v", "1", "-c:v", "libwebp", "-quality", "82", str(OUT / "room.webp")], input=frames[0], check=True)
-    print(f"room: {len(turn)} frames, {len(turn) / RATE:.1f} s, {(OUT / 'room.avif').stat().st_size:,} and {(OUT / 'room.webp').stat().st_size:,} bytes")
+    # for less motion: five places of the same path, one fading into the next
+    views = [np.frombuffer(raw, np.uint8, size, (at - FROM) * size) for at in VIEWS]
+    slow = b"".join(
+        (a if k < HOLD else a + (b.astype(float) - a) * (k - HOLD + 1) / (MELT + 1)).astype(np.uint8).tobytes()
+        for a, b in zip(views, views[1:] + views[:1]) for k in range(HOLD + MELT)
+    )
+    subprocess.run([*source, "-c:v", "libsvtav1", "-preset", "3", "-crf", "38", "-g", "600", "-pix_fmt", "yuv420p10le", "-svtav1-params", "tune=0", "-loop", "0", "-f", "avif", str(OUT / "room-calm.avif")], input=slow, check=True)
+    print(f"room: {len(turn)} frames, {len(turn) / RATE:.1f} s,", ", ".join(f"{f.name} {f.stat().st_size:,}" for f in sorted(OUT.glob("room*"))))
 
 
 ROOMS = "A living room rebuilt from video as a cloud of 3D Gaussians. The camera crosses it from the sofa to the piano and back."
@@ -949,16 +987,16 @@ ROOMS = "A living room rebuilt from video as a cloud of 3D Gaussians. The camera
 
 def readme():
     """words.md, with the film and the clip where it names them"""
-    still_ = "(prefers-reduced-motion: reduce)"
+    less = "(prefers-reduced-motion: reduce)"
     film_ = [
-        ([still_] * (kind == "still") + [size] * bool(size) + [f"(prefers-color-scheme: {theme})"], f"{kind}-{'wide' if size else 'phone'}-{theme}.svg")
-        for kind in ("still", "film") for size in (*WIDE_AT, "") for theme in ("dark", "light")
+        ([less] * (kind == "calm") + [size] * bool(size) + [f"(prefers-color-scheme: {theme})"], f"{kind}-{'wide' if size else 'phone'}-{theme}.svg")
+        for kind in ("calm", "film") for size in (*WIDE_AT, "") for theme in ("dark", "light")
     ]
     text = (HERE / "words.md").read_text()
     text = text.replace("{{film}}", picture(f"{SITE}/", ALT, film_, "film-phone.svg"))
     # half of the column where that is wide, with the words at its left: there 1000 pixels are enough for a screen of two pixels per point
     half = lambda asks, name: ([WIDE_AT[0], *asks], name, "50%")
-    room_ = [half([still_], "room.webp"), ([still_], "room.webp", "100%"), half([], "room.avif"), ([], "room.avif", "100%"), half([], "room.webp")]
+    room_ = [half([less], "room-calm.avif"), ([less], "room-calm.avif", "100%"), half([], "room.avif"), ([], "room.avif", "100%"), half([], "room.webp")]
     text = text.replace("{{room}}", picture(f"{SITE}/projects/slam-gaussian-splatting/", ROOMS, room_, "room.webp", floats=True))
     assert "{{" not in text and not re.search(r"[^\x00-\xff]|\u2014", text)
     (REPO / "README.md").write_text(text)
@@ -981,7 +1019,7 @@ if __name__ == "__main__":
         groups = crews(stops)
         for theme in THEMES:
             (OUT / f"film-{cut.name}-{theme}.svg").write_text(film(cut, theme, groups))
-            (OUT / f"still-{cut.name}-{theme}.svg").write_text(still(cut, theme))
+            (OUT / f"calm-{cut.name}-{theme}.svg").write_text(calm(cut, theme))
     # for a reader that ignores <source>: the light one, with a margin, because the page behind it may be dark
     plain, m, (w, h) = (OUT / "film-phone-light.svg").read_text(), 14, (Cut(True).w, Cut(True).h)
     size, page = f'viewBox="0 0 {w} {h}" width="{w}" height="{h}"', f'd="M0 0h{w}v{h}H0z"'
