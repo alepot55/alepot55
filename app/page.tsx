@@ -87,7 +87,7 @@ export default function Page() {
         const clients = g.id === "experience"
         return (
           <Section key={g.id} id={g.id} label={g.label} contents={clients ? undefined : g.entries} follows={clients}>
-            <div className={`space-y-14 md:space-y-20 lg:space-y-20 ${leads.length ? "[&>:first-child]:border-t-0 [&>:first-child]:pt-0" : ""}`}>
+            <div className={`space-y-14 md:space-y-20 ${leads.length ? "[&>:first-child]:border-t-0 [&>:first-child]:pt-0" : ""}`}>
               {leads.map((e) =>
                 e.id in CLIENTS ? (
                   <Client key={e.id} work={item(e)} over={e.id === "pvsite"}>
