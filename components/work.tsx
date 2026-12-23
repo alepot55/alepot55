@@ -32,16 +32,17 @@ export function ReadMore({ href, title }: { href: string; title: string }) {
 /**
  * One work, always in the same order: its name, its figure, what the figure shows. A lead work has
  * the words at the left and the figure at the right; the others stand three to a row, with their
- * figures and their words level. Where the figure has nothing to touch, it `opens` the page too.
+ * figures and their words level, and on a phone go side by side with one line of words each. Where the
+ * figure has nothing to touch, it `opens` the page too.
  */
-export function Work({ work, lead, opens, children }: { work: Item; lead?: boolean; opens?: boolean; children?: ReactNode }) {
-  const { id, title, meta, brief, href, links, note } = work
+export function Work({ work, lead, opens, children }: { work: Item; lead?: boolean; opens?: boolean | "phone"; children?: ReactNode }) {
+  const { id, title, meta, brief, summary, href, links, note } = work
   return (
     <article
       id={id}
       data-work={href}
       aria-labelledby={`${id}-title`}
-      className={lead ? "grid-12 border-t border-line pt-5 lg:grid-rows-[auto_1fr]" : "row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 border-t border-line pt-5"}
+      className={lead ? "grid-12 border-t border-line pt-5 lg:grid-rows-[auto_1fr]" : "min-w-0 border-t border-line pt-5 md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0"}
     >
       <header className={lead ? "lg:col-span-4" : ""}>
         <h3 id={`${id}-title`} data-part="title" className="w-fit text-work">
@@ -56,14 +57,15 @@ export function Work({ work, lead, opens, children }: { work: Item; lead?: boole
         <p className="narrow mt-1.5 text-note text-mute">{meta}</p>
       </header>
       {children && (
-        <div data-part="figure" className={`figure relative mt-6 min-w-0 ${lead ? "lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-1" : ""}`}>
+        <div data-part="figure" className={`figure on-home relative mt-5 md:mt-6 min-w-0 ${lead ? "lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-1" : ""}`}>
           {children}
           {/* the title is the same link, for a keyboard and a screen reader */}
-          {opens && href && <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />}
+          {opens && href && <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true" className={`absolute inset-0 ${opens === "phone" ? "md:hidden" : ""}`} />}
         </div>
       )}
       <div className={`mt-5 ${lead ? "lg:col-span-4" : ""}`}>
-        <p className="max-w-read">{glue(brief)}</p>
+        <p className={`max-w-read ${lead ? "" : "max-md:hidden"}`}>{glue(brief)}</p>
+        {!lead && <p className="md:hidden">{glue(summary)}</p>}
         <Links className="mt-1.5" links={links} note={note} first={href && <ReadMore href={href} title={title} />} />
       </div>
     </article>

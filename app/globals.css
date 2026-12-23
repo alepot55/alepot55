@@ -30,6 +30,24 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* a finger has no hover: what it presses answers at once */
+  @media (hover: none) {
+    a,
+    button,
+    input {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a:active,
+    button:active {
+      opacity: 0.55;
+    }
+
+    [data-work]:has(a[aria-hidden]:active) [data-part="figure"] {
+      opacity: 0.7;
+    }
+  }
+
   ::selection {
     background: var(--out);
     color: var(--paper);
@@ -266,6 +284,118 @@
     from {
       background-size: 0 100%;
       color: var(--ink);
+    }
+  }
+
+  /* ---- a phone ---- */
+
+  @media (max-width: 1023px) {
+    .tabs {
+      scrollbar-width: none;
+      mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* works side by side, each a card with the next one showing at its edge */
+    .row {
+      --edge: 1.25rem;
+      position: relative;
+      display: flex;
+      gap: 1.25rem;
+      margin-inline: calc(var(--edge) * -1);
+      padding-inline: var(--edge);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--edge);
+      scrollbar-width: none;
+      scroll-marker-group: before;
+    }
+
+    .row > * {
+      flex: 0 0 min(80vw, 24rem);
+      scroll-snap-align: start;
+    }
+
+    @media (min-width: 640px) {
+      .row {
+        --edge: 2rem;
+      }
+    }
+
+    /* one mark for each card, the current one black: they can be tapped */
+    .row::scroll-marker-group {
+      display: flex;
+      margin-bottom: 0.25rem;
+    }
+
+    .row > *::scroll-marker {
+      content: "";
+      box-sizing: border-box;
+      flex: 1;
+      height: 2rem;
+      padding: 0.9375rem 1px;
+      background: var(--line) content-box;
+    }
+
+    .row > *::scroll-marker:target-current {
+      background-color: var(--ink);
+    }
+
+    /* the page of the work has the text, and the lines one can touch */
+    .on-home figcaption,
+    .on-home .reader {
+      display: none;
+    }
+
+    .on-home .line {
+      height: 5px;
+    }
+  }
+
+  /* how much of the page is read */
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .reading::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 2px;
+        background: var(--ink);
+        transform-origin: 0 50%;
+        animation: read linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes read {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* the index comes up from below, and goes back there */
+  .sheet {
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity 160ms,
+      translate 220ms cubic-bezier(0.2, 0, 0, 1),
+      display 220ms allow-discrete,
+      overlay 220ms allow-discrete;
+  }
+
+  .sheet[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      translate: 0 1.5rem;
     }
   }
 

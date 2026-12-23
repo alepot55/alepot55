@@ -3,6 +3,7 @@ import { Teams } from "@/components/figures/counts"
 import { Tools } from "@/components/figures/tools"
 import { Years } from "@/components/figures/years"
 import { Hero } from "@/components/hero"
+import { Row } from "@/components/row"
 import { Section } from "@/components/section"
 import { Links, ReadMore, Work } from "@/components/work"
 import { achievements } from "@/data/achievements"
@@ -39,20 +40,20 @@ export default function Page() {
         const rest = g.entries.filter((e) => !e.lead)
         return (
           <Section key={g.id} id={g.id} label={g.label} contents={g.entries}>
-            <div className="space-y-16 lg:space-y-24">
+            <div className="space-y-14 md:space-y-16 lg:space-y-24">
               {leads.map((e) => (
-                <Work key={e.id} work={item(e)} lead opens={!PLAYABLE.has(e.id)}>
+                <Work key={e.id} work={item(e)} lead opens={!PLAYABLE.has(e.id) || (e.id === "upstream-compilers" && "phone")}>
                   {HOME_FIGURES[e.id]}
                 </Work>
               ))}
               {rest.length > 0 && (
-                <div className="grid gap-x-8 gap-y-16 md:grid-cols-2 lg:gap-x-10 lg:gap-y-20 xl:grid-cols-3">
+                <Row id={g.id} className="md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:gap-x-10 lg:gap-y-20 xl:grid-cols-3">
                   {rest.map((e) => (
                     <Work key={e.id} work={item(e)} opens={!PLAYABLE.has(e.id)}>
                       {HOME_FIGURES[e.id]}
                     </Work>
                   ))}
-                </div>
+                </Row>
               )}
             </div>
           </Section>

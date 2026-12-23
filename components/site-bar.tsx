@@ -83,6 +83,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
   const { at, named } = useScroll(sections, home, pathname)
   const here = home ? at : groups.find((g) => g.entries.some((e) => e.href === pathname))?.id ?? (pathname.startsWith("/education/") ? "education" : null)
   const sheet = useRef<HTMLDialogElement>(null)
+  const tabs = useRef<HTMLElement>(null)
   const close = () => sheet.current?.close()
   useGlide()
 
@@ -97,21 +98,28 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
     }
   }, [])
 
+  // on a phone the sections are a row wider than the screen: the current one stays in sight
+  useEffect(() => {
+    const row = tabs.current
+    const tab = row?.querySelector<HTMLElement>("[aria-current]")
+    if (row) row.scrollTo({ left: tab ? tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 : 0, behavior: "smooth" })
+  }, [at])
+
   const to = (id: string) => (home ? `#${id}` : `/#${id}`)
 
   return (
-    <header className={`site-bar sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
+    <header className={`site-bar ${home ? "" : "reading"} sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
       <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note xl:gap-x-8">
         {/* its place is kept while the large name is in view, so the sections never move */}
         <Link
           href="/"
           onClick={() => home && window.scrollTo({ top: 0 })}
-          className={`py-3 font-semibold tracking-[-0.012em] hover:text-out xl:w-[10.5rem] ${named ? "" : "invisible"}`}
+          className={`py-3 font-semibold tracking-[-0.012em] hover:text-out xl:w-[10.5rem] ${home ? "max-lg:hidden" : ""} ${named ? "" : "invisible"}`}
         >
           Alessandro Potenza
         </Link>
-        <nav aria-label="Sections" className="hidden lg:block">
-          <ul role="list" className="flex gap-x-4 xl:gap-x-6">
+        <nav ref={tabs} aria-label="Sections" className={`tabs relative ${home ? "max-lg:-ml-5 max-lg:min-w-0 max-lg:flex-1 max-lg:overflow-x-auto max-lg:pl-5 sm:max-lg:-ml-8 sm:max-lg:pl-8" : "hidden lg:block"}`}>
+          <ul role="list" className="flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 xl:gap-x-6">
             {sections.map((s) => {
               const className = `block py-3 hover:text-out ${here === s.id ? "font-semibold text-out" : ""}`
               return (
@@ -150,7 +158,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
       <dialog
         ref={sheet}
         aria-label="Index"
-        className="m-0 h-[100dvh] max-h-none w-screen max-w-none overscroll-contain bg-paper p-0 text-ink lg:hidden"
+        className="sheet m-0 h-[100dvh] max-h-none w-screen max-w-none overscroll-contain bg-paper p-0 text-ink lg:hidden"
       >
         <div className="page sticky top-0 z-10 flex h-bar items-center justify-between border-b border-line bg-paper">
           <p className="text-body font-semibold tracking-[-0.012em]">Index</p>

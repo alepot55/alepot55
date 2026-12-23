@@ -30,8 +30,9 @@ component.** The short version:
 - One 12-column grid on every page: words in columns 1 to 4, figures in 5 to 12.
 - White, black, three greys and one colour, `out`, which always means "what came out".
 - `.narrow` (Archivo at 82 percent width) for data; the mono for code only.
-- The bar on top (with an index dialog on phones) is the navigation of every page. The footer lists
-  every work.
+- The bar on top (tabs and an index dialog on phones) is the navigation of every page. The footer
+  lists every work.
+- The owner reads the site on an Android phone: look at 360 and 412 px first.
 - **No invented numbers, in figures either.** If the data is missing the figure is not drawn.
 
 ## Architecture
@@ -49,12 +50,15 @@ Fully static export (`output: "export"` in next.config.mjs):
 | order of the site, sections, layout of each work | `lib/works.ts` |
 | facts of each work | `data/projects.ts`, `experiences.ts`, `education.ts`, `achievements.ts`, `skills.ts` |
 | write-ups | `content/projects`, `content/experiences`, `content/education` |
-| figures, and the map from id to figure | `components/figures/`, `components/figures/index.tsx` |
+| figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `sections.tsx` for the write-ups |
 | data the figures draw | `data/figures/*.json` |
 | GitHub profile | `README.md`, drawn by `scripts/profile/build.py` into `profile/` |
 
 `lib/entries.ts` joins the data files into one `Item` per work. `pages()` lists the works that have
 a write-up, in site order; a work without a markdown file has no page and no "Read more".
+
+In a write-up, `::figure name` on the line under a `##` heading puts that figure beside the section, and
+`::work id` puts another work there. A name that does not exist stops the build.
 
 **Naming quirk:** the content directory is `content/experiences/` (plural) while the route is
 `app/experience/[id]/` (singular).
