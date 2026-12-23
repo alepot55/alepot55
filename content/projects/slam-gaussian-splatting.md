@@ -8,6 +8,6 @@ A camera can find its place in a cloud of points or in a mesh, but neither looks
 
 Each Gaussian has a position, a shape, a colour that depends on the viewpoint, and an opacity. The map is rendered from the camera's position, compared with the real frame, and corrected where they differ. New Gaussians appear where the map is too coarse.
 
-## One frame at a time, chosen against the last ten
+## Three rooms, judged by eye
 
-A new frame enters training only if it overlaps less than 80 percent with each of the ten in the window, so the steps go to parts of the room not covered yet. Camera positions start from COLMAP or from the phone's own tracking, and are refined together with the map. It does not run in real time. I filmed three rooms and judged them by eye: there are no numbers to compare with other methods.
+The camera positions come from COLMAP or from the phone's own tracking, and stay as they are. Training takes the frames in random order, so all of the video has to be there before it starts, and none of it runs in real time. I filmed a living room, a room and a kitchen: there are no numbers to compare with other methods.

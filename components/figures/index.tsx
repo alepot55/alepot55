@@ -35,17 +35,17 @@ export const FIGURES: Record<string, ReactNode> = {
   "independent-work": <Hours />,
   "book-author": <Book />,
   "perivallon-thesis": <Cells />,
-  "slam-gaussian-splatting": <Clip />,
+  "slam-gaussian-splatting": <Clip first />,
   "atlas-mm": <Inventory />,
   agentrial: <Trials />,
   "verify-cbl": <Pennies />,
   "music-genre-classification": <Heard />,
   "chessboard-js": <Chess calls />,
-  foodwise: <Foodwise />,
+  foodwise: <Foodwise first />,
   "concepthub-ai": <Services />,
   // a degree opens on its thesis
   "msc-computer-engineering": <Grids />,
-  "bsc-computer-engineering": <Clip />,
+  "bsc-computer-engineering": <Clip first />,
 }
 
 /**
@@ -54,6 +54,8 @@ export const FIGURES: Record<string, ReactNode> = {
  */
 export const HOME_FIGURES: Record<string, ReactNode> = {
   ...FIGURES,
+  "slam-gaussian-splatting": <Clip />,
+  "bsc-computer-engineering": <Clip />,
   "flash-reasoning": <Prefix />,
   "perivallon-thesis": <Grids />,
   "verify-cbl": <Rounding />,

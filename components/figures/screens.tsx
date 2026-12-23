@@ -1,4 +1,4 @@
-import { base } from "@/lib/site"
+import { FIRST, LAZY, base } from "@/lib/site"
 
 const FOODWISE = [
   { file: "foodwise-pantry.webp", alt: "Foodwise, the pantry: what is in the kitchen and when it expires" },
@@ -7,7 +7,7 @@ const FOODWISE = [
   { file: "foodwise-shop.webp", alt: "Foodwise, the shopping list" },
 ]
 
-const screen = (s: (typeof FOODWISE)[number]) => (
+const screen = (first?: boolean) => (s: (typeof FOODWISE)[number], i: number) => (
   // the captures come with the grey corners of a phone; the radius is the one of the screen
   <img
     key={s.file}
@@ -15,16 +15,15 @@ const screen = (s: (typeof FOODWISE)[number]) => (
     alt={s.alt}
     width={600}
     height={1298}
-    loading="lazy"
-    decoding="async"
+    {...(first && !i ? FIRST : LAZY)}
     className="block h-auto w-full rounded-[9.6%/4.44%]"
   />
 )
 
-export function Foodwise() {
+export function Foodwise({ first }: { first?: boolean }) {
   return (
     <div className="bleed bg-field">
-      <div role="group" aria-label="Four screens of the app" tabIndex={0} className="screens flex gap-4 overflow-x-auto p-5 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:p-6">{FOODWISE.map(screen)}</div>
+      <div role="group" aria-label="Four screens of the app" tabIndex={0} className="screens flex gap-4 overflow-x-auto p-5 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:p-6">{FOODWISE.map(screen(first))}</div>
     </div>
   )
 }
@@ -33,7 +32,7 @@ export function Foodwise() {
 export function FoodwiseTwo() {
   return (
     <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[8%] pt-[8%]">
-      {FOODWISE.slice(0, 2).map(screen)}
+      {FOODWISE.slice(0, 2).map(screen())}
     </div>
   )
 }

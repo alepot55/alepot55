@@ -15,7 +15,7 @@ export function Heard() {
     <div>
       <Genres at={genre} pick={setGenre} />
       {/* as tall as the longest list, so the page does not move */}
-      <p className="mt-4 min-h-[6.4em] max-w-read sm:min-h-[4.9em]" aria-live="polite">
+      <p className="mt-4 min-h-[6.7em] max-w-read sm:min-h-[5.2em]" aria-live="polite">
         <span className="font-semibold text-out">
           {NAMES[genre]}: {ROWS[genre][genre]} clips of 200 right.
         </span>{" "}

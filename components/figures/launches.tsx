@@ -1,4 +1,5 @@
 import { Field } from "@/components/figures/field"
+import { commas } from "@/lib/site"
 
 const SEGMENTS = [
   { n: 12548, className: "fill-out", text: "bit-exact with the GPU", key: "bg-out" },
@@ -20,7 +21,7 @@ export function Launches() {
           <li key={s.text} className="flex gap-2.5">
             <span className={`mt-[0.32rem] size-3 shrink-0 ${s.key}`} aria-hidden="true" />
             <span>
-              <span className="font-semibold">{s.n.toLocaleString("en-US")}</span> {s.text}
+              <span className="font-semibold">{commas(s.n)}</span> {s.text}
             </span>
           </li>
         ))}

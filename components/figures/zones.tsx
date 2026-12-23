@@ -1,8 +1,7 @@
 import data from "@/data/figures/zones.json"
+import { base } from "@/lib/site"
 
 const [x0, y0, x1, y1] = data.box
-const W = x1 - x0
-const H = y1 - y0
 // top left corner of each label, in percent of the map
 const label: Record<string, [number, number]> = {
   NORD: [61, 6],
@@ -24,24 +23,17 @@ export function Zones() {
   return (
     <div className="relative max-w-[36rem] pr-[8%]">
       <div className="relative">
-        <svg
-          viewBox={`${x0} ${y0} ${W} ${H}`}
+        <img
+          src={`${base}/figures/zones.svg`}
+          width={Math.round(x1 - x0)}
+          height={Math.round(y1 - y0)}
+          loading="lazy"
+          decoding="async"
           className="block h-auto w-full"
-          role="img"
-          aria-label={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${data.zones
+          alt={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${data.zones
             .map((z) => `${z.name} ${removed(z.rmae)}`)
             .join(", ")}.`}
-        >
-          {data.zones.map((z) => (
-            <g key={z.id}>
-              <clipPath id={`above-${z.id}`}>
-                <rect x={z.box[0] - 2} y={z.level} width={z.box[2] - z.box[0] + 4} height={z.box[3] - z.level + 2} />
-              </clipPath>
-              <path d={z.d} className="fill-[#dcdcdc]" />
-              <path d={z.d} className="fill-out" clipPath={`url(#above-${z.id})`} />
-            </g>
-          ))}
-        </svg>
+        />
         <ul role="list" className="narrow text-data leading-[1.2] sm:text-note sm:leading-[1.2]" aria-hidden="true">
           {data.zones.map((z) => (
             <li key={z.id} className="absolute whitespace-nowrap" style={{ left: `${label[z.id][0]}%`, top: `${label[z.id][1]}%` }}>

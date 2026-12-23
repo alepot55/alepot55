@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { commas } from "@/lib/site"
 import { Slide } from "@/components/figures/controls"
 
 const PREFIX = 2048
@@ -25,7 +26,7 @@ export function Branches() {
           preserveAspectRatio="none"
           className="block aspect-[336/195] h-auto w-full"
           role="img"
-          aria-label={`The cache of ${n} branches drawn to scale: ${copies.toLocaleString("en-US")} tokens with a copy each, ${shared.toLocaleString("en-US")} with one shared copy of the prompt.`}
+          aria-label={`The cache of ${n} branches drawn to scale: ${commas(copies)} tokens with a copy each, ${commas(shared)} with one shared copy of the prompt.`}
         >
           <rect width={PREFIX + SUFFIX} height={HEIGHT} className="fill-field" />
           <rect width={PREFIX} height={n * ROW} className="fill-out" />
@@ -55,7 +56,7 @@ export function Branches() {
             <span className="flex items-center gap-2">
               <span className={`h-3 min-w-px ${r.tone}`} style={bar(r.v)} aria-hidden="true" />
               <span className="whitespace-nowrap">
-                {r.v.toLocaleString("en-US")} tokens, {(r.v / MB).toLocaleString("en-US", { maximumFractionDigits: r.v / MB < 100 ? 1 : 0 })} MB
+                {commas(r.v)} tokens, {commas(r.v / MB < 100 ? Math.round((r.v / MB) * 10) / 10 : Math.round(r.v / MB))} MB
               </span>
             </span>
           </li>

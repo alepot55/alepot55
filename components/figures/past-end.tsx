@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Slide } from "@/components/figures/controls"
 import { area } from "@/components/figures/field"
+import { commas } from "@/lib/site"
 
 const BLOCK = 256
 const ROWS = 16
@@ -33,7 +34,7 @@ export function PastEnd() {
       </svg>
       <p className="narrow mt-2 text-data text-mute">Each group of 256 squares is what one program writes. Green is inside the vector, black past its end.</p>
       <div className="mt-5">
-        <Slide label="Length of the vectors" text={n.toLocaleString("en-US")} min={769} max={1280} value={n} onChange={setN} />
+        <Slide label="Length of the vectors" text={commas(n)} min={769} max={1280} value={n} onChange={setN} />
       </div>
       <div className="mt-2 min-h-[10rem] bg-field p-4 font-mono text-data leading-relaxed sm:min-h-[7rem] sm:p-5" aria-live="polite">
         {past > 0 ? (

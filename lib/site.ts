@@ -16,3 +16,18 @@ export const preview = {
 export function glue(text: string) {
   return text.replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|percent|times|x \d)\b)/g, "$1\u00a0").replace(/\bx (?=\d)/g, "x\u00a0").replace(/BCG X/g, "BCG\u00a0X")
 }
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+/** "2026-07-02" as "2 July", or "2 Jul". Intl does the same, 100 times slower on the lists of patches. */
+export function day(iso: string, short?: boolean) {
+  const month = MONTHS[Number(iso.slice(5, 7)) - 1]
+  return `${Number(iso.slice(8, 10))} ${short ? month.slice(0, 3) : month}`
+}
+
+/** 14235 as "14,235" */
+export const commas = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",")
+
+/** the picture that opens a page is asked for at once, any other when it comes near. React 18 wants the attribute in lowercase. */
+export const FIRST = { fetchpriority: "high" } as Record<string, string>
+export const LAZY = { loading: "lazy", decoding: "async" } as const

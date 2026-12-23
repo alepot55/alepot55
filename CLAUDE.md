@@ -9,7 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `VERCEL=1 npm run build && npx serve@latest out` — Serve the production build at the root
 
 No test framework and no ESLint are configured. Use `npx tsc --noEmit`, `python3 scripts/lint-copy.py` and
-`npm run build` as the gate.
+`npm run build` as the gate. After a change to `components/transitions.tsx` or to the height of a page, also
+`scripts/check-navigation.js`: it needs Playwright, and checks that "back" returns to the exact place.
 
 ## Tech Stack
 
@@ -52,7 +53,9 @@ Fully static export (`output: "export"` in next.config.mjs):
 | write-ups | `content/projects`, `content/experiences`, `content/education` |
 | figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `sections.tsx` for the write-ups |
 | data the figures draw | `data/figures/*.json` |
-| GitHub profile | `README.md`, drawn by `scripts/profile/build.py` into `profile/` |
+| maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py` |
+| GitHub profile | `README.md` and `profile/`, both written by `scripts/profile/build.py` |
+| link preview and tab icon | `public/`, drawn by `scripts/profile/site.py` |
 
 `lib/entries.ts` joins the data files into one `Item` per work. `pages()` lists the works that have
 a write-up, in site order; a work without a markdown file has no page and no "Read more".
@@ -80,9 +83,9 @@ sent. Never rename an id.
 `scripts/figures/upstream.py` turns a GitHub search response into `data/figures/upstream.json`.
 PyTorch lands through a bot, so its landed numbers are a list in that script, each checked by hand.
 The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
-`content/projects/upstream-compilers.md` and `README.md`. The
+`content/projects/upstream-compilers.md` and `scripts/profile/build.py`. The
 11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
-The first screen lists the landed patches from the same file.
+The first screen draws `data/figures/landed.json`, which the same script writes.
 
 ## Writing style
 

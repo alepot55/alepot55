@@ -32,7 +32,9 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
                 {...(pick ? { type: "button" as const, "aria-pressed": r === at, onClick: () => pick(r) } : { "aria-hidden": true })}
                 className={`flex items-center pr-2 text-left ${r === at ? "font-semibold text-out" : ""}`}
               >
-                {NAMES[r]}
+                <span className="hold" data-label={NAMES[r]}>
+                  {NAMES[r]}
+                </span>
               </Name>
               {row.map((n, c) => {
                 const right = r === c

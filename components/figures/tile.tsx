@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Choice } from "@/components/figures/controls"
+import { commas } from "@/lib/site"
 
 export interface Lane {
   title: string
@@ -39,12 +40,12 @@ function waitBars(lanes: Lane[]): string {
 export function Tile({ lanes }: { lanes: Lane[] }) {
   const [mode, setMode] = useState<"tile" | "lane">("lane")
   const wait = lanes.reduce((n, l) => n + COLS - l.title.length, 0)
-  const total = (COLS * lanes.length).toLocaleString("en-US")
+  const total = commas(COLS * lanes.length)
 
   return (
     <div className="tile" data-mode={mode}>
       <div className="tile-figure relative">
-        <ol className="tile-lanes hidden md:block" aria-label={`${lanes.length} pull request titles, one per lane`}>
+        <ol className="tile-lanes" aria-label={`${lanes.length} pull request titles, one per lane`}>
           {lanes.map((l) => (
             <li key={l.url}>
               <a href={l.url} target="_blank" rel="noopener noreferrer" className={l.open ? "text-mute" : ""}>
@@ -57,7 +58,7 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
         <svg
           viewBox={`0 0 ${COLS} ${lanes.length}`}
           preserveAspectRatio="none"
-          className="block h-[20rem] w-full md:hidden"
+          className="tile-bars h-[20rem] w-full"
           role="img"
           aria-label={`${lanes.length} lines of text of different lengths. The space between the end of each line and the end of the longest is the steps a lane runs after its line has ended.`}
         >

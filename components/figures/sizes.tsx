@@ -5,7 +5,7 @@ const PITCH = { w: 105, h: 68 }
 /** The land the smallest plant needs, and what half of the ranked parcels stay under, on one scale. */
 export function Sizes() {
   return (
-    <div className="max-w-[calc(100svh-13rem)]">
+    <div className="max-w-[max(20rem,calc(100svh-13rem))]">
       <svg
         viewBox={`0 0 ${NEEDED} ${NEEDED}`}
         className="block h-auto w-full"

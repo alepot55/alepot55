@@ -2,12 +2,12 @@
 
 import { useState, type CSSProperties } from "react"
 import patches from "@/data/figures/landed.json"
+import { day } from "@/lib/site"
 
 const PROJECTS = ["LLVM", "Triton", "PyTorch"].map((repo) => ({ repo, prs: patches.filter((p) => p.repo === repo) }))
 
 /** "[mlir][memref] Fix mem2reg crash" without the tags in front, which only its project can read */
 const plain = (title: string) => title.replace(/^(\[[^\]]+\])+ /, "")
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })
 
 /**
  * Every patch that landed, one block each, under the project that took it. They fill in the order they

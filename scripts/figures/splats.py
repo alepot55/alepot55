@@ -6,6 +6,7 @@ The Gaussians are painted in order, each over the ones before. The first 8, 32, 
 are all fitted to the picture together, so the slider of the figure can stop anywhere.
 Writes public/media/splats.bin: the colour of the background in 3 bytes, then 11 bytes for each
 Gaussian: x and y (u16), two sizes on a logarithmic scale, the angle, the colour, the opacity.
+And public/media/splats.webp: all 1,200 painted, for print and for pages without scripts.
 """
 
 import struct
@@ -89,7 +90,25 @@ def pack(p) -> bytes:
     return bytes(unit(p["bg"], 255).tolist()) + b"".join(struct.pack(">HH7B", *map(int, row)) for row in zip(*columns))
 
 
+def picture(data: bytes, w=960, h=543) -> Image.Image:
+    """what components/figures/splats.tsx paints with the slider at the end"""
+    out = np.tile(np.frombuffer(data[:3], np.uint8).astype(float), (h, w, 1))
+    for x, y, lx, ly, th, r, g, b, a in struct.iter_unpack(">HH7B", data[3:]):
+        x, y = (x / 65535 * 3 - 0.6) * h, (y / 65535 * 2.2 - 0.6) * h
+        sx, sy = np.exp(lx / 255 * 6 - 5.7) * h, np.exp(ly / 255 * 6 - 5.7) * h
+        reach, turn = 3 * max(sx, sy), th / 256 * np.pi
+        x0, x1 = np.clip([int(x - reach), int(x + reach) + 2], 0, w)
+        y0, y1 = np.clip([int(y - reach), int(y + reach) + 2], 0, h)
+        dy, dx = np.mgrid[y0:y1, x0:x1] + 0.5 - np.array([y, x])[:, None, None]
+        u, v = (np.cos(turn) * dx + np.sin(turn) * dy) / sx, (np.cos(turn) * dy - np.sin(turn) * dx) / sy
+        d = u * u + v * v
+        alpha = np.where(d < 9, a / 255 * np.exp(-0.5 * d), 0)[..., None]
+        out[y0:y1, x0:x1] += alpha * (np.array([r, g, b]) - out[y0:y1, x0:x1])
+    return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
+
+
 if __name__ == "__main__":
     data = pack(np.load(sys.argv[1]) if len(sys.argv) > 1 else fit())
     OUT.write_bytes(data)
+    picture(data).resize((640, 362), Image.LANCZOS).save(OUT.with_suffix(".webp"), quality=60)
     print(OUT.relative_to(ROOT), (len(data) - 3) // 11, "Gaussians,", len(data), "bytes")

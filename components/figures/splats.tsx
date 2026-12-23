@@ -1,8 +1,8 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import { Press, Slide } from "@/components/figures/controls"
-import { base } from "@/lib/site"
+import { base, commas } from "@/lib/site"
 
 // scripts/figures/splats.py: 11 bytes each, in the order they are painted
 const BYTES = 11
@@ -13,14 +13,12 @@ const MOST = 1200
 /** the slider is logarithmic: 8 at 0, 1,200 at 100 */
 const count = (t: number) => Math.round(FEWEST * (MOST / FEWEST) ** (t / 100))
 const STOPS = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
+/** the pictures kept on the way up, so that going back starts from the nearest one */
+const KEPT = [0, 75, 150, 300, 500, 700, 900]
 
-function paint(canvas: HTMLCanvasElement, data: DataView, n: number) {
-  const c = canvas.getContext("2d")
-  if (!c) return
-  c.setTransform(1, 0, 0, 1, 0, 0)
-  c.fillStyle = `rgb(${data.getUint8(0)} ${data.getUint8(1)} ${data.getUint8(2)})`
-  c.fillRect(0, 0, W, H)
-  for (let i = 0; i < n; i++) {
+/** Gaussians `from` to `to`, on top of the ones already there */
+function paint(c: CanvasRenderingContext2D, data: DataView, from: number, to: number) {
+  for (let i = from; i < to; i++) {
     const o = 3 + i * BYTES
     const x = (data.getUint16(o) / 65535) * 3 - 0.6
     const y = (data.getUint16(o + 2) / 65535) * 2.2 - 0.6
@@ -36,18 +34,48 @@ function paint(canvas: HTMLCanvasElement, data: DataView, n: number) {
     c.fillStyle = g
     c.fillRect(-3, -3, 6, 6)
   }
+  c.setTransform(1, 0, 0, 1, 0, 0)
 }
 
 /** One frame of the clip rebuilt from flat Gaussians. It builds up once, then the slider has it. */
 export function Splats() {
   const [t, setT] = useState(50)
+  const [failed, setFailed] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const data = useRef<DataView | null>(null)
   const frame = useRef(0)
 
+  const shown = useRef(-1)
+  const kept = useRef(new Map<number, HTMLCanvasElement>())
+
   const draw = useCallback((at: number) => {
     setT(at)
-    if (canvas.current && data.current) paint(canvas.current, data.current, count(at))
+    const d = data.current
+    const c = canvas.current?.getContext("2d")
+    const n = count(at)
+    if (!c || !d || n === shown.current) return
+    // each one lies over the ones before it, so more of them is only the new ones
+    let from = shown.current
+    if (from < 0) {
+      c.fillStyle = `rgb(${d.getUint8(0)} ${d.getUint8(1)} ${d.getUint8(2)})`
+      c.fillRect(0, 0, W, H)
+      from = 0
+    } else if (n < from) {
+      from = KEPT.findLast((k) => k <= n)!
+      c.drawImage(kept.current.get(from)!, 0, 0)
+    }
+    for (const stop of [...KEPT.filter((k) => k >= from && k <= n), n]) {
+      paint(c, d, from, stop)
+      from = stop
+      if (KEPT.includes(stop) && !kept.current.has(stop)) {
+        const copy = document.createElement("canvas")
+        copy.width = W
+        copy.height = H
+        copy.getContext("2d")?.drawImage(c.canvas, 0, 0)
+        kept.current.set(stop, copy)
+      }
+    }
+    shown.current = n
   }, [])
 
   const build = useCallback(() => {
@@ -61,42 +89,68 @@ export function Splats() {
     frame.current = requestAnimationFrame(step)
   }, [draw])
 
+  const load = useCallback(async () => {
+    if (data.current) return
+    const r = await fetch(`${base}/media/splats.bin`)
+    if (!r.ok) throw new Error(String(r.status))
+    data.current = new DataView(await r.arrayBuffer())
+    setFailed(false)
+  }, [])
+
   useEffect(() => {
     let gone = false
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let ready: Promise<void> | null = null
+    // the numbers come a screen ahead, and the first shapes with them; the rest waits for a reader
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        fetch(`${base}/media/splats.bin`)
-          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-          .then((b) => {
-            if (gone) return
-            data.current = new DataView(b)
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) draw(100)
-            else build()
-          })
-          .catch(() => {})
+        ready = load().then(
+          () => (gone ? undefined : draw(calm ? 100 : 0)),
+          () => setFailed(true),
+        )
+      },
+      { rootMargin: "100% 0px" },
+    )
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        seen.disconnect()
+        ready?.then(() => !gone && !calm && data.current && build())
       },
       { threshold: 0.4 },
     )
     near.observe(canvas.current!)
+    seen.observe(canvas.current!)
     return () => {
       gone = true
       near.disconnect()
+      seen.disconnect()
       cancelAnimationFrame(frame.current)
     }
-  }, [draw, build])
+  }, [draw, build, load])
 
   const n = count(t)
   return (
     <div>
-      <div className="bleed">
-        <canvas ref={canvas} width={W} height={H} className="block h-auto w-full bg-field" role="img" aria-label={`The living room of the clip, approximated with ${n} Gaussians.`} />
+      <div className="bleed md:max-w-[max(20rem,calc((100svh-12rem)*1.77))]">
+        <noscript dangerouslySetInnerHTML={{ __html: "<style>.splats{background-image:var(--still)}</style>" }} />
+        <canvas
+          ref={canvas}
+          width={W}
+          height={H}
+          className="splats block h-auto w-full"
+          data-failed={failed || undefined}
+          style={{ "--still": `url(${base}/media/splats.webp)` } as CSSProperties}
+          role="img"
+          aria-label={`The living room of the clip, approximated with ${n} Gaussians.`}
+        />
       </div>
       <div className="mt-4 grid gap-x-10 sm:grid-cols-[1fr_auto] sm:items-end">
         <Slide
           label="Gaussians"
-          text={n.toLocaleString("en-US")}
+          text={commas(n)}
           min={0}
           max={100}
           step={0.5}
@@ -106,7 +160,7 @@ export function Splats() {
             draw(v)
           }}
         />
-        <Press onClick={build} className="justify-self-start">
+        <Press onClick={() => load().then(build, () => setFailed(true))} className="justify-self-start">
           Build it again
         </Press>
       </div>

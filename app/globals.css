@@ -142,9 +142,14 @@
     -webkit-print-color-adjust: exact;
   }
 
-  article,
-  figure {
+  /* not the article that is a whole page: it would leave the first sheet empty */
+  article[id],
+  .figure {
     break-inside: avoid;
+  }
+
+  .site-bar {
+    position: static;
   }
 
   .landed {
@@ -189,6 +194,19 @@
 
 ::view-transition-group(work-figure) {
   overflow: clip;
+}
+
+/* less way to go on a small screen */
+@media (max-width: 767px) {
+  ::view-transition-group(*) {
+    animation-duration: 260ms;
+  }
+
+  ::view-transition-new(root),
+  ::view-transition-new(work-title) {
+    animation-duration: 180ms;
+    animation-delay: 80ms;
+  }
 }
 
 /* the two pictures of a figure keep their proportions, so its words are never seen twice */
@@ -252,7 +270,7 @@
     }
   }
 
-  /* an entry of the bar is as wide as its bold form, so nothing moves when it becomes current */
+  /* a word as wide as its bold form, so nothing moves when it becomes the current one */
   .hold {
     display: inline-grid;
   }
@@ -550,13 +568,30 @@
     background: repeating-conic-gradient(#c4c4c4 0 25%, #f4f4f4 0 50%) 0 0 / 25% 25%;
   }
 
+  /* the finished picture, where the numbers did not arrive or nothing can paint them */
+  .splats {
+    background: var(--field) center / cover;
+  }
+
+  .splats[data-failed] {
+    background-image: var(--still);
+  }
+
+  @media print {
+    .splats {
+      background-image: var(--still);
+    }
+  }
+
   /* ---- the tile: 32 lanes, one character per step ---- */
 
   .tile-figure {
     width: 100%;
   }
 
+  /* bars in place of the words, where 32 lines cannot be read: a phone, held either way */
   .tile-lanes {
+    display: none;
     width: 79ch;
     font-family: var(--font-mono);
     /* 79 characters are 47.42em wide, 32 lines are 39.7em tall */
@@ -576,9 +611,21 @@
     color: var(--paper);
   }
 
-  @media (min-width: 768px) {
+  .tile-bars {
+    display: block;
+  }
+
+  @media (min-width: 768px) and (min-height: 500px) {
     .tile-figure {
       width: fit-content;
+    }
+
+    .tile-lanes {
+      display: block;
+    }
+
+    .tile-bars {
+      display: none;
     }
   }
 

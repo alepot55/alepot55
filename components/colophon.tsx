@@ -9,7 +9,7 @@ export function Colophon() {
   return (
     <footer className="mt-16 border-t md:mt-28 border-ink pb-12 pt-6 lg:mt-40">
       <p className="text-[clamp(1.125rem,0.6rem+2.6vw,2.75rem)] font-semibold leading-tight tracking-[-0.025em]">
-        <a href={email.href} className="link inline-block py-2 [text-decoration-thickness:2px] hover:text-out">
+        <a href={email.href} className="link inline-block py-2 [overflow-wrap:anywhere] [text-decoration-thickness:2px] hover:text-out">
           {email.href.replace("mailto:", "")}
         </a>
       </p>

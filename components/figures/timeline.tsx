@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { Choice, Press } from "@/components/figures/controls"
 import upstream from "@/data/figures/upstream.json"
+import { day } from "@/lib/site"
 
 const DAY = 86_400_000
 const START = Date.parse("2026-06-28")
@@ -26,13 +27,11 @@ type Pull = (typeof upstream)[number]
 
 const days = (p: Pull) => Math.round(((p.to ? Date.parse(p.to) : END) - Date.parse(p.from)) / DAY)
 const span = (n: number) => (n === 1 ? "1 day" : `${n} days`)
-const date = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
 
 function outcome(p: Pull) {
-  if (p.state === "landed") return days(p) === 0 ? "Landed the same day" : `Landed ${date(p.to!)}, after ${span(days(p))}`
-  if (p.state === "closed") return days(p) === 0 ? "Closed the same day" : `Closed ${date(p.to!)}, after ${span(days(p))}`
-  return `Open since ${date(p.from)}`
+  if (p.state === "landed") return days(p) === 0 ? "Landed the same day" : `Landed ${day(p.to!, true)}, after ${span(days(p))}`
+  if (p.state === "closed") return days(p) === 0 ? "Closed the same day" : `Closed ${day(p.to!, true)}, after ${span(days(p))}`
+  return `Open since ${day(p.from, true)}`
 }
 
 /** Every pull request in upstream.json, one line each, from the day it opened. */

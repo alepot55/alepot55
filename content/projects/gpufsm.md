@@ -2,13 +2,13 @@
 
 ::figure automaton
 
-The workload is a nondeterministic automaton, with one algorithm in every language. Each version has to agree with a CPU reference before it is timed on an RTX 4070. On an A100 the ratio is 3.2x for Triton and 0.80 to 0.83 for Warp. Triton gives each program 4 warps by default, and here all four repeat the work of one string. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
+The workload is a nondeterministic automaton, with one algorithm in every language, checked against a CPU reference before it is timed on an RTX 4070. On an A100 the ratio is 3.2x for Triton and 0.80 to 0.83 for Warp. Triton gives each program 4 warps by default, and here all four repeat the work of one string. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
 
 ## Gluon on 1 warp takes 2.7x, Triton on its default 4 takes 6 to 8x
 
 ::figure quadrants
 
-Gluon sits on Triton's compiler stack and adds control over memory and layout. Here both languages that program a tile are slower than CUDA, and Warp is not. The two were launched with different numbers of warps, so the distance between them is not all due to the language.
+Gluon sits on Triton's compiler stack and adds control over memory and layout. Gluon ran on one warp, so not all of its lead over Triton is due to the language.
 
 ## A deterministic automaton costs both Python languages 1.2 to 1.5x
 
@@ -28,9 +28,9 @@ A worklist visits only the active states. On automata of up to 64 states CUDA re
 
 Triton's loop condition is one bit for the whole tile, and every iteration pays a reduction across the warp to compute it. [The pass](https://github.com/alepot55/triton-perlane-retire) runs during the lowering to LLVM and deletes that reduction. It leaves a loop alone unless the body has no barriers or atomics, a lane that is done stops updating its values, and its condition, once false, cannot turn true again.
 
-## The pass is a plugin for Triton 3.8, outside the tree
+## In its best case the pass makes a kernel 3.7x faster
 
-I opened a design discussion, [issue 10773](https://github.com/triton-lang/triton/issues/10773), and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A maintainer preferred an extension, and the pull request is closed.
+The kernel of its benchmark goes from 76.3 to 20.6 microseconds, because with one exit per lane LLVM can replace the whole loop with a formula. I proposed it in [issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774), a reviewer preferred an extension, and now it is a plugin.
 
 ## It began as a course project in 2025
 

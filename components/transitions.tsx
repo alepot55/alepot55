@@ -2,15 +2,52 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types"
 import { base } from "@/lib/site"
 
 /** a page that takes longer than this to arrive comes in without a transition */
 const PATIENCE = 350
 
+/** the part of the Navigation API used here, which TypeScript does not know yet */
+interface Entry {
+  key: string
+}
+interface Traverse extends Event {
+  navigationType: string
+  canIntercept: boolean
+  destination: { key: string; url: string }
+  intercept(o: { scroll: "manual"; focusReset: "manual" }): void
+}
+type Nav = EventTarget & { currentEntry: Entry | null }
+const nav = () => (window as unknown as { navigation?: Nav }).navigation
+
 const strip = (path: string) => (base && path.startsWith(base) ? path.slice(base.length) || "/" : path)
 const inView = (el: Element) => {
   const r = el.getBoundingClientRect()
   return r.bottom > 0 && r.top < window.innerHeight
+}
+
+/** where each entry of the history was left, and for which page. It outlives a reload. */
+interface Place {
+  y: number
+  to: string
+}
+const STORE = "places"
+const places = (): Record<string, Place> => {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORE) ?? "{}")
+  } catch {
+    return {}
+  }
+}
+function leave(to: string) {
+  const key = nav()?.currentEntry?.key
+  if (!key) return
+  try {
+    sessionStorage.setItem(STORE, JSON.stringify({ ...places(), [key]: { y: window.scrollY, to } }))
+  } catch {
+    /* no storage: the browser keeps the place, as it does without this file */
+  }
 }
 
 /**
@@ -29,6 +66,10 @@ function mark(work: string, within?: Element | null): HTMLElement[] {
   return marked
 }
 
+/** the page is already in the browser, so it can come in without a wait */
+const here = (a: HTMLAnchorElement) =>
+  performance.getEntriesByType("resource").some((r) => r.name.startsWith(`${a.origin}${a.pathname}index.txt`) && (r as PerformanceResourceTiming).responseEnd > 0)
+
 /**
  * Going from one page to another: the work that was opened moves into its page, and back, while the
  * rest fades. Without the View Transitions API, or with reduced motion, links work as they always do.
@@ -37,22 +78,25 @@ export function Transitions() {
   const router = useRouter()
   const pathname = usePathname()
   const arrived = useRef<(() => void) | null>(null)
-  /** where each page was left, and for which one */
-  const places = useRef(new Map<string, { y: number; to: string }>())
   const last = useRef(pathname)
+  /** the place to go back to, once the page that has it is there */
+  const back = useRef<Place | null>(null)
 
   useLayoutEffect(() => {
     last.current = pathname
+    if (back.current) window.scrollTo({ top: back.current.y, behavior: "instant" })
+    back.current = null
     arrived.current?.()
     arrived.current = null
   }, [pathname])
 
   useEffect(() => {
-    // a page is fetched as soon as a hand is on its link, so it is there at the click
+    // Link fetches what is in view. This is for the others. The kind matters: the default one throws
+    // away what Link has fetched, and asks for it again while the reader waits
     const onReach = (e: Event) => {
       const a = e.target instanceof Element && e.target.closest<HTMLAnchorElement>("a[href]")
       if (a && !a.target && a.origin === location.origin && a.pathname.startsWith(`${base}/`) && a.pathname !== location.pathname && a.pathname.endsWith("/"))
-        router.prefetch(strip(a.pathname))
+        router.prefetch(strip(a.pathname), { kind: PrefetchKind.AUTO })
     }
     window.addEventListener("pointerover", onReach, { passive: true })
     window.addEventListener("focusin", onReach)
@@ -61,6 +105,32 @@ export function Transitions() {
       window.removeEventListener("focusin", onReach)
     }
   }, [router])
+
+  useEffect(() => {
+    // the browser would scroll the old page to the place of the new one, before the new one is there
+    const onNavigate = (event: Event) => {
+      const e = event as Traverse
+      if (e.navigationType !== "traverse" || !e.canIntercept) return
+      const to = new URL(e.destination.url).pathname
+      if (to === location.pathname) return
+      leave(strip(to))
+      back.current = places()[e.destination.key] ?? { y: 0, to: "" }
+      e.intercept({ scroll: "manual", focusReset: "manual" })
+    }
+    const onLeave = (e: MouseEvent) => {
+      const a = e.target instanceof Element && e.target.closest<HTMLAnchorElement>("a[href]")
+      if (a && !a.target && a.origin === location.origin && a.pathname !== location.pathname) {
+        leave(strip(a.pathname))
+        back.current = null
+      }
+    }
+    nav()?.addEventListener("navigate", onNavigate)
+    window.addEventListener("click", onLeave, true)
+    return () => {
+      nav()?.removeEventListener("navigate", onNavigate)
+      window.removeEventListener("click", onLeave, true)
+    }
+  }, [])
 
   useEffect(() => {
     if (!("startViewTransition" in document)) return
@@ -73,11 +143,10 @@ export function Transitions() {
       waiting = null
     }
 
-    const go = (to: string, within: Element | null, move: () => void, back?: { y: number; to: string }) => {
+    const go = (to: string, within: Element | null, move: () => void, from_?: string) => {
       const from = last.current
       // the work both pages show: the one opened, or on the way back the one it was opened from
-      const work = to === "/" || (from !== "/" && back?.to === from) ? from : to
-      places.current.set(from, { y: window.scrollY, to })
+      const work = to === "/" || (from !== "/" && from_ === from) ? from : to
       drop()
       const mine: { dropped?: boolean } = {}
       waiting = mine
@@ -90,7 +159,6 @@ export function Transitions() {
         await Promise.race([commit, new Promise((r) => setTimeout(r, PATIENCE))])
         marked.forEach((el) => (el.style.viewTransitionName = ""))
         if (last.current !== to) return
-        if (back) window.scrollTo({ top: back.y, behavior: "instant" })
         marked = mark(work)
       })
       transition.finished.finally(() => marked.forEach((el) => (el.style.viewTransitionName = "")))
@@ -103,7 +171,7 @@ export function Transitions() {
     const onClick = (e: MouseEvent) => {
       if (calm.matches || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = e.target instanceof Element && e.target.closest<HTMLAnchorElement>("a[href]")
-      if (!a || a.target || a.origin !== location.origin || !a.pathname.startsWith(`${base}/`) || a.pathname === location.pathname) return
+      if (!a || a.target || a.origin !== location.origin || !a.pathname.startsWith(`${base}/`) || a.pathname === location.pathname || !here(a)) return
       e.preventDefault()
       const to = strip(a.pathname)
       const card = a.closest("[data-work]")
@@ -125,7 +193,7 @@ export function Transitions() {
           window.dispatchEvent(new PopStateEvent("popstate", { state: e.state }))
           replayed = false
         },
-        places.current.get(to),
+        back.current?.to,
       )
     }
 

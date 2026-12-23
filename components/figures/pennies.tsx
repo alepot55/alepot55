@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react"
 import { Press, Slide } from "@/components/figures/controls"
+import { commas } from "@/lib/site"
 
 const COLS = 125
 const ROWS = 80
@@ -55,14 +56,14 @@ export function Pennies() {
           <dd className={`text-page leading-none ${up !== down ? "text-out" : ""}`}>{cents(down)}</dd>
         </div>
       </dl>
-      <div className="relative mt-5 cursor-crosshair bg-field" onClick={pick} onPointerMove={(e) => (e.pointerType === "mouse" ? pick(e) : undefined)}>
+      <div className="relative mt-5 max-w-[max(20rem,calc((100svh-12rem)*1.56))] cursor-crosshair bg-field" onClick={pick} onPointerMove={(e) => (e.pointerType === "mouse" ? pick(e) : undefined)}>
         <canvas
           ref={canvas}
           width={COLS}
           height={ROWS}
           className="block h-auto w-full [image-rendering:pixelated]"
           role="img"
-          aria-label={`10,000 amounts from 0.01 to 100.00 at the rate ${cents(rate)}. On ${apart.toLocaleString("en-US")} of them the two programs give a different cent.`}
+          aria-label={`10,000 amounts from 0.01 to 100.00 at the rate ${cents(rate)}. On ${commas(apart)} of them the two programs give a different cent.`}
         />
         <span
           className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 border-2 border-ink"
@@ -71,7 +72,7 @@ export function Pennies() {
         />
       </div>
       <p className="narrow mt-2 text-note">
-        One square is one amount, from 0.01 to 100.00. On the green ones, <span className="font-semibold">{apart.toLocaleString("en-US")}</span> of 10,000, the two programs differ
+        One square is one amount, from 0.01 to 100.00. On the green ones, <span className="font-semibold">{commas(apart)}</span> of 10,000, the two programs differ
         by a cent.
       </p>
       <div className="mt-3 grid gap-x-10 sm:grid-cols-2">

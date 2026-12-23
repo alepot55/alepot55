@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
+import { ChessStill } from "@/components/figures/chess-still"
 import { Press } from "@/components/figures/controls"
 import { base } from "@/lib/site"
 
@@ -50,6 +51,7 @@ export function Chess({ calls }: { calls?: boolean }) {
   const [moves, setMoves] = useState<string[]>([])
   const [line, setLine] = useState("White to move")
   const [answer, setAnswer] = useState("")
+  const [ready, setReady] = useState(false)
   const list = useRef<HTMLParagraphElement>(null)
 
   const read = useCallback(() => {
@@ -72,7 +74,10 @@ export function Chess({ calls }: { calls?: boolean }) {
     // the library answers both the touch and the click of one tap, and the second undoes the first
     const once = (e: TouchEvent) => e.stopPropagation()
     container.addEventListener("touchstart", once, { capture: true, passive: true })
+    let begun = false
     const start = async () => {
+      if (begun) return
+      begun = true
       const mod = await import("@alepot55/chessboardjs")
       if (gone) return
       board.current = mod.default("chess-board", {
@@ -90,20 +95,37 @@ export function Chess({ calls }: { calls?: boolean }) {
           return true
         },
       })
+      setReady(true)
       read()
+    }
+    const go = () => {
+      window.removeEventListener("scroll", still)
+      start().catch(() => setLine("The board did not load"))
+    }
+    // drawing the board takes long enough to be felt in a swipe, so it waits for the page to stop
+    let quiet = 0
+    const still = () => {
+      clearTimeout(quiet)
+      quiet = window.setTimeout(go, 160)
     }
     // the package is 90 KB of rules and animation, so it waits until the board is a screen away
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        start().catch(() => setLine("The board did not load"))
+        import("@alepot55/chessboardjs").catch(() => {})
+        window.addEventListener("scroll", still, { passive: true })
+        still()
       },
       { rootMargin: "100% 0px" },
     )
     near.observe(container)
+    container.addEventListener("pointerdown", go, { once: true })
     return () => {
       gone = true
+      clearTimeout(quiet)
+      window.removeEventListener("scroll", still)
+      container.removeEventListener("pointerdown", go)
       near.disconnect()
       pieces.disconnect()
       container.removeEventListener("touchstart", once, { capture: true })
@@ -135,7 +157,14 @@ export function Chess({ calls }: { calls?: boolean }) {
 
   return (
     <div className="max-w-[max(20rem,calc(100svh-11rem))]">
-      <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square" />
+      <div className="relative">
+        <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square" />
+        {!ready && (
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <ChessStill />
+          </div>
+        )}
+      </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note">
         <p className="font-semibold" aria-live="polite">
           {line}

@@ -21,6 +21,8 @@ const nextConfig = {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
   trailingSlash: true,
+  // every page is static, and a reader stays on one longer than the 30 seconds a prefetch lasts
+  experimental: { staleTimes: { dynamic: 300 } },
 }
 
 export default nextConfig

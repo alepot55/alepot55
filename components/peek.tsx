@@ -13,7 +13,7 @@ const still = { inert: "" } as Record<string, string>
  */
 export function Peek({ work, label, className = "" }: { work: Item; label?: string; className?: string }) {
   // the board that plays is 90 KB of rules, for a picture nobody can touch
-  const figure: ReactNode = work.id === "chessboard-js" ? <ChessStill /> : HOME_FIGURES[work.id]
+  const figure: ReactNode = work.id === "chessboard-js" ? <div className="max-w-[28rem]"><ChessStill /></div> : HOME_FIGURES[work.id]
   return (
     <article data-work={work.href} className={`group relative ${className}`}>
       <div className={figure ? "lg:col-span-4" : "lg:col-span-12"}>
