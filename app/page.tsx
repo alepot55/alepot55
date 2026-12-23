@@ -12,6 +12,7 @@ import { Section } from "@/components/section"
 import { Links, ReadMore, Work } from "@/components/work"
 import { achievements } from "@/data/achievements"
 import { skills } from "@/data/skills"
+import type { Achievement } from "@/lib/types"
 import { degrees, item } from "@/lib/entries"
 import { GROUPS, PRIZES, STUDY, TOOLS } from "@/lib/works"
 
@@ -39,8 +40,38 @@ const CLIENTS: Record<string, ReactNode> = {
   "energy-forecast": <Removed />,
 }
 
-/** the pictures, which go to the edge of the screen. A chart keeps the margin */
-const EDGE = new Set(["perivallon-thesis", "slam-gaussian-splatting"])
+/** the figures that go to the edge of the screen: the pictures, the longest bar, and the patches still open, which run on to today */
+const EDGE = new Set(["perivallon-thesis", "slam-gaussian-splatting", "gpufsm", "upstream-compilers"])
+
+/**
+ * How much of the row a work that is not a lead takes on a wide screen, in columns of the grid. Two to a row they are never
+ * equal: the wider figure is the one with more to show in its width.
+ */
+const SPAN: Record<string, string> = {
+  "verify-cbl": "lg:col-span-5",
+  "flash-sae": "lg:col-span-7",
+  "flash-reasoning": "lg:col-span-7",
+  "atlas-mm": "lg:col-span-5",
+  "torch-compile-bug": "lg:col-span-7 xl:col-span-8",
+  ttsem: "lg:col-span-5 xl:col-span-4",
+  "independent-work": "lg:col-span-7 xl:col-span-8",
+  "book-author": "lg:col-span-5 xl:col-span-4",
+}
+
+/** the paper is told by its title, "headline: subject", and then by the rest of its description */
+const [paper, ...prizes] = achievements
+const [, headline, subject, about] = paper.description.match(/^(.+?:) (.+?)\. (.+)$/)!
+
+function Prize({ title, organization, date }: Achievement) {
+  return (
+    <>
+      <h3 className="text-balance text-lead leading-tight">{title}</h3>
+      <p className="narrow mt-1.5 text-note text-mute">
+        {organization}, {date}
+      </p>
+    </>
+  )
+}
 
 export default function Page() {
   return (
@@ -50,12 +81,13 @@ export default function Page() {
       {GROUPS.map((g) => {
         const leads = g.entries.filter((e) => e.lead)
         const rest = g.entries.filter((e) => !e.lead)
-        // beside works that take a row they are the smaller ones
-        const small = leads.length > 0 && rest.length > 2
+        // more than two have one line of words each, and beside works that take a row they are the smaller ones
+        const small = rest.length > 2
+        const under = small && leads.length > 0
         const clients = g.id === "experience"
         return (
           <Section key={g.id} id={g.id} label={g.label} contents={clients ? undefined : g.entries} follows={clients}>
-            <div className={`space-y-14 md:space-y-20 lg:space-y-28 ${leads.length ? "[&>:first-child]:border-t-0 [&>:first-child]:pt-0" : ""}`}>
+            <div className={`space-y-14 md:space-y-20 lg:space-y-20 ${leads.length ? "[&>:first-child]:border-t-0 [&>:first-child]:pt-0" : ""}`}>
               {leads.map((e) =>
                 e.id in CLIENTS ? (
                   <Client key={e.id} work={item(e)} over={e.id === "pvsite"}>
@@ -68,14 +100,14 @@ export default function Page() {
                 ),
               )}
               {rest.length > 0 && (
-                <div className={small ? "border-t border-line pt-5" : leads.length ? "max-md:!mt-7" : "max-md:-mt-3"}>
-                  {small && <p className="smaller-name text-work font-semibold md:mb-10">Smaller works</p>}
+                <div className={under ? "border-t border-line pt-5" : leads.length ? "max-md:!mt-7" : "max-md:-mt-3"}>
+                  {under && <p className="smaller-name text-work font-semibold md:mb-7">Smaller works</p>}
                   <Row
                     id={g.id}
-                    className={`md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:gap-x-10 lg:gap-y-20 ${["", "", "", "xl:grid-cols-3", "xl:grid-cols-4"][rest.length]}`}
+                    className="md:grid md:grid-cols-12 md:gap-x-8 md:gap-y-12 lg:gap-x-10 lg:gap-y-14"
                   >
                     {rest.map((e) => (
-                      <Work key={e.id} work={item(e)} small={small} opens={!PLAYABLE.has(e.id)}>
+                      <Work key={e.id} work={item(e)} small={small} span={`md:col-span-6 ${SPAN[e.id] ?? "xl:col-span-3"}`} opens={!PLAYABLE.has(e.id)}>
                         {HOME_FIGURES[e.id]}
                       </Work>
                     ))}
@@ -89,7 +121,7 @@ export default function Page() {
 
       <Section id={STUDY.id} label={STUDY.label}>
         <Years />
-        <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10">
+        <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10">
           {degrees().map((d) => (
             <article key={d.id} id={d.id} className="border-t border-line pt-5">
               <h3 className="text-work">{d.title}</h3>
@@ -102,27 +134,40 @@ export default function Page() {
       </Section>
 
       <Section id={PRIZES.id} label={PRIZES.label}>
-        <ul role="list" className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10">
-          {achievements.map((a) => (
-            <li key={a.id} className="border-t border-line pt-5">
-              <h3 className="text-lead">{a.title}</h3>
-              <p className="narrow mt-1 text-note text-mute">
-                {a.organization}, {a.date}
-              </p>
-              <p className="mt-3 max-w-read">{a.description}</p>
-              <Links links={a.links} />
+        {/* the paper has no picture: its title takes the place of one, as at BCG X */}
+        <article className="grid-12 gap-y-4 border-t border-line pt-5">
+          <header className="lg:col-span-4">
+            <Prize {...paper} />
+          </header>
+          <div className="lg:col-span-8">
+            <p className="client-says">
+              {headline} <span className="text-mute">{subject}</span>
+            </p>
+            <p className="mt-5 max-w-[40rem]">{about}</p>
+            <Links links={paper.links} />
+          </div>
+        </article>
+        <div className="grid-12 mt-10 gap-y-10 lg:mt-12">
+          {prizes.map((a) => (
+            <article key={a.id} className={`border-t border-line pt-5 ${a.id === "airlab-competition" ? "lg:col-span-8 lg:row-span-2" : "lg:col-span-4"}`}>
+              <Prize {...a} />
               {a.id === "airlab-competition" && <Teams />}
-            </li>
+              <p className="mt-3 max-w-read">{a.description}</p>
+            </article>
           ))}
-        </ul>
+        </div>
       </Section>
 
       <Section id={TOOLS.id} label={TOOLS.label}>
         <Tools works={WORKS} tools={SHARED} />
-        <p className="mt-8 max-w-[46rem]">
-          {ONLY.map((o) => `Only in ${o.label}: ${o.tools.join(", ")}. `)}
-          In courses, or in one other work: {OTHER.join(", ")}.
-        </p>
+        <dl className="grid-12 mt-8 gap-y-5">
+          {[...ONLY.map((o) => ({ where: `Only in ${o.label}`, tools: o.tools })), { where: "In courses, or in one other work", tools: OTHER }].map((o) => (
+            <div key={o.where} className="lg:col-span-4">
+              <dt className="narrow text-note text-mute">{o.where}</dt>
+              <dd className="mt-1">{o.tools.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
       </Section>
     </>
   )

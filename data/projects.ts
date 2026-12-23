@@ -53,7 +53,7 @@ export const projects: Project[] = [
     title: "ttsem: test Triton kernels without a GPU",
     summary: "Runs GPU programs on a CPU, 14,235 launches checked against a GPU",
     brief:
-      "ttsem runs a Triton kernel, a GPU program, on a CPU. It names the source line that touches memory outside a tensor, or memory another thread is writing. One cell is one launch in Triton's core test file, compared with an RTX PRO 6000. I also used that file while writing ttsem, so the test is not independent.",
+      "ttsem runs a Triton kernel, a GPU program, on a CPU. It names the source line that touches memory outside a tensor, or memory another thread is writing. On 14,032 of 14,235 launches in Triton's core test file it agrees with an RTX PRO 6000. I used that file while writing ttsem, so the test is not independent.",
     description:
       "ttsem runs a Triton kernel, a program for the GPU, on an ordinary CPU, one operation at a time. It names the source line that touches memory outside a tensor, or memory another thread is writing, and the step of the compiler that changed what a kernel computes. The figure is every launch in Triton's core test file, which I also used while writing ttsem, compared with what an RTX PRO 6000 returned.",
     technologies: ["Python", "OpenAI Triton", "MLIR", "PyTorch", "NumPy"],

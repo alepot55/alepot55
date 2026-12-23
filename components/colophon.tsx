@@ -7,7 +7,8 @@ export function Colophon() {
   const [email, ...rest] = CONTACT
   const groups = indexGroups()
   return (
-    <footer className="mt-16 border-t md:mt-28 border-ink pb-12 pt-6 lg:mt-40">
+    <footer className="mt-16 border-t md:mt-28 border-ink pb-12 pt-6 lg:mt-28">
+      <div className="lg:flex lg:items-baseline lg:justify-between">
       <p className="text-[clamp(1.125rem,0.6rem+2.6vw,2.75rem)] font-semibold leading-tight tracking-[-0.025em]">
         <a href={email.href} className="link inline-block py-2.5 [overflow-wrap:anywhere] [text-decoration-thickness:2px] hover:text-out">
           {email.href.replace("mailto:", "")}
@@ -22,11 +23,12 @@ export function Colophon() {
           </li>
         ))}
       </ul>
+      </div>
       <a href="#index" className="link mt-5 inline-block py-2.5 md:hidden print:hidden">
         All {groups.flatMap((g) => g.entries).length} works by name
       </a>
       {/* on a phone it opens as the target of that link, which works without scripts too */}
-      <nav id="index" aria-label="All works" className="works mt-14 grid print:hidden grid-cols-2 gap-x-6 gap-y-8 text-note md:grid-cols-3 md:gap-x-10 lg:grid-cols-5">
+      <nav id="index" aria-label="All works" className="works mt-10 grid print:hidden grid-cols-2 gap-x-6 gap-y-8 text-note md:grid-cols-3 md:gap-x-10 lg:grid-cols-5">
         {groups.map((g) => (
           <div key={g.id}>
             <p className="font-semibold">{g.label}</p>

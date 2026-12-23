@@ -51,7 +51,8 @@ export function Parcels() {
       >
         <Wall cols={24} className="block sm:hidden" />
         <Wall cols={32} className="hidden sm:block lg:hidden" />
-        <Wall cols={44} className="hidden lg:block" />
+        <Wall cols={44} className="hidden lg:block xl:hidden" />
+        <Wall cols={54} className="hidden xl:block" />
       </div>
       <div className="figure parcels-out" aria-hidden="true">
         <svg viewBox={`0 0 ${WIDE} ${DEEP}`} className="drop block h-auto w-full" shapeRendering="crispEdges">

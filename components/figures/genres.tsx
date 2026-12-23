@@ -53,6 +53,7 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
           )
         })}
       </div>
+      {!pick && <p className="narrow mt-3 text-note text-mute">A row is 200 clips of one genre, a column what the network called them. Green is right.</p>}
     </div>
   )
 }

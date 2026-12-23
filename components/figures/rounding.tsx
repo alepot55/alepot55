@@ -1,28 +1,34 @@
+/** the digit the two programs do not agree on */
+function Cents({ value, who }: { value: string; who: string }) {
+  return (
+    <div>
+      <dd className="text-[length:20cqw] font-semibold leading-[0.86] tracking-[-0.035em]">
+        {value.slice(0, -1)}
+        <span className="text-out">{value.slice(-1)}</span>
+      </dd>
+      <dt className="mt-2 text-note text-mute">{who}</dt>
+    </div>
+  )
+}
+
 /**
- * 42 rounding cases with the verdict that settled each: 19 by Z3, 23 by sampling after Z3 ran out
- * of time. Above them, one of the inputs that tells the two programs apart.
+ * One input that tells the two programs apart, and under it the 42 rounding cases with what settled each: 19 by Z3, 23 by
+ * sampling after Z3 ran out of time.
  */
 export function Rounding() {
   return (
-    <div>
-      <div className="narrow grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-1 border-b border-line pb-5">
-        <span className="text-data text-mute">Input</span>
-        <span className="text-lead sm:text-work">63.12 x 0.22 = 13.8864</span>
-        <span className="text-data text-mute">COBOL, rounded</span>
-        <span className="text-lead sm:text-work">13.89</span>
-        <span className="text-data text-mute">Java, truncated</span>
-        <span className="text-lead sm:text-work">13.88</span>
-      </div>
-      <div
-        className="mt-5 grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]"
-        role="img"
-        aria-label="42 cases, all classified correctly: 19 by Z3 and 23 by random sampling."
-      >
+    <div className="narrow max-w-[36rem]">
+      <p className="text-lead leading-none">63.12 x 0.22 = 13.8864</p>
+      <dl className="mt-4 grid grid-cols-2 gap-x-4">
+        <Cents value="13.89" who="COBOL, rounded" />
+        <Cents value="13.88" who="Java, truncated" />
+      </dl>
+      <div className="mt-4 grid grid-cols-[repeat(14,minmax(0,1fr))] xl:grid-cols-[repeat(21,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases, all classified correctly: 19 by Z3 and 23 by random sampling.">
         {Array.from({ length: 42 }, (_, i) => (
           <span key={i} className={`aspect-square ${i < 19 ? "bg-out" : "bg-rest"}`} />
         ))}
       </div>
-      <p className="narrow mt-3 flex flex-wrap justify-between gap-x-6 text-data">
+      <p className="mt-2 flex flex-wrap justify-between gap-x-6 text-data">
         <span className="text-out">19 pairs settled by Z3</span>
         <span className="text-mute">23 by sampling, after Z3 ran out of time</span>
       </p>

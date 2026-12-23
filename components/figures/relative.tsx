@@ -6,6 +6,9 @@ const LANGUAGES = [
   { name: "Triton", unit: "a tile", from: 6, to: 8 },
 ]
 
+const WIDEST = 8
+
+/** One block is the time CUDA takes, so the others can be counted. The grey end is the range. */
 export function Languages() {
   return (
     <figure>
@@ -14,24 +17,32 @@ export function Languages() {
         className="space-y-4"
         aria-label="Time relative to CUDA: Warp 0.85 to 0.9, CUDA 1, Gluon 2.7, Triton 6 to 8. Warp and CUDA code is for a thread, Gluon and Triton code for a tile."
       >
-        {LANGUAGES.map((l) => (
-          <li key={l.name} className="narrow">
-            <p className="flex justify-between gap-4 text-note">
-              <span>
+        {LANGUAGES.map((l) => {
+          const value = (
+            <span className={`relative z-[1] whitespace-nowrap px-1.5 text-note font-semibold sm:px-3.5 lg:text-lead ${l.to === WIDEST ? "bg-rest" : ""}`}>{l.from === l.to ? l.to : `${l.from} to ${l.to}`}x</span>
+          )
+          return (
+            <li key={l.name} className="narrow">
+              <p className="text-note">
                 <span className="font-semibold">{l.name}</span> <span className="text-mute">code for {l.unit}</span>
+              </p>
+              <span className="relative mt-1.5 flex h-8 items-center sm:h-9 lg:h-[3.25rem]">
+                <span className="h-full bg-ink" style={{ width: `${(l.from / WIDEST) * 100}%` }} aria-hidden="true" />
+                <span className="flex h-full items-center justify-end bg-rest" style={{ width: `${((l.to - l.from) / WIDEST) * 100}%` }}>
+                  {l.to === WIDEST && value}
+                </span>
+                {l.to < WIDEST && value}
+                {Array.from({ length: Math.ceil(l.to) - 1 }, (_, i) => (
+                  <span key={i} className="absolute inset-y-0 w-[3px] -translate-x-1/2 bg-paper" style={{ left: `${((i + 1) / WIDEST) * 100}%` }} aria-hidden="true" />
+                ))}
               </span>
-              <span className="font-semibold">{l.from === l.to ? l.to : `${l.from} to ${l.to}`}x</span>
-            </p>
-            <span className="mt-1.5 flex h-7 sm:h-9 lg:h-[3.25rem]" aria-hidden="true">
-              <span className="bg-ink" style={{ width: `${(l.from / 8) * 100}%` }} />
-              <span className="bg-rest" style={{ width: `${((l.to - l.from) / 8) * 100}%` }} />
-            </span>
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
-      <figcaption className="mt-4 text-note text-mute">
-        Time relative to CUDA for the same automaton and algorithm, on an RTX 4070. A tile is a block of data that a group of threads works through together. The grey end is the
-        range. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
+      <figcaption className="mt-4 max-w-[46rem] text-note text-mute">
+        Time for the same automaton and algorithm, on an RTX 4070: one block is the time of CUDA, and the grey end is the range. A tile is a block of data that a group of threads
+        works through together. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
       </figcaption>
     </figure>
   )

@@ -1700,3 +1700,72 @@
     }
   }
 }
+
+/* ---- the home page under the first screen ---- */
+
+@layer components {
+  /* a work for a client that has words and no figure: they start level with the name */
+  .client-said {
+    padding-inline: var(--gutter);
+  }
+
+  .client-said .client-name {
+    padding-inline: 0;
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .client-said .client-says {
+      margin-top: 0.14em;
+    }
+  }
+
+  /* the wall and what comes out of it are in sight together, and the words stand beside what comes out */
+  @media (min-width: 1280px) {
+    .parcels {
+      --cols: 54;
+    }
+
+    .parcels-foot {
+      min-height: 0;
+    }
+  }
+  /* figures that show a time or a stack stand beside each other, so they share a height: one millisecond of components/figures/decoder.tsx */
+  .figure {
+    --ms: 0.6rem;
+  }
+
+  @media (min-width: 1024px) {
+    .figure {
+      --ms: 0.62rem;
+    }
+  }
+  /* where each tool was used, as a field of cells: components/figures/tools.tsx */
+  .matrix {
+    border-collapse: separate;
+    border-spacing: 2px;
+  }
+
+  .matrix tbody td {
+    height: 1.75rem;
+    background: var(--field);
+  }
+
+  .matrix tbody td[data-used] {
+    background: var(--ink-area);
+  }
+  /* ten weeks to a row where the column has room for them, and four where it is a card: components/figures/weeks.tsx */
+  .weeks-wide {
+    display: none;
+  }
+
+  @container (min-width: 30rem) {
+    .weeks-wide {
+      display: block;
+    }
+
+    .weeks-narrow {
+      display: none;
+    }
+  }
+}
