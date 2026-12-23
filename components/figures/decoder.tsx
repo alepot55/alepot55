@@ -10,7 +10,7 @@ const LINES = Array.from({ length: K }, (_, i) => `M${(W * (((i + 1) * 0.6180339
 function Lines({ className }: { className: string }) {
   return (
     <svg viewBox={`0 0 ${W} 1`} preserveAspectRatio="none" className={`block w-full overflow-visible ${className}`} aria-hidden="true">
-      <path d={LINES} className="stroke-[var(--out)] [stroke-width:1.5px] sm:[stroke-width:2.5px]" vectorEffect="non-scaling-stroke" />
+      <path d={LINES} className="stroke-[var(--out)] [stroke-width:1.5px] lg:[stroke-width:2.5px]" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
@@ -42,7 +42,7 @@ export function Decoder() {
         <Lines className="mt-3 h-[calc(var(--ms)*1.3)]" />
         <Time ms={SPARSE}>this kernel reads the 64 in use</Time>
       </div>
-      <p className="mt-2 text-data text-mute">Height is time, on an RTX 4070. A green line is a feature this token uses, drawn wider than it is.</p>
+      <p className="mt-2 text-data text-mute">Height is time, on an RTX 4070. The green lines are the 64 in use, drawn wider than they are. They change with every token.</p>
     </div>
   )
 }

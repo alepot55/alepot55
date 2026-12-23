@@ -26,7 +26,7 @@ export function Weeks() {
       <Blocks across={4} lying className="weeks-narrow" />
       <Blocks across={10} className="weeks-wide" />
       <p className="narrow mt-3 text-note text-mute">
-        A block is a working week, {DAYS} days of {DAY} hours, and there are {WEEKS}.
+        A block is {DAY * DAYS} hours, a working week. There are {WEEKS}.
       </p>
     </div>
   )

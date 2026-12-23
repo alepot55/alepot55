@@ -15,11 +15,11 @@ export function Concepts() {
         <p className="flex h-[13%] items-center bg-ink px-2.5 text-note font-semibold text-paper">{BOOK}</p>
         <ul role="list" className="flex flex-1 flex-col gap-[3px]">
           {MAP.map(([idea, parts]) => (
-            <li key={idea} className="grid flex-1 grid-cols-2 gap-[3px]">
+            <li key={idea} className="grid flex-1 grid-cols-[1fr_1.1fr] gap-[3px]">
               <span className="flex items-center text-balance bg-out px-2.5 font-semibold leading-tight text-paper">{idea}</span>
               <ul role="list" className="flex flex-col gap-[2px]">
                 {parts.map((p) => (
-                  <li key={p} className="flex flex-1 items-center bg-field px-2.5 leading-none">
+                  <li key={p} className="flex flex-1 items-center whitespace-nowrap bg-field px-2 leading-none">
                     {p}
                   </li>
                 ))}

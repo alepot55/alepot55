@@ -1730,6 +1730,7 @@
       min-height: 0;
     }
   }
+
   /* figures that show a time or a stack stand beside each other, so they share a height: one millisecond of components/figures/decoder.tsx */
   .figure {
     --ms: 0.6rem;
@@ -1740,10 +1741,12 @@
       --ms: 0.62rem;
     }
   }
+
   /* where each tool was used, as a field of cells: components/figures/tools.tsx */
   .matrix {
     border-collapse: separate;
     border-spacing: 2px;
+    overflow: hidden;
   }
 
   .matrix tbody td {
@@ -1754,8 +1757,35 @@
   .matrix tbody td[data-used] {
     background: var(--ink-area);
   }
-  /* ten weeks to a row where the column has room for them, and four where it is a card: components/figures/weeks.tsx */
-  .weeks-wide {
+
+  /* under the pointer a cell shows its tool and its work: two lines along the row and two along the column, in the gaps */
+  .matrix td {
+    position: relative;
+  }
+
+  @media (hover: hover) {
+    .matrix tbody td:hover::before,
+    .matrix tbody td:hover::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .matrix tbody td:hover::before {
+      inset: -60rem -2px;
+      border-inline: 2px solid var(--ink);
+    }
+
+    .matrix tbody td:hover::after {
+      inset: -2px -120rem;
+      border-block: 2px solid var(--ink);
+    }
+  }
+
+  /* a figure of blocks lays them out twice, for a card and for a wide column: components/figures/weeks.tsx and overrun.tsx */
+  .weeks-wide,
+  .overrun-wide {
     display: none;
   }
 
@@ -1765,6 +1795,16 @@
     }
 
     .weeks-narrow {
+      display: none;
+    }
+  }
+
+  @container (min-width: 40rem) {
+    .overrun-wide {
+      display: block;
+    }
+
+    .overrun-narrow {
       display: none;
     }
   }

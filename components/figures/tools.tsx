@@ -29,7 +29,7 @@ function Matrix({ works, tools }: { works: ToolWork[]; tools: string[] }) {
         <tr>
           <td className="w-[7.5rem]" />
           {works.map((w) => (
-            <th key={w.id} scope="col" className="pb-1.5 pr-1 text-left align-bottom text-data font-normal leading-[1.15]">
+            <th key={w.id} scope="col" className="pb-1.5 pl-1 pr-0 pt-1 text-left align-bottom text-data font-normal leading-[1.15]">
               <Link href={w.href} prefetch={false} className="block hover:text-out">
                 {/* where a long name may break in a narrow column */}
                 {w.label.replace(/(Chess|Concept)(?=\w)/, "$1\u00ad")}
@@ -59,45 +59,45 @@ function Matrix({ works, tools }: { works: ToolWork[]; tools: string[] }) {
 export function Tools({ works, tools }: { works: ToolWork[]; tools: string[] }) {
   return (
     <>
-    <Matrix works={works} tools={tools} />
-    <table className="tools narrow w-full text-note xl:hidden">
-      <caption className="sr-only">The works each tool was used in</caption>
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">Tool</th>
-          <th scope="col">Works</th>
-        </tr>
-      </thead>
-      <tbody>
-        {tools.map((t) => {
-          const used = works.filter((w) => w.tools.includes(t))
-          const not = works.filter((w) => !w.tools.includes(t))
-          return (
-            <tr key={t} className="border-t border-line">
-              <th scope="row" className="font-semibold">
-                {t}
-              </th>
-              <td>
-                <span className="flex gap-[2px] max-md:hidden" aria-hidden="true">
-                  {used.map((w) => (
-                    <span key={w.id} className="h-3 w-3 bg-ink" />
-                  ))}
-                </span>
-                <span>
-                  {used.length > works.length / 2 ? (
-                    <>
-                      All {works.length} but <Names of={not} />
-                    </>
-                  ) : (
-                    <Names of={used} />
-                  )}
-                </span>
-              </td>
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+      <Matrix works={works} tools={tools} />
+      <table className="tools narrow w-full text-note xl:hidden">
+        <caption className="sr-only">The works each tool was used in</caption>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Works</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tools.map((t) => {
+            const used = works.filter((w) => w.tools.includes(t))
+            const not = works.filter((w) => !w.tools.includes(t))
+            return (
+              <tr key={t} className="border-t border-line">
+                <th scope="row" className="font-semibold">
+                  {t}
+                </th>
+                <td>
+                  <span className="flex gap-[2px] max-md:hidden" aria-hidden="true">
+                    {used.map((w) => (
+                      <span key={w.id} className="h-3 w-3 bg-ink" />
+                    ))}
+                  </span>
+                  <span>
+                    {used.length > works.length / 2 ? (
+                      <>
+                        All {works.length} but <Names of={not} />
+                      </>
+                    ) : (
+                      <Names of={used} />
+                    )}
+                  </span>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </>
   )
 }

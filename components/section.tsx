@@ -8,7 +8,7 @@ export function Section({ id, label, contents, follows, children }: { id: string
   return (
     <section id={id} aria-labelledby={`${id}-label`} className={`border-t border-ink pt-4 lg:pt-5 ${follows ? "mt-10 lg:mt-12" : "mt-20 md:mt-24 lg:mt-28"}`}>
       <header className="grid-12 items-baseline gap-y-1">
-        <h2 id={`${id}-label`} className="text-section lg:col-span-4">
+        <h2 id={`${id}-label`} className={`text-section ${contents ? "lg:col-span-4" : "lg:col-span-12"}`}>
           {label}
         </h2>
         {contents && (
