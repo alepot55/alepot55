@@ -458,10 +458,12 @@
 }
 
 /* how a part of the page was, over how it is: `dissolve` in lib/fade.ts */
-.figure,
-.play,
-.play-board {
-  position: relative;
+@layer base {
+  .figure,
+  .play,
+  .play-board {
+    position: relative;
+  }
 }
 
 [data-was] {
