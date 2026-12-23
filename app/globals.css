@@ -19,13 +19,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
-  }
-
-  @media (min-width: 1024px) {
-    html {
-      scroll-padding-top: 2.5rem;
-    }
+    /* the bar, and some air */
+    scroll-padding-top: 4.5rem;
   }
 
   body {
@@ -33,6 +28,24 @@
     min-width: 320px;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+  }
+
+  /* a finger has no hover: what it presses answers at once */
+  @media (hover: none) {
+    a,
+    button,
+    input {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a:active,
+    button:active {
+      opacity: 0.55;
+    }
+
+    [data-work]:has(a[aria-hidden]:active) [data-part="figure"] {
+      opacity: 0.7;
+    }
   }
 
   ::selection {
@@ -60,6 +73,56 @@
     text-wrap: pretty;
   }
 
+  /* one slider for every figure: a rule that fills, and a square to hold */
+  input[type="range"] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 3rem;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+    --rule: linear-gradient(var(--ink), var(--ink)) 0 / var(--at, 50%) 100% no-repeat, var(--line);
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--rule);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    background: var(--rule);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: calc(2px - 0.875rem);
+    background: var(--ink);
+    transition: background-color 120ms;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb,
+  input[type="range"]:active::-webkit-slider-thumb {
+    background: var(--out);
+  }
+
+  input[type="range"]:hover::-moz-range-thumb,
+  input[type="range"]:active::-moz-range-thumb {
+    background: var(--out);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -70,7 +133,123 @@
   }
 }
 
+/* on paper the figures keep their colour, and none is cut in two */
+@media print {
+  *,
+  *::before,
+  *::after {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* not the article that is a whole page: it would leave the first sheet empty */
+  article[id],
+  .figure {
+    break-inside: avoid;
+  }
+
+  .site-bar {
+    position: static;
+  }
+
+  .landed {
+    animation: none !important;
+  }
+
+  [data-armed] .grow-x,
+  [data-armed] .grow-y,
+  [data-armed] .grow-xy {
+    transform: none !important;
+  }
+
+  [data-armed] .wipe {
+    clip-path: none !important;
+  }
+}
+
+/*
+  From one page to the next. The bar stays, the title and the figure of the work go from their old
+  place to the new one, and the rest fades. components/transitions.tsx gives the names.
+*/
+.site-bar {
+  view-transition-name: site-bar;
+}
+
+::view-transition-group(*) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+/* the old words leave before the new ones come, so the two are never read together */
+::view-transition-old(root),
+::view-transition-old(work-title) {
+  animation-duration: 110ms;
+}
+
+::view-transition-new(root),
+::view-transition-new(work-title) {
+  animation-duration: 220ms;
+  animation-delay: 90ms;
+}
+
+::view-transition-group(work-figure) {
+  overflow: clip;
+}
+
+/* less way to go on a small screen */
+@media (max-width: 767px) {
+  ::view-transition-group(*) {
+    animation-duration: 260ms;
+  }
+
+  ::view-transition-new(root),
+  ::view-transition-new(work-title) {
+    animation-duration: 180ms;
+    animation-delay: 80ms;
+  }
+}
+
+/* the two pictures of a figure keep their proportions, so its words are never seen twice */
+::view-transition-old(work-figure),
+::view-transition-new(work-figure) {
+  width: 100%;
+  height: auto;
+}
+
 @layer components {
+  .page {
+    margin-inline: auto;
+    max-width: 92rem;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* words in columns 1 to 4, figures in 5 to 12: the home page and every other page */
+  .grid-12 {
+    display: grid;
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      padding-inline: 2.5rem;
+    }
+
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+
+  /* a figure fits its column, which is a third of the page or two */
+  .figure {
+    container-type: inline-size;
+  }
+
   /* the narrow cut of the same family: anything that is data, an axis, or a list to scan */
   .narrow {
     font-stretch: 82%;
@@ -79,14 +258,295 @@
 
   .link {
     text-decoration: underline;
-    text-decoration-color: var(--line);
+    text-decoration-color: #8c8c8c;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
     transition: text-decoration-color 120ms;
   }
 
-  .link:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* a word as wide as its bold form, so nothing moves when it becomes the current one */
+  .hold {
+    display: inline-grid;
+  }
+
+  .hold::after {
+    content: attr(data-label);
+    font-weight: 600;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  /* ---- the patches of the first screen, which fill in the order they landed ---- */
+
+  .landed {
+    background: linear-gradient(var(--out), var(--out)) no-repeat 0 0 / 100% 100% var(--field);
+    animation: land 280ms calc(250ms + var(--at) * 50ms) ease-out backwards;
+  }
+
+  @media (hover: hover) {
+    .landed:hover {
+      background: var(--ink);
+    }
+  }
+
+  /* the blocks are 2 pixels apart, so the ring is black and stays inside */
+  .landed:focus-visible {
+    outline-color: var(--ink);
+    outline-offset: -3px;
+  }
+
+  @keyframes land {
+    from {
+      background-size: 0 100%;
+      color: var(--ink);
+    }
+  }
+
+  /* ---- a phone ---- */
+
+  @media (max-width: 1023px) {
+    .tabs {
+      scrollbar-width: none;
+      mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* read outdoors, at arm's length */
+    :root {
+      --mute: #595959;
+    }
+
+    .works:not(:target),
+    a:has(+ .works:target) {
+      display: none;
+    }
+
+    .grow-x,
+    .grow-y,
+    .grow-xy {
+      transition-duration: 450ms;
+    }
+
+    .wipe {
+      transition-duration: 600ms;
+    }
+
+    /* works side by side, each a card with the next one showing at its edge */
+    .row {
+      --edge: 1.25rem;
+      position: relative;
+      display: flex;
+      gap: 1.25rem;
+      margin-inline: calc(var(--edge) * -1);
+      padding-inline: var(--edge);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--edge);
+      scrollbar-width: none;
+      scroll-marker-group: before;
+    }
+
+    .row > * {
+      flex: 0 0 min(80vw, 24rem);
+      scroll-snap-align: start;
+    }
+
+    @media (min-width: 640px) {
+      .row {
+        --edge: 2rem;
+      }
+    }
+
+    /* the marks take the place of the rule above each card */
+    @supports selector(::scroll-marker) {
+      .row > * {
+        border-top: 0;
+        padding-top: 0;
+      }
+    }
+
+    /* the patch whose title is written under the figure */
+    .landed-at {
+      background: var(--ink);
+    }
+
+    /* one mark for each card, the current one black: they can be tapped */
+    .row::scroll-marker-group {
+      display: flex;
+      height: 2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .row > *::scroll-marker {
+      content: "";
+      box-sizing: border-box;
+      flex: 1;
+      height: 2rem;
+      padding: 0.9375rem 1px;
+      background: var(--line) content-box;
+    }
+
+    .row > *::scroll-marker:target-current {
+      background-color: var(--ink);
+    }
+
+    /* the page of the work has the text, and the lines one can touch */
+    .on-home figcaption,
+    .on-home .reader {
+      display: none;
+    }
+
+    /* one project at a time where the lines can be tapped, all of them where it is a picture */
+    .line {
+      height: min(1.5rem, calc(25rem / var(--rows)));
+    }
+
+    [data-off] {
+      display: none;
+    }
+
+    .on-home [data-off],
+    .peek [data-off] {
+      display: block;
+    }
+
+    .on-home .line,
+    .peek .line {
+      height: 5px;
+    }
+
+    .screens {
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 1.25rem;
+      scrollbar-width: none;
+    }
+
+    .screens > img {
+      flex: 0 0 min(62vw, 16rem);
+      width: min(62vw, 16rem);
+      scroll-snap-align: start;
+    }
+
+    /* a picture goes to the edge of the screen, a chart keeps the margin */
+    .bleed {
+      margin-inline: -1.25rem;
+    }
+
+    .bleed > p {
+      padding-inline: 1.25rem;
+    }
+
+    .peek .bleed,
+    .on-home .bleed {
+      margin-inline: 0;
+    }
+  }
+
+  /* how much of the page is read */
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .reading::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 2px;
+        background: var(--ink);
+        transform-origin: 0 50%;
+        animation: read linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes read {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* the index comes up from below, and goes back there */
+  .sheet {
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity 160ms,
+      translate 220ms cubic-bezier(0.2, 0, 0, 1),
+      display 220ms allow-discrete,
+      overlay 220ms allow-discrete;
+  }
+
+  .sheet[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+
+  /* a tall figure fades out where the next page cuts it */
+  .peek {
+    mask-image: linear-gradient(#000 23rem, transparent 28rem);
+  }
+
+  /* seen from another page a figure is a picture: nothing to press */
+  .peek .control,
+  .peek .reader,
+  .peek figcaption {
+    display: none;
+  }
+
+  /* ---- a figure draws once, when it comes into view: components/draw.tsx arms it ---- */
+
+  .grow-x {
+    transform-origin: 0 50%;
+    transition:
+      transform 700ms cubic-bezier(0.2, 0, 0, 1),
+      width 400ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .grow-y {
+    transform-origin: 50% 100%;
+    transition: transform 700ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .grow-xy {
+    transform-origin: 0 100%;
+    transition: transform 700ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .wipe {
+    clip-path: inset(0);
+    transition: clip-path 900ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  [data-armed] .grow-x {
+    transform: scaleX(0);
+  }
+
+  [data-armed] .grow-y {
+    transform: scaleY(0);
+  }
+
+  [data-armed] .grow-xy {
+    transform: scale(0);
+  }
+
+  [data-armed] .wipe {
+    clip-path: inset(0 100% 0 0);
   }
 
   .skip-link {
@@ -103,30 +563,39 @@
     left: 0;
   }
 
+  /* the empty board, until the package draws its own */
+  .empty-board {
+    background: repeating-conic-gradient(#c4c4c4 0 25%, #f4f4f4 0 50%) 0 0 / 25% 25%;
+  }
+
+  /* the finished picture, where the numbers did not arrive or nothing can paint them */
+  .splats {
+    background: var(--field) center / cover;
+  }
+
+  .splats[data-failed] {
+    background-image: var(--still);
+  }
+
+  @media print {
+    .splats {
+      background-image: var(--still);
+    }
+  }
+
   /* ---- the tile: 32 lanes, one character per step ---- */
-
-  .tile {
-    container-type: inline-size;
-  }
-
-  .tile-body {
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  .tile-key {
-    max-width: 38rem;
-  }
 
   .tile-figure {
     width: 100%;
   }
 
+  /* bars in place of the words, where 32 lines cannot be read: a phone, held either way */
   .tile-lanes {
+    display: none;
     width: 79ch;
     font-family: var(--font-mono);
     /* 79 characters are 47.42em wide, 32 lines are 39.7em tall */
-    font-size: min(calc(100cqw / 47.42), calc((100svh - 19rem) / 39.7));
+    font-size: min(calc(100cqw / 47.42), calc((100svh - 13rem) / 39.7));
     line-height: 1.24;
     white-space: pre;
     font-variant-ligatures: none;
@@ -142,34 +611,21 @@
     color: var(--paper);
   }
 
-  @media (min-width: 768px) {
+  .tile-bars {
+    display: block;
+  }
+
+  @media (min-width: 768px) and (min-height: 500px) {
     .tile-figure {
       width: fit-content;
     }
-  }
-
-  /* with room to spare, the key stands at the right of the tile */
-  @container (min-width: 54rem) {
-    .tile-body {
-      grid-template: "figure head" auto "figure key" 1fr / auto minmax(14.5rem, 1fr);
-      column-gap: 2rem;
-    }
-
-    .tile-head {
-      grid-area: head;
-    }
-
-    .tile-figure {
-      grid-area: figure;
-    }
-
-    .tile-key {
-      grid-area: key;
-      align-self: end;
-    }
 
     .tile-lanes {
-      font-size: min(calc((100cqw - 16.5rem) / 47.42), calc((100svh - 11rem) / 39.7));
+      display: block;
+    }
+
+    .tile-bars {
+      display: none;
     }
   }
 

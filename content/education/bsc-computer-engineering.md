@@ -4,4 +4,6 @@
 
 ## One course, automata theory, is the subject of my 2026 paper
 
+::work gpufsm
+
 The [paper](/projects/gpufsm/) times one automaton in four GPU languages.

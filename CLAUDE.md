@@ -9,15 +9,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `VERCEL=1 npm run build && npx serve@latest out` — Serve the production build at the root
 
 No test framework and no ESLint are configured. Use `npx tsc --noEmit`, `python3 scripts/lint-copy.py` and
-`npm run build` as the gate.
+`npm run build` as the gate. After a change to `components/transitions.tsx` or to the height of a page, also
+`scripts/check-navigation.js`: it needs Playwright, and checks that "back" returns to the exact place.
 
 ## Tech Stack
 
 - **Next.js 14** (App Router, static export for GitHub Pages), **React 18**, TypeScript 5
-- **Tailwind CSS 3** with the palette, sizes and faces replaced, and one local variant (`short:`)
+- **Tailwind CSS 3** with the palette, sizes and faces replaced
 - **react-markdown** with remark-gfm for the write-ups
 - **Archivo** (variable, weight and width) and **Chivo Mono**, self-hosted from `app/fonts/` through
-  `next/font/local`. Not `next/font/google`: a build must not depend on reaching a font server.
+  `next/font/local`, cut to what the site uses by `scripts/fonts.py`. Not `next/font/google`: a build must not depend on reaching a font server.
 - **@alepot55/chessboardjs** for the playable board (types in `types/chessboardjs.d.ts`)
 - Every figure is hand-written SVG or HTML. There is no chart library, no icon library, no LaTeX.
 
@@ -26,10 +27,13 @@ No test framework and no ESLint are configured. Use `npx tsc --noEmit`, `python3
 The contract lives in `.design-system.md` at the repo root. **Read it before touching any
 component.** The short version:
 
-- Every work opens with one large figure drawn from its own data; the words are its caption.
+- Every work is its name, one large figure drawn from its own data, and what the figure shows.
+- One 12-column grid on every page: words in columns 1 to 4, figures in 5 to 12.
 - White, black, three greys and one colour, `out`, which always means "what came out".
 - `.narrow` (Archivo at 82 percent width) for data; the mono for code only.
-- The index at the left (a dialog on phones) is the only navigation, on every page.
+- The bar on top (tabs and an index dialog on phones) is the navigation of every page. The footer
+  lists every work.
+- The owner reads the site on an Android phone: look at 360 and 412 px first.
 - **No invented numbers, in figures either.** If the data is missing the figure is not drawn.
 
 ## Architecture
@@ -47,12 +51,17 @@ Fully static export (`output: "export"` in next.config.mjs):
 | order of the site, sections, layout of each work | `lib/works.ts` |
 | facts of each work | `data/projects.ts`, `experiences.ts`, `education.ts`, `achievements.ts`, `skills.ts` |
 | write-ups | `content/projects`, `content/experiences`, `content/education` |
-| figures, and the map from id to figure | `components/figures/`, `components/figures/index.tsx` |
+| figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `sections.tsx` for the write-ups |
 | data the figures draw | `data/figures/*.json` |
-| GitHub profile | `README.md`, drawn by `scripts/profile/build.py` into `profile/` |
+| maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py` |
+| GitHub profile | `README.md` and `profile/`, both written by `scripts/profile/build.py` |
+| link preview and tab icon | `public/`, drawn by `scripts/profile/site.py` |
 
 `lib/entries.ts` joins the data files into one `Item` per work. `pages()` lists the works that have
 a write-up, in site order; a work without a markdown file has no page and no "Read more".
+
+In a write-up, `::figure name` on the line under a `##` heading puts that figure beside the section, and
+`::work id` puts another work there. A name that does not exist stops the build.
 
 **Naming quirk:** the content directory is `content/experiences/` (plural) while the route is
 `app/experience/[id]/` (singular).
@@ -64,7 +73,8 @@ sent. Never rename an id.
 ### Data model
 
 - `summary`: one line with a digit, used in link previews and descriptions
-- `description`: the caption under the figure and the opening of the detail page
+- `brief`: the words beside the figure on the home page, at most 58 words, checked by the linter
+- `description`: the opening of the detail page
 - `links?`: what a reader can open. If it exists in public, it gets a link.
 - `note?`: shown where the source link would be, when there is none to give ("Private code").
 
@@ -73,8 +83,9 @@ sent. Never rename an id.
 `scripts/figures/upstream.py` turns a GitHub search response into `data/figures/upstream.json`.
 PyTorch lands through a bot, so its landed numbers are a list in that script, each checked by hand.
 The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
-`content/projects/upstream-compilers.md` and `README.md`. The
-11 open titles that fill the first figure to 32 lanes are in `data/figures/tile-open.json`.
+`content/projects/upstream-compilers.md` and `scripts/profile/build.py`. The
+11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
+The first screen draws `data/figures/landed.json`, which the same script writes.
 
 ## Writing style
 
@@ -102,7 +113,7 @@ The counts written in words ("21 patches", "seven in each") are in `data/project
 
 ## Adding a work
 
-1. An entry in the right `data/*.ts` file, with a digit in the summary.
+1. An entry in the right `data/*.ts` file, with a digit in the summary and a `brief`.
 2. Its id in `GROUPS` in `lib/works.ts`, where it belongs by weight.
 3. A figure in `components/figures/`, registered in `index.tsx`.
 4. Optionally the write-up in `content/`, which gives it a page.

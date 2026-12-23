@@ -1,17 +1,19 @@
 "use client"
 
-import { useState, type PointerEvent } from "react"
+import { useState, type MouseEvent } from "react"
+import { Key, Press, Slide } from "@/components/figures/controls"
 import data from "@/data/figures/passes.json"
 
 const LAST = data.passes.length - 1
 // the last stage that is still right is the input of the pass that changed the meaning
 const TURN = data.passes.map(([, v]) => v).lastIndexOf("mismatch")
 // the GPU ran the miscompiled kernel, so a stage that disagrees with it is a correct one
-const STATE: Record<string, { text: string; className: string }> = {
-  mismatch: { text: "still correct", className: "bg-out" },
-  match: { text: "wrong, like the kernel the GPU ran", className: "bg-ink" },
-  unsupported: { text: "not modelled", className: "bg-line" },
+const STATE: Record<string, { text: string; key: string; className: string }> = {
+  mismatch: { text: "still correct", key: "correct", className: "bg-out" },
+  match: { text: "wrong, as on the GPU", key: "wrong", className: "bg-ink" },
+  unsupported: { text: "not modelled", key: "not modelled", className: "bg-line" },
 }
+const COUNT = Object.keys(STATE).map((k) => data.passes.filter(([, v]) => v === k).length)
 
 /**
  * 88 stages of one compilation. ttsem runs the module every pass receives and compares it with
@@ -21,36 +23,39 @@ export function Passes() {
   const [at, setAt] = useState(TURN)
   const [name, verdict] = data.passes[at]
 
-  const pick = (e: PointerEvent<HTMLDivElement>) => {
+  const pick = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     setAt(Math.min(LAST, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * data.passes.length))))
   }
 
   return (
     <div>
+      <Key items={Object.values(STATE).map((v, i) => [v.className, `${COUNT[i]} ${v.key}`])} />
+      <p className="narrow mt-4 min-h-[3.2em] text-body leading-[1.6] sm:min-h-0" aria-live="polite">
+        <span className="font-semibold">Stage {at + 1}</span>, the input of <span className="font-mono text-[0.8125rem]">{name}</span>: {STATE[verdict].text}
+      </p>
+      {/* a mouse reads by pointing. A finger has the slider, or a tap */}
       <div
-        className="flex h-24 touch-pan-y items-stretch gap-[2px] sm:h-32"
+        className="mt-3 flex h-24 items-stretch gap-[2px] sm:h-32"
         role="img"
-        aria-label="88 compiler stages in order. The first 23 are correct, the rest are wrong: the pass between them, tritongpu-fuse-nested-loops, changed the meaning of the kernel."
-        onPointerDown={pick}
-        onPointerMove={pick}
+        aria-label="88 compiler stages in order. The first 23 are correct. Of the 65 after them 62 are wrong and 3 are not modelled. The pass between them, tritongpu-fuse-nested-loops, changed the meaning of the kernel."
+        onClick={pick}
+        onPointerMove={(e) => e.pointerType === "mouse" && pick(e)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setAt(TURN)}
       >
         {data.passes.map(([, v], i) => (
           <span key={i} className={`flex-1 ${STATE[v].className} ${i === at ? "-my-2" : ""}`} />
         ))}
       </div>
-      <div className="mt-4 justify-between gap-6 text-note sm:flex">
-        <p className="narrow min-h-[2.9em]" aria-live="polite">
-          Stage {at + 1}, into <span className="font-mono text-[0.8125rem]">{name}</span>: {STATE[verdict].text}
-        </p>
-        <div className="flex shrink-0 gap-5 sm:-mt-2.5">
-          <button type="button" className="link h-11 disabled:text-mute" disabled={at === 0} onClick={() => setAt(at - 1)}>
-            Back
-          </button>
-          <button type="button" className="link h-11 disabled:text-mute" disabled={at === LAST} onClick={() => setAt(at + 1)}>
-            Next
-          </button>
+      <div className="mt-4">
+        <Slide label="Stage" text={`${at + 1} of ${LAST + 1}`} min={0} max={LAST} value={at} onChange={setAt} />
+        <div className="mt-1 flex gap-2">
+          <Press disabled={at === 0} onClick={() => setAt(at - 1)}>
+            Stage before
+          </Press>
+          <Press disabled={at === LAST} onClick={() => setAt(at + 1)}>
+            Stage after
+          </Press>
         </div>
       </div>
     </div>

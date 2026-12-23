@@ -8,6 +8,8 @@ The coarse model trains next to a frozen teacher that sees the same patch at 30 
 
 ## Recall goes from 0.28 to 0.66 at 120 cm and from 0.57 to 0.79 at 60 cm
 
+::figure recall
+
 | Model | 60 cm | 120 cm |
 | --- | --- | --- |
 | Baseline classifier | 0.57 | 0.28 |
@@ -20,13 +22,19 @@ Recall is the share of 351 objects, on 50 test patches, whose centre falls in th
 
 ## Without the teacher the same head scores 0.10 at 60 cm, as a random map does
 
+::figure alone
+
 At 120 cm it reaches 0.23. At both resolutions it is below the baseline in all six runs, so the gain comes from the teacher's map.
 
 ## On aerial images a 20 cm teacher takes recall from 0.36 to 0.53 at 120 cm
 
+::figure aerial
+
 That test set has 370 annotated images and 4,032 objects. Moved to the satellite patches with no retraining, the aerial students beat the aerial baselines in all six runs, 0.46 against 0.24 at 120 cm. With their aerial decision threshold, F1 drops to 0.44, below the 0.57 of calling every patch waste.
 
 ## Of 124 predictions written before the runs, 37 were wrong
+
+::figure predictions
 
 I wrote each expected result with a threshold before training, and a script checked it. Retraining with the same seeds moved single runs by up to 0.03, so smaller gaps are noise.
 

@@ -11,7 +11,7 @@
 
 32 of my pull requests to LLVM, Triton and PyTorch: 21 landed, the 11 in grey are open. Each title stands for one of the 32 lanes of a GPU tile, and every lane reads one character per step. A lane that has finished keeps stepping until the longest is done, and green is those extra steps.
 
-[My paper at IEEE HPEC 2026](https://doi.org/10.1109/HPEC72120.2026.11802060) compares Triton with CUDA, and [my compiler pass](https://github.com/alepot55/triton-perlane-retire) lets each lane leave the loop on its own: 2.5 to 4.2 times faster on a divergent loop, on an RTX 4070.
+[My paper at IEEE HPEC 2026](https://doi.org/10.1109/HPEC72120.2026.11802060) compares Triton with CUDA, and [my compiler pass](https://github.com/alepot55/triton-perlane-retire) lets each lane leave the loop on its own. The kernel of its benchmark runs 3.7 times faster on an RTX 4070, the best case for the pass.
 
 <br>
 

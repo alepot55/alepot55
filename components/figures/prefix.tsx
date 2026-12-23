@@ -1,3 +1,5 @@
+import { commas } from "@/lib/site"
+
 /**
  * The KV cache of 256 branches, to scale. Each branch is a row: 2,048 shared tokens, then 64 of
  * its own. Black is what has to exist once the prefix is shared; green is the copies saved.
@@ -9,7 +11,7 @@ const ROW = 5
 
 const TOKENS = [
   { label: "A copy each", n: BRANCHES * (PREFIX + SUFFIX), className: "bg-ink" },
-  { label: "One shared copy", n: PREFIX + BRANCHES * SUFFIX, className: "bg-out" },
+  { label: "One shared copy", n: PREFIX + BRANCHES * SUFFIX, className: "bg-ink" },
 ]
 
 export function Prefix() {
@@ -42,7 +44,7 @@ export function Prefix() {
             <span>{m.label}</span>
             <span className="flex items-center gap-2">
               <span className={`h-3 ${m.className}`} style={{ width: `calc((100% - 6.5rem) * ${m.n / TOKENS[0].n})` }} aria-hidden="true" />
-              {m.n.toLocaleString("en-US")} tokens
+              {commas(m.n)} tokens
             </span>
           </li>
         ))}

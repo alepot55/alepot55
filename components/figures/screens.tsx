@@ -1,13 +1,13 @@
-import { base } from "@/lib/site"
+import { FIRST, LAZY, base } from "@/lib/site"
 
 const FOODWISE = [
-  { file: "foodwise-pantry.jpg", alt: "Foodwise, the pantry: what is in the kitchen and when it expires" },
-  { file: "foodwise-cook.jpg", alt: "Foodwise, recipes that use what is about to expire" },
-  { file: "foodwise-plan.jpg", alt: "Foodwise, the meal plan for the week" },
-  { file: "foodwise-shop.jpg", alt: "Foodwise, the shopping list" },
+  { file: "foodwise-pantry.webp", alt: "Foodwise, the pantry: what is in the kitchen and when it expires" },
+  { file: "foodwise-cook.webp", alt: "Foodwise, recipes that use what is about to expire" },
+  { file: "foodwise-plan.webp", alt: "Foodwise, the meal plan for the week" },
+  { file: "foodwise-shop.webp", alt: "Foodwise, the shopping list" },
 ]
 
-const screen = (s: (typeof FOODWISE)[number]) => (
+const screen = (first?: boolean) => (s: (typeof FOODWISE)[number], i: number) => (
   // the captures come with the grey corners of a phone; the radius is the one of the screen
   <img
     key={s.file}
@@ -15,20 +15,24 @@ const screen = (s: (typeof FOODWISE)[number]) => (
     alt={s.alt}
     width={600}
     height={1298}
-    loading="lazy"
+    {...(first && !i ? FIRST : LAZY)}
     className="block h-auto w-full rounded-[9.6%/4.44%]"
   />
 )
 
-export function Foodwise() {
-  return <div className="grid grid-cols-2 gap-4 bg-field p-4 md:grid-cols-4 md:gap-6 md:p-6">{FOODWISE.map(screen)}</div>
+export function Foodwise({ first }: { first?: boolean }) {
+  return (
+    <div className="bleed bg-field">
+      <div role="group" aria-label="Four screens of the app" tabIndex={0} className="screens flex gap-4 overflow-x-auto p-5 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:p-6">{FOODWISE.map(screen(first))}</div>
+    </div>
+  )
 }
 
-/** two of the four, large enough to read, for the half column of the home page */
+/** two of the four, large enough to read, for the narrow column of the home page */
 export function FoodwiseTwo() {
   return (
-    <div className="grid aspect-[1400/960] grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[9%] pt-[7%]">
-      {FOODWISE.slice(0, 2).map(screen)}
+    <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[8%] pt-[8%]">
+      {FOODWISE.slice(0, 2).map(screen())}
     </div>
   )
 }
@@ -48,24 +52,25 @@ const CHAPTERS: [string, number][] = [
   ["Quizzes", 70],
 ]
 
-/** The cover, and beside it the closed book: each chapter as thick as its pages. */
+/** The cover, and beside it the closed book: each part as thick as its pages. */
 export function Book() {
   const total = CHAPTERS.reduce((n, c) => n + c[1], 0)
   return (
-    <div className="flex aspect-[5/4] gap-4 sm:gap-6">
+    <div className="flex aspect-[5/4] gap-4 lg:gap-6">
       <img
-        src={`${base}/media/book-cover.jpg`}
+        src={`${base}/media/book-cover.webp`}
         alt="The cover of the manual, Informatica per i concorsi pubblici, 2026"
         width={760}
         height={1072}
         loading="lazy"
+        decoding="async"
         className="block h-full w-auto min-w-0 border border-line object-contain"
       />
-      <ul role="list" className="narrow flex min-w-0 flex-1 flex-col gap-[2px] text-data" aria-label="Chapters, by number of pages">
+      <ul role="list" className="narrow flex min-w-0 flex-1 flex-col gap-[2px] text-data" aria-label="Parts of the book, by number of pages">
         {CHAPTERS.map(([name, pages]) => (
           <li
             key={name}
-            className={`flex min-h-0 items-center justify-between gap-1 sm:gap-2 overflow-hidden px-1.5 leading-none sm:px-2 ${
+            className={`flex min-h-0 items-center justify-between gap-1 overflow-hidden px-1.5 leading-none lg:gap-2 lg:px-2 ${
               name === "Quizzes" ? "bg-ink text-paper" : "bg-field"
             }`}
             style={{ flex: `${pages / total} 1 0%` }}

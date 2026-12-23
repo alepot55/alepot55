@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn a GitHub search response into data/figures/upstream.json.
+"""Turn a GitHub search response into data/figures/upstream.json and landed.json.
 
 Input: the JSON of
   gh api "search/issues?q=author:alepot55+type:pr&per_page=100"
@@ -34,8 +34,10 @@ for p in raw["items"] if isinstance(raw, dict) else raw:
         "from": p["created_at"][:10], "to": (p["closed_at"] or "")[:10] or None, "state": state,
     })
 rows.sort(key=lambda r: (r["from"], r["n"]))
-out = ROOT / "data/figures/upstream.json"
-out.write_text("[\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=True) for r in rows) + "\n]\n")
+write = lambda name, rs: (ROOT / "data/figures" / name).write_text("[\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=True) for r in rs) + "\n]\n")
+write("upstream.json", rows)
+# the first screen draws only these, in the order they landed
+write("landed.json", sorted(({k: r[k] for k in ("repo", "n", "title", "url", "to")} for r in rows if r["state"] == "landed"), key=lambda r: r["to"]))
 for s in ("landed", "open", "closed"):
     print(s, {n: sum(r["repo"] == n and r["state"] == s for r in rows) for n in REPOS.values()},
           sum(r["state"] == s for r in rows))

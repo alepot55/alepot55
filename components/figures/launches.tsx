@@ -1,4 +1,5 @@
 import { Field } from "@/components/figures/field"
+import { commas } from "@/lib/site"
 
 const SEGMENTS = [
   { n: 12548, className: "fill-out", text: "bit-exact with the GPU", key: "bg-out" },
@@ -12,15 +13,15 @@ const LABEL =
 /** Every kernel launch of Triton's test_core.py, one cell each. */
 export function Launches() {
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       <Field segments={SEGMENTS} rows={73} label={LABEL} className="hidden sm:block" />
-      <Field segments={SEGMENTS} rows={143} label={LABEL} className="sm:hidden" />
-      <ul role="list" className="narrow mt-4 grid gap-x-8 gap-y-1.5 text-note sm:grid-cols-2 xl:flex xl:flex-wrap">
+      <Field segments={SEGMENTS} rows={107} label={LABEL} className="sm:hidden" />
+      <ul role="list" className="narrow grid gap-x-8 gap-y-1 text-note max-sm:order-first sm:grid-cols-2 xl:flex xl:flex-wrap">
         {SEGMENTS.map((s) => (
           <li key={s.text} className="flex gap-2.5">
             <span className={`mt-[0.32rem] size-3 shrink-0 ${s.key}`} aria-hidden="true" />
             <span>
-              <span className="font-semibold">{s.n.toLocaleString("en-US")}</span> {s.text}
+              <span className="font-semibold">{commas(s.n)}</span> {s.text}
             </span>
           </li>
         ))}

@@ -1,7 +1,9 @@
 "use client"
 
-import { useRef, useState, type KeyboardEvent } from "react"
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
+import { Choice, Press } from "@/components/figures/controls"
 import upstream from "@/data/figures/upstream.json"
+import { day } from "@/lib/site"
 
 const DAY = 86_400_000
 const START = Date.parse("2026-06-28")
@@ -16,17 +18,20 @@ const ORDER = ["LLVM", "Triton", "PyTorch", "sparsify", "FlagGems"]
 const groups = ORDER.map((repo) => ({ repo, prs: upstream.filter((p) => p.repo === repo) }))
 const rows = groups.flatMap((g) => g.prs)
 
+// a phone shows one of these at a time
+const CUTS = [["LLVM"], ["Triton"], ["PyTorch"], ["sparsify", "FlagGems"]]
+const cutOf = (repo: string) => CUTS.findIndex((c) => c.includes(repo))
+const inCut = (i: number) => rows.filter((p) => cutOf(p.repo) === i)
+
 type Pull = (typeof upstream)[number]
 
 const days = (p: Pull) => Math.round(((p.to ? Date.parse(p.to) : END) - Date.parse(p.from)) / DAY)
 const span = (n: number) => (n === 1 ? "1 day" : `${n} days`)
-const date = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
 
 function outcome(p: Pull) {
-  if (p.state === "landed") return days(p) === 0 ? "Landed the same day" : `Landed ${date(p.to!)}, after ${span(days(p))}`
-  if (p.state === "closed") return days(p) === 0 ? "Closed the same day" : `Closed ${date(p.to!)}, after ${span(days(p))}`
-  return `Open since ${date(p.from)}`
+  if (p.state === "landed") return days(p) === 0 ? "Landed the same day" : `Landed ${day(p.to!, true)}, after ${span(days(p))}`
+  if (p.state === "closed") return days(p) === 0 ? "Closed the same day" : `Closed ${day(p.to!, true)}, after ${span(days(p))}`
+  return `Open since ${day(p.from, true)}`
 }
 
 /** Every pull request in upstream.json, one line each, from the day it opened. */
@@ -36,10 +41,13 @@ export function Timeline() {
   const chart = useRef<HTMLDivElement>(null)
   const count = (s: string) => upstream.filter((p) => p.state === s).length
 
+  const cut = cutOf(at.repo)
+  const step = (by: number) => setAt(rows[rows.indexOf(at) + by])
+
   // one stop for the Tab key, then the arrows go up and down the lines
   const walk = (e: KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
-    const next = step && rows[rows.indexOf(at) + step]
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+    const next = by && rows[rows.indexOf(at) + by]
     if (!next) return
     e.preventDefault()
     setAt(next)
@@ -61,8 +69,16 @@ export function Timeline() {
           <span className="h-[5px] w-6 border-y border-mute" aria-hidden="true" />
           {count("closed")} closed without landing
         </li>
-        <li className="md:hidden">Tap a line to read it</li>
       </ul>
+
+      <div className="reader mb-5 md:hidden">
+        <Choice
+          label="The project"
+          value={String(cut)}
+          onChange={(v) => setAt(inCut(Number(v)).find((p) => p.state === "landed") ?? inCut(Number(v))[0])}
+          options={CUTS.map((c, i) => [String(i), `${c.length > 1 ? "Others" : c[0]} ${inCut(i).length}`] as const)}
+        />
+      </div>
 
       <div
         ref={chart}
@@ -87,7 +103,12 @@ export function Timeline() {
 
           <div className="relative space-y-4 pt-1">
             {groups.map((g) => (
-              <div key={g.repo} className="relative">
+              <div
+                key={g.repo}
+                className="relative"
+                data-off={cutOf(g.repo) === cut ? undefined : ""}
+                style={{ "--rows": inCut(cutOf(g.repo)).length } as CSSProperties}
+              >
                 <span className="narrow text-data font-semibold sm:absolute sm:-left-24 sm:-top-[0.2rem]">{g.repo}</span>
                 {g.prs.map((p) => {
                   const left = pct(Date.parse(p.from))
@@ -102,8 +123,8 @@ export function Timeline() {
                       tabIndex={on ? 0 : -1}
                       data-n={p.n}
                       aria-label={`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}`}
-                      className={`relative block h-[9px] md:h-[clamp(6px,calc((100svh-24rem)/61),9px)] ${on ? "bg-field" : ""}`}
-                      onPointerEnter={() => setAt(p)}
+                      className={`line relative block md:h-[clamp(6px,calc((100svh-24rem)/61),9px)] ${on ? "bg-field" : ""}`}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && setAt(p)}
                       onPointerDown={(e) => {
                         touch.current = e.pointerType !== "mouse"
                       }}
@@ -118,10 +139,10 @@ export function Timeline() {
                       <span
                         className={`absolute top-1/2 -translate-y-1/2 ${
                           p.state === "landed"
-                            ? "h-[5px] min-w-[8px] bg-out"
+                            ? "h-[5px] min-w-[8px] bg-out max-md:h-[min(7px,70%)]"
                             : p.state === "open"
                               ? "h-px bg-mute"
-                              : "h-[5px] min-w-[5px] border-y border-mute"
+                              : "h-[5px] min-w-[5px] border-y border-mute max-md:h-[min(6px,70%)]"
                         }`}
                         style={{ left: `${left}%`, width: `${right - left}%` }}
                       />
@@ -134,23 +155,22 @@ export function Timeline() {
         </div>
       </div>
 
-      {/* taller than a phone, so there the text stays at the bottom of the screen while the chart is in view */}
-      <div className="mt-5 min-h-[3rem] bg-paper text-note max-md:sticky max-md:bottom-0 max-md:border-t max-md:border-line max-md:pb-3 max-md:pt-1 sm:pl-24">
-        <div className="flex items-center gap-5 md:hidden">
-          <button type="button" className="link h-11 disabled:text-mute" disabled={at === rows[0]} onClick={() => setAt(rows[rows.indexOf(at) - 1])}>
-            Back
-          </button>
-          <button type="button" className="link h-11 disabled:text-mute" disabled={at === rows[rows.length - 1]} onClick={() => setAt(rows[rows.indexOf(at) + 1])}>
-            Next
-          </button>
-          <span className={`narrow ml-auto ${at.state === "landed" ? "text-out" : "text-mute"}`}>{outcome(at)}</span>
-        </div>
+      <div className="control reader mt-5 min-h-[3rem] text-note sm:pl-24">
+        <p className={`narrow mb-1 md:hidden ${at.state === "landed" ? "text-out" : "text-mute"}`}>{outcome(at)}</p>
         <p className="max-md:line-clamp-2 max-md:min-h-[2.9em]">
           <a href={at.url} target="_blank" rel="noopener noreferrer" className="link">
             {at.repo} {at.n}
           </a>
           <span className="ml-3">{at.title}</span>
         </p>
+        <div className="mt-3 flex gap-2 md:hidden">
+          <Press disabled={at === rows[0]} onClick={() => step(-1)} className="flex-1">
+            Patch before
+          </Press>
+          <Press disabled={at === rows[rows.length - 1]} onClick={() => step(1)} className="flex-1">
+            Patch after
+          </Press>
+        </div>
         <p className={`narrow hidden md:block ${at.state === "landed" ? "text-out" : "text-mute"}`}>{outcome(at)}</p>
       </div>
     </div>

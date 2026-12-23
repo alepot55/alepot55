@@ -1,256 +1,257 @@
 #!/usr/bin/env python3
-"""Draw the figures of the GitHub profile README into profile/.
+"""Draw the wall of tiles of the GitHub profile README, and write the README that hangs it.
 
 Run:    python3 scripts/profile/build.py
 Needs:  pip install fonttools brotli pillow
 
-A README cannot load a font or a stylesheet, so all text is set here as outlines from the two
-typefaces of the site. Each figure comes in four files: light and dark, for a wide and for a narrow
-column. The data is what the site draws, read from data/figures. The icon and the link preview of
-the site come from here too.
+Every tile is one SVG with its own ground, so tiles can touch. A tile is drawn four times: for the
+phone and for the desktop, light and dark, and once more without motion if it moves. PHONE and
+DESKTOP are the two walls: the same tiles in the same order, cut into rows whose widths add up to
+the full width. <source> carries a width of its own, and that is how one README hangs both.
 """
-import base64, io, json, pathlib, re
-from datetime import date
+import html, io, json, pathlib, re
 
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "profile"
-FONTS = ROOT / "app/fonts"
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+OUT = REPO / "profile"
+SITE = "https://alepot55.github.io/alepot55"
 
+# k black, w white, f grey, g green: the four grounds of the wall. on_x is the ink on ground x.
 THEMES = {
-    "light": dict(ink="#000000", mute="#59636e", line="#cfcfcf", field="#ececec", shade="#dcdcdc", out="#00854a", paper="#ffffff", soft="#7fc2a4", dim="#a3a3a3", land=("#9fd0b3", "#5fb084", "#00854a", "#00542e")),
-    "dark": dict(ink="#f0f6fc", mute="#9198a1", line="#3d444d", field="#21262d", shade="#30363d", out="#2ea56a", paper="#0d1117", soft="#1d5f40", dim="#6e7681", land=("#1d5f40", "#26804f", "#2ea56a", "#86dcae")),
+    "light": dict(k="#000000", w="#ffffff", f="#e6e6e6", g="#00854a",
+                  on_k="#ffffff", on_w="#000000", on_f="#000000", on_g="#ffffff",
+                  soft="#7fc2a4", dim="#a3a3a3", low="#c9c9c9", rule="#ffffff",
+                  land=("#8fc9a8", "#4da678", "#00854a", "#004d29")),
+    "dark": dict(k="#010409", w="#161b22", f="#262c36", g="#1f9d61",
+                 on_k="#f0f6fc", on_w="#f0f6fc", on_f="#f0f6fc", on_g="#010409",
+                 soft="#1a5c3d", dim="#7d8590", low="#3d444d", rule="#0d1117",
+                 land=("#1d5f40", "#26804f", "#2ea56a", "#86dcae")),
 }
 
 
 def data(name):
-    return json.loads((ROOT / f"data/figures/{name}.json").read_text())
+    return json.loads((REPO / f"data/figures/{name}.json").read_text())
 
 
 # ---- type ---------------------------------------------------------------------------------------
 
 
+def num(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
 class Face:
-    """One static cut of a variable font, set as SVG paths."""
+    """One static cut of the typeface of the site, set as outlines."""
 
-    def __init__(self, file, **axes):
-        self.font = instantiateVariableFont(TTFont(FONTS / file), axes)
-        self.cmap = self.font.getBestCmap()
-        self.glyphs = self.font.getGlyphSet()
-        self.upm = self.font["head"].unitsPerEm
+    def __init__(self, **axes):
+        self.font = font = instantiateVariableFont(TTFont(REPO / "app/fonts/Archivo-Variable.woff2"), axes)
+        self.cmap, self.glyphs, self.upm = font.getBestCmap(), font.getGlyphSet(), font["head"].unitsPerEm
 
-    def width(self, text, size):
-        return sum(self.glyphs[self.cmap[ord(c)]].width for c in text) * size / self.upm
+    def width(self, s, size):
+        return sum(self.glyphs[self.cmap[ord(c)]].width for c in s) * size / self.upm
 
-    def path(self, text, x, y, size):
-        pen = SVGPathPen(self.glyphs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
-        k = size / self.upm
-        for c in text:
+    def bearing(self, c, size):
+        pen = BoundsPen(self.glyphs)
+        self.glyphs[self.cmap[ord(c)]].draw(pen)
+        return pen.bounds[0] * size / self.upm
+
+    def path(self, s, x, y, size):
+        pen, k = SVGPathPen(self.glyphs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip(".")), size / self.upm
+        for c in s:
             glyph = self.glyphs[self.cmap[ord(c)]]
             glyph.draw(TransformPen(pen, (k, 0, 0, -k, x, y)))
             x += glyph.width * k
         return pen.getCommands()
 
 
-SANS = Face("Archivo-Variable.woff2", wght=500, wdth=88)
-BOLD = Face("Archivo-Variable.woff2", wght=600, wdth=88)
-MONO = Face("ChivoMono-Variable.woff2", wght=430)
+BOLD, SANS = Face(wght=600, wdth=88), Face(wght=500, wdth=88)
+SMALLEST = {True: 16, False: 18}  # in drawing units: 12 CSS px in the narrowest column of each wall
 
 
-def text(face, s, x, y, size, fill):
-    return f'<path fill="{fill}" d="{face.path(s, x, y, size)}"/>'
+class Tile:
+    """A canvas of w by h with a ground, and the helpers the tiles share."""
+
+    def __init__(self, name, w, h, narrow, theme):
+        self.name, self.w, self.h, self.narrow, self.c = name, w, h, narrow, THEMES[theme]
+        self.m = 14 if narrow else 20
+        self.body, self.css = [], []
+
+    def add(self, s):
+        self.body.append(s)
+
+    def ground(self, key):
+        self.rect(-9, -9, self.w + 18, self.h + 18, self.c[key])  # past the edge: no seam between tiles
+
+    def rect(self, x, y, w, h, fill, extra=""):
+        self.add(f'<path fill="{fill}"{extra} d="M{num(x)} {num(y)}h{num(w)}v{num(h)}h{num(-w)}z"/>')
+
+    def text(self, s, x, y, size, fill, face=SANS, extra=""):
+        assert size >= SMALLEST[self.narrow], (self.name, s, size)
+        width = face.width(s, size)
+        x -= face.bearing(s[0], size)  # the ink of the first letter starts at x
+        assert -9 <= x and x + width <= self.w + 1, (self.name, self.narrow, s, x, width)
+        self.add(f'<path fill="{fill}"{extra} d="{face.path(s, x, y, size)}"/>')
+        return x + width
+
+    def head(self, title, size, fill, facts=(), small=None, x=None):
+        """the name in the top left corner, its capitals one margin from both edges, and the facts under it"""
+        x, small = self.m if x is None else x, small or SMALLEST[self.narrow]
+        y = self.m + 0.686 * size
+        self.text(title, x, y, size, fill, BOLD)
+        for i, fact in enumerate(facts):
+            y += small * (1.42 if i == 0 else 1.24) + (size * 0.06 if i == 0 else 0)
+            self.text(fact, x, y, small, fill)
+        return y
+
+    def svg(self, still=False):
+        css = "" if still or not self.css else f'<style>{"".join(self.css)}</style>'
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {num(self.w)} {num(self.h)}" '
+                f'width="{num(self.w)}" height="{num(self.h)}">{css}{"".join(self.body)}</svg>\n')
 
 
-def svg(w, h, body, style=""):
-    css = f"<style>{style}</style>" if style else ""
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}">{css}{body}</svg>\n'
+# ---- him, and the 21 patches --------------------------------------------------------------------
+
+LANDED = sorted((p for p in data("upstream") if p["state"] == "landed"), key=lambda p: (p["to"], p["from"], p["n"]))
+assert [sum(p["repo"] == r for p in LANDED) for r in ("LLVM", "Triton", "PyTorch")] == [7, 7, 7]
 
 
-def save(name, draw):
-    for theme, colours in THEMES.items():
-        for size in ("wide", "narrow"):
-            (OUT / f"{name}-{size}-{theme}.svg").write_text(draw(colours, size == "narrow"))
-
-
-# ---- the first figure: 32 lanes of one tile -----------------------------------------------------
-
-OPEN_IN_TILE = set(data("tile-open"))
-UPSTREAM = data("upstream")
-TILE = [p for p in UPSTREAM if p["state"] == "landed" or p["n"] in OPEN_IN_TILE]
-LANES = [p["title"] for p in TILE]
-COLS = 79
-
-SWEEP = """
-.s{transform-origin:0 0;animation:s 1.2s steps(79,end) both}
-@keyframes s{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.s{animation:none}}
-"""
-
-
-def tile(c, narrow):
-    """the titles stand still; the steps after the end of each one fill in from the left"""
-    if narrow:
-        # too small for 79 characters: every word is a bar as long as the word
-        w, row = 400, 12
-        ch = w / COLS
-        defs = ""
-
-        def lane(r, title):
-            words = [(m.start() * ch, (len(m[0]) - 0.25) * ch) for m in re.finditer(r"\S+", title)]
-            return "".join(f"M{x:.1f} {r * row + 2.6:.1f}h{l:.1f}v6.8h-{l:.1f}z" for x, l in words)
-
-        def group(fill, state):
-            return f'<path fill="{fill}" d="{"".join(lane(r, p["title"]) for r, p in enumerate(TILE) if (p["state"] == "landed") == state)}"/>'
+def hero(t):
+    """one square per patch, seven to a row, falling into place in the order they landed"""
+    c, w, h = t.c, t.w, t.h
+    t.ground("k")
+    n = len(LANDED)
+    if t.narrow:
+        x0, side = 0, w / 7
+        size = (w - 2 * t.m + 5) / BOLD.width("Alessandro", 1)
+        y = t.m + 2 + 0.686 * size
+        words = [("Alessandro", t.m, y, size, BOLD), ("Potenza", t.m, y + size * 0.9, size, BOLD),
+                 ("Forward Deployed AI Engineer", t.m, y + size * 0.9 + 35, 21, SANS), ("BCG X, Milan", t.m, y + size * 0.9 + 61, 21, SANS)]
+        big, cx, cy = 28, t.m, h - 3 * side - 47
+        after = 29
     else:
-        w = 846
-        size = w / (COLS * MONO.width("0", 1))
-        ch = w / COLS
-        row = size * 1.25
-        chars = sorted({x for t in LANES for x in t if x != " "})
-        ids = {x: f"g{i}" for i, x in enumerate(chars)}
-        defs = "".join(f'<path id="{ids[x]}" d="{MONO.path(x, 0, 0, size)}"/>' for x in chars)
+        x0, side = w - 7 * 64, 64
+        size = (w - 2 * t.m + 8) / BOLD.width("Alessandro Potenza", 1)
+        words = [("Alessandro Potenza", t.m, t.m + 0.686 * size, size, BOLD),
+                 ("Forward Deployed AI Engineer", t.m, t.m + 0.686 * size + 46, 25, SANS), ("BCG X, Milan", t.m, t.m + 0.686 * size + 77, 25, SANS)]
+        big, cx, cy = 28, t.m, h - t.m - 2 * 29 - 1
+        after = 29
 
-        def lane(r, title):
-            letters = "".join(f'<use href="#{ids[x]}" x="{i * ch:.1f}"/>' for i, x in enumerate(title) if x != " ")
-            return f'<g transform="translate(0 {r * row + size * 0.94:.1f})">{letters}</g>'
+    # stand, leave together, land one every 0.42 seconds, then stand for the rest of the loop
+    loop, leave, start, step, fall = 26, 2.4, 3.2, 0.42, 0.84
+    pc = lambda seconds: num(seconds / loop * 100) + "%"
+    t.css.append(f".s{{animation-duration:{loop}s;animation-iteration-count:infinite}}")
+    for i in range(n):
+        x, y = x0 + i % 7 * side, h - (i // 7 + 1) * side
+        lands, above = start + (i + 1) * step, f"transform:translateY(-{num(y + side + 9)}px)"
+        t.css.append(f"#s{i}{{animation-name:s{i}}}@keyframes s{i}{{0%,{pc(leave)}{{transform:none;visibility:visible;animation-timing-function:ease-in}}"
+                     f"{pc(start - 0.1)}{{transform:translateY({num(3 * side + 9)}px);visibility:visible;animation-timing-function:step-end}}{pc(start - 0.09)}{{visibility:hidden;{above}}}"
+                     f"{pc(max(start - 0.08, lands - fall))}{{visibility:visible;{above};animation-timing-function:cubic-bezier(.5,0,.9,.6)}}{pc(lands)},100%{{transform:none;visibility:visible}}}}")
+        left = x + 2.5 if i % 7 or not t.narrow else -9
+        right = x + side if i % 7 < 6 else w + 9
+        t.rect(left, y + 2.5, right - left, side - 2.5 + (9 if i < 7 else 0), c["g"], f' id="s{i}" class="s"')
+    for word, x, y, size, face in words:
+        t.text(word, x, y, size, c["on_k"], face)
 
-        def group(fill, state):
-            return f'<g fill="{fill}">{"".join(lane(r, p["title"]) for r, p in enumerate(TILE) if (p["state"] == "landed") == state)}</g>'
-
-    h = row * len(TILE)
-    after = "".join(
-        f"M{w} {r * row:.2f}h-{(COLS - len(t) - 0.5) * ch:.1f}v{row + 0.2:.2f}h{(COLS - len(t) - 0.5) * ch:.1f}z"
-        for r, t in enumerate(LANES)
-        if len(t) < COLS
-    )
-    body = (
-        f'<defs>{defs}<clipPath id="c"><rect class="s" width="{w}" height="{h:.0f}"/></clipPath></defs>'
-        f'<path fill="{c["field"]}" d="{after}"/><path clip-path="url(#c)" fill="{c["out"]}" d="{after}"/>'
-        + group(c["ink"], True)
-        + group(c["mute"] if not narrow else c["dim"], False)
-    )
-    return svg(w, round(h), body, SWEEP)
+    t.text(f"{n} patches landed in", cx, cy, big, c["on_k"], BOLD)
+    t.text("LLVM, Triton and PyTorch", cx, cy + after, big, c["on_k"], BOLD)
 
 
-# ---- every pull request, from the day it opened -------------------------------------------------
+def plinth(label):
+    """the squares stand on the three doors"""
 
-START, END = date(2026, 6, 28), date(2026, 12, 22)
+    def draw(t):
+        t.ground("k")
+        size = 20 if t.narrow else 24
+        t.text(label, t.m, t.h / 2 + 0.343 * size, size, t.c["on_k"], BOLD)
+
+    return draw
 
 
-def timeline(c, narrow):
-    w = 400 if narrow else 846
-    gutter = 0 if narrow else 96
-    size = 18 if narrow else 17
-    row, gap = 8.5, 17
-    span = (END - START).days
-    at = lambda d: gutter + (date.fromisoformat(d[:10]) - START).days / span * (w - gutter)
-    y, body, marks = 0, [], []
+# ---- the paper: one automaton in three languages, at the speed it ran ---------------------------
 
-    # legend
-    x = 0
-    y += size
-    for state in ("landed", "open", "closed"):
-        label = f'{sum(p["state"] == state for p in UPSTREAM)} {state}'
-        ink = c["out"] if state == "landed" else c["mute"]
-        body.append(bar(c, state, x, y - size * 0.36, 22))
-        body.append(text(BOLD if state == "landed" else SANS, label, x + 30, y, size, ink))
-        x += 30 + SANS.width(label, size) + 22
-    y += 32
+# abstraction-regret/paper/data/sweep_techniques.csv: technique multistream, 32 states, 2,048
+# strings of 256 bytes, RTX 4070, median of 9 runs, in milliseconds
+RACE = [("Warp", 7.34894), ("CUDA", 8.18355), ("Triton", 56.31898)]
 
-    top = y
-    months = [(m, date(2026, 7 + i, 1).isoformat()) for i, m in enumerate(["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])]
-    for label, d in months:
-        body.append(text(SANS, label, at(d), y, size, c["mute"]))
-    y += 12
-    for repo in ("LLVM", "Triton", "PyTorch", "sparsify", "FlagGems"):
-        prs = [p for p in UPSTREAM if p["repo"] == repo]
-        if narrow:
-            y += size
-            body.append(text(BOLD, repo, 0, y, size, c["ink"]))
-            y += 10
+
+def paper(t):
+    c, w, h = t.c, t.w, t.h
+    t.ground("w")
+    if t.narrow:
+        t.head("Automata on the GPU", 34, c["on_w"], ["My paper at IEEE HPEC 2026, sole author"], 18)
+        bar, gap, size = 36, 3, 19
+    else:
+        t.head("Automata on the GPU", 40, c["on_w"], ["My paper at IEEE HPEC 2026, sole author"], 22)
+        bar, gap, size = 46, 4, 22
+    slowest = RACE[-1][1]
+    # one hundredth of the real speed: Triton's 56.3 ms take 5.6 s
+    # It waits for the squares above to land, so that one thing moves at a time on the first screen
+    loop, leave, start = 26, 13, 14
+    t.css.append(f".b,.l{{transform-origin:0 0;animation-duration:{loop}s;animation-iteration-count:infinite}}.l{{animation-timing-function:step-end}}")
+    pc = lambda seconds: num(seconds / loop * 100) + "%"
+    for i, (name, ms) in enumerate(RACE):
+        y = h - (len(RACE) - i) * bar - (len(RACE) - 1 - i) * gap
+        end = ms / slowest * w
+        done = start + ms / 10
+        t.css.append(f"#b{i}{{animation-name:b{i}}}@keyframes b{i}{{0%,{pc(leave)}{{transform:none;animation-timing-function:ease-in}}{pc(leave + 0.5)},{pc(start)}{{transform:scaleX(0);animation-timing-function:linear}}{pc(done)},100%{{transform:none}}}}"
+                     f"#l{i}{{animation-name:l{i}}}@keyframes l{i}{{0%{{opacity:1}}{pc(leave)}{{opacity:0}}{pc(done)}{{opacity:1}}}}")
+        t.rect(0, y, end + (9 if i == 2 else 0), bar + (9 if i == 2 else 0), c["on_w"], f' id="b{i}" class="b"')
+        base = y + bar / 2 + 0.343 * size
+        if i == 2:
+            x = t.text(name, t.m, base, size, c["w"], BOLD, extra=' id="t"')
+            t.text(f"{ms:.1f} milliseconds", x + 7, base, size, c["w"], extra=f' id="l{i}" class="l"')
         else:
-            body.append(text(BOLD, repo, 0, y + 10, size, c["ink"]))
-        for p in prs:
-            x0, x1 = at(p["from"]), at(p["to"]) if p["to"] else w
-            marks.append(bar(c, p["state"], x0, y + row / 2, max(6, x1 - x0)))
-            y += row
-        y += 6 if narrow else gap
-    grid = "".join(f"M{at(d):.1f} {top + 10}V{y - 6:.0f}" for _, d in months)
-    return svg(w, round(y), f'<path stroke="{c["field"]}" d="{grid}"/>' + "".join(body) + "".join(marks))
+            x = t.text(name, end + 9, base, size, c["on_w"], BOLD)
+            t.text(f"{ms:.1f}", x + 7, base, size, c["on_w"], extra=f' id="l{i}" class="l"')
 
 
-def bar(c, state, x, mid, length):
-    if state == "landed":
-        return f'<path fill="{c["out"]}" d="M{x:.1f} {mid - 2.5:.1f}h{length:.1f}v5h-{length:.1f}z"/>'
-    if state == "open":
-        return f'<path stroke="{c["mute"]}" d="M{x:.1f} {mid:.1f}h{length:.1f}"/>'
-    return f'<path stroke="{c["mute"]}" stroke-width=".9" d="M{x:.1f} {mid - 2:.1f}h{length:.1f}M{x:.1f} {mid + 2:.1f}h{length:.1f}"/>'
+# ---- the room -----------------------------------------------------------------------------------
 
 
-# ---- the tiles: a figure and its name -----------------------------------------------------------
-
-W, H = 410, 300
-LEFT = {"ttsem", "pvsite", "landfills", "atlas"}  # the others stand in the right column
-
-
-def framed(name, label, note, figure):
-    """figure(colours) fills a box of W by H.
-
-    A tile is half the column at every width, so the space between two of them is drawn in: right
-    of the left one, left of the right one. On a phone the same box is 150 pixels wide, so the
-    words are set larger and the note takes two lines."""
-
-    def draw(c, narrow):
-        size, small, gutter, after = (40, 37, 17, 34) if narrow else (20, 17, 10, 30)
-        drawing = figure(c)
-        y = H + size * 1.3
-        words = text(BOLD, label, 0, y, size, c["ink"])
-        assert BOLD.width(label, size) <= W, (name, narrow, BOLD.width(label, size))
-        lines = wrap(note, small)
-        assert len(lines) <= (2 if narrow else 1), (name, narrow, lines)
-        for line in lines:
-            y += small * 1.3
-            words += text(SANS, line, 0, y, small, c["mute"])
-        h = H + size * 1.3 + small * 1.3 * (2 if narrow else 1) + after
-        body = f'<g transform="translate({gutter} 0)">{drawing}{words}</g>' if name not in LEFT else drawing + words
-        return svg(W + gutter, round(h), body)
-
-    save(name, draw)
+def pil(face, size):
+    buf = io.BytesIO()
+    face.font.flavor = None
+    face.font.save(buf)
+    buf.seek(0)
+    return ImageFont.truetype(buf, round(size))
 
 
-def wrap(note, size):
-    lines = [""]
-    for word in note.split():
-        longer = f"{lines[-1]} {word}".strip()
-        if SANS.width(longer, size) > W:
-            lines.append(word)
-        else:
-            lines[-1] = longer
-    return lines
+def room(w, h, narrow, path):
+    """a photograph, so a WebP, the same in light and dark. GitHub's rules for an SVG may stop a picture inside it"""
+    k = 1080 / w
+    im = Image.open(HERE / "source/room.jpg").convert("RGB")  # one frame of the clip, at the size of the clip
+    wide = min(im.width - 330, (im.height - 95) * w / h)  # from the right edge: the floor is under the name
+    im = im.crop((round(im.width - wide), round(im.height - wide * h / w), im.width, im.height)).resize((1080, round(h * k)), Image.LANCZOS)
+    m, size, small = (14, 42, 18) if narrow else (20, 42, 22)
+    pen = ImageDraw.Draw(im)
+    y = h - m  # the small line stays above the light edge of the carpet
+    for word, face, at, up in (("SplatSLAM", BOLD, size, 0), ("A room rebuilt from video", SANS, small, 0.686 * size + 10)):
+        pen.text((k * (m - face.bearing(word[0], at)), k * (y - up)), word, font=pil(face, at * k), fill="#ffffff", anchor="ls")
+    im.save(path, "WEBP", quality=74, method=6)
 
 
-def fit(w, h, body, box=(0, 0)):
-    """place a drawing of w by h in the tile, as large as it goes, against the left edge"""
-    k = min(W / w, H / h)
-    return f'<g transform="scale({k:.4f}) translate({-box[0]} {-box[1]})">{body}</g>'
+# ---- 14,235 launches ----------------------------------------------------------------------------
 
 
-def launches(c):
-    counts = [(12548, c["out"]), (1484, c["soft"]), (173, c["ink"]), (30, c["mute"])]
-    rows = 102
-    total = sum(n for n, _ in counts)
-    cols = -(-total // rows)
-    done, body = 0, ""
+def ttsem(t):
+    c, w, h = t.c, t.w, t.h
+    counts = [(12548, c["g"]), (1484, c["soft"]), (173, c["on_w"]), (30, c["dim"])]
+    rows, cols = 73, 195  # 14,235 exactly
+    assert sum(n for n, _ in counts) == rows * cols
+    t.ground("g")
+    t.add(f'<g transform="scale({w / cols:.5f} {h / rows:.5f})">')
+    done = 0
     for n, fill in counts:
-        a, b = done, done + n
+        a, b, d = done, done + n, ""
         done = b
-        d = ""
-        while a < b:
+        while a < b:  # column by column: whole columns as one block
             col, r = divmod(a, rows)
             if r == 0 and b - a >= rows:
                 full = (b - a) // rows
@@ -260,172 +261,328 @@ def launches(c):
                 run = min(rows - r, b - a)
                 d += f"M{col} {r}h1v{run}h-1z"
                 a += run
-        body += f'<path fill="{fill}" d="{d}"/>'
-    # no grid between the cells: at this size it would only shimmer
-    return f'<g transform="scale({W / cols:.4f} {H / rows:.4f})">{body}</g>'
+        t.add(f'<path fill="{fill}" d="{d}"/>')
+    mesh = "".join(f"M0 {r}H{cols}" for r in range(1, rows)) + "".join(f"M{k} 0V{rows}" for k in range(1, cols))
+    t.add(f'<path stroke="{c["k"]}" stroke-width=".22" stroke-opacity=".28" d="{mesh}"/></g>')
+    small = 17 if t.narrow else 22
+    size = (12548 / 14235 * w - t.m - 8) / BOLD.width("ttsem", 1)
+    t.text("14,235 GPU launches checked, 173 differ", t.m, t.m + 0.72 * small, small, c["on_g"])
+    t.text("ttsem", t.m, h - t.m, size, c["on_g"], BOLD)
 
 
-def intervals(c):
-    """a recorded run of agentrial, 20 trials of seven cases: the 95 percent interval of each rate"""
-    z, n = 1.959964, 20
-    cases = data("trials")["cases"]
-    row = H / len(cases)
-    body = ""
-    for i, case in enumerate(cases):
-        p = case["passed"].count("1") / n
-        mid = (p + z * z / (2 * n)) / (1 + z * z / n)
-        half = z * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5 / (1 + z * z / n)
-        lo, hi = max(0, mid - half), min(1, mid + half)
-        y, h = i * row, row - 9
-        body += (
-            f'<path fill="{c["field"]}" d="M0 {y:.1f}h{W}v{h:.1f}H0z"/>'
-            f'<path fill="{c["out"]}" d="M{lo * W:.1f} {y:.1f}H{hi * W:.1f}v{h:.1f}H{lo * W:.1f}z"/>'
-            f'<path fill="{c["ink"]}" d="M{p * W - 3:.1f} {y:.1f}h3v{h:.1f}h-3z"/>'
-        )
-    return body
+# ---- client work --------------------------------------------------------------------------------
 
 
-def features(c):
-    """65,536 features and the 64 one token activates, on the sequence the site uses"""
-    k = W / 336
-    d = "".join(
-        f"M{int(0.7548776662466927 * i % 1 * 333) * k:.1f} {int(0.5698402909980532 * i % 1 * (H / k - 3)) * k:.1f}h{2.8 * k:.1f}v{2.8 * k:.1f}h-{2.8 * k:.1f}z"
-        for i in range(1, 65)
-    )
-    return f'<path fill="{c["field"]}" d="M0 0h{W}v{H}H0z"/><path fill="{c["out"]}" d="{d}"/>'
+def bcg(t):
+    """four systems, and the one that six brands use"""
+    c, w, h = t.c, t.w, t.h
+    t.ground("f")
+    if t.narrow:
+        t.head("BCG X", 34, c["on_f"], ["4 AI systems, one used", "by 6 global luxury", "fashion brands"], 16)
+    else:
+        t.head("BCG X", 40, c["on_f"], ["4 AI systems, one used by", "6 global luxury fashion brands"], 18)
+    s = w / 4
+    y = h - s
+    for i in range(3):
+        t.rect(i * s - (9 if i == 0 else 0), y, s + (9 if i == 0 else 0) - 2, s + 9, c["on_f"])
+    for i in range(6):
+        a, b = i % 2, i // 2
+        t.rect(3 * s + a * s / 2, y + b * s / 3, s / 2 - (1 if a == 0 else -9), s / 3 - (1 if b < 2 else -9), c["g"])
 
 
-def province(c):
+# ---- master's thesis ----------------------------------------------------------------------------
+
+
+def landfills(t):
+    """to scale: a cell of 38.4 m of the coarse map, and a typical heap of 7.5 m"""
+    c, w, h = t.c, t.w, t.h
+    t.ground("w")
+    cell = 112 if t.narrow else 140
+    k = cell / 38.4
+    x, y, small = w - cell, h - cell, 16 if t.narrow else 20
+    t.rect(x, y, cell + 9, cell + 9, c["on_w"])
+    heap = 7.5 * k
+    hx, hy = x + (12 if t.narrow else 16), y + (14 if t.narrow else 18)
+    t.rect(hx, hy, heap, heap, c["g"])
+    t.text("7.5 m heap", hx, hy + heap + small * 1.1, small, c["w"])
+    t.text("38 m cell", hx, h - t.m, small, c["w"])
+    t.head("Landfills", 34 if t.narrow else 40, c["on_w"], ["Master's thesis"], 16 if t.narrow else 20)
+
+
+# ---- the map ------------------------------------------------------------------------------------
+
+
+def pvsite(t):
+    c, w, h = t.c, t.w, t.h
+    t.ground("f")
     m = data("viterbo")
+    pad = 12
+    k = (h - 2 * pad) / m["h"]
     kept = "".join(f'<path fill="{fill}" d="{d}"/>' for fill, d in zip(c["land"], m["kept"]))
-    return fit(m["w"], m["h"], f'<path fill="{c["shade"]}" d="{m["base"]}"/>{kept}')
+    t.add(f'<g transform="translate({num(w - m["w"] * k - pad / 2)} {pad}) scale({k:.4f})"><path fill="{c["low"]}" d="{m["base"]}"/>{kept}</g>')
+    if t.narrow:
+        t.head("pvsite", 44, c["on_f"])
+        for i, s in enumerate(["Where a solar", "plant may go:", "45,728 of", "677,534 parcels"]):
+            t.text(s, t.m, h - t.m - (3 - i) * 21, 17, c["on_f"])
+    else:
+        t.head("pvsite", 72, c["on_f"])
+        for i, s in enumerate(["Where a solar plant", "may go: 45,728 of", "677,534 parcels"]):
+            t.text(s, t.m, h - t.m - (2 - i) * 27, 22, c["on_f"])
 
 
-def italy(c):
-    z = data("zones")
-    x0, y0, x1, y1 = z["box"]
-    body = ""
-    for a in z["zones"]:
-        bx0, by0, bx1, by1 = a["box"]
-        body += (
-            f'<clipPath id="{a["id"]}"><path d="M{bx0 - 2} {a["level"]}H{bx1 + 2}V{by1 + 2}H{bx0 - 2}z"/></clipPath>'
-            f'<path fill="{c["shade"]}" d="{a["d"]}"/><path fill="{c["out"]}" clip-path="url(#{a["id"]})" d="{a["d"]}"/>'
-        )
-    return fit(x1 - x0, y1 - y0, body, (x0, y0))
+# ---- 256 branches, one prompt -------------------------------------------------------------------
 
 
-def landfill(c):
-    """210 m of ground from top to bottom, in the cells a 120 cm classifier has, and a 7.5 m object"""
-    side, cell, obj = 210, 38.4, 7.5
-    k = H / side
-    lines = "".join(f"M{v * k:.1f} 0V{H}" for v in (cell * i for i in range(1, 8)))
-    lines += "".join(f"M0 {v * k:.1f}H{W}" for v in (cell * i for i in range(1, 6)))
-    x, y = 126, 77.8
-    cx, cy = x // cell * cell, y // cell * cell
-    return (
-        f'<path fill="{c["field"]}" d="M0 0h{W}v{H}H0z"/>'
-        f'<path fill="{c["ink"]}" d="M{cx * k:.1f} {cy * k:.1f}h{cell * k:.1f}v{cell * k:.1f}h-{cell * k:.1f}z"/>'
-        f'<path stroke="{c["paper"]}" stroke-width="1.5" d="{lines}"/>'
-        f'<path fill="{c["out"]}" d="M{x * k:.1f} {y * k:.1f}h{obj * k:.1f}v{obj * k:.1f}h-{obj * k:.1f}z"/>'
-    )
+def branches(t):
+    """the cache to scale: 256 rows of 2,048 shared tokens and 64 of their own"""
+    c, w, h = t.c, t.w, t.h
+    t.ground("g")
+    own = w * 64 / 2112
+    t.rect(-9, -9, w + 18, 9 + h / 256, c["on_w"])
+    t.rect(w - own, 0, own + 9, h + 9, c["on_w"])
+    saved = round(100 - 100 * (2048 + 256 * 64) / (256 * 2112))
+    size, small = (21, 16) if t.narrow else (40, 20)
+    y = h - t.m
+    facts = ["256 branches, one prompt:", f"{saved} percent less cache"] if not t.narrow else ["256 branches share", f"a prompt, {saved} percent", "less cache"]
+    for i, s in enumerate(reversed(facts)):
+        t.text(s, t.m, y - i * small * 1.24, small, c["on_g"])
+    t.head("Flash-Reasoning", size, c["on_g"])
 
 
-def room(c):
-    im = Image.open(ROOT / "public/media/splatslam.jpg")
-    w = round(im.height * W / H)
-    left = (im.width - w) * 2 // 3
-    im = im.crop((left, 0, left + w, im.height)).resize((W * 2, H * 2), Image.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, "JPEG", quality=68, optimize=True, progressive=True)
-    return f'<image width="{W}" height="{H}" href="data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}"/>'
+# ---- seven price zones --------------------------------------------------------------------------
 
 
-def inventory(c):
+def italy(part):
+    """each zone is its own gauge: green is the share of error the model removes, one hour ahead"""
+
+    def draw(t):
+        c, z = t.c, data("zones")
+        first, tall = 148, 302
+        x0, y0, x1, y1 = z["box"]
+        t.ground("w")
+        t.add(f'<g transform="translate(0 {-first * part})">')
+        small = 16 if t.narrow else 20
+        low = t.head("Energy Forecast", 22 if t.narrow else 34, c["on_w"], ["Power prices in 7 zones"], small)
+        room = tall - t.m - low - 14
+        k = min((t.w - 2 * t.m) / (x1 - x0), room / (y1 - y0))
+        dx, dy = t.w - t.m - (x1 - x0) * k, tall - t.m - (y1 - y0) * k
+        t.add(f'<g transform="translate({num(dx)} {num(dy)}) scale({k:.4f}) translate({-x0} {-y0})">')
+        for i, a in enumerate(z["zones"]):
+            l, _, r, bottom = a["box"]
+            t.add(f'<clipPath id="z{i}"><path d="M{l - 2} {a["level"]}H{r + 2}V{bottom + 2}H{l - 2}z"/></clipPath>')
+            d = re.sub(r"[\d.]+", lambda m: str(round(float(m[0]))), a["d"])  # a unit is a fifth of a pixel here
+            t.add(f'<defs><path id="p{i}" stroke="{c["w"]}" stroke-width="{num(1 / k)}" d="{d}"/></defs><use href="#p{i}" fill="{c["low"]}"/><use href="#p{i}" fill="{c["g"]}" clip-path="url(#z{i})"/>')
+        t.add("</g></g>")
+
+    return draw
+
+
+# ---- 140 runs -----------------------------------------------------------------------------------
+
+
+def agentrial(t):
+    c, w, h = t.c, t.w, t.h
+    cases = data("trials")["cases"]
+    t.ground("k")
+    ch = 12 if t.narrow else 9
+    cw = w / 20
+    y0 = h - ch * len(cases)
+    d = ""
+    fails = 0
+    for r, case in enumerate(cases):
+        for i, p in enumerate(case["passed"]):
+            fails += p == "0"
+            if p == "1":
+                d += f"M{num(i * cw)} {num(y0 + r * ch)}h{num(cw - 1)}v{ch - 1}h-{num(cw - 1)}z"
+    t.add(f'<path fill="{c["g"]}" d="{d}"/>')
+    t.head("agentrial", 28 if t.narrow else 40, c["on_k"], ["7 tests, 20 runs each"] if t.narrow else [f"7 tests of an AI agent, 20 runs each, {fails} failed"], 16 if t.narrow else 20)
+
+
+# ---- two market makers --------------------------------------------------------------------------
+
+
+def atlas(t):
+    c, w, h = t.c, t.w, t.h
     run = data("atlas")
-    y = lambda v: 8 + (12 - v) / 66 * (H - 16)
+    t.ground("k")
+    top, bottom = 16, 10
+    y = lambda v: top + (10 - v) / 63 * (h - top - bottom)
 
     def line(pairs):
         d = ""
         for i, (step, v) in enumerate(pairs):
-            x = f"{step / run['steps'] * W:.1f}"
-            d += f"H{x}V{y(v):.1f}" if i else f"M{x} {y(v):.1f}"
-        return d + f"H{W}"
+            x = f"{step / run['steps'] * w:.1f}"
+            d += f"H{x}V{y(v):.1f}" if i else f"M-2 {y(v):.1f}"
+        return d + f"H{w + 9}"
 
-    return (
-        f'<path stroke="{c["line"]}" d="M0 {y(0):.1f}H{W}"/>'
-        f'<path fill="none" stroke="{c["dim"]}" stroke-width="1" d="{line(run["ppo"])}"/>'
-        f'<path fill="none" stroke="{c["ink"]}" stroke-width="2" d="{line(run["as_"])}"/>'
-    )
-
-
-# ---- the site's own pictures: icon, link preview ------------------------------------------------
-
-ICON = (0.62, 0.38, 0.80, 0.50, 0.30, 0.68)  # six lanes, and where each one ends
+    # the run draws itself in 11 seconds, from the first step to the last
+    t.css.append("#d{transform-origin:0 0;animation:d 24s linear infinite}@keyframes d{0%,9%{transform:none}9.01%,11%{transform:scaleX(0)}57%,100%{transform:none}}")
+    t.add(f'<clipPath id="c"><path id="d" d="M0 0H{w + 9}V{h}H0z"/></clipPath><g fill="none" clip-path="url(#c)">'
+          f'<path stroke="{c["dim"]}" stroke-width="1.2" d="{line(run["ppo"])}"/><path stroke="{c["on_k"]}" stroke-width="2.4" d="{line(run["as_"])}"/></g>')
+    # in the hole between the fall of one line and the fall of the other
+    x, size, small = 207 if t.narrow else 201, 34, SMALLEST[t.narrow]
+    t.text("Two market makers", x, y(-44), small, c["on_k"])
+    t.text("atlas-mm", x, y(-44) - small * 1.35, size, c["on_k"], BOLD)
 
 
-def icon(side):
-    """six lanes of a tile: black while it runs, green while it waits"""
-    im = Image.new("RGB", (side * 4, side * 4), "#ffffff")
-    d = ImageDraw.Draw(im)
-    row = side * 4 / len(ICON)
-    gap = row * 0.14
-    for i, end in enumerate(ICON):
-        y0, y1, x = i * row + gap / 2, (i + 1) * row - gap / 2, end * side * 4
-        d.rectangle([0, y0, x - gap / 2, y1], fill="#000000")
-        d.rectangle([x + gap / 2, y0, side * 4, y1], fill=THEMES["light"]["out"])
-    return im.resize((side, side), Image.LANCZOS)
+# ---- three small ones ---------------------------------------------------------------------------
 
 
-def icon_svg():
-    row = 60 / len(ICON)
-    g = row * 0.14
-    d = lambda x0, x1: "".join(f"M{x0(e):.1f} {i * row + g / 2:.1f}H{x1(e):.1f}v{row - g:.1f}H{x0(e):.1f}z" for i, e in enumerate(ICON))
-    return svg(60, 60, f'<path fill="#fff" d="M0 0h60v60H0z"/><path d="{d(lambda e: 0, lambda e: e * 60 - g / 2)}"/><path fill="{THEMES["light"]["out"]}" d="{d(lambda e: e * 60 + g / 2, lambda e: 60)}"/>')
+def strip(t, title, ground, ink):
+    """the name over a square figure; returns the top of the figure"""
+    t.ground(ground)
+    size = 16 if t.narrow else 18
+    top = t.h - t.w
+    t.text(title, 10 if t.narrow else 14, top / 2 + 0.343 * size, size, ink, BOLD)
+    return top
 
 
-def pil(face, size):
-    buf = io.BytesIO()
-    face.font.flavor = None
-    face.font.save(buf)
-    buf.seek(0)
-    return ImageFont.truetype(buf, size)
+def rounding(t):
+    c, w = t.c, t.w
+    top = strip(t, "Verify-CBL", "f", t.c["on_f"])
+    cw, ch = w / 6, w / 7
+    for i in range(42):
+        t.rect(i % 6 * cw, top + i // 6 * ch, cw - 1, ch - 1, c["g"] if i < 19 else c["dim"])
 
 
-def preview():
-    """the picture a chat or a feed shows next to a link to the site"""
-    k, c = 2, THEMES["light"]
-    im = Image.new("RGB", (1200 * k, 630 * k), c["paper"])
-    d = ImageDraw.Draw(im)
-    x0, y0, w, h = 64, 60, 1072, 352
-    row, ch = h / len(LANES), w / COLS
-    for r, (pull, lane) in enumerate(zip(TILE, LANES)):
-        y = y0 + r * row
-        ink = c["ink"] if pull["state"] == "landed" else c["dim"]
-        for m in re.finditer(r"\S+", lane):
-            d.rectangle([k * (x0 + m.start() * ch), k * (y + row * 0.2), k * (x0 + (m.end() - 0.25) * ch), k * (y + row * 0.78)], fill=ink)
-        if len(lane) < COLS:
-            d.rectangle([k * (x0 + (len(lane) + 0.5) * ch), k * y, k * (x0 + w), k * (y + row)], fill=c["out"])
-    d.text((k * 61, k * 510), "Alessandro Potenza", font=pil(BOLD, 72 * k), fill=c["ink"], anchor="ls")
-    d.text((k * 64, k * 562), "Forward Deployed AI Engineer, BCG X, Milan", font=pil(SANS, 32 * k), fill="#666666", anchor="ls")
-    return im.resize((1200, 630), Image.LANCZOS)
+def genres(t):
+    c, w = t.c, t.w
+    g = data("genres")
+    top = strip(t, "Music genres", "w", t.c["on_w"])
+    s = w / 10
+    for r, row in enumerate(g["rows"]):
+        for k, n in enumerate(row):
+            fill, a = (c["g"], n / 200) if r == k else (c["on_w"], 0.07 + min(1, n / 30) * 0.93)
+            t.rect(k * s, top + r * s, s + (9 if k == 9 else 0), s + (9 if r == 9 else 0), fill, f' fill-opacity="{num(a)}"')
+
+
+def chess(t):
+    """fool's mate, files e to h and ranks 1 to 4: the shortest game the board can end"""
+    c, w = t.c, t.w
+    top = strip(t, "Chessboard.js", "f", t.c["on_f"])
+    s = w / 4
+    t.rect(0, top, w + 9, w + 9, "#f4f4f4")
+    for i in range(16):
+        x, y = i % 4, i // 4
+        if (x + y) % 2 == 1:
+            t.rect(x * s, top + y * s, s, s, "#b9b9b9")
+    t.rect(3 * s, top, s + 9, s, t.c["g"])
+    board = {(3, 0): "qb", (2, 0): "pw", (1, 1): "pw", (0, 2): "pw", (3, 2): "pw", (0, 3): "kw", (1, 3): "bw", (2, 3): "nw", (3, 3): "rw"}
+    for (x, y), piece in board.items():
+        inner = (REPO / f"public/pieces/{piece}.svg").read_text()
+        inner = inner[inner.index(">") + 1 : inner.rindex("</svg>")]
+        t.add(f'<g transform="translate({num(x * s)} {num(top + y * s)}) scale({num(s / 45)})">{inner}</g>')
+
+
+# ---- the wall -----------------------------------------------------------------------------------
+
+GH = "https://github.com/alepot55"
+# id: (draw, link, alt)
+TILES = {
+    "hero": (hero, f"{SITE}/projects/upstream-compilers/", "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. 21 patches landed, one green square each: 7 in LLVM, 7 in Triton, 7 in PyTorch."),
+    "portfolio": (plinth("Portfolio"), f"{SITE}/", "Portfolio"),
+    "linkedin": (plinth("LinkedIn"), "https://linkedin.com/in/alepot55", "LinkedIn"),
+    "email": (plinth("Email"), "mailto:ap.alessandro.potenza@gmail.com", "Email"),
+    "paper": (paper, f"{SITE}/projects/gpufsm/", "Automata on the GPU, my paper at IEEE HPEC 2026, sole author. The same automaton on an RTX 4070 takes 7.3 milliseconds in Warp, 8.2 in CUDA and 56.3 in Triton."),
+    "room": (room, f"{SITE}/projects/slam-gaussian-splatting/", "SplatSLAM: a living room rebuilt from ordinary video as 3D Gaussians."),
+    "ttsem": (ttsem, f"{SITE}/projects/ttsem/", "ttsem: 14,235 kernel launches checked against a GPU, one cell each. 173 differ."),
+    "bcg": (bcg, f"{SITE}/experience/bcg-x/", "BCG X: 4 AI systems for clients, one of them used by 6 global luxury fashion brands."),
+    "landfills": (landfills, f"{SITE}/projects/perivallon-thesis/", "Landfills, my master's thesis. To scale: a heap of waste of 7.5 metres in a cell of 38 metres."),
+    "pvsite": (pvsite, f"{SITE}/projects/pvsite/", "pvsite: a map of the province of Viterbo. In green, where a solar plant may go: 45,728 of 677,534 parcels."),
+    "branches": (branches, f"{SITE}/projects/flash-reasoning/", "Flash-Reasoning: 256 branches share one prompt. Green is the memory saved, to scale."),
+    "italy-1": (italy(0), f"{SITE}/projects/energy-forecast/", "Energy Forecast IT: a map of the 7 zones of the Italian power market, whose prices it forecasts 96 hours ahead. Green is the share of error it removes one hour ahead, against the price of a week before."),
+    "agentrial": (agentrial, f"{SITE}/projects/agentrial/", "agentrial: 7 tests of an AI agent, 20 runs each, one cell per run. 8 failed."),
+    "italy-2": (italy(1), f"{SITE}/projects/energy-forecast/", "The south of the map."),
+    "atlas": (atlas, f"{SITE}/projects/atlas-mm/", "atlas-mm: what two market makers hold over 5,000 steps of the same market. Both lose money."),
+    "rounding": (rounding, f"{SITE}/projects/verify-cbl/", "Verify-CBL: 42 rounding cases, 19 settled by the Z3 solver."),
+    "genres": (genres, f"{SITE}/projects/music-genre-classification/", "Music genres: the confusion matrix of ten genres. 82.3 percent of the clips are right."),
+    "chess": (chess, f"{SITE}/projects/chessboard-js/", "Chessboard.js: fool's mate on the board."),
+}
+
+# rows of (height, [(tile, width), ...]). Both walls hang the same tiles in the same order.
+PHONE = 360, [
+    (434, [("hero", 360)]),
+    (46, [("portfolio", 150), ("linkedin", 120), ("email", 90)]),
+    (194, [("paper", 360)]),
+    (225, [("room", 360)]),
+    (150, [("ttsem", 360)]),
+    (190, [("bcg", 180), ("landfills", 180)]),
+    (220, [("pvsite", 360)]),
+    (148, [("branches", 180), ("italy-1", 180)]),
+    (154, [("agentrial", 180), ("italy-2", 180)]),
+    (150, [("atlas", 360)]),
+    (150, [("rounding", 120), ("genres", 120), ("chess", 120)]),
+]
+DESKTOP = 840, [
+    (306, [("hero", 840)]),
+    (54, [("portfolio", 392), ("linkedin", 256), ("email", 192)]),
+    (250, [("paper", 480), ("room", 360)]),
+    (210, [("ttsem", 560), ("bcg", 280)]),
+    (230, [("landfills", 300), ("pvsite", 540)]),
+    (148, [("branches", 560), ("italy-1", 280)]),
+    (154, [("agentrial", 560), ("italy-2", 280)]),
+    (190, [("atlas", 360), ("rounding", 160), ("genres", 160), ("chess", 160)]),
+]
+WALLS = {"phone": PHONE, "desk": DESKTOP}
+FROM = 1012  # px: from this window on GitHub gives the README 580 px or more
+
+
+def sizes(wall):
+    full, rows = wall
+    out = {}
+    for h, tiles in rows:
+        assert sum(w for _, w in tiles) == full, tiles
+        out.update({name: (w, h) for name, w in tiles})
+    return out
+
+
+def percent(w, full):
+    return f"{w / full * 100:.4f}".rstrip("0").rstrip(".") + "%"
+
+
+def readme(moving):
+    """one paragraph of linked pictures; the first <source> that matches the reader wins"""
+    phone, desk = sizes(PHONE), sizes(DESKTOP)
+    assert list(phone) == list(desk) == list(TILES)
+    wall = "<p>"
+    for name, (_, link, alt) in TILES.items():
+        width = {"phone": percent(phone[name][0], PHONE[0]), "desk": percent(desk[name][0], DESKTOP[0])}
+        sources, plain = "", f"{name}-phone-light.svg"
+        # An SVG inside <img> does not learn that the reader wants less motion, so the still file is chosen here
+        for still in (True, False) if name in moving else (False,):
+            for screen in ("desk", "phone"):
+                for theme in ("dark", "light"):
+                    asks = [f"(min-width: {FROM}px)"] * (screen == "desk") + ["(prefers-color-scheme: dark)"] * (theme == "dark") + ["(prefers-reduced-motion: reduce)"] * still
+                    if asks:
+                        sources += f'<source media="{" and ".join(asks)}" width="{width[screen]}" srcset="profile/{name}-{screen}-{theme}{"-still" * still}.svg"\n>'
+        if name == "room":
+            sources, plain = f'<source media="(min-width: {FROM}px)" width="{width["desk"]}" srcset="profile/room-desk.webp"\n>', "room-phone.webp"
+        # line breaks only inside the tags: a space between two tiles would break the row
+        wall += f'<a href="{link}"><picture\n>{sources}<img src="profile/{plain}" width="{width["phone"]}" align="top" alt="{html.escape(alt)}"></picture></a\n>'
+    wall += "</p>\n"
+    (REPO / "README.md").write_text(wall + "\n" + (HERE / "source/words.md").read_text())
 
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for old in OUT.glob("*.svg"):
+    for old in OUT.glob("*.*"):
         old.unlink()
-    save("tile", tile)
-    save("upstream", timeline)
-    framed("ttsem", "ttsem", "14,235 launches, 173 differ from the GPU", launches)
-    framed("agentrial", "agentrial", "Pass rates of 7 agent tests, 20 runs each", intervals)
-    framed("pvsite", "pvsite", "Where a solar plant may go, in green", province)
-    framed("energy", "Energy Forecast IT", "Error removed, one hour ahead", italy)
-    framed("landfills", "Landfills", "A 7.5 m heap of waste in a 38 m cell", landfill)
-    framed("splatslam", "SplatSLAM", "A room rebuilt from RGB video", room)
-    framed("atlas", "atlas-mm", "What two market makers hold", inventory)
-    framed("flash-sae", "Flash-SAE", "64 features out of 65,536", features)
-    (ROOT / "public/icon.svg").write_text(icon_svg())
-    icon(180).save(ROOT / "public/apple-icon.png", optimize=True)
-    preview().quantize(64).save(ROOT / "public/preview.png", optimize=True)
-    total = sum(f.stat().st_size for f in OUT.glob("*.svg"))
-    print(f"{len(list(OUT.glob('*.svg')))} files, {total / 1024:.0f} KB")
+    moving = set()
+    for screen, wall in WALLS.items():
+        for name, (w, h) in sizes(wall).items():
+            if name == "room":
+                room(w, h, screen == "phone", OUT / f"room-{screen}.webp")
+                continue
+            for theme in THEMES:
+                t = Tile(name, w, h, screen == "phone", theme)
+                TILES[name][0](t)
+                (OUT / f"{name}-{screen}-{theme}.svg").write_text(t.svg())
+                if t.css:
+                    moving.add(name)
+                    (OUT / f"{name}-{screen}-{theme}-still.svg").write_text(t.svg(still=True))
+    readme(moving)
+    for screen in WALLS:
+        files = {f.stem: f.stat().st_size / 1024 for f in [*OUT.glob(f"*-{screen}-light.svg"), OUT / f"room-{screen}.webp"]}
+        heavy = max(files, key=files.get)
+        print(f"{screen}: {len(files)} tiles, {sum(files.values()):.0f} KB, largest {heavy} {files[heavy]:.0f} KB")
+    print("moving:", ", ".join(sorted(moving)), "| files:", len(list(OUT.iterdir())), f"{sum(f.stat().st_size for f in OUT.iterdir()) / 1024:.0f} KB")

@@ -47,7 +47,7 @@ declare module "@alepot55/chessboardjs" {
     redoMove: (opts?: { animate?: boolean }) => unknown
     movePiece: (moveStr: string, opts?: { animate?: boolean }) => unknown
     getHistory: () => string[]
-    getLegalMoves: (square: string) => unknown[]
+    getLegalMoves: (square: string) => { from: string; to: string; san: string }[]
 
     // Board Control
     flip: (opts?: { animate?: boolean; mode?: string }) => void

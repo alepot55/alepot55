@@ -9,21 +9,23 @@ function breakable(code: ReactNode) {
   if (typeof code !== "string" || code.includes("\n")) return code
   return code.split(/(?<=[ _.])/).map((part, i) => (
     <Fragment key={i}>
-      <wbr />
+      {i > 0 && <wbr />}
       <span className="whitespace-nowrap">{part}</span>
     </Fragment>
   ))
 }
 
-/** The write-ups. Tailwind resets every element, so one that is not listed here comes out unstyled. */
-export function MarkdownRenderer({ content }: { content: string }) {
+/**
+ * The write-ups. Tailwind resets every element, so one that is not listed here comes out unstyled.
+ * `inline` is for a heading, which has code in it but no paragraph.
+ */
+export function MarkdownRenderer({ content, inline }: { content: string; inline?: boolean }) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        h2: ({ children }) => <h2 className="mt-14 text-work first:mt-0">{children}</h2>,
         h3: ({ children }) => <h3 className="mt-8 text-lead">{children}</h3>,
-        p: ({ children }) => <p className="mt-4">{children}</p>,
+        p: ({ children }) => (inline ? <>{children}</> : <p className="mt-4 max-w-read first:mt-0">{children}</p>),
         ul: ({ children }) => <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-mute">{children}</ul>,
         ol: ({ children }) => <ol className="mt-4 list-decimal space-y-2 pl-6 marker:text-mute">{children}</ol>,
         strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
@@ -39,17 +41,17 @@ export function MarkdownRenderer({ content }: { content: string }) {
             </a>
           ),
         table: ({ children }) => (
-          <div className="mt-6 overflow-x-auto">
+          <div className="mt-6 overflow-x-auto first:mt-0">
             <table className="narrow w-full text-left text-note">{children}</table>
           </div>
         ),
         thead: ({ children }) => <thead className="border-b border-ink">{children}</thead>,
         tr: ({ children }) => <tr className="border-b border-line last:border-0">{children}</tr>,
         th: ({ children }) => <th className="py-2 pr-6 align-bottom font-semibold last:pr-0">{children}</th>,
-        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0 max-sm:first:w-2/5">{children}</td>,
+        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0">{children}</td>,
         // a fenced block arrives as pre > code; the inline rule must not style it twice
         pre: ({ children }) => (
-          <pre tabIndex={0} className="mt-6 overflow-x-auto bg-field p-4 font-mono max-sm:whitespace-pre-wrap text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em] [&_code]:[white-space:inherit]">
+          <pre tabIndex={0} className="mt-6 overflow-x-auto bg-field first:mt-0 p-4 font-mono max-sm:whitespace-pre-wrap text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em] [&_code]:[white-space:inherit]">
             {children}
           </pre>
         ),
