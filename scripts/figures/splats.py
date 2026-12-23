@@ -1,12 +1,14 @@
 """Fit flat Gaussians to one frame of the clip, for the figure of the SplatSLAM page.
 
     python3 scripts/figures/splats.py [fit.npz]      needs torch, numpy and pillow; an hour on 4 cores
+    python3 scripts/figures/splats.py --still        only the two pictures, from splats.bin; needs numpy and pillow
 
 The Gaussians are painted in order, each over the ones before. The first 8, 32, 128, 512 and 1,200
 are all fitted to the picture together, so the slider of the figure can stop anywhere.
 Writes public/media/splats.bin: the colour of the background in 3 bytes, then 11 bytes for each
 Gaussian: x and y (u16), two sizes on a logarithmic scale, the angle, the colour, the opacity.
-And public/media/splats.webp: all 1,200 painted, for print and for pages without scripts.
+And two pictures: public/media/splats.webp, all 1,200 painted, and public/figures/points.svg, the same 1,200 with
+nothing left of each but its centre and its colour.
 """
 
 import struct
@@ -14,7 +16,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import torch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +30,8 @@ W, H = 192, 109
 
 
 def fit() -> dict:
+    import torch
+
     torch.manual_seed(0)
     picture = Image.open(FRAME).convert("RGB").resize((W, H), Image.LANCZOS)
     target = (torch.tensor(np.asarray(picture), dtype=torch.float32) / 255).reshape(-1, 3)
@@ -107,8 +110,20 @@ def picture(data: bytes, w=960, h=543) -> Image.Image:
     return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
 
 
+def points(data: bytes, w=960, h=543) -> str:
+    dots = "".join(
+        f'<path stroke="#{r:02x}{g:02x}{b:02x}" d="M{(x / 65535 * 3 - 0.6) * h:.0f} {(y / 65535 * 2.2 - 0.6) * h:.0f}h0"/>'
+        for x, y, _, _, _, r, g, b, _ in struct.iter_unpack(">HH7B", data[3:])
+    )
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" stroke-width="7" stroke-linecap="round">{dots}</svg>'
+
+
 if __name__ == "__main__":
-    data = pack(np.load(sys.argv[1]) if len(sys.argv) > 1 else fit())
-    OUT.write_bytes(data)
-    picture(data).resize((640, 362), Image.LANCZOS).save(OUT.with_suffix(".webp"), quality=60)
+    if sys.argv[1:] == ["--still"]:
+        data = OUT.read_bytes()
+    else:
+        data = pack(np.load(sys.argv[1]) if len(sys.argv) > 1 else fit())
+        OUT.write_bytes(data)
+    picture(data).save(OUT.with_suffix(".webp"), quality=72)
+    (ROOT / "public/figures/points.svg").write_text(points(data))
     print(OUT.relative_to(ROOT), (len(data) - 3) // 11, "Gaussians,", len(data), "bytes")

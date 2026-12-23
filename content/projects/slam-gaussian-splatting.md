@@ -1,5 +1,7 @@
 ## 3D Gaussians render closer to a photo than points or meshes
 
+::figure compare
+
 A cloud of points or a mesh is enough for a camera to find its place, and neither looks like a photograph. 3D Gaussian Splatting does, and in 2024 it was mostly a method for photos taken in advance. I built on `splatfacto`, the version that ships with Nerfstudio.
 
 ## Four properties per Gaussian, fitted to the video

@@ -3,6 +3,7 @@ import { Automaton } from "@/components/figures/automaton"
 import { Alone, Datasets, Networks } from "@/components/figures/bars"
 import { After, FiveRuns, Fix, Found, Hours, Kernel, Steps } from "@/components/figures/bug"
 import { Teams } from "@/components/figures/counts"
+import { Compare } from "@/components/figures/compare"
 import { EarlyExit } from "@/components/figures/early-exit"
 import { Errors } from "@/components/figures/errors"
 import { Fold } from "@/components/figures/fold"
@@ -46,6 +47,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   automaton: <Automaton />,
   barriers: <Barriers />,
   benchmarks: <Benchmarks />,
+  compare: <Compare />,
   compiled: <Compiled />,
   datasets: <Datasets />,
   days: <Days />,
