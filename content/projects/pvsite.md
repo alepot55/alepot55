@@ -10,6 +10,12 @@ The law lists where ground-mounted solar may go: along motorways, around factori
 
 The client gave me two sites it had already judged. pvsite lists the 4 parcels of the site it had approved, and none of the 13 of the site it had rejected. The test suite, 253 files now, ran before each delivery, with a check that compares the current text of the law with the version the rules were written from.
 
+## The assistant has 35 tools, and 8 of them write
+
+::figure assistant
+
+The client uses an assistant inside the portal, built on a language model. Of its 35 tools, 13 read the data, 14 change what is on the screen, and 8 write in the client's folders. Every write can be undone, or waits for a confirmation, and no tool sends or buys anything.
+
 ## Constraints such as parks and landslides remove another 3,638
 
 Parks, wetlands, common land and areas at high risk of landslide or flood are excluded. A European habitat or a landscape restriction means a longer procedure, so the parcel stays in the list with a lower score. If a source, such as the landslide map, is offline, the parcel also stays, marked to be verified, with the name of the missing layer. 45,728 parcels come out ranked.

@@ -16,7 +16,7 @@ import { Quotes } from "@/components/figures/market"
 import { OrderBook } from "@/components/figures/order-book"
 import { Passes } from "@/components/figures/passes"
 import { PastEnd } from "@/components/figures/past-end"
-import { Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
+import { Assistant, Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
 import { Prototype } from "@/components/figures/prototype"
 import { Quadrants } from "@/components/figures/quadrants"
 import { Races } from "@/components/figures/races"
@@ -38,6 +38,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   aerial: <Recall on="aerial" />,
   after: <After />,
   alone: <Alone />,
+  assistant: <Assistant />,
   automaton: <Automaton />,
   barriers: <Barriers />,
   benchmarks: <Benchmarks />,

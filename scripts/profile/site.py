@@ -4,14 +4,46 @@
 Run:    python3 scripts/profile/site.py
 Needs:  pip install fonttools brotli pillow
 """
-import re
+import io, pathlib, re
 
-from PIL import Image, ImageDraw
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+from PIL import Image, ImageDraw, ImageFont
 
-from build import BOLD, REPO, SANS, THEMES, Face, num, pil
+REPO = pathlib.Path(__file__).resolve().parents[2]
+OUT = "#00854a"  # --out by day, in app/globals.css
 
-C = THEMES["light"]
-LINE = Face(wght=600, wdth=82)
+
+def num(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+class Face:
+    """one static cut of the typeface of the site"""
+
+    def __init__(self, **axes):
+        self.font = font = instantiateVariableFont(TTFont(REPO / "app/fonts/Archivo-Variable.woff2"), axes)
+        self.cmap, self.glyphs, self.upm = font.getBestCmap(), font.getGlyphSet(), font["head"].unitsPerEm
+
+    def width(self, s, size):
+        return sum(self.glyphs[self.cmap[ord(c)]].width for c in s) * size / self.upm
+
+    def bearing(self, c, size):
+        pen = BoundsPen(self.glyphs)
+        self.glyphs[self.cmap[ord(c)]].draw(pen)
+        return pen.bounds[0] * size / self.upm
+
+
+def pil(face, size):
+    buf = io.BytesIO()
+    face.font.flavor = None
+    face.font.save(buf)
+    buf.seek(0)
+    return ImageFont.truetype(buf, round(size))
+
+
+BOLD, SANS, LINE = Face(wght=600, wdth=88), Face(wght=500, wdth=88), Face(wght=600, wdth=82)
 LANES = (0.62, 0.38, 0.80, 0.50, 0.30, 0.68)  # six lanes of a tile, and where each one ends
 
 
@@ -24,7 +56,7 @@ def icon(side):
     for i, end in enumerate(LANES):
         y0, y1, x = i * row + gap / 2, (i + 1) * row - gap / 2, end * side * 4
         d.rectangle([0, y0, x - gap / 2, y1], fill="#000000")
-        d.rectangle([x + gap / 2, y0, side * 4, y1], fill=C["g"])
+        d.rectangle([x + gap / 2, y0, side * 4, y1], fill=OUT)
     return im.resize((side, side), Image.LANCZOS)
 
 
@@ -35,7 +67,7 @@ def icon_svg():
     ran, waits = bars(lambda e: 0, lambda e: e * 60 - g / 2), bars(lambda e: e * 60 + g / 2, lambda e: 60)
     # a dark tab strip gets --paper and --ink-area of the night in app/globals.css
     night = "<style>@media(prefers-color-scheme:dark){.p{fill:#000}.i{fill:#d0d0d0}}</style>"
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">{night}<path class="p" fill="#fff" d="M0 0h60v60H0z"/><path class="i" d="{ran}"/><path fill="{C["g"]}" d="{waits}"/></svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">{night}<path class="p" fill="#fff" d="M0 0h60v60H0z"/><path class="i" d="{ran}"/><path fill="{OUT}" d="{waits}"/></svg>\n'
 
 
 def preview():
@@ -47,7 +79,7 @@ def preview():
     # the province of Viterbo, larger than the picture on the right
     svg = (REPO / "public/figures/province.svg").read_text()
     unit, left, top = 5.6, 470, -46
-    for part, fill in (("base", "#ededed"), ("kept1", "#9fd0b3"), ("kept2", "#5fb084"), ("kept3", C["g"]), ("kept4", "#00542e")):
+    for part, fill in (("base", "#ededed"), ("kept1", "#9fd0b3"), ("kept2", "#5fb084"), ("kept3", OUT), ("kept4", "#00542e")):
         path = re.search(rf'id="{part}" d="([^"]+)"', svg)[1]
         for x, y, a, b in re.findall(r"M(\d+) (\d+)h(\d+)v(\d+)", path):
             x, y, a, b = map(int, (x, y, a, b))

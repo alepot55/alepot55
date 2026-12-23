@@ -92,10 +92,10 @@ export const projects: Project[] = [
     title: "pvsite: where a solar plant may go",
     summary: "Finds land for solar plants: 677,534 parcels read, 45,728 ranked",
     brief:
-      "I built pvsite for a renewable energy developer looking for land. It checks every parcel of a province against the law on solar plants and ranks what is left. The client gave me two sites it had already judged: pvsite lists all 4 parcels of the one it approved, and none of the 13 of the other.",
+      "I built pvsite for a renewable energy developer looking for land. It checks every parcel of a province against the law on solar plants and ranks what is left. An assistant searches it and moves the map. pvsite lists all 4 parcels of a site the client had approved, and none of 13 it had rejected.",
     description:
       "I built pvsite for a renewable energy developer looking for land. Italian law opens only certain land to ground-mounted solar. pvsite checks every parcel of a province against it, ranks what is left, and shows it on a map in the browser, with a report for each parcel. In the province of Viterbo 677,534 parcels go in and 45,728 come out.",
-    technologies: ["Python", "GeoPandas", "Shapely", "DuckDB", "FastAPI", "TypeScript", "MapLibre GL", "Docker"],
+    technologies: ["Python", "GeoPandas", "Shapely", "DuckDB", "FastAPI", "LLM APIs", "TypeScript", "MapLibre GL", "Docker"],
     role: "Independent work, for a renewable energy developer",
     note: "Private code, delivered to the client",
   },
