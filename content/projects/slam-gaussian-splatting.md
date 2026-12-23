@@ -10,4 +10,4 @@ Each Gaussian has a position, a shape, a colour that depends on the viewpoint, a
 
 ## Three rooms, judged by eye
 
-The camera positions come from COLMAP or from the phone's own tracking, and stay as they are. Training takes the frames in random order, so all of the video has to be there before it starts, and none of it runs in real time. I filmed a living room, a room and a kitchen: there are no numbers to compare with other methods.
+I filmed a living room, a room and a kitchen. The camera positions come from COLMAP or from the phone's own tracking. There are no numbers to compare with other methods.

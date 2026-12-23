@@ -15,6 +15,8 @@ export interface Project {
   description: string
   technologies: string[]
   period: string
+  /** who it was made for, when it was a job: printed before the period */
+  role?: string
   links?: ItemLink[]
   /** stands where the source link would be, when there is none */
   note?: string

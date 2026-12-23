@@ -26,7 +26,7 @@ export function item(entry: Entry): Item {
   if (entry.kind === "projects") {
     const p = projects.find((x) => x.id === entry.id)
     if (p)
-      return { ...base, title: p.title, meta: p.period, summary: p.summary, brief: p.brief, text: p.description, links: p.links, note: p.note, tools: p.technologies }
+      return { ...base, title: p.title, meta: p.role ? `${p.role}, ${p.period}` : p.period, summary: p.summary, brief: p.brief, text: p.description, links: p.links, note: p.note, tools: p.technologies }
   }
   if (entry.kind === "experience") {
     const e = experiences.find((x) => x.id === entry.id)

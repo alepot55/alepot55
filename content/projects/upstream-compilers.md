@@ -10,7 +10,7 @@
 
 ::figure barriers
 
-Triton already ends each region of a `warp_specialize` with a barrier. The pass that places barriers did not count it, and added a second one. [The patch](https://github.com/triton-lang/triton/pull/11324) removes 60 from the generated code of 75 kernels. On a matrix product the running time moves by less than 0.5 percent either way, which is noise.
+Triton already emits a barrier at the end of a `warp_specialize`. The pass that places barriers did not count it, and could add a second one next to it. [The patch](https://github.com/triton-lang/triton/pull/11324) removes 60 from the generated code of 75 kernels. On a matrix product the running time moves by less than 0.4 percent either way, which is noise.
 
 ## One fold takes a kernel from 16,384 bytes of shared memory to 0
 
