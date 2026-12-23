@@ -452,6 +452,8 @@ export function Stage({ children }: { children: ReactNode }) {
 
     // ---- which line is in focus, and what the words touch ----
     let tops: number[] = []
+    /** where the first figure ends */
+    let low = 0
     let range = [0, 1]
     let scrolled = -1
     /** the papers of the words, in the page, or on a wide screen in the stage, where both stand still */
@@ -460,6 +462,8 @@ export function Stage({ children }: { children: ReactNode }) {
     const measure = () => {
       const y = window.scrollY
       tops = lines.map((l) => l.getBoundingClientRect().top + y)
+      const map = slots[firstAt].getBoundingClientRect()
+      low = map.bottom - map.height * 0.08 + y
       const box = list.getBoundingClientRect()
       const own = el.getBoundingClientRect()
       range = [box.top + y - BAR, box.height - own.height]
@@ -473,7 +477,8 @@ export function Stage({ children }: { children: ReactNode }) {
     const read = () => {
       const y = window.scrollY
       if (wide.matches) return Math.max(0, Math.min(lines.length - 1, Math.floor(((y - range[0]) / range[1]) * lines.length)))
-      const edge = y + window.innerHeight * 0.6
+      // the first figure goes up with its words, and the next comes when it is gone: until then half of a map would vanish in sight
+      const edge = Math.min(y + window.innerHeight * 0.6, low > y + BAR ? tops[firstAt + 1] : Infinity)
       let i = 0
       while (i + 1 < tops.length && tops[i + 1] < edge) i++
       return i
