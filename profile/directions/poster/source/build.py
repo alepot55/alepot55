@@ -306,7 +306,7 @@ def italy(t):
     t.add(f'<g data-moving fill="{c["area"]}" visibility="hidden">{"".join(ink)}</g>')
     mesh = "".join(f"M-1 {r}H{cols + 1}" for r in range(rows + 1)) + "".join(f"M{q} -1V{rows + 1}" for q in range(cols + 1))
     t.add(f'<path stroke="{c["paper"]}" stroke-width=".17" d="{mesh}"/></g>')
-    t.title(["Power prices,", "96 hours", "ahead"], t.type)
+    t.title(["Power prices", "in Italy's", "7 zones"], t.type)
     least, most = min(removed.values()), max(removed.values())
     size = 17.5 if t.wide else 16
     for i, (fill, words) in enumerate([(c["g"], f"{least:.0%} to {most:.0%}"), (None, "of the error removed,"), (None, "one hour ahead")]):
@@ -426,7 +426,7 @@ def film(clip):
 PICTURES = {
     "name": (name, "/", 1, "top", f"Alessandro Potenza, {ROLE}"),
     "viterbo": (viterbo, "/projects/pvsite/", 1, "top", "Where a solar plant may go. Map of the province of Viterbo in squares of 600 metres. A band reads it from west to east and leaves in green the land the law opens."),
-    "italy": (italy, "/projects/energy-forecast/", 0.5, "left", "Power prices, 96 hours ahead. Map of Italy in seven price zones. In each, 61 to 66 percent is green, the share of the error the model removes one hour ahead."),
+    "italy": (italy, "/projects/energy-forecast/", 0.5, "left", "Power prices in Italy's 7 zones. Map of Italy, zone by zone. In each, 61 to 66 percent is green, the share of the error the model removes one hour ahead."),
     "runs": (runs, "/projects/agentrial/", 1, "top", "AI agents, tested more than once. Seven rows of twenty squares, a trial each. 132 passed, 8 failed, and 6 of the 8 are in one test."),
     "room": (None, "/projects/slam-gaussian-splatting/", 0.5, "left", "Rooms rebuilt from a video. The camera crosses a living room, from the sofa to the piano and back."),
 }

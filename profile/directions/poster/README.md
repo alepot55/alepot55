@@ -28,7 +28,7 @@
 <source media="(min-width: 1012px) and (prefers-color-scheme: dark)" width="50%" srcset="./italy-wide-dark.svg">
 <source media="(min-width: 1012px)" width="50%" srcset="./italy-wide-light.svg">
 <source media="(prefers-color-scheme: dark)" width="100%" srcset="./italy-phone-dark.svg">
-<img src="./italy-phone-light.svg" width="100%" align="left" alt="Power prices, 96 hours ahead. Map of Italy in seven price zones. In each, 61 to 66 percent is green, the share of the error the model removes one hour ahead.">
+<img src="./italy-phone-light.svg" width="100%" align="left" alt="Power prices in Italy&#x27;s 7 zones. Map of Italy, zone by zone. In each, 61 to 66 percent is green, the share of the error the model removes one hour ahead.">
 </picture></a></p>
 
 [Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/), for a renewable energy developer, forecasts seven price zones every day. Green is the error it removes in the easiest test, one hour ahead, against last week's price.
