@@ -81,8 +81,7 @@ export const projects: Project[] = [
     description:
       "Italian law opens only certain land to ground-mounted solar. pvsite, built for a renewable energy developer, checks every parcel of the land registry against it. In the province of Viterbo 677,534 parcels go in, 45,728 come out ranked, and 611 are big enough for a plant on their own. The developer opens the map in a browser, with a report for each parcel.",
     technologies: ["Python", "GeoPandas", "Shapely", "DuckDB", "FastAPI", "TypeScript", "MapLibre GL", "Docker"],
-    role: "Freelance, for a renewable energy developer",
-    period: "2026",
+    role: "Independent work, for a renewable energy developer",
     note: "Private code, delivered to the client",
   },
   {
@@ -94,8 +93,7 @@ export const projects: Project[] = [
     description:
       "Electricity in Italy has a different price in each of seven zones, so each has its own model, and every day the system forecasts the next 96 hours. The map shows the easiest test, one hour ahead, when the auction of the day before has already fixed the price. The green part of a zone is the share of error the model removes, compared with repeating the price of a week before.",
     technologies: ["Python", "LightGBM", "TimescaleDB", "FastAPI", "Celery", "React", "Docker"],
-    role: "Freelance, for a renewable energy developer",
-    period: "2026",
+    role: "Independent work, for a renewable energy developer",
     note: "Private code, delivered to the client",
   },
   {
