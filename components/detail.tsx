@@ -196,7 +196,7 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
         {figure && <p className="work-what narrow text-balance text-lead">{glue(work.summary)}</p>}
       </header>
 
-      <div className="opening grid-12">
+      <div className={`opening grid-12 ${figure ? "" : "mt-6 lg:mt-10"}`}>
         {figure && (
           <div data-part="figure" className="opening-figure figure min-w-0">
             {figure}
