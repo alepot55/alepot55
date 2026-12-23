@@ -1,19 +1,19 @@
-## 63.12 x 0.22 is 13.89 in COBOL and 13.88 in Java
+## 63.12 x 0.22 is 13.89 rounded and 13.88 truncated
 
-COBOL's `ROUNDED` rounds the half cent up. A translation that truncates gives a different cent on some inputs, and a test catches it only if it uses one of them.
+The product is 13.8864. COBOL's `ROUNDED` takes the nearest cent, 13.89, and a translation that truncates returns 13.88. On other amounts the two agree, so a test catches the bug only if it uses one where they do not.
 
 ## 42 of 42 cases classified, 19 by Z3 and 23 by sampling
 
 ::figure settled
 
-The benchmark is 42 COBOL statements made for this purpose, with amounts from 0.01 to 100. Each is compared with a copy that truncates where COBOL rounds, the usual migration bug. Statements without `ROUNDED` are compared with themselves, as controls. Z3 looks for an input that separates the pair, or proves there is none. When its time runs out, the tool samples random inputs.
+The benchmark is 42 COBOL statements made for this purpose, with amounts from 0.01 to 100. Each is compared with a copy that truncates where COBOL rounds. Statements without `ROUNDED` are compared with themselves, as controls. Z3 looks for an input where the two differ, or proves there is none. When its time runs out, the tool tries random inputs.
 
-## 5 seconds are enough for about half
+## In 5 seconds Z3 alone settles 20 of the 42
 
 ::figure solver
 
-Decimal rounding makes hard equations. Run alone with a limit of 5 seconds, Z3 settles 20 of the 42, 14 with a counterexample and 6 with a proof of equality. Agreement found by sampling is evidence, weaker than a proof, and the tool reports which one you got.
+For 14 it finds an input where the two differ, and for 6 it proves that they are always equal. On the other 22 it runs out of time, because rounding makes the equations hard. If random inputs find no difference, that is weaker than a proof, and the tool says which of the two you got.
 
 ## A language model writes the Java, and its success rate is unmeasured
 
-The full pipeline has a model translate the statement, checks it, and sends the counterexample back for another try. The 42 cases test the checker only.
+In the full tool a language model translates the statement. If the check finds an input where the two differ, the model gets it back and tries again. The 42 cases test the checker only.

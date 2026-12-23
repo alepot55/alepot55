@@ -18,13 +18,13 @@ export function Fold() {
         value={mode}
         onChange={setMode}
         options={[
-          ["before", "Before the fold"],
-          ["after", "After the fold"],
+          ["before", "Before the patch"],
+          ["after", "After the patch"],
         ]}
       />
       <div className="mt-5 grid grid-cols-2 gap-x-4 sm:gap-x-8">
         {FIELDS.map((f) => (
-          <div key={f.name} role="img" aria-label={`${f.name}: ${f.before} before the fold, ${f.after} after it.`}>
+          <div key={f.name} role="img" aria-label={`${f.name}: ${f.before} before the patch, ${f.after} after it.`}>
             <p className="narrow justify-between gap-4 text-note sm:flex">
               <span className="block">{f.name}</span>
               <span className="font-semibold">{f[mode]}</span>
@@ -41,7 +41,7 @@ export function Fold() {
           </div>
         ))}
       </div>
-      <p className="narrow mt-3 text-note text-mute">One square is one machine instruction, or 64 bytes of memory. Green is what the fold removes.</p>
+      <p className="narrow mt-3 text-note text-mute">One square is one machine instruction, or 64 bytes of memory. Green is what the patch removes.</p>
     </div>
   )
 }

@@ -94,7 +94,7 @@ export function Found() {
           </li>
         ))}
       </ol>
-      <p className="narrow mt-4 text-note text-mute">One square is one program. The four green ones in the row that fails have tensors of two rows, where nothing is read after it is written.</p>
+      <p className="narrow mt-4 text-note text-mute">One square is one program. The four green ones in the row that fails have tensors of two rows, where nothing is read after it is written. The generator is not published. The script in the issue reproduces the fault.</p>
     </div>
   )
 }
@@ -299,13 +299,17 @@ const AFTER: { line: string; what: ReactNode }[] = [
     line: "x[i] = x.clone()",
     what: (
       <>
-        Same cause, {go(ISSUE + "156786", "reported in 2025")} for CPUs. I showed that GPUs get it wrong too, and {go(PULL + "198637", "another contributor")} added the same check there.
+        Same cause, {go(ISSUE + "156786", "reported in 2025")} for CPUs and still open. I showed that GPUs get it wrong too. {go(PULL + "198637", "Another contributor's patch")}, for a related report, added the same check there.
       </>
     ),
   },
   {
     line: "y = x.clone(); op(y, x)",
-    what: <>Same cause, {go(ISSUE + "198031", "my report")}. My patch was closed, because the maintainers had not agreed on the issue yet. Fixed by November.</>,
+    what: (
+      <>
+        Same cause, {go(ISSUE + "198031", "my report")}. My patch was closed, because the maintainers had not agreed on the issue yet. {go(PULL + "198132", "Another contributor's patch")} fixed it on 30 September.
+      </>
+    ),
   },
   { line: "torch._foreach_add_([x], [x.flip(0)])", what: <>Another cause. My patch {go(PULL + "198549", "landed on 1 October")}.</> },
   { line: "x.index_put_((i,), v); x.add_(x.flip(0))", what: <>Another cause. My patch {go(PULL + "198325", "landed on 29 September")}.</> },

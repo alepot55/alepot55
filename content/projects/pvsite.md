@@ -1,24 +1,24 @@
-## 628,168 of 677,534 parcels go at the first step
+## The first step removes 628,168 of 677,534 parcels
 
 ::figure funnel
 
-The law lists where ground-mounted solar may go: next to motorways, in industrial areas, in closed quarries and landfills, beside existing plants. That test is cheap, so it runs first. In the province of Viterbo it removes 92.7 percent of the cadastre.
+The law lists where ground-mounted solar may go: along motorways, around factories, in industrial areas, in closed quarries and landfills, on sites that already have a plant. That test is cheap, so it runs first. In the province of Viterbo it removes 92.7 percent of the land registry.
 
-## Thirteen layers of constraints take out another 3,638
+## It gives the client's own answer on 17 parcels
 
-Parks, wetlands, common land and areas at high risk of landslide or flood are excluded. A European habitat or a landscape restriction means a longer procedure, so it lowers the score of a parcel without removing it. 45,728 parcels come out ranked. If the landslide map is offline, the parcel stays in the list as to be verified, with the name of the missing layer, and the next step is a call to the municipality.
+::figure known
+
+The client gave me two sites it had already judged. pvsite lists the 4 parcels of the site it had approved, and none of the 13 of the site it had rejected. The test suite, 253 files now, ran before each delivery, with a check that compares the current text of the law with the version the rules were written from.
+
+## Constraints such as parks and landslides remove another 3,638
+
+Parks, wetlands, common land and areas at high risk of landslide or flood are excluded. A European habitat or a landscape restriction means a longer procedure, so the parcel stays in the list with a lower score. If a source, such as the landslide map, is offline, the parcel also stays, marked to be verified, with the name of the missing layer. 45,728 parcels come out ranked.
 
 ## 611 parcels are big enough on their own
 
 ::figure sizes
 
-The smallest plant the client builds needs 2.25 hectares, and in the province of Viterbo half of the ranked parcels have less than 402 square metres of usable land. 611 clear the size alone. The others count as pieces to put together with their neighbours.
-
-## Checked against 17 parcels with a known answer
-
-::figure known
-
-They came from the client: 4 were kept and 13 were not proposed, as expected. Before each delivery 253 test modules run, and a check compares the current text of the law with the version the rules were written from.
+The smallest plant the client builds needs 2.25 hectares. Half of the ranked parcels have less than 402 square metres of usable land, and 611 have enough for a plant without a neighbour. The others count as pieces to join together. Both numbers come from an earlier run on the same province, which ranked 45,855 parcels.
 
 ## The same rules on all 107 provinces
 
@@ -26,4 +26,4 @@ They came from the client: 4 were kept and 13 were not proposed, as expected. Be
 
 Six provinces list every ranked parcel, and the other 101 a selection of about 3,000 each. A ranked parcel still needs a permit, a grid connection and a full review.
 
-Cadastre: Agenzia delle Entrate, CC BY 4.0. Layers include OpenStreetMap contributors, ODbL.
+Land registry: Agenzia delle Entrate, CC BY 4.0. Layers include OpenStreetMap contributors, ODbL.

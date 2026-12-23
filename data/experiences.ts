@@ -16,14 +16,14 @@ export const experiences: Experience[] = [
   },
   {
     id: "independent-work",
-    title: "800 hours of teaching",
+    title: "800+ hours of teaching",
     company: "Self-employed",
     period: "February 2022 to today",
     summary: "800+ hours taught to university students since 2022",
     brief:
-      "Machine learning, Python and algorithms for university students, and the technical side of their theses. One square is one hour.",
+      "Machine learning, Python and algorithms for university students, and the technical side of their theses. One square is one hour, for the first 800.",
     description:
-      "I have taught machine learning, Python and algorithms to university students since 2022, and supervised the technical side of their theses. One square is one hour. I also built two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
+      "I have taught machine learning, Python and algorithms to university students since 2022, and supervised the technical side of their theses. One square is one hour, for the first 800. I also built two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
   },
   {
     id: "book-author",

@@ -6,7 +6,7 @@ import { CASES, wilson } from "@/components/figures/cases"
 import { Slide } from "@/components/figures/controls"
 import run from "@/data/figures/trials.json"
 
-/** A recorded run: what is known about each case after n trials, with the slider choosing n. */
+/** A recorded run: what is known about each test after n trials, with the slider choosing n. */
 export function Trials() {
   const [n, setN] = useState(3)
   return (
@@ -30,7 +30,7 @@ export function Trials() {
         })}
       </ul>
       <div className="control mt-4">
-        <Slide label="Trials of each case" text={n} min={1} max={20} value={n} onChange={setN} />
+        <Slide label="Trials of each test" text={n} min={1} max={20} value={n} onChange={setN} />
         <p className="narrow text-data text-mute">Green is the 95 percent interval of the true rate, <By day="black" night="white" /> the rate so far.</p>
       </div>
     </div>

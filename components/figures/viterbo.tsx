@@ -32,10 +32,10 @@ export function Viterbo() {
 }
 
 const STEPS = [
-  { n: 677534, label: "parcels in the cadastre" },
+  { n: 677534, label: "parcels in the land registry" },
   { n: 49366, label: "in a category the law opens to solar plants" },
   { n: 45728, label: "left after the excluding constraints, and ranked" },
-  { n: 611, label: "with room for the smallest plant" },
+  { n: 611, label: "with room for the smallest plant, counted on an earlier run" },
 ]
 
 /** what is left after each step, so the first cut looks as large as it is */

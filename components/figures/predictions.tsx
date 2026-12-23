@@ -56,7 +56,7 @@ export function Compiled() {
     <div>
       <Field
         rows={37}
-        label="3,292 programs. 856 return a wrong result on the GPU, and ttsem flags all of them. It also flags 90 that the GPU got right at the shapes tried."
+        label="3,292 programs. 856 return a wrong result on the GPU, and ttsem flags all of them. It also flags 90 that the GPU got right at the sizes tried."
         segments={[
           { n: 856, className: "fill-ink" },
           { n: 90, className: "fill-out-2" },
@@ -67,7 +67,7 @@ export function Compiled() {
         className="mt-3"
         items={[
           ["bg-ink", "856 wrong on the GPU, all flagged"],
-          ["bg-out-2", "90 flagged, right on the GPU at the shapes tried"],
+          ["bg-out-2", "90 flagged, right on the GPU at the sizes tried"],
           ["bg-out", "2,346 right, and not flagged"],
         ]}
       />
@@ -75,19 +75,19 @@ export function Compiled() {
   )
 }
 
-/** 17 parcels the client already knew the answer for. */
+/** The 17 parcels of two sites the client had already judged. */
 export function Known() {
   return (
     <div>
-      <div className="wipe grid grid-cols-[repeat(9,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(17,minmax(0,1fr))]" role="img" aria-label="17 parcels: 4 were kept and 13 were not proposed, all as the client expected.">
+      <div className="wipe grid grid-cols-[repeat(9,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(17,minmax(0,1fr))]" role="img" aria-label="17 parcels of two sites the client had judged: pvsite lists the 4 of the approved site and none of the 13 of the rejected one.">
         {cells(4, "bg-out")}
         {cells(13, "bg-ink")}
       </div>
       <Key
         className="mt-3"
         items={[
-          ["bg-out", "4 to keep, and kept"],
-          ["bg-ink", "13 to leave out, and left out"],
+          ["bg-out", "4 parcels of the site the client approved: listed"],
+          ["bg-ink", "13 of the site it rejected: left out"],
         ]}
       />
     </div>

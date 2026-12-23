@@ -1,9 +1,9 @@
 ## The 2024 thesis rebuilds a room from a video
 
-[SplatSLAM](/projects/slam-gaussian-splatting/) turns ordinary RGB video into a cloud of 3D Gaussians you can move through.
+[SplatSLAM](/projects/slam-gaussian-splatting/) turns ordinary video into a cloud of small coloured blobs, 3D Gaussians, that you can move through.
 
-## One course, automata theory, is the subject of my 2026 paper
+## Automata theory, studied here, is the subject of my 2026 paper
 
 ::work gpufsm
 
-The [paper](/projects/gpufsm/) times one automaton in four GPU languages.
+The [paper](/projects/gpufsm/) times one automaton in four GPU languages. It grew out of a course project at Politecnico di Milano.
