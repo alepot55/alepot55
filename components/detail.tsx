@@ -118,7 +118,8 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`
 function Contents({ of, length }: { of: Part[]; length: number }) {
   const headed = of.filter((p) => p.heading)
   if (headed.length < 3) return null
-  const line = [count(headed.length, "section"), count(headed.filter((p) => p.figure).length, "figure"), count(length, "word")].join(", ")
+  const figures = headed.filter((p) => p.figure).length
+  const line = [count(headed.length, "section"), figures > 0 && count(figures, "figure"), count(length, "word")].filter(Boolean).join(", ")
   const list = (
     <ol role="list" className="contents-list narrow text-note leading-[1.32]">
       {headed.map((p) => (
@@ -202,10 +203,10 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
             {figure}
           </div>
         )}
-        <div className={figure ? "opening-words" : "lg:col-span-8 lg:col-start-5"}>
+        <div className={figure ? "opening-words pb-4" : "lg:col-span-8 lg:col-start-5"}>
           <p className={figure ? "max-w-read" : "max-w-[34ch] text-work"}>{glue(work.text)}</p>
           <Links links={work.links} note={work.note} className="mt-1 items-baseline [&_a]:py-3" />
-          {work.tools && <p className="narrow mb-4 mt-1 text-note text-mute">Made with {work.tools.join(", ")}.</p>}
+          {work.tools && <p className="narrow mt-1 text-note text-mute">Made with {work.tools.join(", ")}.</p>}
         </div>
         {figure && <Contents of={sections} length={words(markdown)} />}
       </div>
