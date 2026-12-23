@@ -12,7 +12,7 @@ The benchmark is 42 COBOL statements made for this purpose, with amounts from 0.
 
 ::figure solver
 
-For 14 it finds an input where the two differ, and for 6 it proves that they are always equal. On the other 22 it runs out of time, because rounding makes the equations hard. If random inputs find no difference, that is weaker than a proof, and the tool says which of the two you got.
+For 14 it finds an input where the two differ, and for 6 it proves that they are always equal. On the other 22 it runs out of time, because rounding makes the equations hard. If random inputs find no difference, that is weaker than a proof.
 
 ## A language model writes the Java, and its success rate is unmeasured
 

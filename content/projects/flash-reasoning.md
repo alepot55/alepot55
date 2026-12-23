@@ -6,7 +6,7 @@ A language model keeps a cache of what it has read, and a model that explores al
 
 ::figure latency
 
-Both bars are the same Triton kernel, and on the green one every branch reads the same copy of the prompt. I did not record which GPU ran this. Serving engines such as vLLM share prompts too, and I did not measure against them.
+Both bars are the same Triton kernel, and on the green one every branch reads the same copy of the prompt. I did not record which GPU ran this, and the bandwidths noted with the times match them only at 256 branches. Serving engines such as vLLM share prompts too, and I did not measure against them.
 
 ## Branches point to shared blocks, freed by a reference count
 
