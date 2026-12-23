@@ -98,13 +98,25 @@ function run(paper: typeof PAPER) {
     choice = e.newValue as Theme | null
     wear()
   })
+  let last: ViewTransition
   document.addEventListener("click", (e) => {
     if (!(e.target instanceof Element && e.target.closest("[data-press=theme]"))) return
-    const other = root.dataset.theme === "dark" ? "light" : "dark"
+    const other = now() === "dark" ? "light" : "dark"
     choice = other === own() ? null : other
     keep("theme", choice)
-    wear()
-    meet([])
+    // One fade for the whole page. The parts of it that fade by themselves are held, or each would turn at its own pace
+    const turn = () => {
+      root.dataset.still = ""
+      wear()
+      meet([])
+      void document.body.offsetWidth
+      delete root.dataset.still
+    }
+    if (!document.startViewTransition) return turn()
+    root.dataset.whole = ""
+    const t = (last = document.startViewTransition(turn))
+    t.ready.catch(() => {})
+    t.finished.finally(() => last === t && delete root.dataset.whole)
   })
 }
 

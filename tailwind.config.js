@@ -45,6 +45,9 @@ module.exports = {
     extend: {
       maxWidth: { read: "38rem" },
       spacing: { bar: "3.5rem" },
+      // the times of app/globals.css. The numbers of Tailwind are not used
+      transitionDuration: { DEFAULT: "var(--hand)", turn: "var(--turn)", go: "var(--go)" },
+      transitionTimingFunction: { DEFAULT: "var(--ease)" },
     },
   },
 }

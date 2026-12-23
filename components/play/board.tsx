@@ -4,8 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { PAINT } from "@/components/figures/chess"
-import { STILL, calm, destroy, fingers, patch } from "@/components/play/patch"
+import { STILL, destroy, fingers, patch } from "@/components/play/patch"
 import { Position } from "@/lib/chess/engine"
+import { calm } from "@/lib/fade"
 import { base } from "@/lib/site"
 
 const NAMES: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" }
