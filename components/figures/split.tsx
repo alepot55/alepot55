@@ -42,7 +42,7 @@ export function Split() {
       />
       <div className="mt-5 grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[2px] sm:gap-[3px]" role="img" aria-label="20 songs, one per column, cut in ten clips each. Split by song, four whole columns are held out. Split by clip, almost every song has clips on both sides.">
         {Array.from({ length: SONGS * CLIPS }, (_, i) => (
-          <span key={i} className={`aspect-square transition-colors duration-300 sm:aspect-[3/2] ${test(i) ? "bg-ink" : "bg-line"}`} />
+          <span key={i} className={`aspect-square sm:aspect-[3/2] ${test(i) ? "bg-ink" : "bg-line"}`} />
         ))}
       </div>
       <p className="narrow mt-3 min-h-[4.35em] text-note sm:min-h-0" aria-live="polite">

@@ -70,7 +70,7 @@ export function OrderBook() {
           // counted from the newest, so an order keeps its place when an older one is filled
           <span
             key={l.orders.length - i}
-            className={`flex items-center justify-center overflow-hidden transition-[width] duration-300 ${tone}`}
+            className={`flex items-center justify-center overflow-hidden transition-[width] duration-go ${tone}`}
             style={{ width: `${(q / 14) * 100}%` }}
           >
             {q}

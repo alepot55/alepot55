@@ -38,7 +38,7 @@ export function InPlace() {
   const x = cpu ? run(X.slice(0, n), 1) : run(order, BLOCK)
   const written = cpu ? n : 9
   const lost = x.filter((v, i) => i <= written && v !== RIGHT[i]).length
-  const cell = "flex aspect-square items-center justify-center text-note transition-colors duration-200 sm:text-work"
+  const cell = "flex aspect-square items-center justify-center text-note transition-colors sm:text-work"
 
   return (
     <div>

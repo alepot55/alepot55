@@ -1,6 +1,13 @@
 "use client"
 
-import { useRef, type CSSProperties, type ReactNode } from "react"
+import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react"
+import { calm, dissolve } from "@/lib/fade"
+
+/** What a press changes in a figure, in one fade: the marks, the words and the button go to the next state together. */
+export const change = (e: MouseEvent, to: () => void) => dissolve(e.currentTarget.closest(".figure, .play"), to)
+
+/** black in the same frame as the press, and grey under a pointer. Then it is let go, or it stays, if it is a choice */
+const BUTTON = "narrow select-none leading-tight hover:bg-field active:bg-ink active:text-paper active:duration-0"
 
 /** Two or more states of a figure, one at a time: equal cells, the chosen one black. */
 export function Choice<T extends string>({
@@ -21,8 +28,8 @@ export function Choice<T extends string>({
           key={v}
           type="button"
           aria-pressed={value === v}
-          onClick={() => onChange(v)}
-          className={`narrow min-h-12 min-w-0 px-1.5 leading-tight transition-colors duration-150 sm:min-h-11 sm:px-5 ${value === v ? "bg-ink text-paper" : "hover:bg-field"}`}
+          onClick={(e) => value !== v && change(e, () => onChange(v))}
+          className={`min-h-12 min-w-0 px-1.5 sm:min-h-11 sm:px-5 ${value === v ? "narrow bg-ink leading-tight text-paper" : BUTTON}`}
         >
           {text}
         </button>
@@ -39,10 +46,10 @@ export function Press({ children, onClick, disabled, className = "" }: { childre
   return (
     <button
       type="button"
-      onClick={disabled ? undefined : onClick}
+      onClick={disabled ? undefined : (e) => change(e, onClick)}
       aria-disabled={disabled}
-      className={`control narrow min-h-12 min-w-[4.5rem] max-sm:flex-1 border px-4 text-note leading-tight transition-colors duration-150 sm:min-h-11 ${
-        disabled ? "cursor-default border-line text-mute" : "border-ink hover:bg-field active:bg-ink active:text-paper"
+      className={`control min-h-12 min-w-[4.5rem] max-sm:flex-1 border px-4 text-note sm:min-h-11 ${
+        disabled ? "narrow cursor-default select-none border-line leading-tight text-mute" : `border-ink ${BUTTON}`
       } ${className}`}
     >
       {children}
@@ -84,7 +91,12 @@ export function Slide({
         value={value}
         onPointerDown={() => (before.current = value)}
         onPointerCancel={() => onChange(before.current)}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => {
+          const move = () => onChange(Number(e.target.value))
+          // the marks go along with the hand, or with less motion fade behind it. A canvas is too much to copy at each step
+          if (calm()) dissolve(e.target.closest(".figure:not(:has(canvas))"), move, true)
+          else move()
+        }}
         style={{ "--at": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         aria-label={label}
       />

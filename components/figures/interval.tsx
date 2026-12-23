@@ -16,8 +16,8 @@ export function Interval() {
   return (
     <div>
       <div className="relative h-20 bg-field sm:h-24" aria-hidden="true">
-        <span className="absolute inset-y-0 bg-out transition-[left,width] duration-150" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
-        <span className="absolute inset-y-0 w-[2px] -translate-x-full bg-ink transition-[left] duration-150" style={{ left: `${(passed / n) * 100}%` }} />
+        <span className="absolute inset-y-0 bg-out transition-[left,width]" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
+        <span className="absolute inset-y-0 w-[2px] -translate-x-full bg-ink transition-[left]" style={{ left: `${(passed / n) * 100}%` }} />
       </div>
       <p className="narrow mt-2 flex justify-between text-data text-mute" aria-hidden="true">
         <span>0 percent</span>

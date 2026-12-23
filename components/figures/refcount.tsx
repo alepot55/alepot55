@@ -11,7 +11,7 @@ const MOST = 8
 export function Refcount() {
   const [n, setN] = useState(3)
   const used = n ? PROMPT + n : 0
-  const block = "flex h-12 items-center justify-center transition-colors duration-200 sm:h-14"
+  const block = "flex h-12 items-center justify-center sm:h-14"
   return (
     <div className="narrow text-note">
       <div aria-hidden="true">
