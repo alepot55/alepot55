@@ -12,7 +12,7 @@ export function Inventory() {
       <div className="relative pl-9">
         <Drawn
           name="inventory"
-          className="h-[clamp(17rem,48cqw,27rem)] w-full [.on-home_&]:h-[9.5rem]"
+          className="h-[clamp(17rem,48cqw,27rem)] w-full lg:h-[calc(var(--room,34rem)-7.5rem)] lg:[.peek_&]:h-[27rem] [.on-home_&]:h-[9.5rem]"
           alt="Inventory over 5,000 steps on the same market, seed 42. The Avellaneda-Stoikov agent falls to minus 38, comes back near zero and ends at minus 51. The PPO agent falls to minus 53 once and ends at 10."
         />
         {[10, 0, -50].map((v) => (

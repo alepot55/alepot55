@@ -24,7 +24,7 @@ const MS = [
 
 export function Sparse() {
   return (
-    <div>
+    <div className="lg:max-w-[calc((var(--room,100svh)-3.5rem)*1.723)]">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="block h-auto w-full"

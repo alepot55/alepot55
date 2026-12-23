@@ -21,7 +21,7 @@ const RIGHT = ones(data.right)
 const WRONG = ones(data.wrong)
 const box = "block h-auto w-full bg-field"
 // a wide screen shows fewer rows of each, so that both are in sight together
-const crop = "relative overflow-hidden lg:aspect-[3/1]"
+const crop = "relative overflow-hidden lg:min-h-0 lg:flex-1 lg:[.peek_&]:aspect-[3/1] lg:[.peek_&]:flex-none lg:[.on-home_&]:aspect-[3/1] lg:[.on-home_&]:flex-none"
 
 function Name({ children, what }: { children: string; what: string }) {
   return (
@@ -39,10 +39,10 @@ function Name({ children, what }: { children: string; what: string }) {
  */
 export function Shift() {
   return (
-    <figure>
+    <figure className="fill-room lg:h-[max(var(--room),30rem)]">
       {/* the 22 characters of the program, 0.6 em each, as wide as the figure */}
       <p className="whitespace-pre font-mono text-[length:calc(100cqw/13.2)] leading-none">x[1:] = x[:-1].clone()</p>
-      <div className="mt-5 sm:mt-7">
+      <div className="mt-5 sm:mt-7 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         <Name what="every row moves down by one">Python</Name>
         <div className={crop}>
           <svg viewBox={`0 0 ${COLS} ${ROWS}`} shapeRendering="crispEdges" className={box} role="img" aria-label="Random numbers as Python returns them, a green square for each one over 0.5: no row is like another but the first two.">
@@ -50,7 +50,7 @@ export function Shift() {
           </svg>
         </div>
       </div>
-      <div className="mt-4 sm:mt-5">
+      <div className="mt-4 sm:mt-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         <Name what="the first row, in every row">torch.compile</Name>
         <div className={crop}>
           <svg viewBox={`0 1 ${COLS} ${ROWS}`} shapeRendering="crispEdges" className={box} aria-hidden="true">
