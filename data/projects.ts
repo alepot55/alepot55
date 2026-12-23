@@ -68,9 +68,9 @@ export const projects: Project[] = [
     title: "Flash-SAE",
     summary: "A decoder that reads 64 of 65,536 features, in 1.3 ms",
     brief:
-      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study it. This Triton kernel reads only those 64: on an RTX 4070 the decoder takes 1.3 milliseconds, against 18.0 for a dense one in PyTorch. With the encoder, still PyTorch, the total goes from 40.9 to 23.0.",
+      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study it. This Triton kernel reads only those 64: on an RTX 4070 the decoder takes 1.3 milliseconds, against 18.0 for a dense one in PyTorch. The sum with the encoder, still PyTorch, goes from 40.9 to 23.0.",
     description:
-      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study the model. A dense decoder multiplies through all of them, and this Triton kernel reads only the 64. On an RTX 4070 the decoder's forward pass takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. The encoder is still PyTorch, so the two together go from 40.9 to 23.0.",
+      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study the model. A dense decoder multiplies through all of them, and this Triton kernel reads only the 64. On an RTX 4070 the decoder's forward pass takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. The encoder is still PyTorch. The two times add up to 40.9 before and 23.0 after, and the whole pass was not measured.",
     technologies: ["OpenAI Triton", "CUDA", "PyTorch", "Python"],
     period: "2026",
     links: [{ label: "Source", href: "https://github.com/alepot55/flash-sae" }],
@@ -138,11 +138,11 @@ export const projects: Project[] = [
   {
     id: "atlas-mm",
     title: "atlas-mm: two market makers in a simulator",
-    summary: "A simulated exchange, 134,000 orders per second, with 2 market makers",
+    summary: "A simulated exchange, 100,000 orders a second, with 2 market makers",
     brief:
-      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during one run. Both lose money.",
+      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during one run: the grey block is PPO buying 5 and selling them at the next step. Both lose money.",
     description:
-      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during the same run. The formula falls to -38, comes back and ends at -51. PPO moves between -53 and 10, and both lose money.",
+      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during the same run. The formula falls to -41, comes back and ends at -51. The grey block is PPO buying 5 units and selling them at the next step. Then it falls to -30 and stops trading. The formula loses 1.51 and PPO 37.67, where one unit costs about 100.",
     technologies: ["Python", "Z3 SMT Solver", "Gymnasium", "Stable-Baselines3"],
     period: "2026",
     links: [{ label: "Source", href: "https://github.com/alepot55/atlas-mm" }],
