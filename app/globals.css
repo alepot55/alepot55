@@ -426,7 +426,9 @@
   }
 
   .list {
-    --stage: calc(100svh - 3.5rem);
+    /* a phone hides the bar of the browser at the first swipe: the stage is as tall as the screen is then */
+    --stage: calc(100lvh - 3.5rem);
+    --title: clamp(2.75rem, 13.6vw, 5rem);
     display: grid;
   }
 
@@ -447,7 +449,13 @@
 
   .over {
     position: relative;
+    /* the first figure is under the words and over the stage */
+    isolation: isolate;
     padding-inline: var(--gutter);
+  }
+
+  .over > header {
+    padding-bottom: 0.5rem;
   }
 
   .role {
@@ -462,13 +470,34 @@
     padding-block: 0.4em 0.25em;
   }
 
+  .job {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    max-width: 27rem;
+    margin-top: 0.125rem;
+    text-wrap: balance;
+  }
+
+  .job .strip {
+    padding-block: 0.2em;
+  }
+
+  /* under the bar a line goes at once, and half of my name never stays there */
+  [data-row] {
+    transition: opacity 120ms;
+  }
+
+  [data-row][data-cut] {
+    opacity: 0;
+  }
+
   .line-title {
     font-stretch: 82%;
-    font-size: clamp(2.75rem, 13.6vw, 5rem);
+    font-size: var(--title);
     line-height: 0.98;
     letter-spacing: -0.028em;
     text-wrap: wrap;
-    color: var(--mute);
+    color: var(--rest);
     transition: color 200ms;
   }
 
@@ -488,34 +517,28 @@
     padding-block: 0.2em;
   }
 
+
   [data-on] > .line-title,
   [data-on] > .line-text {
     color: var(--ink);
   }
 
+  .kind {
+    display: none;
+  }
+
   .lines > li {
-    position: relative;
     padding-bottom: 28svh;
   }
 
-  .over > header {
-    padding-bottom: 10svh;
-  }
-
-  /* most of the first screen is the figure. The facts follow the works for clients */
+  /* the map stands over its words, and the next line looks in from below */
   .lines:first-of-type > li:first-child {
-    padding-bottom: 37svh;
+    padding-bottom: 1.75rem;
   }
 
-  .lines:first-of-type > li:last-child {
-    padding-bottom: 38svh;
-  }
-
-  /* the figure in sight opens the work, as its words do */
-  .lines a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
+  /* the country is whole on the screen, under its words, before the next line comes */
+  .lines:first-of-type > li:nth-child(2) {
+    padding-bottom: 68svh;
   }
 
   .still {
@@ -525,9 +548,6 @@
   .fact {
     display: grid;
     grid-template-columns: 5.125rem 1fr;
-    width: fit-content;
-    padding-right: 0.5rem;
-    background: var(--paper);
   }
 
   .fact > dt {
@@ -535,22 +555,19 @@
     color: var(--mute);
   }
 
+  /* one sheet of paper, from edge to edge on a phone */
   .facts {
-    position: relative;
-    margin-bottom: 22svh;
+    margin: 0 calc(var(--gutter) * -1) 24svh;
+    padding: 0.375rem var(--gutter);
+    background: var(--paper);
   }
 
-  .facts > .fact {
-    margin-left: calc(var(--gutter) * -1);
-    padding-left: var(--gutter);
+  /* they stand beside my name where the whole list is in view, and after the third line anywhere else */
+  .facts-top {
+    display: none;
   }
 
-  .repo {
-    left: calc(var(--i) * 100% / 3);
-    top: 0;
-  }
-
-  /* where a figure stands: components/stage.tsx reads these boxes */
+  /* where a figure stands: components/stage.tsx reads these boxes, and says what is left over in whole pixels */
   .slot {
     position: absolute;
   }
@@ -571,33 +588,54 @@
     color: var(--out-text);
   }
 
-  .stage[data-at="pvsite"] [data-slot="pvsite"] > .tag,
-  .stage[data-at="energy-forecast"] [data-slot="energy-forecast"] > .tag,
-  .stage[data-at="upstream-compilers"] [data-slot="upstream-compilers"] > .tag {
+  .list[data-at="pvsite"][data-map] [data-slot="pvsite"] > .tag:not([data-cut]),
+  .list[data-at="energy-forecast"] [data-slot="energy-forecast"] > .tag:not([data-cut]),
+  .list[data-at="upstream-compilers"] [data-slot="upstream-compilers"] > .tag:not([data-cut]) {
     opacity: 1;
     transition: opacity 160ms;
   }
 
-  [data-slot="pvsite"] {
-    width: 176vw;
+  .slot > .repo {
+    left: calc(var(--x0, 0px) + var(--i) * (100% - var(--x0, 0px)) / 3);
+    top: var(--y0, 0);
+  }
+
+  /* the whole province, as wide as the screen, or as large as leaves its words in sight on a short one */
+  .first {
+    --map: min(100vw, max(62vw, (100svh - 16rem - 2 * var(--title)) * 1.14));
+    position: relative;
+    z-index: -1;
+    width: var(--map);
     aspect-ratio: 147 / 129;
-    left: -30vw;
-    top: 0.5rem;
+    margin-left: calc(100vw - var(--gutter) - var(--map));
+    margin-bottom: 0.625rem;
+  }
+
+  /* the lake is paper already */
+  .first > .tag {
+    padding: 0;
+    background: none;
+  }
+
+  /* and the canvas takes its place when it moves */
+  .list[data-layer]:not([data-layer="first"]) .first {
+    visibility: hidden;
   }
 
   [data-slot="energy-forecast"] {
-    width: 100vw;
+    --tall: min(56svh, 112vw);
+    height: var(--tall);
     aspect-ratio: 71 / 84;
-    left: 2vw;
-    bottom: 3svh;
+    right: 0;
+    top: calc(100svh - 3.5rem - var(--tall));
   }
 
   [data-slot="perivallon-thesis"] {
-    /* the black cell stands on the right, below the words that name it */
-    width: 170vw;
+    /* the black cell and the green find stand on the right, past the end of the words */
+    width: 150vw;
     aspect-ratio: 1;
-    left: -27vw;
-    bottom: calc(28% - 92vw);
+    left: -9.4vw;
+    bottom: calc(28% - 81vw);
   }
 
   [data-slot="slam-gaussian-splatting"] {
@@ -605,6 +643,15 @@
     aspect-ratio: 1400 / 792;
     left: -42vw;
     top: 17svh;
+  }
+
+  .room {
+    width: 100%;
+    visibility: hidden;
+  }
+
+  .list[data-layer="room"] .room {
+    visibility: visible;
   }
 
   [data-slot="agentrial"] {
@@ -621,39 +668,53 @@
     bottom: 0;
   }
 
-  /* the first figure is part of the page. The canvas takes its place when it moves */
-  .stage[data-live] .first {
-    visibility: hidden;
+  .kept {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
   }
 
-  /* a line reads the land once from west to east, and leaves green behind it */
+  /*
+   * A line reads the land once from west to east, and leaves green behind it. The line is the edge of the green
+   * sheet, which slides in while its drawing stays where it is: transforms alone, so that a busy phone keeps the
+   * two together.
+   */
   .first .kept {
     animation: read-land 1500ms 300ms linear backwards;
   }
 
-  .reader {
+  .first .kept > svg {
+    --from: 100%;
+    animation: read-land 1500ms 300ms linear backwards;
+  }
+
+  .first .kept::after {
+    content: "";
     position: absolute;
     inset-block: 0;
-    left: 100%;
+    right: 0;
     width: 2px;
     background: var(--ink);
     opacity: 0;
-    animation: reader 1500ms 300ms linear;
+    animation: land-line 1500ms 300ms linear;
   }
 
   @keyframes read-land {
     from {
-      clip-path: inset(0 100% 0 0);
+      transform: translateX(var(--from, -100%));
     }
   }
 
-  @keyframes reader {
-    from {
-      left: 0;
-      opacity: 1;
-    }
+  @keyframes land-line {
+    from,
     97% {
       opacity: 1;
+    }
+  }
+
+  @keyframes passed {
+    to {
+      visibility: hidden;
     }
   }
 
@@ -691,26 +752,66 @@
     .line-title {
       text-wrap: balance;
     }
+
+    .line-text,
+    .job {
+      font-size: 1.1875rem;
+      max-width: 30rem;
+    }
+
+    .first {
+      --map: min(100vw, max(62vw, (100svh - 19rem - 2 * var(--title)) * 1.14));
+    }
+  }
+
+  /* a short phone has a small map, with a lake smaller than its name */
+  @media (max-width: 639px) and (max-height: 599px) {
+    .first > .tag {
+      display: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    /* these words end before the find */
+    [data-line="perivallon-thesis"] .line-text {
+      max-width: 76vw;
+    }
   }
 
   /* a phone held sideways: words in the left half, figures in the right one */
   @media (orientation: landscape) and (max-height: 559px) {
-    .line-title {
-      max-width: 50vw;
-      font-size: clamp(2.25rem, 13.5svh, 4rem);
+    .list {
+      --title: clamp(2.25rem, 13.5svh, 4rem);
     }
 
-    .line-text {
+    .line-title {
+      max-width: 50vw;
+    }
+
+    .line-text,
+    .job {
+      font-size: 0.9375rem;
       max-width: 42vw;
     }
 
-    .over > header {
-      padding-bottom: 4svh;
+    .lines > li,
+    .lines:first-of-type > li:first-child,
+    .lines:first-of-type > li:nth-child(2) {
+      padding-bottom: 44svh;
     }
 
-    .lines > li,
-    .lines:first-of-type > li:first-child {
-      padding-bottom: 44svh;
+    .facts {
+      width: 50vw;
+      padding-right: 0;
+    }
+
+    .first {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: auto;
+      height: min(100svh - 3.5rem, 40vw);
+      margin: 0;
     }
 
     .stage .slot {
@@ -722,15 +823,11 @@
       height: 100%;
     }
 
-    .stage [data-slot="pvsite"] {
-      right: -9vw;
-      bottom: -52%;
-      width: 72vw;
-      height: auto;
-    }
-
     .stage [data-slot="energy-forecast"] {
+      top: 0;
       right: 7vw;
+      bottom: auto;
+      height: calc(100svh - 3.5rem);
     }
 
     .stage [data-slot="perivallon-thesis"] {
@@ -756,7 +853,7 @@
     .stage .repo {
       right: 0;
       left: auto;
-      top: calc(var(--i) * 100% / 3);
+      top: calc(var(--y0, 0px) + var(--i) * (100% - var(--y0, 0px)) / 3);
     }
   }
 
@@ -771,10 +868,12 @@
     }
   }
 
-  /* wide enough for the whole list: it stays while the scroll goes through it */
+  /* wide enough for the whole list: it stays while the scroll goes through it, 40 percent of the screen a line */
   @media (min-width: 1024px) and (min-height: 560px) {
     .list {
-      height: calc(var(--stage) + 90svh);
+      --stage: calc(100svh - 3.5rem);
+      --title: min(4.1vw, 7.4svh, 4.75rem);
+      height: calc(var(--stage) + 6 * max(40svh, 22rem));
     }
 
     .over {
@@ -785,30 +884,57 @@
     }
 
     .over > header {
-      padding-bottom: 3.5svh;
+      padding-bottom: 3svh;
     }
 
-    .role {
+    .role,
+    .job {
       font-size: 1.3125rem;
+      line-height: 1.3;
     }
 
-    .fact {
-      padding-left: 0.625rem;
+    .job {
+      margin-top: 0;
     }
 
     .fact > dt {
       padding-block: 0.375rem;
     }
 
-    .repo {
+    .facts-in {
+      display: none;
+    }
+
+    .facts-top {
+      display: block;
+      align-self: start;
+      margin: 0;
+      padding: 0 0 0.25rem 0.75rem;
+    }
+
+    .stage .repo {
       right: 0;
       left: auto;
-      top: calc(var(--i) * 100% / 3);
+      top: calc(var(--y0, 0px) + var(--i) * (100% - var(--y0, 0px)) / 3);
     }
 
     .line-title {
-      font-size: min(4.6vw, 8svh);
       line-height: 1.04;
+      white-space: nowrap;
+    }
+
+    /* the paper is as tall as that of the line, the word is small */
+    .kind {
+      display: inline;
+      margin-left: 0;
+      padding-left: 0;
+    }
+
+    .kind > span {
+      font-size: 0.9375rem;
+      font-weight: 400;
+      letter-spacing: 0.004em;
+      color: var(--mute);
     }
 
     .lines {
@@ -817,39 +943,50 @@
 
     .lines > li,
     .lines:first-of-type > li:first-child,
-    .lines:first-of-type > li:last-child {
-      position: static;
+    .lines:first-of-type > li:nth-child(2) {
       padding: 0;
     }
 
-    .lines a::after {
-      content: none;
-    }
-
+    /* one text at a time in sight, and all of them for who listens */
     .line-text {
       position: absolute;
       left: var(--gutter);
       bottom: 2rem;
-      visibility: hidden;
-      font-size: 1.0625rem;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 27rem;
+      font-size: clamp(1.0625rem, 2.35svh, 1.3125rem);
+      line-height: 1.38;
     }
 
     [data-on] > .line-text {
-      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
     }
 
-    [data-slot="pvsite"] {
-      width: min(66vw, 118svh);
-      left: auto;
-      right: -5vw;
-      top: 2svh;
+    /* from the top of the stage to the bottom, and to the right edge */
+    .first {
+      position: absolute;
+      right: 0;
+      top: 1.5%;
+      width: auto;
+      height: 97%;
+      margin: 0;
+    }
+
+    /* a page opened again further down, before the script: no figure and not the first one */
+    @supports (animation-timeline: scroll()) {
+      .list:not([data-layer]) .first {
+        animation: passed linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 40svh;
+      }
     }
 
     [data-slot="energy-forecast"] {
-      width: auto;
-      height: 100%;
-      left: auto;
+      height: 80%;
       right: 1vw;
+      top: auto;
       bottom: 0;
     }
 
@@ -888,7 +1025,8 @@
       height: auto;
     }
 
-    .stage {
+    .stage,
+    .first {
       display: none;
     }
 
@@ -905,7 +1043,7 @@
 
     .list .line-text {
       position: static;
-      visibility: visible;
+      opacity: 1;
     }
 
     .list .line-title,

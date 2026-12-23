@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Contact } from "@/components/contact"
 import { By } from "@/components/figures/by"
 import { Shapes } from "@/components/figures/shapes"
-import { Province } from "@/components/figures/province"
+import { FILE, Province } from "@/components/figures/province"
 import { Zones } from "@/components/figures/zones"
 import { Stage } from "@/components/stage"
 import landed from "@/data/figures/landed.json"
@@ -14,6 +14,8 @@ import { GROUPS, detailHref } from "@/lib/works"
 
 interface Line {
   id: string
+  /** who it is for, or what it comes from: beside the line on a wide screen, where only one text is in sight */
+  kind: string
   /** what the system does, in words anyone reads. The names are in the text below. */
   line: string
   /** whose it is, and what the figure behind it shows */
@@ -25,36 +27,42 @@ interface Line {
 const LINES: Line[] = [
   {
     id: "pvsite",
+    kind: "for a client",
     line: "Where a solar plant may go",
     text: "I built pvsite for a renewable energy developer. A green square is 600 metres wide and holds land the law leaves: 45,728 of the 677,534 parcels in the province of Viterbo.",
     still: <Province />,
   },
   {
     id: "energy-forecast",
+    kind: "for a client",
     line: "Power prices, 96\u00a0hours ahead",
-    text: "Energy Forecast IT, built for a renewable energy developer. Green is the error it removes one hour ahead, the easiest test, against last week's price.",
+    text: "Energy Forecast IT, for a renewable energy developer. Green is the share of error it removes one hour ahead, the easiest test, against last week's price.",
     still: <Zones />,
   },
   {
     id: "agentrial",
+    kind: "open source",
     line: "AI agents, tested more than once",
     text: "agentrial, on PyPI. Seven tests of one agent, 20 trials each: one square is one trial, and black is a failure.",
     still: <Shapes shape={trials(false)} />,
   },
   {
     id: "perivallon-thesis",
+    kind: "master's thesis",
     line: "Landfills found from a satellite",
     text: "My master's thesis. The black square is the smallest area a classifier could point at, 38 metres wide. The green one is a typical heap of waste.",
     still: <Shapes shape={scene()} />,
   },
   {
     id: "upstream-compilers",
+    kind: "open source",
     line: `${landed.length} compiler patches landed`,
     text: "In LLVM, Triton and PyTorch, seven in each. One square is one patch.",
     still: <Shapes shape={patches(false)} />,
   },
   {
     id: "slam-gaussian-splatting",
+    kind: "bachelor's thesis",
     line: "Rooms rebuilt from a video",
     text: "SplatSLAM, my bachelor's thesis. The room is seen from a place where the camera never was.",
     still: <img src={`${base}/media/splatslam.webp`} width={1400} height={792} alt="" {...LAZY} />,
@@ -70,12 +78,12 @@ const FACTS = [
 
 function Facts({ className }: { className: string }) {
   return (
-    <dl className={`narrow text-note ${className}`}>
+    <dl className={`facts narrow text-note ${className}`}>
       {FACTS.map((f) => (
         <div key={f.label} className="fact">
           <dt>{f.label}</dt>
           <dd>
-            <a href={f.href} className="block py-2.5 hover:text-out lg:py-1.5">
+            <a href={f.href} className="block py-2.5 [text-wrap:balance] hover:text-out lg:py-1.5">
               {f.text}
             </a>
           </dd>
@@ -94,27 +102,40 @@ function Facts({ className }: { className: string }) {
 const hrefs = new Map(GROUPS.flatMap((g) => g.entries).map((e) => [e.id, detailHref(e)]))
 const percent = (rmae: number) => `${Math.round((1 - rmae) * 100)}%`
 
+/** the middle of a zone, in parts of the map: its name goes when words cover it */
+const inside = ([x, y]: number[]) => {
+  const [left, top, right, bottom] = zones.box
+  return `${((x - left) / (right - left)).toFixed(3)} ${((y - top) / (bottom - top)).toFixed(3)}`
+}
 /** where the name of each zone goes, in percent of the map */
 const ZONE: Record<string, [number, number]> = { NORD: [62, 22], CNOR: [63, 33.5], CSUD: [21, 47], SUD: [71, 43.5], CALA: [53, 74], SICI: [77.5, 94], SARD: [4, 80.5] }
 
-/** the names on the figures, each on its strip of paper as every other word here */
+/**
+ * The figure that opens the site is part of the page: it is there before any script, and on a phone it moves with the
+ * words, so they never cover it. A black line reads the land once, from west to east, and leaves the green behind it.
+ */
+function First() {
+  return (
+    <div data-slot="pvsite" className="slot first" aria-hidden="true">
+      {/* asked for with the page: the line that reads the map must not run over empty paper */}
+      <link rel="preload" as="image" type="image/svg+xml" href={FILE} fetchPriority="high" />
+      <Province />
+      <span className="tag -translate-x-1/2 -translate-y-1/2 text-center text-mute" style={{ left: "44.9%", top: "33.8%" }}>
+        Lake
+        <br />
+        Bolsena
+      </span>
+    </div>
+  )
+}
+
+/** the places of the other figures, with the names on them, each on its strip of paper as every other word here */
 function Slots() {
   return (
     <>
-      <div data-slot="pvsite" className="slot">
-        <div className="first absolute inset-0">
-          <Province />
-          <span className="reader" />
-        </div>
-        <span className="tag -translate-x-1/2 -translate-y-1/2 text-center text-mute [background:none]" style={{ left: "44.9%", top: "33.8%" }}>
-          Lake
-          <br />
-          Bolsena
-        </span>
-      </div>
       <div data-slot="energy-forecast" className="slot">
         {zones.zones.map((z) => (
-          <span key={z.id} className="tag" style={{ left: `calc(${ZONE[z.id][0]}% * var(--fit, 1))`, top: `calc(${ZONE[z.id][1]}% * var(--fit, 1))` }}>
+          <span key={z.id} data-of={inside(z.at)} className="tag" style={{ left: `calc(${ZONE[z.id][0]}% * var(--fit, 1))`, top: `calc(${ZONE[z.id][1]}% * var(--fit, 1))` }}>
             {z.name} <b>{percent(z.rmae)}</b>
           </span>
         ))}
@@ -144,6 +165,9 @@ function Lines({ from, to }: { from: number; to: number }) {
                 <span>{glue(l.line)}</span>
               </span>
             </Link>
+            <span className="kind strip">
+              <span>{l.kind}</span>
+            </span>
           </h2>
           <p className="line-text">
             <span className="strip">
@@ -172,24 +196,34 @@ export function Hero() {
       </Stage>
       <div className="over">
         <header className="lg:grid lg:grid-cols-12 lg:gap-x-10">
-          <h1 id="name" className="lg:col-span-7">
-            <span className="strip text-page lg:text-section">
-              <span>Alessandro Potenza</span>
-            </span>
-            <span className="sr-only">, </span>
-            <span className="role narrow block font-normal">
-              <span className="strip">
-                <span>Forward Deployed AI Engineer, BCG&nbsp;X, Milan</span>
+          <div className="lg:col-span-7">
+            <h1 id="name">
+              <span data-row className="block">
+                <span className="strip text-page lg:text-section">
+                  <span>Alessandro Potenza</span>
+                </span>
               </span>
-            </span>
-          </h1>
-          <Facts className="hidden justify-self-end lg:col-span-5 lg:block" />
+              <span className="sr-only">, </span>
+              <span data-row className="role narrow block font-normal">
+                <span className="strip">
+                  <span>Forward Deployed AI Engineer, BCG&nbsp;X, Milan</span>
+                </span>
+              </span>
+            </h1>
+            <p data-row className="role job narrow">
+              <span className="strip">
+                <span>I work with enterprise clients on generative AI, from the first conversation until the system is in use.</span>
+              </span>
+            </p>
+          </div>
+          <Facts className="facts-top justify-self-end lg:col-span-5" />
         </header>
+        <First />
         <Lines from={0} to={3} />
-        <Facts className="facts lg:hidden" />
+        <Facts className="facts-in" />
         <Lines from={3} to={LINES.length} />
       </div>
-      <noscript dangerouslySetInnerHTML={{ __html: "<style>.list{height:auto!important}.stage{display:none}.over{position:static!important;height:auto!important}.list .still{display:block}.list .line-text{position:static;visibility:visible}.list .line-title,.list .line-text{color:inherit}.lines>li{padding-bottom:3rem!important}</style>" }} />
+      <noscript dangerouslySetInnerHTML={{ __html: "<style>.list{height:auto!important}.stage,.first{display:none}.over{position:static!important;height:auto!important}.list .still{display:block}.list .line-text{position:static;opacity:1}.list .line-title,.list .line-text{color:inherit}.lines>li{padding-bottom:3rem!important}</style>" }} />
     </section>
   )
 }

@@ -9,8 +9,10 @@ export type Cell = [x: number, y: number, w: number, h: number]
 export interface Shape {
   box: [w: number, h: number]
   gap: number
-  /** `still` stays in place while the other cells move */
-  layers: { tone: Tone; cells: Cell[]; still?: boolean }[]
+  /** runs into the right and the bottom edge of its place: what is left over goes to the other two */
+  edge?: boolean
+  /** `still` stays in place while the other cells move. `last` lands last, on top of the others. */
+  layers: { tone: Tone; cells: Cell[]; still?: boolean; last?: boolean }[]
 }
 
 /** The scene of components/figures/grids.tsx: 210 metres, in the cells of 38.4 a 120 cm classifier can point at. */
@@ -28,7 +30,7 @@ export function scene(): Shape {
     layers: [
       { tone: "field", cells },
       { tone: "ink", cells: [hot] },
-      { tone: "out", cells: [[x, y, 7.5, 7.5]] },
+      { tone: "out", cells: [[x, y, 7.5, 7.5]], last: true },
     ],
   }
 }
@@ -42,6 +44,7 @@ export function trials(tall: boolean): Shape {
   return {
     box: tall ? [7, 20] : [20, 7],
     gap: 2,
+    edge: true,
     layers: [
       { tone: "out", cells: at("1") },
       { tone: "ink", cells: at("0") },
@@ -52,5 +55,5 @@ export function trials(tall: boolean): Shape {
 /** One square for each patch that landed, a row or a column for each project. */
 export function landed(tall: boolean): Shape {
   const cells = ["LLVM", "Triton", "PyTorch"].flatMap((repo, i) => patches.filter((p) => p.repo === repo).map((_, n): Cell => (tall ? [i, n, 1, 1] : [n, i, 1, 1])))
-  return { box: tall ? [3, 7] : [7, 3], gap: 3, layers: [{ tone: "out", cells }] }
+  return { box: tall ? [3, 7] : [7, 3], gap: 3, edge: true, layers: [{ tone: "out", cells }] }
 }
