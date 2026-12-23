@@ -12,7 +12,7 @@ Parks, wetlands, common land and areas at high risk of landslide or flood are ex
 
 ::figure sizes
 
-The smallest plant the client builds needs 2.25 hectares, and in the run of 11 August 2026 half of the ranked parcels had less than 402 square metres of usable land. 611 cleared the size alone. The others count as pieces to put together with their neighbours.
+The smallest plant the client builds needs 2.25 hectares, and in the province of Viterbo half of the ranked parcels have less than 402 square metres of usable land. 611 clear the size alone. The others count as pieces to put together with their neighbours.
 
 ## Checked against 17 parcels with a known answer
 
@@ -20,7 +20,7 @@ The smallest plant the client builds needs 2.25 hectares, and in the run of 11 A
 
 They came from the client: 4 were kept and 13 were not proposed, as expected. Before each delivery 253 test modules run, and a check compares the current text of the law with the version the rules were written from.
 
-## All 107 provinces since 21 December 2026
+## The same rules on all 107 provinces
 
 ::figure provinces
 

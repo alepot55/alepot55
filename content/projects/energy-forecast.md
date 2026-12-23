@@ -1,4 +1,4 @@
-## Since January 2025 each zone pays its own price
+## Each zone pays its own price
 
 Italian buyers used to pay one national price. Now they pay the price of their zone, and there are seven. A model of the average would miss what each client is billed.
 
@@ -18,7 +18,7 @@ This is the test on the map. Over the last 60 days of real prices from ENTSO-E, 
 | --- | --- |
 | Inputs | Past prices and their recent averages, demand net of wind and sun, the calendar, the price of gas, the weather |
 | Model | LightGBM, one per zone, trained again every Sunday at 03:00 UTC |
-| Prices | From ENTSO-E every hour. They come every 15 minutes since October 2025, and are averaged back to hours |
+| Prices | From ENTSO-E every hour. They come every 15 minutes, and are averaged back to hours |
 | Risk | Value at risk by formula, from history and by simulation |
 | Stress tests | A gas spike, a surplus of renewables, congestion between north and south, a cold winter |
 

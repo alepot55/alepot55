@@ -22,7 +22,7 @@ export const experiences: Experience[] = [
     brief:
       "Machine learning, Python and algorithms for university students, and the technical side of their theses. One square is one hour.",
     description:
-      "I have taught machine learning, Python and algorithms to university students since 2022, and supervised the technical side of their theses. One square is one hour. In 2026 I also built two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
+      "I have taught machine learning, Python and algorithms to university students since 2022, and supervised the technical side of their theses. One square is one hour. I also built two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
   },
   {
     id: "book-author",
