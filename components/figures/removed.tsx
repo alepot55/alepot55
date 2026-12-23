@@ -20,7 +20,8 @@ export function Removed() {
             <span className="flex flex-1 items-center justify-between bg-out pl-2.5 text-paper pr-[var(--gutter)] lg:pl-4">
               <span className="font-semibold lg:text-lead" aria-hidden="true">{z.name}</span>
               <span className="flex items-baseline gap-2 lg:gap-3">
-                <span className={i ? "sr-only" : ""}>Price of a week before </span>
+                <span className={i ? "sr-only" : "max-[351px]:sr-only"}>Price of a week before </span>
+                {!i && <span className="hidden max-[351px]:inline" aria-hidden="true">Week before</span>}
                 <span className="lg:text-lead">{z.naive.toFixed(1)}</span>
               </span>
             </span>

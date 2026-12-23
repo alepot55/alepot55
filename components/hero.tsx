@@ -27,16 +27,16 @@ interface Line {
 const LINES: Line[] = [
   {
     id: "pvsite",
-    kind: "for a client",
+    kind: "independent, for a client",
     line: "Where a solar plant may go",
-    text: "I built pvsite for a renewable energy developer. A green square is 600 metres wide and holds land the law leaves: 45,728 of the 677,534 parcels in the province of Viterbo.",
+    text: "pvsite, independent work for a renewable energy developer. A green 600-metre square holds land the law leaves: 45,728 of 677,534 parcels in Viterbo province.",
     still: <Province />,
   },
   {
     id: "energy-forecast",
-    kind: "for a client",
-    line: "Power prices, 96\u00a0hours ahead",
-    text: "Energy Forecast IT, for a renewable energy developer. Green is the share of error it removes one hour ahead, the easiest test, against last week's price.",
+    kind: "independent, for a client",
+    line: "Power prices in Italy's 7\u00a0zones",
+    text: "Energy Forecast IT, independent work for a renewable energy developer: 96 hours of prices, every day. Green is the share of error it removes in the first hour, the easiest, against last week's price.",
     still: <Zones />,
   },
   {
@@ -50,7 +50,7 @@ const LINES: Line[] = [
     id: "perivallon-thesis",
     kind: "master's thesis",
     line: "Landfills found from a satellite",
-    text: "My master's thesis. The black square is the smallest area a classifier could point at, 38 metres wide. The green one is a typical heap of waste.",
+    text: "My master's thesis. The black square is the smallest area a classifier could point at, the green one a typical heap of waste. The tenth of the image it marks most now holds 66 percent of the objects, up from 28.",
     still: <Shapes shape={scene()} />,
   },
   {
@@ -117,8 +117,8 @@ const ZONE: Record<string, [number, number]> = { NORD: [62, 22], CNOR: [63, 33.5
 function First() {
   return (
     <div data-slot="pvsite" className="slot first" aria-hidden="true">
-      {/* asked for with the page: the line that reads the map must not run over empty paper */}
-      <link rel="preload" as="image" type="image/svg+xml" href={FILE} fetchPriority="high" />
+      {/* asked for with the page: the line that reads the map must not run over empty paper. A `use` does not take what was asked for as an image */}
+      <link rel="preload" as="fetch" crossOrigin="anonymous" href={FILE} fetchPriority="high" />
       <Province />
       <span className="tag -translate-x-1/2 -translate-y-1/2 text-center text-mute" style={{ left: "44.9%", top: "33.8%" }}>
         Lake
@@ -166,7 +166,11 @@ function Lines({ from, to }: { from: number; to: number }) {
               </span>
             </Link>
             <span className="kind strip">
-              <span>{l.kind}</span>
+              <span>
+                {/* read aloud and copied, not seen: `sr-only` would put it on a line of its own */}
+                <span className="text-[0px]">, </span>
+                {l.kind}
+              </span>
             </span>
           </h2>
           <p className="line-text">
