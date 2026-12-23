@@ -52,7 +52,7 @@ Fully static export (`output: "export"` in next.config.mjs):
 | what | where |
 | --- | --- |
 | order of the site, sections, layout of each work | `lib/works.ts` |
-| first screen: its lines and words, its figures, the flight between them | `LINES` in `components/hero.tsx`, `lib/list-figures.ts`, `components/stage.tsx` |
+| first screen: its works and words, its figures, which one is on the plate, the flight between them | `PLATES` in `components/hero.tsx`, `lib/list-figures.ts`, `components/stage.tsx`, `lib/flight.ts` |
 | facts of each work | `data/projects.ts`, `experiences.ts`, `education.ts`, `achievements.ts`, `skills.ts` |
 | write-ups | `content/projects`, `content/experiences`, `content/education` |
 | figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `sections.tsx` for the write-ups |
@@ -92,7 +92,7 @@ PyTorch lands through a bot, so its landed numbers are a list in that script, ea
 The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
 `content/projects/upstream-compilers.md`, `scripts/profile/words.md` and `SCENES` in `scripts/profile/build.py`. The
 11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
-The line of the patches on the first screen draws `data/figures/landed.json`, which the same script writes.
+The plate of the patches on the first screen draws `data/figures/landed.json`, which the same script writes.
 
 ## Writing style
 

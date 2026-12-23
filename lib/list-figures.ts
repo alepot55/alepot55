@@ -9,17 +9,17 @@ export type Cell = [x: number, y: number, w: number, h: number]
 export interface Shape {
   box: [w: number, h: number]
   gap: number
-  /** runs into the right and the bottom edge of its place: what is left over goes to the other two */
-  edge?: boolean
+  /** each row has its name: this many pixels over it, or beside it where the figure is too low for that */
+  names?: { over: number; side: number }
   /** `still` stays in place while the other cells move. `last` lands last, on top of the others. */
   layers: { tone: Tone; cells: Cell[]; still?: boolean; last?: boolean }[]
 }
 
 /** The scene of components/figures/grids.tsx: 210 metres, in the cells of 38.4 a 120 cm classifier can point at. */
+export const SCENE = { side: 210, cell: 38.4, at: [126, 77.8], object: 7.5 } as const
+
 export function scene(): Shape {
-  const side = 210
-  const cell = 38.4
-  const [x, y] = [126, 77.8]
+  const { side, cell, at: [x, y], object } = SCENE
   const hot: Cell = [Math.floor(x / cell) * cell, Math.floor(y / cell) * cell, cell, cell]
   const cells: Cell[] = []
   for (let v = 0; v < side; v += cell)
@@ -30,21 +30,22 @@ export function scene(): Shape {
     layers: [
       { tone: "field", cells },
       { tone: "ink", cells: [hot] },
-      { tone: "out", cells: [[x, y, 7.5, 7.5]], last: true },
+      { tone: "out", cells: [[x, y, object, object]], last: true },
     ],
   }
 }
 
-/** The recorded run of agentrial, 7 cases of 20 trials, the case that fails most often last. */
-export function trials(tall: boolean): Shape {
-  const failed = (s: string) => s.split("0").length - 1
-  const cases = [...run.cases].sort((a, b) => failed(a.passed) - failed(b.passed))
-  const at = (result: string) =>
-    cases.flatMap((c, i) => [...c.passed].flatMap((r, n): Cell[] => (r === result ? [tall ? [i, n, 1, 1] : [n, i, 1, 1]] : [])))
+const failed = (s: string) => s.split("0").length - 1
+/** the seven tests of the recorded run of agentrial, the one that fails most often first */
+export const TESTS = [...run.cases].sort((a, b) => failed(b.passed) - failed(a.passed))
+
+/** 7 tests of 20 trials, a row for each test, in the order they were run. */
+export function trials(): Shape {
+  const at = (result: string) => TESTS.flatMap((c, i) => [...c.passed].flatMap((r, n): Cell[] => (r === result ? [[n, i, 1, 1]] : [])))
   return {
-    box: tall ? [7, 20] : [20, 7],
+    box: [20, 7],
     gap: 2,
-    edge: true,
+    names: { over: 21, side: 96 },
     layers: [
       { tone: "out", cells: at("1") },
       { tone: "ink", cells: at("0") },
@@ -52,8 +53,10 @@ export function trials(tall: boolean): Shape {
   }
 }
 
-/** One square for each patch that landed, a row or a column for each project. */
-export function landed(tall: boolean): Shape {
-  const cells = ["LLVM", "Triton", "PyTorch"].flatMap((repo, i) => patches.filter((p) => p.repo === repo).map((_, n): Cell => (tall ? [i, n, 1, 1] : [n, i, 1, 1])))
-  return { box: tall ? [3, 7] : [7, 3], gap: 3, edge: true, layers: [{ tone: "out", cells }] }
+export const REPOS = ["LLVM", "Triton", "PyTorch"]
+
+/** One square for each patch that landed, a row for each project. */
+export function landed(): Shape {
+  const cells = REPOS.flatMap((repo, i) => patches.filter((p) => p.repo === repo).map((_, n): Cell => [n, i, 1, 1]))
+  return { box: [7, 3], gap: 3, names: { over: 21, side: 52 }, layers: [{ tone: "out", cells }] }
 }
