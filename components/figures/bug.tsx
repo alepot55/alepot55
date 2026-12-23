@@ -319,7 +319,7 @@ const AFTER: { line: string; what: ReactNode }[] = [
 /** Five more lines that read a tensor while they write it. */
 export function After() {
   return (
-    <ul role="list" className="border-b border-line">
+    <ul role="list">
       {AFTER.map((a) => (
         <li key={a.line} className="grid gap-x-8 gap-y-1.5 border-t border-line py-3.5 sm:grid-cols-[21rem_1fr] sm:py-3">
           <code className="font-mono text-data leading-[1.7]">{a.line}</code>

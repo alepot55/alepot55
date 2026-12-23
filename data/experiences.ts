@@ -7,8 +7,9 @@ export const experiences: Experience[] = [
     company: "Forward Deployed AI Engineer, BCG X",
     period: "April 2026 to today",
     summary: "Forward Deployed AI Engineer in Milan since April 2026",
+    // the first screen has said what he does for clients: here is what he built
     brief:
-      "I work with enterprise clients on generative AI, from the first conversation until the system is in use. One of the systems is a content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization.",
+      "A content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization. Fabriq won Best Use of AI-driven Personalization at the 2026 A.I. Awards.",
     description:
       "I work with enterprise clients on generative AI, from the first conversation until the system is in use. One of the systems is a content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization.",
     links: [{ label: "Fabriq's 2026 A.I. Award", href: "https://www.cloud-awards.com/ai-awards/2026-winners" }],

@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 No test framework and no ESLint are configured. Use `npx tsc --noEmit`, `python3 scripts/lint-copy.py` and
 `npm run build` as the gate. After a change to `components/transitions.tsx` or to the height of a page, also
-`scripts/check-navigation.js`: it needs Playwright, and checks that "back" returns to the exact place.
+`scripts/check-navigation.js`: it needs Playwright and four minutes, and checks that "back" returns to the exact place.
 After a change to `lib/chess/`, `components/play/` or `data/figures/chess.json`, also `scripts/check-play.mjs`: alone it
 checks the rules and the engine, and with the address of a build it plays there like a visitor with a phone.
 
@@ -92,7 +92,7 @@ PyTorch lands through a bot, so its landed numbers are a list in that script, ea
 The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
 `content/projects/upstream-compilers.md` and `scripts/profile/build.py`. The
 11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
-The last line of the first screen draws `data/figures/landed.json`, which the same script writes.
+The line of the patches on the first screen draws `data/figures/landed.json`, which the same script writes.
 
 ## Writing style
 

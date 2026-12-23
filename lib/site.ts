@@ -14,7 +14,7 @@ export const preview = {
 
 /** Keep a number on the same line as its unit, and a name in one piece. */
 export function glue(text: string) {
-  return text.replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|percent|times|x \d)\b)/g, "$1\u00a0").replace(/\bx (?=\d)/g, "x\u00a0").replace(/BCG X/g, "BCG\u00a0X")
+  return text.replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|percent|times|x \d+)\b)/g, "$1\u00a0").replace(/\bx (?=\d)/g, "x\u00a0").replace(/BCG X/g, "BCG\u00a0X")
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]

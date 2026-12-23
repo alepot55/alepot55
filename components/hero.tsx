@@ -83,7 +83,7 @@ function Facts({ className }: { className: string }) {
         <div key={f.label} className="fact">
           <dt>{f.label}</dt>
           <dd>
-            <a href={f.href} className="block py-2.5 [text-wrap:balance] hover:text-out lg:py-1.5">
+            <a href={f.href} className="block py-3 [text-wrap:balance] hover:text-out lg:py-1.5">
               {f.text}
             </a>
           </dd>

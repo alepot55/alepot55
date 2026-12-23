@@ -3,7 +3,7 @@ const AREAS = {
   ink: "var(--ink-area)",
   rest: "var(--rest-area)",
   line: "var(--line-area)",
-  wall: { DEFAULT: "var(--wall)", less: "var(--wall-less)" },
+  wall: "var(--wall)",
   out: { DEFAULT: "var(--out)", 1: "var(--out-1)", 2: "var(--out-2)", 4: "var(--out-4)" },
 }
 

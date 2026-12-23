@@ -11,19 +11,19 @@ export function Links({ links, first, note, className = "" }: { links?: ItemLink
       {first && <li>{first}</li>}
       {links?.map((l) => (
         <li key={l.href}>
-          <a href={l.href} target="_blank" rel="noopener noreferrer" className="link inline-block py-2.5">
+          <a href={l.href} target="_blank" rel="noopener noreferrer" className="link inline-block py-3 lg:py-2.5">
             {l.label}
           </a>
         </li>
       ))}
-      {note && <li className="py-2.5 text-mute">{note}</li>}
+      {note && <li className="py-3 lg:py-2.5 text-mute">{note}</li>}
     </ul>
   )
 }
 
 export function ReadMore({ href, title }: { href: string; title: string }) {
   return (
-    <Link href={href} className="link inline-block py-2.5 font-semibold">
+    <Link href={href} className="link inline-block py-3 lg:py-2.5 font-semibold">
       Read more<span className="sr-only"> about {title}</span>
     </Link>
   )

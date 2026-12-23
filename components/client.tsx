@@ -7,7 +7,7 @@ import { glue } from "@/lib/site"
 /**
  * A work for a client: its name in the type of the list, on a strip of paper that cuts the figure, and the
  * figure from one edge of the screen to the other. What it is stands below, in two columns. With no figure
- * to show, the name is as wide as the page and takes its place, and the first sentence stands large under it.
+ * to show, the first sentence takes its place, in large type.
  */
 export function Client({ work, over, children }: { work: Item; over?: boolean; children?: ReactNode }) {
   const { id, label, title, meta, brief, href, links, note } = work
@@ -16,7 +16,7 @@ export function Client({ work, over, children }: { work: Item; over?: boolean; c
   const [first, ...rest] = children ? [] : brief.split(/(?<=\.) /)
   return (
     <article id={id} data-work={href} aria-labelledby={`${id}-title`} className="client">
-      <h3 id={`${id}-title`} className={`client-name ${over ? "client-over" : ""} ${children ? "" : "client-wide"}`}>
+      <h3 id={`${id}-title`} className={`client-name ${over ? "client-over" : ""}`}>
         <Link href={href!} data-part="title" className="hover:text-out">
           <span className="strip">
             <span>{glue(label).replace(/ (?=IT$)/, "\u00a0")}</span>

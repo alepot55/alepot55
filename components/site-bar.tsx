@@ -30,7 +30,7 @@ function useScroll(sections: Section[], home: boolean, pathname: string) {
         const top = document.getElementById(s.id)?.getBoundingClientRect().top
         if (top !== undefined && top <= edge) at = s.id
       }
-      const name = document.getElementById("name")
+      const name = document.querySelector("#name [data-row]")
       const named = !!name && name.getBoundingClientRect().bottom < 56
       setState((was) => (was.at === at && was.named === named ? was : { at, named }))
     }
