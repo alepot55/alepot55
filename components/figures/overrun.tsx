@@ -11,19 +11,23 @@ const BETWEEN = 1
 
 /** `across` blocks to a row */
 function Blocks({ across, className }: { across: number; className: string }) {
-  const squares = (from: number, to: number) =>
-    Array.from({ length: to - from }, (_, k) => {
-      const i = from + k
+  // a dashed line for each row of a block, from the first of its squares to the last: a path for each square would be 19 KB, sent twice
+  const squares = (from: number, to: number) => {
+    let d = ""
+    for (let i = from; i < to; i += SIDE - (i % SIDE)) {
       const block = Math.floor(i / BLOCK)
       const x = (block % across) * (SIDE + BETWEEN) + (i % SIDE)
-      const y = Math.floor(block / across) * (SIDE + BETWEEN) + Math.floor((i % BLOCK) / SIDE)
-      return `M${x} ${y}h.84v.84h-.84z`
-    }).join("")
+      const y = Math.floor(block / across) * (SIDE + BETWEEN) + Math.floor((i % BLOCK) / SIDE) + 0.42
+      d += `M${x} ${+y.toFixed(2)}h${+(Math.min(SIDE - (i % SIDE), to - i) - 0.16).toFixed(2)}`
+    }
+    return d
+  }
+  const dashes = { strokeWidth: 0.84, strokeDasharray: ".84 .16" }
   const size = (blocks: number) => blocks * (SIDE + BETWEEN) - BETWEEN - 0.16
   return (
     <svg viewBox={`0 0 ${size(across)} ${size(BLOCKS / across)}`} className={`h-auto w-full ${className}`} aria-hidden="true">
-      <path d={squares(0, N)} className="fill-line" />
-      <path d={squares(N, BLOCKS * BLOCK)} className="fill-out" />
+      <path d={squares(0, N)} className="stroke-[var(--line-area)]" {...dashes} />
+      <path d={squares(N, BLOCKS * BLOCK)} className="stroke-[var(--out)]" {...dashes} />
     </svg>
   )
 }

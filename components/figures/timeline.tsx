@@ -139,7 +139,7 @@ export function Timeline() {
                       tabIndex={on ? 0 : -1}
                       data-n={p.n}
                       aria-label={`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}`}
-                      className={`line relative block md:h-[clamp(6px,calc((100svh-24rem)/61),8px)] ${on ? "bg-field" : ""}`}
+                      className={`line relative block md:h-[clamp(6px,calc((100svh-24rem)/61),9px)] ${on ? "bg-field" : ""}`}
                       onPointerEnter={(e) => e.pointerType === "mouse" && setAt(p)}
                       onPointerDown={(e) => {
                         touch.current = e.pointerType !== "mouse"

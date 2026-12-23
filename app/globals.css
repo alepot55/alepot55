@@ -1742,6 +1742,13 @@
     }
   }
 
+  /* the timeline with its readout is in sight as a whole under the bar */
+  @media (min-width: 768px) {
+    .on-home .line {
+      max-height: 8px;
+    }
+  }
+
   /* where each tool was used, as a field of cells: components/figures/tools.tsx */
   .matrix {
     border-collapse: separate;

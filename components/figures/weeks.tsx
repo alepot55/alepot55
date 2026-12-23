@@ -3,18 +3,18 @@ const DAY = 8
 const DAYS = 5
 const WEEKS = HOURS / (DAY * DAYS)
 const GAP = 0.16
+const SIDE = 1 - GAP
 
 /** `across` weeks to a row. In a week a day is a column, or a row when it is `lying` */
 function Blocks({ across, lying, className }: { across: number; lying?: boolean; className: string }) {
   const [w, h] = lying ? [DAY, DAYS] : [DAYS, DAY]
-  const side = 1 - GAP
+  // a dashed line for each row of a block: a square for each hour would be 18 KB, sent twice
   let d = ""
   for (let week = 0; week < WEEKS; week++)
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) d += `M${(week % across) * (w + 1) + x} ${Math.floor(week / across) * (h + 1) + y}h${side}v${side}h-${side}z`
+    for (let y = 0; y < h; y++) d += `M${(week % across) * (w + 1)} ${+(Math.floor(week / across) * (h + 1) + y + SIDE / 2).toFixed(2)}h${w - GAP}`
   return (
     <svg viewBox={`0 0 ${across * (w + 1) - 1 - GAP} ${(WEEKS / across) * (h + 1) - 1 - GAP}`} className={`h-auto w-full ${className}`} aria-hidden="true">
-      <path d={d} className="fill-ink" />
+      <path d={d} className="stroke-[var(--ink-area)]" strokeWidth={SIDE} strokeDasharray={`${SIDE} ${GAP}`} />
     </svg>
   )
 }
