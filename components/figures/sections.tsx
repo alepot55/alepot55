@@ -15,6 +15,7 @@ import { Interval } from "@/components/figures/interval"
 import { Latency } from "@/components/figures/latency"
 import { Quotes } from "@/components/figures/market"
 import { OrderBook } from "@/components/figures/order-book"
+import { Parcel } from "@/components/figures/parcel"
 import { Passes } from "@/components/figures/passes"
 import { PastEnd } from "@/components/figures/past-end"
 import { Assistant, Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
@@ -63,6 +64,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   latency: <Latency />,
   networks: <Networks />,
   "order-book": <OrderBook />,
+  parcel: <Parcel />,
   passes: <Passes />,
   "past-end": <PastEnd />,
   predictions: <Predictions />,
