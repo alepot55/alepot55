@@ -10,7 +10,6 @@ import { Hours } from "@/components/figures/counts"
 import { Inventory } from "@/components/figures/inventory"
 import { Launches } from "@/components/figures/launches"
 import { Languages } from "@/components/figures/relative"
-import { Platform } from "@/components/figures/platform"
 import { Pennies } from "@/components/figures/pennies"
 import { Prefix } from "@/components/figures/prefix"
 import { Rounding } from "@/components/figures/rounding"
@@ -29,7 +28,6 @@ export const FIGURES: Record<string, ReactNode> = {
   ttsem: <Launches />,
   "flash-sae": <Sparse />,
   "flash-reasoning": <Branches />,
-  "bcg-x": <Platform />,
   pvsite: <Viterbo />,
   "energy-forecast": <Zones />,
   "independent-work": <Hours />,

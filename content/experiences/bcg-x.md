@@ -1,14 +1,7 @@
-## Four systems since April 2026
+## In the Milan office since April 2026
 
-| System | What it does |
-| --- | --- |
-| Agent platform | Takes the description of an agent and deploys it |
-| Content platform | Began with one client, and is now a product used by 6 global luxury fashion brands |
-| Content generation | For fashion and luxury, inside the rules of each brand |
-| Fraud prediction | 5 models compared on one problem |
+I joined as a visiting engineer and have been permanent since October.
 
-I joined the Milan office in April as a visiting engineer and have been permanent since October. I sit with the client from the first conversation until the system is in use. The stack is Google Cloud and Vertex AI. I also run an internal Tech Hour for senior BCG X engineers, on how agents are built, where they break and how to evaluate them.
+## Fabriq won a 2026 A.I. Award
 
-## Evaluation is about half of the work
-
-For a luxury brand a sentence in the wrong voice is a real mistake, so the rules and the tests around a model take as long as the model does. For fraud I compared five models on the same data, and looked at the cases where their order changes.
+Fabriq Personalization AI by BCG X won [Best Use of AI-driven Personalization](https://www.cloud-awards.com/ai-awards/2026-winners) at the 2026 A.I. Awards. The content-generation platform I built with a team improves it.
