@@ -25,7 +25,7 @@ import { Races } from "@/components/figures/races"
 import { Refcount } from "@/components/figures/refcount"
 import { Benchmarks } from "@/components/figures/relative"
 import { Releases } from "@/components/figures/releases"
-import { Runs } from "@/components/figures/runs"
+import { Answers } from "@/components/figures/session"
 import { Sizes } from "@/components/figures/sizes"
 import { Splats } from "@/components/figures/splats"
 import { Split } from "@/components/figures/split"
@@ -40,6 +40,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   aerial: <Recall on="aerial" />,
   after: <After />,
   alone: <Alone />,
+  answers: <Answers />,
   assistant: <Assistant />,
   automaton: <Automaton />,
   barriers: <Barriers />,
@@ -77,7 +78,6 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   recall: <Recall />,
   refcount: <Refcount />,
   releases: <Releases />,
-  runs: <Runs />,
   settled: <Settled />,
   sizes: <Sizes />,
   solver: <Solver />,
