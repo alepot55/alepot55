@@ -1,4 +1,4 @@
-/** The seven cases of the recorded agentrial run, in words. */
+/** The seven tests of the recorded agentrial run, in words. */
 export const CASES: Record<string, string> = {
   "simple-math": "247 x 18",
   "capital-lookup": "Capital lookup",

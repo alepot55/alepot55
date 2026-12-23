@@ -7,7 +7,7 @@ export function Hours() {
       segments={[{ n: 800, className: "fill-out" }]}
       rows={25}
       gap={0.16}
-      label="800 squares, one for each hour taught since February 2022"
+      label="800 squares, one for each of the first 800 hours taught since February 2022"
     />
   )
 }

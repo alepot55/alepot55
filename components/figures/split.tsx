@@ -48,7 +48,7 @@ export function Split() {
       <p className="narrow mt-3 min-h-[4.35em] text-note sm:min-h-0" aria-live="polite">
         <span className="font-semibold">{both}</span> of these 20 songs are in both training and test. Accuracy measured this way: <span className="font-semibold">{accuracy}</span>.
       </p>
-      <p className="narrow mt-1 text-note text-mute">A drawing with 20 songs: one column is a song, one square a clip, and <By day="black" night="white" /> is held out. Both accuracies are the best epoch on the held-out clips, without augmentation.</p>
+      <p className="narrow mt-1 text-note text-mute">A drawing with 20 songs: one column is a song, one square a clip, and <By day="black" night="white" /> is kept for the test. Both accuracies are the best reached during training on the clips kept out, without augmentation.</p>
     </div>
   )
 }

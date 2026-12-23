@@ -34,7 +34,7 @@ export function Quadrants() {
       <span className="text-mute">High level</span>
       <Square {...CELLS[2]} />
       <Square {...CELLS[3]} />
-      <p className="col-span-3 text-mute">The area is the time relative to CUDA on an RTX 4070, and the grey edge is the range. The first version of the artifact says that Gluon cannot express this kernel. The paper measures it.</p>
+      <p className="col-span-3 text-mute">The area is the time relative to CUDA on an RTX 4070, and the grey edge is the range. The Gluon kernel is not in the public artifact, whose documents still say that Gluon cannot express it. The paper measures it.</p>
     </div>
   )
 }

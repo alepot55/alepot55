@@ -1,18 +1,18 @@
-## 82.3 percent on 200 held-out songs
+## 82.3 percent on 200 songs the network never heard
 
-GTZAN has 1,000 songs of 30 seconds in ten genres. Each song is cut into ten clips, and 200 songs are held out before the cut. On those 2,000 clips the best network, a U-Net encoder, gets 82.3 percent right.
+GTZAN has 1,000 songs of 30 seconds in ten genres. Each song is cut into ten clips, and 200 songs are set aside for the test before the cut. On those 2,000 clips the best network, a U-Net encoder, gets 82.3 percent right.
 
-## Split by clip, a network a tenth of the size reads 90.4
+## Split by clip, a network a tenth of the size scores 90.4
 
 ::figure split
 
-If the clips are shuffled first, pieces of one song end up in both training and test, and the network recognises the recording. Our own cross-validation did that, with a smaller U-Net, and gave 90.4.
+If the clips are shuffled first, pieces of one song end up in both training and test, and the network can recognise the recording. Our own cross-validation did that, with a smaller U-Net, and gave 90.4.
 
 ## Three architectures, 7 points apart
 
 ::figure networks
 
-All four read a Mel spectrogram, a picture of the sound with 128 bands of pitch.
+The U-Net is there twice, with and without augmentation, which is training on altered copies of the clips. All of them read a Mel spectrogram, a picture of the sound with 128 bands of pitch.
 
 ## Rock has the lowest score, 114 of 200
 

@@ -33,7 +33,7 @@ function Name({ children, what }: { children: string; what: string }) {
 }
 
 /**
- * x[1:] = x[:-1].clone() on the tensor of PyTorch issue 197829, run by Python and by torch.compile 2.14.0.
+ * x[1:] = x[:-1].clone() on the tensor of PyTorch issue 197829, run by Python and by torch.compile 2.14.0, on one CPU thread.
  * scripts/figures/shift.py ran both and kept the corner drawn here, one square for each number. The bars
  * come down over the tensor as it was, in the order the compiled loop writes its rows.
  */
@@ -70,7 +70,7 @@ export function Shift() {
         </div>
       </div>
       <figcaption className="narrow mt-3 text-note text-mute">
-        One square is one number, coloured if it is over 0.5: a corner of 1,024 x 2,048 random numbers, on a CPU with torch 2.14.0.
+        One square is one number, coloured if it is over 0.5: a corner of 1,024 x 2,048 random numbers, on one CPU thread with torch 2.14.0. With more threads a few rows are repeated instead of one.
       </figcaption>
     </figure>
   )

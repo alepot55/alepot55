@@ -27,8 +27,8 @@ export function Inventory() {
       </div>
       <ul role="list" className="narrow mt-3 grid gap-x-10 gap-y-2 text-note">
         {[
-          { name: "Avellaneda-Stoikov, the formula", fills: "284 fills", line: "border-t-2 border-ink" },
-          { name: "PPO, the learned one", fills: "1,424 fills", line: "border-t border-rest" },
+          { name: "Avellaneda-Stoikov, the formula", fills: "284 trades", line: "border-t-2 border-ink" },
+          { name: "PPO, the learned one", fills: "1,424 trades", line: "border-t border-rest" },
         ].map((a) => (
           <li key={a.name} className="flex items-center gap-3">
             <span className={`w-6 shrink-0 ${a.line}`} aria-hidden="true" />

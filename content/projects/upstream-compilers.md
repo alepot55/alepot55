@@ -2,7 +2,7 @@
 
 | Patch | What was wrong |
 | --- | --- |
-| [`mem2reg` on an empty `alloca`](https://github.com/llvm/llvm-project/pull/216851) | Promotion never checked the size of the buffer, so `mlir-opt --mem2reg` crashed on legal input. |
+| [`mem2reg` on an empty `alloca`](https://github.com/llvm/llvm-project/pull/216851) | The step that moves variables from memory to registers did not check the size of the buffer, and crashed on legal input. |
 | [`scf` loop unroller](https://github.com/llvm/llvm-project/pull/217392) | It read loop bounds without checking that they were constant. |
 | [`vector.multi_reduction` verifier](https://github.com/llvm/llvm-project/pull/216854) | Dimensions out of range reached a function that wrote past the end of a small vector. |
 
@@ -10,25 +10,25 @@
 
 ::figure barriers
 
-Triton already emits a barrier at the end of a `warp_specialize`. The pass that places barriers did not count it, and could add a second one next to it. [The patch](https://github.com/triton-lang/triton/pull/11324) removes 60 from the generated code of 75 kernels. On a matrix product the running time moves by less than 0.4 percent either way, which is noise.
+At a barrier, threads wait for each other. Triton already puts one at the end of a `warp_specialize`, but the step that places barriers did not count it, and could add a second one next to it. [The patch](https://github.com/triton-lang/triton/pull/11324) removes 60 from the generated code of 75 kernels. On a matrix product the running time moves by less than 0.4 percent either way, which is noise.
 
-## One fold takes a kernel from 16,384 bytes of shared memory to 0
+## One simplification takes a kernel from 16,384 bytes of shared memory to 0
 
 ::figure fold
 
-When a kernel splits a tensor it had just joined, Triton kept both halves even if one was dropped. If that one is a matrix product, [the fold](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory, and 224 machine instructions become 72.
+When a kernel splits a tensor it had just joined, Triton kept both halves even if one was dropped. If that one is a matrix product, [the patch](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory, and 224 machine instructions become 72.
 
 ## Six of the seven PyTorch patches fix silent wrong answers from `torch.compile`
 
 ::work torch-compile-bug
 
-`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, one returns a changed input in the right place, and two are about dividing or negating the smallest integer. The first of the six has [a page of its own](/projects/torch-compile-bug/), from the wrong answer to the merge.
+`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, one returns a changed input in the right place, and two are about dividing or negating the smallest integer. The first has [a page of its own](/projects/torch-compile-bug/).
 
-## Three open patches add a uniformity analysis to MLIR
+## Three open patches tell MLIR which threads see the same value
 
 ::figure uniformity
 
-For every value it computes the widest group of threads that all see the same one: a subgroup, a workgroup, a cluster, or all of them. [220825](https://github.com/llvm/llvm-project/pull/220825) is the interface, [220740](https://github.com/llvm/llvm-project/pull/220740) the analysis, [220722](https://github.com/llvm/llvm-project/pull/220722) the hook it needs. They have been in review since September.
+MLIR is the part of LLVM that Triton is built on. For every value, the analysis computes the widest group of threads that all see the same one. [220825](https://github.com/llvm/llvm-project/pull/220825) is the interface, [220740](https://github.com/llvm/llvm-project/pull/220740) the analysis, [220722](https://github.com/llvm/llvm-project/pull/220722) the hook it needs. In review since September.
 
 ## Nine bugs that other people fixed from my reports, eight in Triton
 

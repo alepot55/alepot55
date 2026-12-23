@@ -2,13 +2,13 @@ import { Field } from "@/components/figures/field"
 import { commas } from "@/lib/site"
 
 const SEGMENTS = [
-  { n: 12548, className: "fill-out", text: "bit-exact with the GPU", key: "bg-out" },
-  { n: 1484, className: "fill-out-2", text: "equal within a written float tolerance", key: "bg-out-2" },
+  { n: 12548, className: "fill-out", text: "identical to the GPU, bit for bit", key: "bg-out" },
+  { n: 1484, className: "fill-out-2", text: "equal within the stated float tolerance", key: "bg-out-2" },
   { n: 173, className: "fill-ink", text: "different", key: "bg-ink" },
-  { n: 30, className: "fill-rest", text: "not modelled or undefined", key: "bg-rest" },
+  { n: 30, className: "fill-rest", text: "not covered by ttsem, or with no defined result", key: "bg-rest" },
 ]
 const LABEL =
-  "14,235 kernel launches, one cell each. 12,548 are bit-exact with the GPU, 1,484 are within the float tolerance, 173 differ, 30 are not modelled or undefined."
+  "14,235 kernel launches, one cell each. 12,548 are identical to the GPU, 1,484 are within the float tolerance, 173 differ, 30 are not covered or have no defined result."
 
 /** Every kernel launch of Triton's test_core.py, one cell each. */
 export function Launches() {

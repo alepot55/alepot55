@@ -11,7 +11,7 @@ const TURN = data.passes.map(([, v]) => v).lastIndexOf("mismatch")
 const STATE: Record<string, { text: string; key: string; className: string }> = {
   mismatch: { text: "still correct", key: "correct", className: "bg-out" },
   match: { text: "wrong, as on the GPU", key: "wrong", className: "bg-ink" },
-  unsupported: { text: "not modelled", key: "not modelled", className: "bg-line" },
+  unsupported: { text: "not covered by ttsem", key: "not covered by ttsem", className: "bg-line" },
 }
 const COUNT = Object.keys(STATE).map((k) => data.passes.filter(([, v]) => v === k).length)
 
@@ -38,7 +38,7 @@ export function Passes() {
       <div
         className="mt-3 flex h-24 items-stretch gap-[2px] sm:h-32"
         role="img"
-        aria-label="88 compiler stages in order. The first 23 are correct. Of the 65 after them 62 are wrong and 3 are not modelled. The pass between them, tritongpu-fuse-nested-loops, changed the meaning of the kernel."
+        aria-label="88 compiler stages in order. The first 23 are correct. Of the 65 after them 62 are wrong and 3 are not covered by ttsem. The pass between them, tritongpu-fuse-nested-loops, changed the meaning of the kernel."
         onClick={pick}
         onPointerMove={(e) => e.pointerType === "mouse" && pick(e)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setAt(TURN)}

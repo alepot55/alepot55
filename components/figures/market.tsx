@@ -38,7 +38,7 @@ export function Quotes() {
       </div>
       <Slide label="Units held" text={held} min={-45} max={45} value={held} onChange={setHeld} />
       <Slide label="Time left in the run" text={`${left} percent`} min={0} max={100} value={left} onChange={setLeft} />
-      <p className="mt-1 text-mute">The formula with the settings of the run and its median volatility, 0.0126. Holding too much moves both prices down, and the shift shrinks as time runs out.</p>
+      <p className="mt-1 text-mute">The formula with the settings of the run and its median volatility (how much the price moves), 0.0126. Holding too much moves both prices down, and the shift shrinks as time runs out.</p>
     </div>
   )
 }

@@ -34,8 +34,8 @@ export function Cells() {
         />
       </div>
       <p className="narrow mt-3 text-note" aria-live="polite">
-        One cell is <span className="font-semibold">{cell} metres</span> wide. The hottest tenth of the map holds <span className="font-semibold">{recall} percent</span> of the
-        objects.
+        One cell is <span className="font-semibold">{cell} metres</span> wide. The tenth of the image the classifier marks most holds{" "}
+        <span className="font-semibold">{recall} percent</span> of the objects.
       </p>
     </div>
   )
