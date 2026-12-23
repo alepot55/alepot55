@@ -19,7 +19,7 @@ function share(pairs: number[][]): number[] {
 
 const AGENTS = [
   { name: "The formula", share: share(run.as_), tone: "bg-ink", within: "85 percent of the run holding 5 units or fewer" },
-  { name: "PPO", share: share(run.ppo), tone: "bg-[#8c8c8c]", within: "24 percent" },
+  { name: "PPO", share: share(run.ppo), tone: "bg-rest", within: "24 percent" },
 ]
 const TALLEST = Math.max(...AGENTS.flatMap((a) => a.share))
 
@@ -81,7 +81,7 @@ export function Profit() {
           aria-label="Profit over the run. The formula ends at minus 1.69 and PPO at minus 19.23, losing at a steady pace. An agent that quotes at random ends at minus 5.78."
         >
           <path d={`M0 ${y(0)}H${W}`} className="stroke-line" vectorEffect="non-scaling-stroke" />
-          <path d={curve(run.pnl.ppo)} fill="none" className="stroke-[#8c8c8c]" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <path d={curve(run.pnl.ppo)} fill="none" className="stroke-rest" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
           <path d={curve(run.pnl.as_)} fill="none" className="stroke-ink" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
           <path d={`M${W - 24} ${y(-5.78)}H${W}`} className="stroke-ink" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
         </svg>

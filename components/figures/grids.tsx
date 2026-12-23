@@ -94,11 +94,11 @@ export function Recall({ on = "satellite" }: { on?: "satellite" | "aerial" }) {
             <li key={r.label}>
               <p className="narrow text-note">{r.label}</p>
               <div className="relative mt-1.5 h-9 bg-field">
-                <span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${r.from * 100}%` }} />
-                <span className="absolute inset-y-0 bg-out" style={{ left: `${r.from * 100}%`, width: `${(r.to - r.from) * 100}%` }} />
-                <span className="narrow absolute inset-y-0 flex items-center pl-2.5 text-note text-paper">{Math.round(r.from * 100)}%</span>
+                <span className="narrow absolute inset-y-0 left-0 flex items-center bg-ink pl-2.5 text-note text-paper" style={{ width: `${r.from * 100}%` }}>
+                  {Math.round(r.from * 100)}%
+                </span>
                 <span
-                  className="narrow absolute inset-y-0 flex items-center justify-end pr-2.5 text-note text-paper"
+                  className="narrow absolute inset-y-0 flex items-center justify-end bg-out pr-2.5 text-note text-paper"
                   style={{ left: `${r.from * 100}%`, width: `${(r.to - r.from) * 100}%` }}
                 >
                   {Math.round(r.to * 100)}%

@@ -51,9 +51,9 @@ export function Field({
     <svg viewBox={`0 0 ${cols} ${rows}`} role="img" aria-label={label} className={`wipe h-auto w-full ${className ?? "block"}`}>
       <defs>
         <pattern id={id} width="1" height="1" patternUnits="userSpaceOnUse">
-          <rect width={1 - gap} height={1 - gap} fill="#fff" />
+          <rect width={1 - gap} height={1 - gap} />
         </pattern>
-        <mask id={`${id}m`}>
+        <mask id={`${id}m`} style={{ maskType: "alpha" }}>
           <rect width={cols} height={rows} fill={`url(#${id})`} />
         </mask>
       </defs>

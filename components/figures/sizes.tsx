@@ -23,7 +23,7 @@ export function Sizes() {
         </li>
         <li className="flex gap-2">
           <span className="mt-[0.32rem] size-3 shrink-0 bg-out" aria-hidden="true" />
-          Half of the ranked parcels have less than this, 402 square metres
+          Half of the ranked parcels have less usable land than this, 402 square metres
         </li>
         <li className="flex gap-2">
           <span className="mt-[0.32rem] size-3 shrink-0 border border-mute" aria-hidden="true" />A football pitch, for scale

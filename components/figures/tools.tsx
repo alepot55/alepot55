@@ -1,6 +1,3 @@
-"use client"
-
-import { useState } from "react"
 import Link from "next/link"
 
 export interface ToolWork {
@@ -11,81 +8,58 @@ export interface ToolWork {
   tools: string[]
 }
 
-/** Which tool was used where. On a phone the columns have no room for a name: a tap on a tool lists its works. */
+/** Works by name, each a link to its page. */
+function Names({ of }: { of: ToolWork[] }) {
+  return of.map((w, i) => (
+    <span key={w.id}>
+      {i > 0 && ", "}
+      <Link href={w.href} prefetch={false} className="hover:text-out">
+        {w.label}
+      </Link>
+    </span>
+  ))
+}
+
+/** Where each tool was used: a square for each work, and their names. Used almost everywhere, it is quicker to say where not. */
 export function Tools({ works, tools }: { works: ToolWork[]; tools: string[] }) {
-  const [at, setAt] = useState<string | null>(null)
-  const [tool, setTool] = useState(tools[0])
   return (
-    <>
-      <table
-        className="narrow -mx-[2px] hidden w-[calc(100%+4px)] table-fixed border-separate border-spacing-[2px] text-note md:table"
-        onPointerLeave={() => setAt(null)}
-      >
-        <caption className="sr-only">Tools used in each work</caption>
-        <thead>
-          <tr>
-            <td className="w-44" />
-            {works.map((w) => (
-              <th key={w.id} scope="col" className="h-44 pb-2 align-bottom font-normal">
-                <Link
-                  href={w.href}
-                  onPointerEnter={() => setAt(w.id)}
-                  className={`mx-auto block w-fit rotate-180 whitespace-nowrap text-left [writing-mode:vertical-rl] ${at === w.id ? "text-out" : ""}`}
-                >
-                  {w.label}
-                </Link>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {tools.map((t) => (
-            <tr key={t}>
-              <th scope="row" className="p-0 pr-2 text-left font-normal leading-tight">
+    <table className="tools narrow w-full text-note">
+      <caption className="sr-only">The works each tool was used in</caption>
+      <thead className="sr-only">
+        <tr>
+          <th scope="col">Tool</th>
+          <th scope="col">Works</th>
+        </tr>
+      </thead>
+      <tbody>
+        {tools.map((t) => {
+          const used = works.filter((w) => w.tools.includes(t))
+          const not = works.filter((w) => !w.tools.includes(t))
+          return (
+            <tr key={t} className="border-t border-line">
+              <th scope="row" className="font-semibold">
                 {t}
               </th>
-              {works.map((w) => {
-                const used = w.tools.includes(t)
-                const on = at === w.id
-                return (
-                  <td
-                    key={w.id}
-                    className={`h-7 p-0 ${used ? (on ? "bg-out" : "bg-ink") : on ? "bg-line" : "bg-field"}`}
-                    onPointerEnter={() => setAt(w.id)}
-                  >
-                    {used && <span className="sr-only">Used</span>}
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <div className="narrow text-note md:hidden">
-        <ul role="list">
-          {tools.map((t) => (
-            <li key={t}>
-              <button type="button" aria-pressed={t === tool} onClick={() => setTool(t)} className="grid h-9 w-full grid-cols-[7rem_1fr] items-center gap-x-3 text-left">
-                <span className={t === tool ? "font-semibold text-out" : ""}>{t}</span>
-                <span className="grid h-7 auto-cols-fr grid-flow-col gap-[2px]" aria-hidden="true">
-                  {works.map((w) => (
-                    <span key={w.id} className={w.tools.includes(t) ? (t === tool ? "bg-out" : "bg-ink") : "bg-field"} />
+              <td>
+                <span className="flex gap-[2px] max-md:hidden" aria-hidden="true">
+                  {used.map((w) => (
+                    <span key={w.id} className="h-3 w-3 bg-ink" />
                   ))}
                 </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {/* as tall as the longest list, so the page does not move */}
-        <p className="mt-3 min-h-[5.8em]" aria-live="polite">
-          <span className="font-semibold text-out">{tool}:</span>{" "}
-          {works
-            .filter((w) => w.tools.includes(tool))
-            .map((w) => w.label)
-            .join(", ")}
-        </p>
-      </div>
-    </>
+                <span>
+                  {used.length > works.length / 2 ? (
+                    <>
+                      All {works.length} but <Names of={not} />
+                    </>
+                  ) : (
+                    <Names of={used} />
+                  )}
+                </span>
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }

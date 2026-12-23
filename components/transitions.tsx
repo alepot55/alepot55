@@ -55,7 +55,8 @@ function leave(to: string) {
  * page to where they are on the next. `within` is what was clicked, when the page shows it twice.
  */
 function mark(work: string, within?: Element | null): HTMLElement[] {
-  const root = within ?? document.querySelector(`[data-work="${work}"]`)
+  // the home page has some works twice, in the list and in their section: the one in sight is meant
+  const root = within ?? [...document.querySelectorAll(`[data-work="${work}"]`)].find((w) => [...w.querySelectorAll("[data-part]")].some(inView))
   const marked: HTMLElement[] = []
   for (const part of ["title", "figure"]) {
     const el = root?.querySelector<HTMLElement>(`[data-part="${part}"]`)
@@ -81,14 +82,39 @@ export function Transitions() {
   const last = useRef(pathname)
   /** the place to go back to, once the page that has it is there */
   const back = useRef<Place | null>(null)
+  /** what Next has written in the history for the page in sight */
+  const written = useRef<unknown>(null)
 
   useLayoutEffect(() => {
     last.current = pathname
+    written.current = window.history.state
     if (back.current) window.scrollTo({ top: back.current.y, behavior: "instant" })
     back.current = null
     arrived.current?.()
     arrived.current = null
   }, [pathname])
+
+  useEffect(() => {
+    // A link to a place on the page makes an entry with nothing written in it, and Next answers only to its own: a "back"
+    // from another page to that entry changed the address and nothing else. So the entry gets what the page has
+    const before = () => {
+      if (window.history.state) written.current = window.history.state
+    }
+    const onPlace = () => {
+      if (window.history.state) return
+      if (strip(location.pathname) === last.current) window.history.replaceState(written.current, "")
+      // made before this page could write in it, and of another page
+      else location.reload()
+    }
+    window.addEventListener("click", before, true)
+    window.addEventListener("popstate", onPlace, true)
+    window.addEventListener("hashchange", onPlace)
+    return () => {
+      window.removeEventListener("click", before, true)
+      window.removeEventListener("popstate", onPlace, true)
+      window.removeEventListener("hashchange", onPlace)
+    }
+  }, [])
 
   useEffect(() => {
     // Link fetches what is in view. This is for the others. The kind matters: the default one throws

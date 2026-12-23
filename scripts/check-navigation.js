@@ -3,23 +3,34 @@
  *
  *   npm run build && mkdir -p /tmp/site && ln -sfn "$PWD/out" /tmp/site/alepot55
  *   npx serve@latest -l 3333 /tmp/site
- *   node scripts/check-navigation.js http://localhost:3333/alepot55      needs Playwright; a minute
+ *   node scripts/check-navigation.js http://localhost:3333/alepot55      needs Playwright; three minutes
  *
- * Three ways: with view transitions, in a browser without them, and with reduced motion.
+ * Three ways: with view transitions, in a browser without them, and with reduced motion. On a phone and on a wide screen,
+ * and also after a link to a place on the same page, which the router does not see.
  */
 const { chromium } = require("playwright")
 const B = process.argv[2] ?? "http://localhost:3333/alepot55"
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
-const place = (page) => page.evaluate(() => `${location.pathname} ${Math.round(scrollY)}`)
+/** the address without the prefix of the site, and how far down */
+const place = (page) => page.evaluate((B) => `${location.href.slice(B.length)} ${Math.round(scrollY)}`, B)
 const home = (page) => page.waitForFunction(() => document.querySelector("#name"))
-async function open(page, id) {
-  await page.evaluate((id) => document.getElementById(id).scrollIntoView({ behavior: "instant" }), id)
+const press = (page, selector) => page.locator(selector).first()[page.phone ? "tap" : "click"]()
+/** to a work from its name on the home page, or from another link */
+async function open(page, id, link = `#${id} h3 a`) {
+  await page.evaluate((s) => document.querySelector(s).scrollIntoView({ behavior: "instant", block: "center" }), link)
   await wait(900)
   const left = await place(page)
-  await page.locator(`#${id} h3 a`).tap()
-  await page.waitForFunction(() => document.querySelector("h1#title"))
+  await press(page, link)
+  await page.waitForFunction((id) => location.pathname.endsWith(`/${id}/`) && document.querySelector("h1#title"), id)
   await wait(1500)
+  return left
+}
+/** a link to a place on the page. It answers with where the page was */
+async function jump(page, link) {
+  const left = await place(page)
+  await press(page, link)
+  await wait(1200)
   return left
 }
 async function back(page) {
@@ -36,14 +47,24 @@ async function back(page) {
     if (!ok) failed++
     console.log(ok ? "ok  " : "FAIL", mode, what, ok ? "" : `got ${got}, left at ${want}`)
   }
-  for (const mode of ["transitions", "no transitions", "reduced motion"]) {
-    const context = await browser.newContext({ viewport: { width: 412, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: mode === "reduced motion" ? "reduce" : "no-preference" })
+  const screen = async (mode, phone) => {
+    const context = await browser.newContext({
+      viewport: phone ? { width: 412, height: 780 } : { width: 1440, height: 900 },
+      isMobile: phone,
+      hasTouch: phone,
+      reducedMotion: mode === "reduced motion" ? "reduce" : "no-preference",
+    })
     const page = await context.newPage()
+    page.phone = phone
     page.on("pageerror", (e) => check(mode, "no errors", e.message, ""))
     if (mode === "no transitions") await page.addInitScript(() => delete Document.prototype.startViewTransition)
-
+    page.setDefaultTimeout(8000)
     await page.goto(`${B}/`)
     await wait(1200)
+    return page
+  }
+  // from a work and back, and two visits to the home page, each with a place of its own
+  const works = async (page, mode) => {
     const first = await open(page, "agentrial")
     check(mode, "back", await back(page), first)
 
@@ -53,17 +74,69 @@ async function back(page) {
     await wait(1500)
     check(mode, "back after a reload", await back(page), first)
 
-    // two visits to the home page, each with a place of its own
     await open(page, "agentrial")
-    await page.locator("header.site-bar a").first().tap()
+    await press(page, "header.site-bar a")
     await home(page)
     await wait(1200)
     const second = await open(page, "gpufsm")
     check(mode, "back to the second home", await back(page), second)
     await back(page)
     check(mode, "back to the first home", await back(page), first)
-    await context.close()
   }
+
+  // the same after a link to a place on the page
+  const inPage = async (page, mode) => {
+    const top = await jump(page, '.site-bar nav a[href="#models"]')
+    const models = await open(page, "agentrial")
+    check(mode, "back after a section of the bar", await back(page), models)
+    check(mode, "and back to before it", await back(page), top)
+    await page.goForward()
+    await wait(800)
+    check(mode, "and forward again", await place(page), models)
+
+    // the same place asked for twice: the browser writes the entry again, and says nothing
+    await jump(page, '.site-bar nav a[href="#projects"]')
+    await jump(page, '.site-bar nav a[href="#projects"]')
+    const projects = await open(page, "gpufsm")
+    check(mode, "back after the same section twice", await back(page), projects)
+
+    if (page.phone) {
+      await open(page, "gpufsm")
+      await jump(page, 'footer a[href="#index"]')
+      const index = await open(page, "ttsem", '#index a[href$="/ttsem/"]')
+      check(mode, "back to the index at the end of a page", await back(page), index)
+    } else {
+      await jump(page, '#projects header a[href="#ttsem"]')
+      const contents = await open(page, "ttsem")
+      check(mode, "back after the contents of a section", await back(page), contents)
+    }
+  }
+
+  // the bar of the browser has the colour of the page, also after React has written the tags of another one
+  const colour = async (page, mode) => {
+    const pair = () => page.evaluate(() => `${document.documentElement.dataset.theme} ${[...document.querySelectorAll("meta[name=theme-color]")].find((m) => !m.media || matchMedia(m.media).matches).content}`)
+    await page.evaluate(() => document.querySelector("[data-press=theme]").click())
+    check(mode, "the colour of the bar", await pair(), "dark #000")
+    await open(page, "agentrial")
+    check(mode, "the colour of the bar after a link", await pair(), "dark #000")
+    await back(page)
+    check(mode, "the colour of the bar after a back", await pair(), "dark #000")
+    await page.evaluate(() => document.querySelector("[data-press=theme]").click())
+    check(mode, "and after another press", await pair(), "light #fff")
+  }
+
+  const run = async (steps, mode, phone, name = mode) => {
+    const page = await screen(mode, phone)
+    // a page that did not come is a failure, and the others are still worth a look
+    await steps(page, name).catch((e) => check(name, "got to the end", e.message.split("\n")[0], ""))
+    await page.context().close()
+  }
+  for (const mode of ["transitions", "no transitions", "reduced motion"]) {
+    await run(works, mode, true)
+    await run(inPage, mode, true, `${mode}, phone,`)
+    await run(inPage, mode, false, `${mode}, wide,`)
+  }
+  await run(colour, "transitions", true, "phone,")
   await browser.close()
   process.exit(failed ? 1 : 0)
 })()

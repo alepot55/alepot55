@@ -11,7 +11,7 @@ function Square({ name, from, to }: (typeof CELLS)[number]) {
   return (
     <div className="flex flex-col justify-end">
       <div className="relative w-[min(40cqw,17rem)]" aria-hidden="true">
-        <div className="grow-xy relative bg-[#a3a3a3]" style={{ width: side(to), paddingTop: side(to) }}>
+        <div className="grow-xy relative bg-rest" style={{ width: side(to), paddingTop: side(to) }}>
           <span className="absolute bottom-0 left-0 bg-ink" style={{ width: `${Math.sqrt(from / to) * 100}%`, height: `${Math.sqrt(from / to) * 100}%` }} />
         </div>
       </div>
@@ -34,7 +34,7 @@ export function Quadrants() {
       <span className="text-mute">High level</span>
       <Square {...CELLS[2]} />
       <Square {...CELLS[3]} />
-      <p className="col-span-3 text-mute">The area is the time relative to CUDA on an RTX 4070, and the grey edge is the range. The first version of the artifact says that Gluon cannot express this kernel. The paper measures it.</p>
+      <p className="col-span-3 text-mute">The area is the time relative to CUDA on an RTX 4070, and the grey edge is the range. The Gluon kernel is not in the public artifact, whose documents still say that Gluon cannot express it. The paper measures it.</p>
     </div>
   )
 }

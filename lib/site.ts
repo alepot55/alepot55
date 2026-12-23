@@ -9,12 +9,12 @@ export const preview = {
   url: `${siteUrl}/preview.png`,
   width: 1200,
   height: 630,
-  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan, with 21 green squares, one for each patch landed in LLVM, Triton and PyTorch",
+  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. Where a solar plant may go: a map of the province of Viterbo, with the land the law leaves in green",
 }
 
 /** Keep a number on the same line as its unit, and a name in one piece. */
 export function glue(text: string) {
-  return text.replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|percent|times|x \d)\b)/g, "$1\u00a0").replace(/\bx (?=\d)/g, "x\u00a0").replace(/BCG X/g, "BCG\u00a0X")
+  return text.replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|percent|times|x \d+)\b)/g, "$1\u00a0").replace(/\bx (?=\d)/g, "x\u00a0").replace(/BCG X/g, "BCG\u00a0X")
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]

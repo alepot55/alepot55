@@ -1,8 +1,8 @@
-## The thesis raises the objects found from 28 to 66 percent
+## At 120 cm per pixel, the thesis raises the objects found from 28 to 66 percent
 
 ::figure recall
 
-In the [thesis](/projects/perivallon-thesis/) a classifier of coarse satellite images learns where illegal landfills are from a teacher that sees finer ones.
+In the [thesis](/projects/perivallon-thesis/) a classifier of coarse satellite images learns where illegal landfills are from a second model, the teacher, which sees finer ones.
 
 ## Third of 193 teams in the neural networks challenge
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { By } from "@/components/figures/by"
 import { Choice } from "@/components/figures/controls"
 import { area } from "@/components/figures/field"
 
@@ -27,9 +28,9 @@ export function Races() {
       <svg viewBox={`0 0 ${COLS} ${ROWS}`} className="wipe mt-5 block h-auto w-full" role="img" aria-label="9,372 compiled programs. None has a race as compiled, and 1,435 have one when every barrier is taken out.">
         <defs>
           <pattern id="race-cell" width="1" height="1" patternUnits="userSpaceOnUse">
-            <rect width="0.76" height="0.76" fill="#fff" />
+            <rect width="0.76" height="0.76" />
           </pattern>
-          <mask id="race-mask">
+          <mask id="race-mask" style={{ maskType: "alpha" }}>
             <rect width={COLS} height={ROWS} fill="url(#race-cell)" />
           </mask>
         </defs>
@@ -40,7 +41,7 @@ export function Races() {
       </svg>
       <p className="narrow mt-3 text-note" aria-live="polite">
         <span className="font-semibold">{off ? "0" : "1,435"}</span> of 9,372 programs with a race
-        <span className="text-mute">{off ? "." : ", in black."}</span>
+        <span className="text-mute">{off ? "." : <>, in <By day="black" night="white" />.</>}</span>
       </p>
     </div>
   )

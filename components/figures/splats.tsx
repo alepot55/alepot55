@@ -165,8 +165,7 @@ export function Splats() {
         </Press>
       </div>
       <p className="narrow mt-3 text-note text-mute">
-        One frame of the clip, rebuilt in two dimensions for this page. Each Gaussian has a position, a shape, a colour and an opacity, fitted to the image. The thesis does it in
-        three.
+        One frame of the clip, rebuilt in two dimensions for this page. The thesis does it in three.
       </p>
     </div>
   )

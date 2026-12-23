@@ -24,7 +24,7 @@ export function Languages() {
             </p>
             <span className="mt-1.5 flex h-7 sm:h-9 lg:h-[3.25rem]" aria-hidden="true">
               <span className="bg-ink" style={{ width: `${(l.from / 8) * 100}%` }} />
-              <span className="bg-[#a3a3a3]" style={{ width: `${((l.to - l.from) / 8) * 100}%` }} />
+              <span className="bg-rest" style={{ width: `${((l.to - l.from) / 8) * 100}%` }} />
             </span>
           </li>
         ))}

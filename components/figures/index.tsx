@@ -14,6 +14,7 @@ import { Pennies } from "@/components/figures/pennies"
 import { Prefix } from "@/components/figures/prefix"
 import { Rounding } from "@/components/figures/rounding"
 import { Services } from "@/components/figures/services"
+import { Shift } from "@/components/figures/shift"
 import { Book, Foodwise, FoodwiseTwo } from "@/components/figures/screens"
 import { Sparse } from "@/components/figures/sparse"
 import { Timeline } from "@/components/figures/timeline"
@@ -25,6 +26,7 @@ import { Zones } from "@/components/figures/zones"
 export const FIGURES: Record<string, ReactNode> = {
   gpufsm: <Languages />,
   "upstream-compilers": <Timeline />,
+  "torch-compile-bug": <Shift />,
   ttsem: <Launches />,
   "flash-sae": <Sparse />,
   "flash-reasoning": <Branches />,

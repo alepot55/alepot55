@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { By } from "@/components/figures/by"
 import { Press } from "@/components/figures/controls"
 
 interface Level {
@@ -107,7 +108,7 @@ export function OrderBook() {
       <p className="mt-3 min-h-[1.45em] font-semibold" aria-live="polite">
         {said}
       </p>
-      <p className="mt-1 text-mute">A toy book to try the rule on. Grey sells, black buys. In a row the oldest order is on the left.</p>
+      <p className="mt-1 text-mute">A toy book to try the rule on. Grey sells, <By day="black" night="white" /> buys. In a row the oldest order is on the left.</p>
     </div>
   )
 }

@@ -1,0 +1,38 @@
+{
+  "source": "Three games on public record, in the order of difficulty. Morphy against the Duke of Brunswick and Count Isouard, Paris 1858; Reti against Tartakower, Vienna 1910; Anderssen against Kieseritzky, London 1851. moves: the game up to the position, fen: the position, end: the moves that were played from there. scripts/check-play.mjs checks that they are legal, that they reach the fen, and that the first move of end is the only one that mates in time.",
+  "positions": [
+    {
+      "id": "paris",
+      "place": "Paris",
+      "year": 1858,
+      "white": "Paul Morphy",
+      "mate": 2,
+      "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+      "moves": "e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7",
+      "san": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7",
+      "end": "b3b8 d7b8 d1d8"
+    },
+    {
+      "id": "vienna",
+      "place": "Vienna",
+      "year": 1910,
+      "white": "Richard Réti",
+      "mate": 3,
+      "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9",
+      "moves": "e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 d1d3 e7e5 d4e5 d8a5 c1d2 a5e5 e1c1 f6e4",
+      "san": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4",
+      "end": "d3d8 e8d8 d2g5 d8c7 g5d8"
+    },
+    {
+      "id": "london",
+      "place": "London",
+      "year": 1851,
+      "white": "Adolf Anderssen",
+      "mate": 3,
+      "fen": "r1b1k1nr/p2p1ppp/n2B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 w kq - 2 21",
+      "moves": "e2e4 e7e5 f2f4 e5f4 f1c4 d8h4 e1f1 b7b5 c4b5 g8f6 g1f3 h4h6 d2d3 f6h5 f3h4 h6g5 h4f5 c7c6 g2g4 h5f6 h1g1 c6b5 h2h4 g5g6 h4h5 g6g5 d1f3 f6g8 c1f4 g5f6 b1c3 f8c5 c3d5 f6b2 f4d6 c5g1 e4e5 b2a1 f1e2 b8a6",
+      "san": "e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6",
+      "end": "f5g7 e8d8 f3f6 g8f6 d6e7"
+    }
+  ]
+}

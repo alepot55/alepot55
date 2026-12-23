@@ -2,10 +2,10 @@
 const STATES = [32, 64, 128, 256, 500]
 const LINES = [
   { name: "CUDA, active states only", y: [170.2, 163.8, 47.63, 31.7, 15.53], className: "stroke-ink", width: 3 },
-  { name: "Triton, active states only", y: [24.42, 25.15], className: "stroke-[#8c8c8c]", width: 3 },
+  { name: "Triton, active states only", y: [24.42, 25.15], className: "stroke-rest", width: 3 },
   { name: "Warp, every state", y: [0.5707, 0.1458], className: "stroke-ink", width: 1.25, dash: "2 4" },
   { name: "CUDA, every state", y: [0.5125, 0.1309, 0.02339, 0.00587, 0.00155], className: "stroke-ink", width: 1.25 },
-  { name: "Triton, every state", y: [0.07447, 0.02092, 0.00311, 0.00076, 0.0002], className: "stroke-[#8c8c8c]", width: 1.25 },
+  { name: "Triton, every state", y: [0.07447, 0.02092, 0.00311, 0.00076, 0.0002], className: "stroke-rest", width: 1.25 },
 ]
 const W = 1000
 const H = 560
@@ -19,7 +19,7 @@ const TICKS: [number, string][] = [
   [0.01, "0.01"],
   [0.0001, "0.0001"],
 ]
-// where each name stands, in percent of the plot
+// where each name stands, in percent of the plot, and never past its end: the longest is 8.2rem
 const AT: [number, number][] = [
   [52, 9],
   [28.5, 21.5],
@@ -63,7 +63,7 @@ export function Throughput() {
             </span>
           ))}
           {LINES.map((l, i) => (
-            <span key={l.name} className={`absolute whitespace-nowrap bg-paper px-1 ${l.className.includes("8c") ? "text-mute" : ""}`} style={{ left: `${AT[i][0]}%`, top: `${AT[i][1]}%` }}>
+            <span key={l.name} className={`absolute whitespace-nowrap bg-paper px-1 ${l.className.includes("rest") ? "text-mute" : ""}`} style={{ left: `min(${AT[i][0]}%, 100% - 8.2rem)`, top: `${AT[i][1]}%` }}>
               {l.name}
             </span>
           ))}

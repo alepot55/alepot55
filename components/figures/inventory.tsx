@@ -1,4 +1,4 @@
-import { base } from "@/lib/site"
+import { Drawn } from "@/components/figures/by"
 
 // the units at the top and at the bottom of the drawing: scripts/figures/still.py
 const TOP = 12
@@ -10,11 +10,9 @@ export function Inventory() {
     <div>
       <p className="narrow mb-2 text-note">Units held, at each of 5,000 steps</p>
       <div className="relative pl-9">
-        <img
-          src={`${base}/figures/inventory.svg`}
-          loading="lazy"
-          decoding="async"
-          className="block h-[clamp(17rem,48cqw,27rem)] w-full"
+        <Drawn
+          name="inventory"
+          className="h-[clamp(17rem,48cqw,27rem)] w-full [.on-home_&]:h-[9.5rem]"
           alt="Inventory over 5,000 steps on the same market, seed 42. The Avellaneda-Stoikov agent falls to minus 38, comes back near zero and ends at minus 51. The PPO agent falls to minus 53 once and ends at 10."
         />
         {[10, 0, -50].map((v) => (
@@ -29,8 +27,8 @@ export function Inventory() {
       </div>
       <ul role="list" className="narrow mt-3 grid gap-x-10 gap-y-2 text-note">
         {[
-          { name: "Avellaneda-Stoikov, the formula", fills: "284 fills", line: "h-[2px] bg-ink" },
-          { name: "PPO, the learned one", fills: "1,424 fills", line: "h-px bg-[#a3a3a3]" },
+          { name: "Avellaneda-Stoikov, the formula", fills: "284 trades", line: "border-t-2 border-ink" },
+          { name: "PPO, the learned one", fills: "1,424 trades", line: "border-t border-rest" },
         ].map((a) => (
           <li key={a.name} className="flex items-center gap-3">
             <span className={`w-6 shrink-0 ${a.line}`} aria-hidden="true" />

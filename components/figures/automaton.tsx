@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { By } from "@/components/figures/by"
 import { Press } from "@/components/figures/controls"
 
 const WORDS = ["cat", "cart", "art"]
@@ -70,7 +71,7 @@ export function Automaton() {
                   <span
                     key={t}
                     className={`aspect-square transition-colors duration-150 sm:aspect-[4/3] ${
-                      row[t] ? (i === word.length - 1 ? "bg-out" : "bg-ink") : t < text.length ? "bg-field" : "bg-[#f6f6f6]"
+                      row[t] ? (i === word.length - 1 ? "bg-out" : "bg-ink") : t < text.length ? "bg-field" : "bg-field opacity-50"
                     }`}
                   />
                 ))}
@@ -80,7 +81,7 @@ export function Automaton() {
         ))}
       </div>
       <p className="narrow mt-4 text-note text-mute">
-        It looks for cat, cart and art at once. One row is one state, one column one character. Black is an active state, green a word found.
+        It looks for cat, cart and art at once. One row is one state, one column one character. <By day="Black" night="White" /> is an active state, green a word found.
       </p>
     </div>
   )

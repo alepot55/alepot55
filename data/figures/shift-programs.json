@@ -1,0 +1,20 @@
+[
+  {"line": "x[1:] += x[:-1].clone()", "programs": 32, "races": 0},
+  {"line": "x[:-1] -= x[1:].clone()", "programs": 32, "races": 0},
+  {"line": "x[1:] = x[:-1] * 2.0", "programs": 32, "races": 0},
+  {"line": "x[1:] = x[:-1].clone()", "programs": 32, "races": 28},
+  {"line": "x[1:].copy_(x[:-1].clone() + 1.0)", "programs": 32, "races": 0},
+  {"line": "x[2:] += x[:-2].clone()", "programs": 32, "races": 0},
+  {"line": "x[..., 1:] *= x[..., :-1].clone() + 1.0", "programs": 32, "races": 0},
+  {"line": "x[..., :-1] += x[..., 1:].clone()", "programs": 32, "races": 0},
+  {"line": "x[..., 1:] = x[..., :-1] + 1.0", "programs": 32, "races": 0},
+  {"line": "x += x.transpose(0, 1).clone()", "programs": 16, "races": 0},
+  {"line": "x.mul_(x.transpose(0, 1).clone() + 1.0)", "programs": 16, "races": 0},
+  {"line": "x.copy_(x.flip(0).clone() + x)", "programs": 32, "races": 0},
+  {"line": "x.copy_(torch.where(x > 0.9, x.roll(1, -1), x))", "programs": 32, "races": 0},
+  {"line": "x[1:] += x[:-1].clone(); x[1:] += x[:-1].clone()", "programs": 32, "races": 0},
+  {"line": "y = x[:-1].clone(); x[1:] -= y", "programs": 32, "races": 0},
+  {"line": "x[1:] += x[:-1].detach().clone()", "programs": 32, "races": 0},
+  {"line": "x[1:].add_(x[:-1].clone(), alpha=2.0)", "programs": 32, "races": 0},
+  {"line": "x[::2] += x[1::2].clone()", "programs": 28, "races": 0}
+]

@@ -15,14 +15,14 @@ export const achievements: Achievement[] = [
     title: "Third of 193 teams, AIRLab challenge",
     organization: "Politecnico di Milano",
     date: "2025",
-    description: "The challenge of the neural networks course: medical images, classified by an ensemble of Vision Transformers.",
+    description: "In this challenge of the neural networks course, teams classified medical images. Our entry was an ensemble of Vision Transformers.",
   },
   {
     id: "merit-scholarship",
     title: "Merit scholarship",
     organization: "Politecnico di Milano",
     date: "December 2025",
-    description: "On grade average and credits earned during the MSc.",
+    description: "Awarded on grade average and credits earned during the MSc.",
   },
   {
     id: "huawei-global-finalist",

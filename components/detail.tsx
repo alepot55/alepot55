@@ -96,7 +96,7 @@ function Section({ heading, body, figure }: Part) {
   )
 }
 
-const step = "link inline-block py-2.5"
+const step = "link inline-block py-3"
 
 /**
  * One work on its own page, on the grid of the home page: words at the left and figures at the
@@ -112,12 +112,12 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
   const group = GROUPS.find((g) => g.entries.some((e) => e.id === id)) ?? STUDY
 
   return (
-    <article aria-labelledby="title" data-work={work.href} className="pt-2 lg:pt-6">
+    <article aria-labelledby="title" data-work={work.href} className="pt-1.5 lg:pt-6">
       <div className="narrow flex justify-between gap-6 text-note">
         <Link href={`/#${id}`} className={step}>
           {group.label}
         </Link>
-        <nav aria-label="Previous and next work" className="hidden gap-6 md:flex">
+        <nav aria-label="Previous and next work" className="hidden gap-6 md:flex print:hidden">
           {previous && (
             <Link href={previous.href!} rel="prev" className={step}>
               Previous<span className="sr-only">: {previous.title}</span>
@@ -146,7 +146,7 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
         )}
         <div className={figure ? "max-lg:mt-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start" : "lg:col-span-8 lg:col-start-5"}>
           <p className={figure ? "max-w-read" : "max-w-[34ch] text-work"}>{glue(work.text)}</p>
-          <Links links={work.links} note={work.note} className="mt-2" />
+          <Links links={work.links} note={work.note} className="mt-1.5 items-baseline [&_a]:py-3" />
         </div>
       </div>
 
@@ -162,12 +162,12 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
       </div>
 
       {next && (
-        <div className="mt-12 border-t border-ink pt-5 lg:mt-20">
+        <div className="mt-12 border-t border-ink pt-5 lg:mt-20 print:hidden">
           <Peek work={next} label="Next" className="grid-12" />
         </div>
       )}
       {previous && (
-        <p className="narrow mt-10 border-t border-line pt-2 text-note md:hidden">
+        <p className="narrow mt-10 border-t border-line pt-1.5 text-note md:hidden print:hidden">
           <Link href={previous.href!} rel="prev" className={step}>
             Previous: {previous.label}
           </Link>

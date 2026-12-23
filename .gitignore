@@ -32,3 +32,6 @@ next-env.d.ts
 # local QA artifacts
 /shots/
 /.playwright-mcp/
+
+# python
+__pycache__/

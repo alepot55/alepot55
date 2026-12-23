@@ -21,6 +21,7 @@ declare module "@alepot55/chessboardjs" {
     animationStyle?: "sequential" | "simultaneous"
     flipMode?: "visual" | "animate" | "none"
     moveTime?: number
+    simultaneousAnimationDelay?: number
     moveStyle?: "slide" | "arc" | "hop" | "teleport" | "fade"
     captureStyle?: "fade" | "shrink" | "instant" | "explode"
     moveEasing?: string

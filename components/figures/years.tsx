@@ -1,13 +1,13 @@
 const YEARS = [2021, 2022, 2023, 2024, 2025, 2026]
 
 const ROWS = [
-  { label: "BSc, Sapienza", from: 2021, to: 2024, tone: "bg-ink" },
-  { label: "MSc, Politecnico di Milano", from: 2024, to: 2026, tone: "bg-ink" },
+  { label: "BSc, Sapienza", from: 2021, to: 2024, tone: "bg-rest" },
+  { label: "MSc, Politecnico di Milano", from: 2024, to: 2026, tone: "bg-rest" },
   { label: "Teaching, self-employed", from: 2022, to: 2026, tone: "bg-ink" },
   { label: "BCG X", from: 2026, to: 2026, tone: "bg-ink" },
 ]
 
-/** Study and work, one cell per calendar year touched. */
+/** Study and work, one cell per calendar year touched. What is over is grey, and what goes on is in ink. */
 export function Years() {
   return (
     <div

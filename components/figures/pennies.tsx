@@ -23,11 +23,10 @@ export function Pennies() {
   useEffect(() => {
     const c = canvas.current?.getContext("2d")
     if (!c) return
+    // only the green ones: the others are the ground under the canvas, which the page can change
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(getComputedStyle(c.canvas).getPropertyValue("--out").slice(i, i + 2), 16))
     const image = c.createImageData(COLS, ROWS)
-    for (let i = 0; i < N; i++) {
-      const [r, g, b] = ((i + 1) * rate) % 100 >= 50 ? [0, 133, 74] : [237, 237, 237]
-      image.data.set([r, g, b, 255], i * 4)
-    }
+    for (let i = 0; i < N; i++) if (((i + 1) * rate) % 100 >= 50) image.data.set([r, g, b, 255], i * 4)
     c.putImageData(image, 0, 0)
   }, [rate])
 

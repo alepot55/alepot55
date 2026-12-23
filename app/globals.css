@@ -3,16 +3,131 @@
 @tailwind utilities;
 
 /*
-  White, black, three greys and one colour. --out is the result in a figure; in the page it is the
-  current entry, link hover, selection and the focus ring.
+  White, black, a few greys and one colour, and the same at night. By day ink takes light away from
+  the paper. By night the page is off and a mark gives light: thin marks more, large ones less, or a black
+  area would come back as a white one that glares. The green of a figure is the same in both, because it
+  stands halfway: 4.7:1 on white, 4.5:1 on black. .design-system.md has the role of each name.
+  scripts/figures/still.py reads these two blocks for the figures that are files.
 */
-:root {
-  --paper: #ffffff;
-  --ink: #000000;
-  --mute: #666666;
-  --line: #cfcfcf;
-  --field: #ededed;
-  --out: #00854a;
+@layer base {
+  .day {
+    color-scheme: only light;
+    --paper: #ffffff;
+    --ink: #000000;
+    --ink-area: #000000;
+    --wall: #000000;
+    --mute: #666666;
+    --rest: #949494;
+    --rest-area: #949494;
+    --line: #cfcfcf;
+    --line-area: #cfcfcf;
+    --field: #ededed;
+    --out: #00854a;
+    --out-text: #00854a;
+    --on-out: #ffffff;
+    /* less to more, away from the page. The third is --out */
+    --out-1: #9fd0b3;
+    --out-2: #5fb084;
+    --out-4: #00542e;
+    --square-light: #f4f4f4;
+    --square-dark: #c4c4c4;
+    --square-mark: #5fb084;
+    --square-hint: #00854a;
+    --shade: none;
+    --by-day: initial;
+    --by-night: none;
+  }
+
+  .night {
+    color-scheme: dark;
+    --paper: #000000;
+    --ink: #e0e0e0;
+    --ink-area: #d0d0d0;
+    --wall: #3a3a3a;
+    --mute: #a3a3a3;
+    --rest: #8c8c8c;
+    --rest-area: #5e5e5e;
+    --line: #383838;
+    --line-area: #484848;
+    --field: #202020;
+    --out: #00854a;
+    --out-text: #40bd84;
+    --on-out: #ffffff;
+    --out-1: #00472a;
+    --out-2: #005f36;
+    --out-4: #63cf9d;
+    --square-light: #808080;
+    --square-dark: #5a5a5a;
+    --square-mark: #00854a;
+    --square-hint: #63cf9d;
+    --shade: brightness(0.816);
+    --by-day: none;
+    --by-night: initial;
+  }
+
+  :root {
+    @apply day;
+  }
+
+  /* the system decides, until the reader does: components/theme.tsx. A sheet of paper is always white */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      @apply night;
+    }
+  }
+
+  @media screen {
+    :root[data-theme="dark"] {
+      @apply night;
+    }
+  }
+}
+
+@layer components {
+  /* a word or a picture that belongs to one of the two */
+  .by-day {
+    display: var(--by-day, inline);
+  }
+
+  .by-night {
+    display: var(--by-night, inline);
+  }
+
+  img.by-day {
+    display: var(--by-day, block);
+  }
+
+  img.by-night {
+    display: var(--by-night, block);
+  }
+
+  /* a white screen or a printed page in a picture: as light as a sheet of paper is at night, --ink-area */
+  .shade {
+    filter: var(--shade);
+  }
+
+  /* a button on such a picture, which is light in both */
+  .on-shade {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* no scripts, nothing to press: the page follows the system */
+  :root:not([data-theme]) [data-press="theme"] {
+    display: none;
+  }
+}
+
+/* what text-paper is on each of the two areas */
+@layer utilities {
+  .bg-out,
+  .bg-wall {
+    --on: var(--on-out);
+  }
+
+  .bg-ink {
+    --on: var(--paper);
+  }
 }
 
 @layer base {
@@ -25,7 +140,8 @@
 
   body {
     @apply bg-paper font-sans text-body text-ink antialiased;
-    min-width: 320px;
+    /* the first screen goes to the edges of the window, scroll bar included */
+    overflow-x: clip;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
@@ -39,7 +155,7 @@
     }
 
     a:active,
-    button:active {
+    button:not([aria-disabled="true"]):active {
       opacity: 0.55;
     }
 
@@ -50,11 +166,11 @@
 
   ::selection {
     background: var(--out);
-    color: var(--paper);
+    color: var(--on-out);
   }
 
   :focus-visible {
-    outline: 2px solid var(--out);
+    outline: 2px solid var(--out-text);
     outline-offset: 3px;
   }
 
@@ -83,7 +199,7 @@
     background: none;
     cursor: pointer;
     touch-action: pan-y;
-    --rule: linear-gradient(var(--ink), var(--ink)) 0 / var(--at, 50%) 100% no-repeat, var(--line);
+    --rule: linear-gradient(var(--ink-area), var(--ink-area)) 0 / var(--at, 50%) 100% no-repeat, var(--line);
   }
 
   input[type="range"]::-webkit-slider-runnable-track {
@@ -101,7 +217,7 @@
     width: 1.75rem;
     height: 1.75rem;
     margin-top: calc(2px - 0.875rem);
-    background: var(--ink);
+    background: var(--ink-area);
     transition: background-color 120ms;
   }
 
@@ -110,7 +226,7 @@
     height: 1.75rem;
     border: 0;
     border-radius: 0;
-    background: var(--ink);
+    background: var(--ink-area);
   }
 
   input[type="range"]:hover::-webkit-slider-thumb,
@@ -148,12 +264,22 @@
     break-inside: avoid;
   }
 
-  .site-bar {
-    position: static;
+  /* a heading goes with what it names */
+  h2,
+  h3,
+  div:has(> h2),
+  section > header,
+  .smaller-name {
+    break-after: avoid;
   }
 
-  .landed {
-    animation: none !important;
+  .peek {
+    max-height: none !important;
+    mask-image: none;
+  }
+
+  .site-bar {
+    position: static;
   }
 
   [data-armed] .grow-x,
@@ -165,6 +291,31 @@
   [data-armed] .wipe {
     clip-path: none !important;
   }
+
+  [data-armed] .drop {
+    transform: none !important;
+  }
+
+  .parcels-in > p {
+    position: static !important;
+  }
+}
+
+/*
+  A reader who has the system choose the colours loses every background, and here the backgrounds are the figures. They
+  keep the colours of the page, on a ground of their own: the one around them belongs to the system.
+*/
+@layer components {
+  @media (forced-colors: active) {
+    .figure,
+    .stage,
+    .control,
+    .play-board {
+      forced-color-adjust: none;
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+  }
 }
 
 /*
@@ -173,6 +324,28 @@
 */
 .site-bar {
   view-transition-name: site-bar;
+  padding-top: 1px;
+  pointer-events: none;
+}
+
+/*
+  When a phone turns, the browser keeps in view what it finds at the middle of the top edge. That was this bar, which is
+  everywhere, so the text went away. The bar lets the highest pixel through to the page, and takes the rest.
+*/
+.site-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 0 0;
+  pointer-events: auto;
+}
+
+.site-bar > .page {
+  height: calc(3.5rem - 1px);
+}
+
+.site-bar > * {
+  pointer-events: auto;
 }
 
 ::view-transition-group(*) {
@@ -258,7 +431,7 @@
 
   .link {
     text-decoration: underline;
-    text-decoration-color: #8c8c8c;
+    text-decoration-color: var(--rest);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
     transition: text-decoration-color 120ms;
@@ -283,43 +456,888 @@
     visibility: hidden;
   }
 
-  /* ---- the patches of the first screen, which fill in the order they landed ---- */
+  /* ---- the first screen: a list of works over the figure of the one in focus ---- */
 
-  .landed {
-    background: linear-gradient(var(--out), var(--out)) no-repeat 0 0 / 100% 100% var(--field);
-    animation: land 280ms calc(250ms + var(--at) * 50ms) ease-out backwards;
+  /* every word stands on a strip of paper as long as itself, and cuts the figure behind it. Two spans:
+     the paper of a row must not cover the letters of the row above */
+  .strip {
+    background: var(--paper);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    margin-left: calc(var(--gutter) * -1);
+    padding: 0 0.16em 0 var(--gutter);
   }
 
-  @media (hover: hover) {
-    .landed:hover {
-      background: var(--ink);
+  .strip > span {
+    position: relative;
+  }
+
+  .list,
+  .client {
+    --gutter: 1.25rem;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .list {
+    /* a phone hides the bar of the browser at the first swipe: the stage is as tall as the screen is then */
+    --stage: calc(100lvh - 3.5rem);
+    --title: clamp(2.75rem, 13.6vw, 5rem);
+    display: grid;
+  }
+
+  /* one over the other, so that the stage ends where the list ends */
+  .stage,
+  .over {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .stage {
+    position: sticky;
+    top: 3.5rem;
+    height: var(--stage);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .over {
+    position: relative;
+    /* the first figure is under the words and over the stage */
+    isolation: isolate;
+    padding-inline: var(--gutter);
+  }
+
+  .over > header {
+    padding-bottom: 0.5rem;
+  }
+
+  .role {
+    font-size: clamp(0.9375rem, 4.35vw, 1.3125rem);
+    line-height: 1.3;
+    letter-spacing: 0;
+    margin-top: 0.25rem;
+  }
+
+  /* no gap between the paper of the name and that of the role */
+  .role .strip {
+    padding-block: 0.4em 0.25em;
+  }
+
+  .job {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    max-width: 27rem;
+    margin-top: 0.375rem;
+    text-wrap: balance;
+  }
+
+  .job .strip {
+    padding-block: 0.2em;
+  }
+
+  /* under the bar a line goes at once, and half of my name never stays there */
+  [data-row] {
+    transition: opacity 120ms;
+  }
+
+  [data-row][data-cut] {
+    opacity: 0;
+  }
+
+  .line-title {
+    font-stretch: 82%;
+    font-size: var(--title);
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    text-wrap: wrap;
+    color: var(--rest);
+    transition: color 200ms;
+  }
+
+  .line-text {
+    font-stretch: 82%;
+    max-width: 24rem;
+    /* a pixel less than the paper of the two is long, or a hair of the figure shows between them */
+    margin-top: 0.125rem;
+    text-wrap: balance;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--mute);
+    transition: color 200ms;
+  }
+
+  .line-text .strip {
+    padding-block: 0.2em;
+  }
+
+
+  [data-on] > .line-title,
+  [data-on] > .line-text {
+    color: var(--ink);
+  }
+
+  .kind {
+    display: none;
+  }
+
+  .lines > li {
+    padding-bottom: 28svh;
+  }
+
+  /* the map stands over its words, and the next line looks in from below */
+  .lines:first-of-type > li:first-child {
+    padding-bottom: 1.75rem;
+  }
+
+  /* the country is whole on the screen, under its words, before the next line comes */
+  .lines:first-of-type > li:nth-child(2) {
+    padding-bottom: 68svh;
+  }
+
+  .still {
+    display: none;
+  }
+
+  .fact {
+    display: grid;
+    grid-template-columns: 5.125rem 1fr;
+  }
+
+  .fact > dt {
+    padding-block: 0.625rem;
+    color: var(--mute);
+  }
+
+  /* one sheet of paper, from edge to edge on a phone */
+  .facts {
+    margin: 0 calc(var(--gutter) * -1) 24svh;
+    padding: 0.375rem var(--gutter);
+    background: var(--paper);
+  }
+
+  /* they stand beside my name where the whole list is in view, and after the third line anywhere else */
+  .facts-top {
+    display: none;
+  }
+
+  /* where a figure stands: components/stage.tsx reads these boxes, and says what is left over in whole pixels */
+  .slot {
+    position: absolute;
+  }
+
+  .slot > .tag {
+    position: absolute;
+    padding: 0.1em 0.4em 0.15em 0.35em;
+    background: var(--paper);
+    font-size: 0.8125rem;
+    font-stretch: 82%;
+    line-height: 1.15;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  .slot > .tag b {
+    font-weight: 600;
+    color: var(--out-text);
+  }
+
+  .list[data-at="pvsite"][data-map] [data-slot="pvsite"] > .tag:not([data-cut]),
+  .list[data-at="energy-forecast"] [data-slot="energy-forecast"] > .tag:not([data-cut]),
+  .list[data-at="upstream-compilers"] [data-slot="upstream-compilers"] > .tag:not([data-cut]) {
+    opacity: 1;
+    transition: opacity 160ms;
+  }
+
+  .slot > .repo {
+    left: calc(var(--x0, 0px) + var(--i) * (100% - var(--x0, 0px)) / 3);
+    top: var(--y0, 0);
+  }
+
+  /* the whole province, as wide as the screen, or as large as leaves its words in sight on a short one */
+  .first {
+    --map: min(100vw, max(62vw, (100svh - 16rem - 2 * var(--title)) * 1.14));
+    position: relative;
+    z-index: -1;
+    width: var(--map);
+    aspect-ratio: 147 / 129;
+    margin-left: calc(100vw - var(--gutter) - var(--map));
+    margin-bottom: 0.625rem;
+  }
+
+  /* the lake is paper already */
+  .first > .tag {
+    padding: 0;
+    background: none;
+  }
+
+  /* and the canvas takes its place when it moves */
+  .list[data-layer]:not([data-layer="first"]) .first {
+    visibility: hidden;
+  }
+
+  [data-slot="energy-forecast"] {
+    --tall: min(56svh, 112vw);
+    height: var(--tall);
+    aspect-ratio: 71 / 84;
+    right: 0;
+    top: calc(100svh - 3.5rem - var(--tall));
+  }
+
+  [data-slot="perivallon-thesis"] {
+    /* the black cell and the green find stand on the right, past the end of the words */
+    width: 150vw;
+    aspect-ratio: 1;
+    left: -9.4vw;
+    bottom: calc(28% - 81vw);
+  }
+
+  [data-slot="slam-gaussian-splatting"] {
+    width: 185vw;
+    aspect-ratio: 1400 / 792;
+    left: -42vw;
+    top: 17svh;
+  }
+
+  .room {
+    width: 100%;
+    visibility: hidden;
+  }
+
+  .list[data-layer="room"] .room {
+    visibility: visible;
+  }
+
+  [data-slot="agentrial"] {
+    height: 100%;
+    aspect-ratio: 7 / 20;
+    right: 0;
+    top: 0;
+  }
+
+  [data-slot="upstream-compilers"] {
+    height: 64%;
+    aspect-ratio: 3 / 7;
+    right: 0;
+    bottom: 0;
+  }
+
+  .kept {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /*
+   * A line reads the land once from west to east, and leaves green behind it. The line is the edge of the green
+   * sheet, which slides in while its drawing stays where it is: transforms alone, so that a busy phone keeps the
+   * two together.
+   */
+  .first .kept {
+    animation: read-land 1500ms 300ms linear backwards;
+  }
+
+  .first .kept > svg {
+    --from: 100%;
+    animation: read-land 1500ms 300ms linear backwards;
+  }
+
+  .first .kept::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 2px;
+    background: var(--ink);
+    opacity: 0;
+    animation: land-line 1500ms 300ms linear;
+  }
+
+  @keyframes read-land {
+    from {
+      transform: translateX(var(--from, -100%));
     }
   }
 
-  /* the blocks are 2 pixels apart, so the ring is black and stays inside */
-  .landed:focus-visible {
-    outline-color: var(--ink);
-    outline-offset: -3px;
+  @keyframes land-line {
+    from,
+    97% {
+      opacity: 1;
+    }
   }
 
-  @keyframes land {
-    from {
-      background-size: 0 100%;
+  @keyframes passed {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* a work for a client: the name in the type of the list, cut into a figure as wide as the screen */
+  .client {
+    --name: clamp(3.75rem, 17.5vw, 9rem);
+  }
+
+  .client-name {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter);
+    font-stretch: 82%;
+    font-size: var(--name);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: wrap;
+  }
+
+  /* the stem of a letter this large starts after its box: it is taken back to the margin of the page */
+  .client-name .strip {
+    margin-left: calc(var(--gutter) * -1 - 0.05em);
+    padding-right: 0.12em;
+  }
+
+  .client-name:not(.client-over) {
+    margin-bottom: 0.16em;
+  }
+
+  /* half of the name is over the figure, and what it is follows on the figure */
+  .client-over {
+    margin-bottom: -0.47em;
+  }
+
+  .client-what {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--name) * 0.47);
+    padding-left: var(--gutter);
+    font-size: 1.3125rem;
+    line-height: 2rem;
+    font-weight: 600;
+  }
+
+  .client-what .strip {
+    padding-block: 0.35rem;
+  }
+
+  /* a work that takes a row, between the names above and the ones that stand three to a row */
+  .lead-name {
+    font-stretch: 82%;
+    font-size: clamp(2.375rem, 4.4vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.028em;
+  }
+
+  /* a picture beside it goes on to the edge of the screen */
+  .to-edge {
+    margin-right: -1.25rem;
+  }
+
+  /* four to a row a figure is as narrow as on a phone, and its words are as large as there */
+  .smaller .text-lead {
+    font-size: 1.3125rem !important;
+  }
+
+  /* where each tool was used: components/figures/tools.tsx. Rows on the grid of the page */
+  .tools tbody {
+    display: block;
+  }
+
+  .tools tr {
+    display: grid;
+    grid-template-columns: 6.75rem 1fr;
+    padding-block: 0.4375rem;
+  }
+
+  .tools th {
+    text-align: left;
+  }
+
+  .tools td {
+    padding: 0;
+  }
+
+  /* no figure to show: the first sentence takes its place, as large as the screen lets it be */
+  .client-says {
+    max-width: 20em;
+    text-wrap: balance;
+    font-stretch: 82%;
+    font-size: clamp(1.875rem, 4.4vw, 4rem);
+    line-height: 1.06;
+    letter-spacing: -0.024em;
+  }
+
+  /* the land registry as a wall of squares: components/figures/parcels.tsx */
+  .parcels {
+    --cols: 24;
+    --gap: 1.5px;
+    --unit: calc(100cqw / var(--cols));
+  }
+
+  .parcels-out {
+    position: absolute;
+    right: 0;
+    width: calc(var(--unit) * 10);
+    margin-top: calc(var(--unit) * -1);
+  }
+
+  .drop {
+    transition: transform 900ms cubic-bezier(0.5, 0, 0.1, 1);
+  }
+
+  [data-armed] .drop {
+    transform: translateY(-80%);
+  }
+
+  .parcels-in {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto calc(var(--unit) * 5) 0;
+    padding: calc(var(--name) * 0.47 + 2.5rem + var(--unit) * 2) 0 0 var(--gutter);
+    pointer-events: none;
+  }
+
+  .parcels-in > p {
+    position: sticky;
+    top: 3.5rem;
+  }
+
+  /* no hair of the wall between the two */
+  .parcels-in .strip {
+    display: block;
+    width: fit-content;
+    padding-block: 0.25rem;
+  }
+
+  .parcels-in .strip + .strip {
+    margin-top: -1px;
+    padding-top: 0;
+  }
+
+  .parcels-foot {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-height: calc(var(--unit) * 4);
+    padding: 0.75rem calc(var(--unit) * 10 + 0.75rem) 0 var(--gutter);
+  }
+
+  @media (min-width: 640px) {
+    .list,
+    .client {
+      --gutter: 2rem;
+    }
+
+    .line-title {
+      text-wrap: balance;
+    }
+
+    .line-text,
+    .job {
+      font-size: 1.1875rem;
+      max-width: 30rem;
+    }
+
+    .first {
+      --map: min(100vw, max(62vw, (100svh - 19rem - 2 * var(--title)) * 1.14));
+    }
+
+    .parcels {
+      --cols: 32;
+      --gap: 2px;
+    }
+
+    .to-edge {
+      margin-right: -2rem;
+    }
+  }
+
+  /* a short phone has a small map, with a lake smaller than its name */
+  @media (max-width: 639px) and (max-height: 599px) {
+    .first > .tag {
+      display: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    /* these words end before the find */
+    [data-line="perivallon-thesis"] .line-text {
+      max-width: 76vw;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .tools tr {
+      grid-template-columns: 9rem 1fr;
+    }
+
+    .tools td {
+      display: grid;
+      grid-template-columns: 13.5rem 1fr;
+      align-items: center;
+    }
+  }
+
+  /* a phone held sideways: words in the left half, figures in the right one */
+  @media (orientation: landscape) and (max-height: 559px) {
+    .list {
+      --title: clamp(2.25rem, 13.5svh, 4rem);
+    }
+
+    .line-title {
+      max-width: 50vw;
+    }
+
+    .line-text,
+    .job {
+      font-size: 0.9375rem;
+      max-width: 42vw;
+    }
+
+    .lines > li,
+    .lines:first-of-type > li:first-child,
+    .lines:first-of-type > li:nth-child(2) {
+      padding-bottom: 44svh;
+    }
+
+    .facts {
+      width: max(50vw, 21rem);
+      padding-right: 0;
+    }
+
+    .first {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: auto;
+      height: min(100svh - 3.5rem, 40vw);
+      margin: 0;
+    }
+
+    .stage .slot {
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: auto;
+      width: auto;
+      height: 100%;
+    }
+
+    .stage [data-slot="energy-forecast"] {
+      top: 0;
+      right: 7vw;
+      bottom: auto;
+      height: calc(100svh - 3.5rem);
+    }
+
+    .stage [data-slot="perivallon-thesis"] {
+      bottom: -20%;
+      height: 150%;
+    }
+
+    .stage [data-slot="slam-gaussian-splatting"],
+    .stage [data-slot="agentrial"],
+    .stage [data-slot="upstream-compilers"] {
+      width: 58vw;
+      height: auto;
+    }
+
+    .stage [data-slot="agentrial"] {
+      aspect-ratio: 20 / 7;
+    }
+
+    .stage [data-slot="upstream-compilers"] {
+      aspect-ratio: 7 / 3;
+    }
+
+    .stage .repo {
+      right: 0;
+      left: auto;
+      top: calc(var(--y0, 0px) + var(--i) * (100% - var(--y0, 0px)) / 3);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .list,
+    .client {
+      --gutter: max(2.5rem, 50vw - 43.5rem);
+    }
+
+    .client {
+      --name: min(11vw, 10rem);
+    }
+
+    .parcels {
+      --cols: 44;
+    }
+
+    .client-what {
+      font-size: 1.625rem;
+    }
+
+    /* the number stands beside its squares */
+    .parcels-foot {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 2.5rem;
+      padding-right: calc(var(--unit) * 10 + 1.25rem);
+    }
+
+    .to-edge {
+      margin-right: calc(max(2.5rem, 50vw - 43.5rem) * -1);
+    }
+
+    .tools tr {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .tools th {
+      grid-column: span 2;
+    }
+
+    .tools td {
+      grid-column: span 10;
+      grid-template-columns: subgrid;
+    }
+
+    .tools td > :first-child {
+      grid-column: span 2;
+    }
+
+    .tools td > :last-child {
+      grid-column: span 8;
+    }
+  }
+
+  /* wide enough for the whole list: it stays while the scroll goes through it, 40 percent of the screen a line */
+  @media (min-width: 1024px) and (min-height: 560px) {
+    .list {
+      --stage: calc(100svh - 3.5rem);
+      --title: min(4.1vw, 7.4svh, 4.75rem);
+      height: calc(var(--stage) + 6 * max(40svh, 22rem));
+    }
+
+    .over {
+      position: sticky;
+      top: 3.5rem;
+      height: var(--stage);
+      padding-top: 1.25rem;
+    }
+
+    .over > header {
+      padding-bottom: 3svh;
+    }
+
+    .role,
+    .job {
+      font-size: 1.3125rem;
+      line-height: 1.3;
+    }
+
+    .job {
+      margin-top: 0.5rem;
+    }
+
+    .fact > dt {
+      padding-block: 0.375rem;
+    }
+
+    .facts-in {
+      display: none;
+    }
+
+    .facts-top {
+      display: block;
+      align-self: start;
+      margin: 0;
+      padding: 0 0 0.25rem 0.75rem;
+    }
+
+    .stage .repo {
+      right: 0;
+      left: auto;
+      top: calc(var(--y0, 0px) + var(--i) * (100% - var(--y0, 0px)) / 3);
+    }
+
+    .line-title {
+      line-height: 1.04;
+      white-space: nowrap;
+    }
+
+    /* the paper is as tall as that of the line, the word is small */
+    .kind {
+      display: inline;
+      margin-left: 0;
+      padding-left: 0;
+    }
+
+    .kind > span {
+      font-size: 0.9375rem;
+      font-weight: 400;
+      letter-spacing: 0.004em;
+      color: var(--mute);
+    }
+
+    .lines {
+      width: fit-content;
+    }
+
+    .lines > li,
+    .lines:first-of-type > li:first-child,
+    .lines:first-of-type > li:nth-child(2) {
+      padding: 0;
+    }
+
+    /* one text at a time in sight, and all of them for who listens */
+    .line-text {
+      position: absolute;
+      left: var(--gutter);
+      bottom: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 27rem;
+      font-size: clamp(1.0625rem, 2.35svh, 1.3125rem);
+      line-height: 1.38;
+    }
+
+    [data-on] > .line-text {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* from the top of the stage to the bottom, and to the right edge */
+    .first {
+      position: absolute;
+      right: 0;
+      top: 1.5%;
+      width: auto;
+      height: 97%;
+      margin: 0;
+    }
+
+    /* a page opened again further down, before the script: no figure and not the first one */
+    @supports (animation-timeline: scroll()) {
+      .list:not([data-layer]) .first {
+        animation: passed linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 40svh;
+      }
+    }
+
+    /* beside the longest line and what stands after it, which would cut a piece out of the country */
+    [data-slot="energy-forecast"] {
+      width: min(0.8 * var(--stage) * 71 / 84, 100vw - var(--gutter) - 11.95 * var(--title) - 7.5rem);
+      height: auto;
+      right: 1vw;
+      top: auto;
+      bottom: 0;
+    }
+
+    [data-slot="perivallon-thesis"] {
+      width: auto;
+      height: 118%;
+      left: auto;
+      right: 0;
+      bottom: -6%;
+    }
+
+    /* in the corner, and up to the first line of the list */
+    [data-slot="slam-gaussian-splatting"] {
+      width: min(80vw, (var(--stage) - 10.1rem - 3svh) * 1400 / 792);
+      left: auto;
+      right: 0;
+      top: auto;
+      bottom: 0;
+    }
+
+    /* clear of the text beside it */
+    [data-slot="agentrial"] {
+      height: auto;
+      width: min(64vw, 100vw - var(--gutter) - 24rem);
+      aspect-ratio: 20 / 7;
+      top: auto;
+      bottom: 0;
+    }
+
+    [data-slot="upstream-compilers"] {
+      height: auto;
+      width: 58vw;
+      aspect-ratio: 7 / 3;
+    }
+  }
+
+  /* a small laptop: longer rows, so that the text ends under the list */
+  @media (min-width: 1024px) and (min-height: 560px) and (max-height: 699px) {
+    .line-text {
+      max-width: 42rem;
+      bottom: 1.25rem;
+    }
+
+    /* two rows, and none of its trials covered */
+    [data-line="agentrial"] .line-text {
+      max-width: 27rem;
+    }
+  }
+
+  @media print {
+    .list {
+      height: auto;
+    }
+
+    .stage,
+    .first {
+      display: none;
+    }
+
+    .over {
+      position: static;
+      height: auto;
+    }
+
+    .list .still {
+      display: block;
+      max-width: 24rem;
+      margin-block: 1rem;
+    }
+
+    .list .line-text {
+      position: static;
+      opacity: 1;
+    }
+
+    .list .line-title,
+    .list .line-text {
       color: var(--ink);
+    }
+
+    [data-row][data-cut] {
+      opacity: 1;
+    }
+
+    .lines > li {
+      break-inside: avoid;
+      padding-bottom: 1.5rem !important;
+    }
+
+    .over > header,
+    .facts {
+      margin: 0;
+      padding-bottom: 1.5rem;
     }
   }
 
   /* ---- a phone ---- */
 
+  .tabs {
+    scrollbar-width: none;
+  }
+
   @media (max-width: 1023px) {
     .tabs {
-      scrollbar-width: none;
       mask-image: linear-gradient(to left, transparent, #000 2.5rem);
     }
   }
 
   @media (max-width: 767px) {
-    /* read outdoors, at arm's length */
+    /* read outdoors, at arm's length. The grey of the night is light enough, and its rule wins over this one */
     :root {
       --mute: #595959;
     }
@@ -374,24 +1392,19 @@
       }
     }
 
-    /* the patch whose title is written under the figure */
-    .landed-at {
-      background: var(--ink);
-    }
-
-    /* one mark for each card, the current one black: they can be tapped */
+    /* one mark for each card, the current one in ink: they can be tapped */
     .row::scroll-marker-group {
       display: flex;
-      height: 2rem;
-      margin-bottom: 0.25rem;
+      height: 2.75rem;
+      margin-block: -0.375rem -0.125rem;
     }
 
     .row > *::scroll-marker {
       content: "";
       box-sizing: border-box;
       flex: 1;
-      height: 2rem;
-      padding: 0.9375rem 1px;
+      height: 2.75rem;
+      padding: 1.3125rem 1px;
       background: var(--line) content-box;
     }
 
@@ -497,13 +1510,14 @@
     }
   }
 
-  /* a tall figure fades out where the next page cuts it */
+  /* a tall figure fades out where the next page cuts it. The fade is short, or a line of words in it reads as a page that stopped */
   .peek {
-    mask-image: linear-gradient(#000 23rem, transparent 28rem);
+    mask-image: linear-gradient(#000 38rem, transparent 40rem);
   }
 
   /* seen from another page a figure is a picture: nothing to press */
   .peek .control,
+  .peek .bleed > a,
   .peek .reader,
   .peek figcaption {
     display: none;
@@ -549,6 +1563,17 @@
     clip-path: inset(0 100% 0 0);
   }
 
+  /* what a choice of the reader has just changed */
+  .swap {
+    animation: swap 320ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  @keyframes swap {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
   .skip-link {
     position: absolute;
     left: -9999px;
@@ -565,7 +1590,37 @@
 
   /* the empty board, until the package draws its own */
   .empty-board {
-    background: repeating-conic-gradient(#c4c4c4 0 25%, #f4f4f4 0 50%) 0 0 / 25% 25%;
+    background: repeating-conic-gradient(var(--square-dark) 0 25%, var(--square-light) 0 50%) 0 0 / 25% 25%;
+  }
+
+  /* the board of /play/: from edge to edge on a phone, beside the words on a wide screen, and never taller than the screen */
+  .play {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .play-board {
+      width: min(100%, max(20rem, 100svh - 18rem));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .play-board {
+      width: min(100%, max(20rem, 100svh - 8.5rem));
+    }
+  }
+
+  /* a phone held sideways */
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+    .play {
+      grid-template-columns: minmax(0, 1fr) clamp(17rem, 100svh - 6rem, 50vw);
+      column-gap: 2rem;
+    }
+
+    .play-board {
+      grid-area: 1 / 2 / span 3;
+      width: 100%;
+    }
   }
 
   /* the finished picture, where the numbers did not arrive or nothing can paint them */
@@ -607,7 +1662,7 @@
   }
 
   .tile-lanes a:hover {
-    background: var(--ink);
+    background: var(--ink-area);
     color: var(--paper);
   }
 

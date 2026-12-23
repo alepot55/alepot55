@@ -20,3 +20,7 @@ board.isCheckmate()
 ```
 
 Moves, legality, undo, history and the end of the game all have a method, so a puzzle or a lesson can play the board without a mouse. The rules come from [chess.js](https://github.com/jhlywa/chess.js), bundled in, and an illegal move goes back to its square.
+
+## Three famous positions, and a full game
+
+[The page where you can play them](/play/) starts from Paris 1858, with White to mate in two. The board is this package. The opponent is a small engine I wrote for that page, and it runs in the browser.

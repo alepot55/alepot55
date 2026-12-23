@@ -56,10 +56,10 @@ export function Compiled() {
     <div>
       <Field
         rows={37}
-        label="3,292 programs. 856 return a wrong result on the GPU, and ttsem flags all of them. It also flags 90 that the GPU got right at the shapes tried."
+        label="3,292 programs. 856 return a wrong result on the GPU, and ttsem flags all of them. It also flags 90 that the GPU got right at the sizes tried."
         segments={[
           { n: 856, className: "fill-ink" },
-          { n: 90, className: "fill-[#7fc2a4]" },
+          { n: 90, className: "fill-out-2" },
           { n: 2346, className: "fill-out" },
         ]}
       />
@@ -67,7 +67,7 @@ export function Compiled() {
         className="mt-3"
         items={[
           ["bg-ink", "856 wrong on the GPU, all flagged"],
-          ["bg-[#7fc2a4]", "90 flagged, right on the GPU at the shapes tried"],
+          ["bg-out-2", "90 flagged, right on the GPU at the sizes tried"],
           ["bg-out", "2,346 right, and not flagged"],
         ]}
       />
@@ -75,22 +75,49 @@ export function Compiled() {
   )
 }
 
-/** 17 parcels the client already knew the answer for. */
+/** The 17 parcels of two sites the client had already judged. */
 export function Known() {
   return (
     <div>
-      <div className="wipe grid grid-cols-[repeat(9,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(17,minmax(0,1fr))]" role="img" aria-label="17 parcels: 4 were kept and 13 were not proposed, all as the client expected.">
+      <div className="wipe grid grid-cols-[repeat(9,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(17,minmax(0,1fr))]" role="img" aria-label="17 parcels of two sites the client had judged: pvsite lists the 4 of the approved site and none of the 13 of the rejected one.">
         {cells(4, "bg-out")}
         {cells(13, "bg-ink")}
       </div>
       <Key
         className="mt-3"
         items={[
-          ["bg-out", "4 to keep, and kept"],
-          ["bg-ink", "13 to leave out, and left out"],
+          ["bg-out", "4 parcels of the site the client approved: listed"],
+          ["bg-ink", "13 of the site it rejected: left out"],
         ]}
       />
     </div>
+  )
+}
+
+const TOOLS: [number, string, string, string][] = [
+  [13, "read", "a parcel, a town, the manual", "bg-ink"],
+  [14, "change the screen", "the map, the filters, a page", "bg-ink"],
+  [8, "write", "a folder, a note, a saved search", "bg-out"],
+]
+
+/** The 35 tools of the assistant, by what each can touch. */
+export function Assistant() {
+  return (
+    <dl className="grid gap-4">
+      {TOOLS.map(([n, does, what, tone]) => (
+        <div key={does}>
+          <dt className="narrow text-note">
+            <span className="font-semibold">
+              {n} {does}
+            </span>{" "}
+            <span className="text-mute">{what}</span>
+          </dt>
+          <dd className="wipe mt-1.5 grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" aria-hidden="true">
+            {cells(n, tone)}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -100,13 +127,13 @@ export function Provinces() {
     <div>
       <div className="wipe grid grid-cols-[repeat(18,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(27,minmax(0,1fr))]" role="img" aria-label="107 provinces. 6 list every ranked parcel, and 101 a selection of about 3,000.">
         {cells(6, "bg-out")}
-        {cells(101, "bg-[#7fc2a4]")}
+        {cells(101, "bg-out-2")}
       </div>
       <Key
         className="mt-3"
         items={[
           ["bg-out", "6 provinces with every ranked parcel"],
-          ["bg-[#7fc2a4]", "101 with a selection of about 3,000 each"],
+          ["bg-out-2", "101 with a selection of about 3,000 each"],
         ]}
       />
     </div>
@@ -119,13 +146,13 @@ export function Settled() {
     <div>
       <div className="wipe grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases: 19 settled by Z3, 23 by sampling.">
         {cells(19, "bg-out")}
-        {cells(23, "bg-[#7fc2a4]")}
+        {cells(23, "bg-out-2")}
       </div>
       <Key
         className="mt-3"
         items={[
           ["bg-out", "19 settled by Z3"],
-          ["bg-[#7fc2a4]", "23 by sampling, once Z3 was out of time"],
+          ["bg-out-2", "23 by sampling, once Z3 was out of time"],
         ]}
       />
     </div>
@@ -138,14 +165,14 @@ export function Solver() {
     <div>
       <div className="wipe grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases. In 5 seconds Z3 alone finds a counterexample for 14, proves 6 equal, and runs out of time on 22.">
         {cells(14, "bg-out")}
-        {cells(6, "bg-[#7fc2a4]")}
+        {cells(6, "bg-out-2")}
         {cells(22, "bg-line")}
       </div>
       <Key
         className="mt-3"
         items={[
           ["bg-out", "14 with a counterexample"],
-          ["bg-[#7fc2a4]", "6 proved equal"],
+          ["bg-out-2", "6 proved equal"],
           ["bg-line", "22 out of time"],
         ]}
       />

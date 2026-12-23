@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Contact } from "@/components/contact"
+import { Theme } from "@/components/theme"
+import { CONTACT } from "@/lib/contact"
 import type { IndexGroup } from "@/lib/works"
 
 export interface Section {
@@ -28,7 +30,7 @@ function useScroll(sections: Section[], home: boolean, pathname: string) {
         const top = document.getElementById(s.id)?.getBoundingClientRect().top
         if (top !== undefined && top <= edge) at = s.id
       }
-      const name = document.getElementById("name")
+      const name = document.querySelector("#name [data-row]")
       const named = !!name && name.getBoundingClientRect().bottom < 56
       setState((was) => (was.at === at && was.named === named ? was : { at, named }))
     }
@@ -77,8 +79,8 @@ function useGlide() {
 
 /**
  * The bar on top of every page: the sections, and how to write to me. On a phone the sections and
- * every work are behind one button. On the home page the name joins the bar once the large one is
- * gone.
+ * every work are behind one button, and so are the contacts, first of all. On the home page the name joins
+ * the bar once the large one is gone.
  */
 export function SiteBar({ sections, groups }: { sections: Section[]; groups: IndexGroup[] }) {
   const pathname = usePathname()
@@ -101,28 +103,30 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
     }
   }, [])
 
-  // on a phone the sections are a row wider than the screen: the current one stays in sight
+  // on a phone, or with large letters, the sections are a row wider than their place: the current one stays in sight
   useEffect(() => {
     const row = tabs.current
     const tab = row?.querySelector<HTMLElement>("[aria-current]")
-    if (row) row.scrollTo({ left: tab ? tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 : 0, behavior: "smooth" })
-  }, [at])
+    if (!row) return
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    row.scrollTo({ left: tab ? tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 : 0, behavior: still ? "auto" : "smooth" })
+  }, [here])
 
   const to = (id: string) => (home ? `#${id}` : `/#${id}`)
 
   return (
     <header className={`site-bar ${home ? "" : "reading"} sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
-      <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note xl:gap-x-8">
+      <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note lg:max-[1080px]:gap-x-4 xl:gap-x-8">
         {/* its place is kept while the large name is in view, so the sections never move */}
         <Link
           href="/"
           onClick={() => home && window.scrollTo({ top: 0 })}
-          className={`py-3 font-semibold tracking-[-0.012em] hover:text-out xl:w-[10.5rem] ${home ? "max-lg:hidden" : ""} ${named ? "" : "invisible"}`}
+          className={`shrink-0 py-3 font-semibold tracking-[-0.012em] hover:text-out xl:w-[10.5rem] ${home ? "max-lg:hidden" : ""} ${named ? "" : "invisible"}`}
         >
           Alessandro Potenza
         </Link>
-        <nav ref={tabs} aria-label="Sections" className={`tabs relative ${home ? "max-lg:-ml-5 max-lg:min-w-0 max-lg:flex-1 max-lg:overflow-x-auto max-lg:pl-5 sm:max-lg:-ml-8 sm:max-lg:pl-8" : "hidden lg:block"}`}>
-          <ul role="list" className="flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 xl:gap-x-6">
+        <nav ref={tabs} aria-label="Sections" className={`tabs relative lg:-m-2 lg:min-w-0 lg:overflow-x-auto lg:p-2 ${home ? "max-lg:-ml-5 max-lg:min-w-0 max-lg:flex-1 max-lg:overflow-x-auto max-lg:pl-5 sm:max-lg:-ml-8 sm:max-lg:pl-8" : "hidden lg:block"}`}>
+          <ul role="list" className="flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 lg:max-[1080px]:gap-x-3 xl:gap-x-6">
             {sections.map((s) => {
               const className = `block py-3 hover:text-out ${here === s.id ? "font-semibold text-out" : ""}`
               return (
@@ -141,21 +145,36 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
             })}
           </ul>
         </nav>
-        <div className="ml-auto hidden lg:block">
-          <Contact className="gap-x-4 xl:gap-x-5" />
+        <div className="ml-auto hidden shrink-0 gap-x-6 lg:flex lg:max-[1080px]:gap-x-4 xl:gap-x-9">
+          <Theme />
+          <Contact className="gap-x-4 lg:max-[1080px]:gap-x-3 xl:gap-x-5" />
         </div>
-        {/* without scripts it goes to the same list at the end of the page */}
-        <a
-          href="#index"
-          onClick={(e) => {
-            e.preventDefault()
-            sheet.current?.showModal()
-          }}
-          className="link -mr-3 ml-auto px-3 py-2.5 text-body lg:hidden"
-          aria-haspopup="dialog"
-        >
-          Index
-        </a>
+        <div className="-mr-3 ml-auto flex text-body lg:hidden print:hidden">
+          {/* on the home page the sections take its place, and the index has it */}
+          {!home && (
+            <a href={CONTACT[0].href} className="link px-3 py-2.5 max-[319px]:hidden">
+              {CONTACT[0].label}
+            </a>
+          )}
+          {/* a button. Without scripts it goes to the same list at the end of the page */}
+          <a
+            href="#index"
+            role="button"
+            onClick={(e) => {
+              e.preventDefault()
+              sheet.current?.showModal()
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== " ") return
+              e.preventDefault()
+              sheet.current?.showModal()
+            }}
+            className="link px-3 py-2.5"
+            aria-haspopup="dialog"
+          >
+            Index
+          </a>
+        </div>
       </div>
 
       <dialog
@@ -169,13 +188,17 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
             Close
           </button>
         </div>
-        <nav aria-label="All works" className="page pb-12 pt-2">
-          <ul role="list" className="grid grid-cols-3">
+        <div className="page flex flex-wrap justify-between gap-x-4 whitespace-nowrap pt-1">
+          <Contact className="gap-x-4 min-[360px]:gap-x-6" />
+          <Theme />
+        </div>
+        <nav aria-label="All works" className="page pb-12">
+          <ul role="list" className="mt-1 grid grid-cols-3 border-t border-line">
             {sections.map((s) => {
               const group = groups.find((g) => g.id === s.id)
               return (
-                <li key={s.id} className={group ? "col-span-3 border-b border-line py-2.5" : "py-2"}>
-                  <Link href={to(s.id)} onClick={close} aria-current={here === s.id ? "location" : undefined} className={`block py-2 text-body font-semibold leading-tight ${here === s.id ? "text-out" : ""}`}>
+                <li key={s.id} className={group ? "col-span-3 border-b border-line py-1" : "py-1"}>
+                  <Link href={to(s.id)} onClick={close} aria-current={here === s.id ? "location" : undefined} className={`block py-3 text-body font-semibold leading-tight ${here === s.id ? "text-out" : ""}`}>
                     {s.label}
                   </Link>
                   {group && (
@@ -187,7 +210,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
                             href={home ? `/#${e.id}` : e.href}
                             onClick={close}
                             aria-current={e.href === pathname ? "page" : undefined}
-                            className={`narrow block py-2.5 leading-tight ${e.href === pathname ? "font-semibold text-out" : ""}`}
+                            className={`narrow block py-3 leading-tight ${e.href === pathname ? "font-semibold text-out" : ""}`}
                           >
                             {e.label}
                           </Link>
@@ -199,7 +222,6 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
               )
             })}
           </ul>
-          <Contact className="mt-1 gap-x-6 border-t border-line pt-2" />
         </nav>
       </dialog>
     </header>

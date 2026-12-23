@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Automaton } from "@/components/figures/automaton"
 import { Alone, Datasets, Networks } from "@/components/figures/bars"
+import { After, FiveRuns, Fix, Found, Hours, Kernel, Steps } from "@/components/figures/bug"
 import { Teams } from "@/components/figures/counts"
 import { EarlyExit } from "@/components/figures/early-exit"
 import { Errors } from "@/components/figures/errors"
@@ -15,7 +16,7 @@ import { Quotes } from "@/components/figures/market"
 import { OrderBook } from "@/components/figures/order-book"
 import { Passes } from "@/components/figures/passes"
 import { PastEnd } from "@/components/figures/past-end"
-import { Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
+import { Assistant, Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
 import { Prototype } from "@/components/figures/prototype"
 import { Quadrants } from "@/components/figures/quadrants"
 import { Races } from "@/components/figures/races"
@@ -35,7 +36,9 @@ import { tileLanes } from "@/lib/tile-lanes"
 /** What a write-up can show beside a claim, with `::figure name` on a line of its own. */
 export const SECTION_FIGURES: Record<string, ReactNode> = {
   aerial: <Recall on="aerial" />,
+  after: <After />,
   alone: <Alone />,
+  assistant: <Assistant />,
   automaton: <Automaton />,
   barriers: <Barriers />,
   benchmarks: <Benchmarks />,
@@ -43,12 +46,17 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   datasets: <Datasets />,
   "early-exit": <EarlyExit />,
   errors: <Errors />,
+  "five-runs": <FiveRuns />,
+  fix: <Fix />,
   fold: <Fold />,
   forward: <Forward />,
+  found: <Found />,
   funnel: <Funnel />,
   held: <Held />,
+  hours: <Hours />,
   "in-place": <InPlace />,
   interval: <Interval />,
+  kernel: <Kernel />,
   known: <Known />,
   latency: <Latency />,
   networks: <Networks />,
@@ -71,6 +79,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   solver: <Solver />,
   splats: <Splats />,
   split: <Split />,
+  steps: <Steps />,
   teams: <Teams />,
   throughput: <Throughput />,
   tile: <Tile lanes={tileLanes} />,

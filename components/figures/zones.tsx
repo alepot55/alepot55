@@ -1,5 +1,5 @@
 import data from "@/data/figures/zones.json"
-import { base } from "@/lib/site"
+import { Drawn } from "@/components/figures/by"
 
 const [x0, y0, x1, y1] = data.box
 // top left corner of each label, in percent of the map
@@ -23,13 +23,11 @@ export function Zones() {
   return (
     <div className="relative max-w-[36rem] pr-[8%]">
       <div className="relative">
-        <img
-          src={`${base}/figures/zones.svg`}
+        <Drawn
+          name="zones"
           width={Math.round(x1 - x0)}
           height={Math.round(y1 - y0)}
-          loading="lazy"
-          decoding="async"
-          className="block h-auto w-full"
+          className="h-auto w-full"
           alt={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${data.zones
             .map((z) => `${z.name} ${removed(z.rmae)}`)
             .join(", ")}.`}

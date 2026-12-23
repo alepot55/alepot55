@@ -5,21 +5,23 @@ import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { ChessStill } from "@/components/figures/chess-still"
 import { Press } from "@/components/figures/controls"
+import { STILL, calm, destroy, fingers, patch } from "@/components/play/patch"
 import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
 // Declaring them on the container shadows that for this board only.
 // The package calls a1 white, so the light colour goes to its black squares and the dark one to its white.
-const PAINT = {
-  "--whiteSquare": "#c4c4c4",
-  "--blackSquare": "#f4f4f4",
-  "--selectedSquareWhite": "#6db894",
-  "--selectedSquareBlack": "#8ecbae",
-  "--movedSquareWhite": "#a5cdb9",
-  "--movedSquareBlack": "#d6ebe0",
-  "--choiceSquare": "#ffffff",
+export const PAINT = {
+  "--whiteSquare": "var(--square-dark)",
+  "--blackSquare": "var(--square-light)",
+  "--selectedSquareWhite": "color-mix(in srgb, var(--square-mark) 85%, var(--square-dark))",
+  "--selectedSquareBlack": "color-mix(in srgb, var(--square-mark) 65%, var(--square-light))",
+  "--movedSquareWhite": "color-mix(in srgb, var(--square-mark) 40%, var(--square-dark))",
+  "--movedSquareBlack": "color-mix(in srgb, var(--square-mark) 25%, var(--square-light))",
+  "--choiceSquare": "var(--square-light)",
+  // a shadow over the rest of the board while a pawn is promoted, by day and by night
   "--coverSquare": "rgb(0 0 0 / 0.55)",
-  "--hintColor": "rgb(0 133 74 / 0.75)",
+  "--hintColor": "var(--square-hint)",
   // the library measures the board once. In these units it follows its column, and fits under the bar
   "--dimBoard": "min(100cqw, max(20rem, 100svh - 11rem))",
   "--square-size": "calc(var(--dimBoard) / 8)",
@@ -34,6 +36,16 @@ function status(b: ChessboardInstance): string {
   return b.inCheck() ? `Check, ${side} to move` : `${side} to move`
 }
 
+/** a finger has two ways to try, and one works on every board of the site */
+function Hint() {
+  return (
+    <>
+      <span className="[@media(pointer:coarse)]:hidden">Pick a piece to see where it can go.</span>
+      <span className="hidden [@media(pointer:coarse)]:inline">Tap a piece, then a square.</span>
+    </>
+  )
+}
+
 const said = (v: unknown) => JSON.stringify(v) ?? "undefined"
 
 // methods of the package, and what each one answers
@@ -45,9 +57,13 @@ const CALLS: [string, (b: ChessboardInstance) => string][] = [
   ["fen()", (b) => said(b.fen())],
 ]
 
-/** The published package, running. With `calls`, its methods can be called too. */
-export function Chess({ calls }: { calls?: boolean }) {
+/**
+ * The published package, running. On its own page (`calls`) its methods can be called too, and a finger can drag a piece. On the
+ * home page the board stands in a row that a finger swipes, so there a tap picks a piece and a tap puts it down.
+ */
+export function Chess({ calls = false }: { calls?: boolean }) {
   const board = useRef<ChessboardInstance | null>(null)
+  const hand = useRef<ReturnType<typeof fingers> | null>(null)
   const [moves, setMoves] = useState<string[]>([])
   const [line, setLine] = useState("White to move")
   const [answer, setAnswer] = useState("")
@@ -58,6 +74,7 @@ export function Chess({ calls }: { calls?: boolean }) {
     if (!board.current) return
     setMoves(board.current.getHistory())
     setLine(status(board.current))
+    hand.current?.mark()
   }, [])
 
   useEffect(() => {
@@ -66,14 +83,13 @@ export function Chess({ calls }: { calls?: boolean }) {
 
   useEffect(() => {
     let gone = false
-    // the library draws its pieces without an alternative text; the board as a whole has one
-    const name = () => document.querySelectorAll("#chess-board img:not([alt])").forEach((img) => img.setAttribute("alt", ""))
     const container = document.getElementById("chess-board")!
-    const pieces = new MutationObserver(name)
-    pieces.observe(container, { childList: true, subtree: true })
-    // the library answers both the touch and the click of one tap, and the second undoes the first
-    const once = (e: TouchEvent) => e.stopPropagation()
-    container.addEventListener("touchstart", once, { capture: true, passive: true })
+    const unpatch = patch(container)
+    if (calls)
+      hand.current = fingers(container, (square) => {
+        const b = board.current
+        return !!b && !b.isGameOver() && b.getPiece(square)?.[0] === b.turn()
+      })
     let begun = false
     const start = async () => {
       if (begun) return
@@ -90,6 +106,7 @@ export function Chess({ calls }: { calls?: boolean }) {
         hints: true,
         moveHighlight: true,
         piecesPath: `${base}/pieces`,
+        ...(calm() ? STILL : {}),
         onMoveEnd: () => {
           read()
           return true
@@ -127,16 +144,13 @@ export function Chess({ calls }: { calls?: boolean }) {
       window.removeEventListener("scroll", still)
       container.removeEventListener("pointerdown", go)
       near.disconnect()
-      pieces.disconnect()
-      container.removeEventListener("touchstart", once, { capture: true })
-      try {
-        board.current?.destroy()
-      } catch {
-        /* the library throws when its container is already gone */
-      }
+      unpatch()
+      hand.current?.undo()
+      hand.current = null
+      destroy(board.current)
       board.current = null
     }
-  }, [read])
+  }, [read, calls])
 
   const act = (f: (b: ChessboardInstance) => void) => () => {
     if (!board.current) return
@@ -165,13 +179,13 @@ export function Chess({ calls }: { calls?: boolean }) {
           </div>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note sm:gap-y-2">
         <p className="font-semibold" aria-live="polite">
           {line}
         </p>
         <p ref={list} className="narrow order-last max-h-12 min-h-[1.45em] w-full overflow-y-auto text-mute">
           {moves.length === 0
-            ? "Pick a piece to see where it can go."
+            ? <Hint />
             : moves.map((m, i) => (
                 <span key={i} className={i === moves.length - 1 ? "text-ink" : ""}>
                   {i % 2 === 0 ? `${i / 2 + 1}. ` : ""}
@@ -198,12 +212,12 @@ export function Chess({ calls }: { calls?: boolean }) {
           <p className="font-sans text-note">Or play it from code:</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {CALLS.map(([code, run]) => (
-              <Press key={code} onClick={call(run)} className="bg-paper font-mono text-data [font-stretch:100%]">
+              <Press key={code} onClick={call(run)} className="bg-paper font-mono text-data [font-stretch:100%] max-sm:!flex-auto max-sm:px-2.5">
                 {code}
               </Press>
             ))}
           </div>
-          <p className="mt-3 line-clamp-3 h-[4.05em] break-all text-mute" aria-live="polite">
+          <p className="mt-3 line-clamp-3 h-[4.05em] text-mute [overflow-wrap:anywhere]" aria-live="polite">
             {answer || "The answer of the library comes here."}
           </p>
         </div>

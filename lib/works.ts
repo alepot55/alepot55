@@ -1,8 +1,9 @@
 import { hasContent, type Kind } from "@/lib/content-utils"
 
 /**
- * The order of the site: what took longest and was checked by most people comes first. The home
- * page, the bar, the index and the previous and next links read this list.
+ * The order of the site: systems for clients first, then agents and models, then compilers. The home
+ * page, the bar, the index and the previous and next links read this list. In a section the works that
+ * take a whole row come first.
  */
 export interface Entry {
   /** id in the data file, and the anchor on the home page */
@@ -10,7 +11,7 @@ export interface Entry {
   /** the name in the index */
   label: string
   kind: Kind
-  /** takes the whole row, words at the left and figure at the right. The others go three to a row. */
+  /** takes the whole row, words at the left and figure at the right. The others go two to four to a row. */
   lead?: boolean
 }
 
@@ -25,50 +26,58 @@ export interface Group {
 
 export const GROUPS: Group[] = [
   {
+    id: "experience",
+    label: "Client work",
+    short: "Client work",
+    entries: [
+      { id: "bcg-x", label: "BCG X", kind: "experience", lead: true },
+      { id: "pvsite", label: "pvsite", kind: "projects", lead: true },
+      { id: "energy-forecast", label: "Energy Forecast IT", kind: "projects", lead: true },
+    ],
+  },
+  {
+    id: "models",
+    label: "Agents and models",
+    short: "Agents",
+    entries: [
+      { id: "agentrial", label: "agentrial", kind: "projects", lead: true },
+      { id: "perivallon-thesis", label: "Landfills from a satellite", kind: "projects", lead: true },
+      { id: "slam-gaussian-splatting", label: "SplatSLAM", kind: "projects", lead: true },
+      { id: "verify-cbl", label: "Verify-CBL", kind: "projects" },
+      { id: "flash-sae", label: "Flash-SAE", kind: "projects" },
+      { id: "flash-reasoning", label: "Flash-Reasoning", kind: "projects" },
+      { id: "atlas-mm", label: "atlas-mm", kind: "projects" },
+    ],
+  },
+  {
     id: "projects",
     label: "GPU compilers",
     short: "Compilers",
     entries: [
       { id: "gpufsm", label: "Automata on the GPU", kind: "projects", lead: true },
       { id: "upstream-compilers", label: "Compiler patches", kind: "projects", lead: true },
-      { id: "ttsem", label: "ttsem", kind: "projects", lead: true },
+      { id: "torch-compile-bug", label: "One bug in PyTorch", kind: "projects" },
+      { id: "ttsem", label: "ttsem", kind: "projects" },
     ],
   },
   {
-    id: "experience",
-    label: "Client work and teaching",
-    short: "Client work",
+    id: "teaching",
+    label: "Teaching",
+    short: "Teaching",
     entries: [
-      { id: "bcg-x", label: "BCG X", kind: "experience", lead: true },
-      { id: "pvsite", label: "pvsite", kind: "projects", lead: true },
-      { id: "energy-forecast", label: "Energy Forecast IT", kind: "projects" },
       { id: "independent-work", label: "Teaching", kind: "experience" },
       { id: "book-author", label: "Computer science manual", kind: "experience" },
     ],
   },
   {
-    id: "models",
-    label: "Agents and models",
-    short: "Agents and models",
-    entries: [
-      { id: "perivallon-thesis", label: "Landfills from a satellite", kind: "projects", lead: true },
-      { id: "slam-gaussian-splatting", label: "SplatSLAM", kind: "projects", lead: true },
-      { id: "agentrial", label: "agentrial", kind: "projects" },
-      { id: "verify-cbl", label: "Verify-CBL", kind: "projects" },
-      { id: "flash-sae", label: "Flash-SAE", kind: "projects" },
-      { id: "flash-reasoning", label: "Flash-Reasoning", kind: "projects" },
-      { id: "atlas-mm", label: "atlas-mm", kind: "projects" },
-      { id: "music-genre-classification", label: "Music genres", kind: "projects" },
-    ],
-  },
-  {
     id: "earlier",
     label: "Earlier work",
-    short: "Earlier work",
+    short: "Earlier",
     entries: [
       { id: "chessboard-js", label: "Chessboard.js", kind: "projects" },
       { id: "foodwise", label: "Foodwise", kind: "projects" },
       { id: "concepthub-ai", label: "ConceptHub", kind: "projects" },
+      { id: "music-genre-classification", label: "Music genres", kind: "projects" },
     ],
   },
 ]

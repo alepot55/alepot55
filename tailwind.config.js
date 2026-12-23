@@ -1,3 +1,12 @@
+/** the same names for a large mark, which is dimmer at night than a word or a line. The green has four steps */
+const AREAS = {
+  ink: "var(--ink-area)",
+  rest: "var(--rest-area)",
+  line: "var(--line-area)",
+  wall: "var(--wall)",
+  out: { DEFAULT: "var(--out)", 1: "var(--out-1)", 2: "var(--out-2)", 4: "var(--out-4)" },
+}
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
@@ -11,10 +20,15 @@ module.exports = {
       paper: "var(--paper)",
       ink: "var(--ink)",
       mute: "var(--mute)",
+      rest: "var(--rest)",
       line: "var(--line)",
       field: "var(--field)",
-      out: "var(--out)",
+      out: "var(--out-text)",
     },
+    // a name can be two values: an area is dimmer than a word at night, and text-paper is white on green
+    textColor: ({ theme }) => ({ ...theme("colors"), paper: "var(--on, var(--paper))" }),
+    backgroundColor: ({ theme }) => ({ ...theme("colors"), ...AREAS }),
+    fill: ({ theme }) => ({ ...theme("colors"), ...AREAS }),
     fontFamily: {
       sans: ["var(--font-sans)", "Arial", "sans-serif"],
       mono: ["var(--font-mono)", "ui-monospace", "Menlo", "monospace"],

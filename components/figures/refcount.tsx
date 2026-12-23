@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { By } from "@/components/figures/by"
 import { Press } from "@/components/figures/controls"
 
 const PROMPT = 4
@@ -22,7 +23,7 @@ export function Refcount() {
             </span>
           ))}
           {Array.from({ length: MOST }, (_, i) => (
-            <span key={i} className={`${block} ${i < n ? "bg-[#a3a3a3] text-lead" : "bg-field text-mute"}`}>
+            <span key={i} className={`${block} ${i < n ? "bg-rest text-lead" : "bg-field text-mute"}`}>
               {i < n ? 1 : "free"}
             </span>
           ))}
@@ -41,7 +42,7 @@ export function Refcount() {
           ? "No branch is left, so every count is 0 and all the blocks are free again."
           : `${n} ${n === 1 ? "branch" : "branches"}, ${used} blocks in memory. With a copy each they would be ${n * (PROMPT + 1)}.`}
       </p>
-      <p className="text-mute">Black is the prompt, which every branch points at. Grey is what one branch wrote alone. A small example, with a prompt of four blocks.</p>
+      <p className="text-mute"><By day="Black" night="White" /> is the prompt, which every branch points at. Grey is what one branch wrote alone. A small example, with a prompt of four blocks.</p>
     </div>
   )
 }

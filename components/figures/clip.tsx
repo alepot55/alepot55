@@ -6,7 +6,7 @@ import { FIRST, LAZY, base } from "@/lib/site"
 /** The clip is 1.5 MB, so it loads on click, and the still in its place when it comes near. `first` opens a page. */
 export function Clip({ first }: { first?: boolean }) {
   const [playing, setPlaying] = useState(false)
-  const size = "block aspect-[1400/792] w-full bg-ink object-cover"
+  const size = "block aspect-[1400/792] w-full bg-field object-cover"
   if (playing)
     return (
       <div className="bleed">

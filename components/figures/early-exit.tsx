@@ -42,7 +42,7 @@ export function EarlyExit() {
             <span className="space-y-[3px]">
               {(
                 [
-                  ["Warp", cuda / warp, "bg-[#a3a3a3]"],
+                  ["Warp", cuda / warp, "bg-rest"],
                   ["Triton", cuda / triton, "bg-ink"],
                 ] as const
               ).map(([name, x, colour]) => (
