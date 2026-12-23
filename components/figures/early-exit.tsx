@@ -55,9 +55,9 @@ export function EarlyExit() {
           </li>
         ))}
       </ul>
-      <p className="narrow mt-4 min-h-[2.9em] text-note text-mute" aria-live="polite">
+      <p className="narrow mt-4 min-h-[5.8em] text-note min-[400px]:min-h-[4.35em] sm:min-h-[2.9em] text-mute" aria-live="polite">
         {mode === "early"
-          ? "Every text matches after about 50 of its 1,024 bytes. CUDA and Warp stop there, and Triton goes through the rest of the loop."
+          ? "Every text matches after about 50 of its 1,024 bytes. CUDA and Warp stop there, Triton does not."
           : "No text matches, so all three read all 1,024 bytes."}{" "}
         Time relative to CUDA on an A100, by size of the automaton&apos;s table.
       </p>

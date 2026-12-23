@@ -4,7 +4,6 @@ import { Cells } from "@/components/figures/cells"
 import { Teams } from "@/components/figures/counts"
 import { EarlyExit } from "@/components/figures/early-exit"
 import { Errors } from "@/components/figures/errors"
-import { Fleet } from "@/components/figures/fleet"
 import { Fold } from "@/components/figures/fold"
 import { Forward } from "@/components/figures/forward"
 import { Recall } from "@/components/figures/grids"
@@ -43,7 +42,6 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   compiled: <Compiled />,
   "early-exit": <EarlyExit />,
   errors: <Errors />,
-  fleet: <Fleet />,
   fold: <Fold />,
   forward: <Forward />,
   funnel: <Funnel />,

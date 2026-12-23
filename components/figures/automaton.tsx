@@ -32,6 +32,7 @@ export function Automaton() {
           spellCheck={false}
           autoCapitalize="none"
           autoComplete="off"
+          autoCorrect="off"
           onChange={(e) => setInput(e.target.value)}
           className="mt-1 block h-12 w-full rounded-none border border-ink bg-paper px-3 font-mono text-body"
         />
@@ -41,7 +42,7 @@ export function Automaton() {
           <span />
           {Array.from({ length: MAX }, (_, t) => (
             <span key={t} className="text-center font-mono text-[0.75rem] leading-5 sm:text-note">
-              {text[t]}
+              {text[t] ?? "\u00a0"}
             </span>
           ))}
         </div>

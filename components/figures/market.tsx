@@ -20,17 +20,19 @@ export function Quotes() {
   const spread = GAMMA * SIGMA ** 2 * tau + (2 / GAMMA) * Math.log(1 + GAMMA / KAPPA)
   const bid = middle - spread / 2
   const ask = middle + spread / 2
+  // the two prices meet under the bar, and stop before the edge of the figure
+  const join = `clamp(6.5rem, ${at(middle)}%, 100% - 6.5rem)`
   return (
     <div className="narrow text-note">
       <div className="relative h-36" role="img" aria-label={`Holding ${held} units, it buys at ${bid.toFixed(2)} and sells at ${ask.toFixed(2)}. The market price is ${MID.toFixed(2)}.`}>
         <div className="absolute inset-x-0 top-12 h-12 bg-field" />
         <div className="absolute top-12 h-12 bg-out" style={{ left: `${at(bid)}%`, width: `${at(ask) - at(bid)}%` }} />
-        <div className="absolute bottom-4 left-1/2 top-8 w-px bg-ink" />
+        <div className="absolute left-1/2 top-8 h-[4.25rem] w-px bg-ink" />
         <span className="absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap">Market price {MID.toFixed(2)}</span>
-        <span className="absolute top-[6.4rem] -translate-x-full whitespace-nowrap pr-1 text-out" style={{ left: `${at(middle)}%` }}>
+        <span className="absolute top-[6.4rem] -translate-x-full whitespace-nowrap pr-1 text-out" style={{ left: join }}>
           buys at {bid.toFixed(2)}
         </span>
-        <span className="absolute top-[6.4rem] whitespace-nowrap pl-1 text-out" style={{ left: `${at(middle)}%` }}>
+        <span className="absolute top-[6.4rem] whitespace-nowrap pl-1 text-out" style={{ left: join }}>
           sells at {ask.toFixed(2)}
         </span>
       </div>
