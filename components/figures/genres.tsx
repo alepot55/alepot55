@@ -17,7 +17,7 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
       <div className="narrow grid grid-cols-[auto_repeat(10,minmax(0,1fr))] gap-[2px] text-data">
         <span />
         {NAMES.map((name) => (
-          <span key={name} className="self-end pb-1 text-center text-[0.75rem] sm:text-data" aria-hidden="true">
+          <span key={name} className="self-end pb-1 text-center text-[0.75rem] sm:text-data [.on-home_&]:text-[0.75rem]" aria-hidden="true">
             {name.replace(" ", "").slice(0, 3)}
           </span>
         ))}
@@ -53,6 +53,7 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
           )
         })}
       </div>
+      {!pick && <p className="narrow mt-3 text-note text-mute">A row is 200 clips of one genre, a column what the network called them. Green is right.</p>}
     </div>
   )
 }

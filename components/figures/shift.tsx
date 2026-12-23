@@ -21,7 +21,7 @@ const RIGHT = ones(data.right)
 const WRONG = ones(data.wrong)
 const box = "block h-auto w-full bg-field"
 // a wide screen shows fewer rows of each, so that both are in sight together
-const crop = "relative overflow-hidden lg:min-h-0 lg:flex-1 lg:[.peek_&]:aspect-[3/1] lg:[.peek_&]:flex-none lg:[.on-home_&]:aspect-[3/1] lg:[.on-home_&]:flex-none"
+const crop = "relative overflow-hidden lg:min-h-0 lg:flex-1 lg:[.peek_&]:aspect-[3/1] lg:[.peek_&]:flex-none lg:[.on-home_&]:aspect-[96/27] xl:[.on-home_&]:aspect-[96/19] lg:[.on-home_&]:flex-none"
 
 function Name({ children, what }: { children: string; what: string }) {
   return (

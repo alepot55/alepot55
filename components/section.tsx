@@ -6,9 +6,9 @@ import type { ReactNode } from "react"
  */
 export function Section({ id, label, contents, follows, children }: { id: string; label: string; contents?: { id: string; label: string }[]; follows?: boolean; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-label`} className={`border-t border-ink pt-4 lg:pt-5 ${follows ? "mt-10 lg:mt-12" : "mt-20 md:mt-24 lg:mt-32"}`}>
+    <section id={id} aria-labelledby={`${id}-label`} className={`border-t border-ink pt-4 lg:pt-5 ${follows ? "mt-10 lg:mt-12" : "mt-20 md:mt-24 lg:mt-28"}`}>
       <header className="grid-12 items-baseline gap-y-1">
-        <h2 id={`${id}-label`} className="text-section lg:col-span-4">
+        <h2 id={`${id}-label`} className={`text-section ${contents ? "lg:col-span-4" : "lg:col-span-12"}`}>
           {label}
         </h2>
         {contents && (
@@ -23,7 +23,7 @@ export function Section({ id, label, contents, follows, children }: { id: string
           </ul>
         )}
       </header>
-      <div className={follows ? "mt-6 lg:mt-8" : "mt-6 md:mt-8 lg:mt-10"}>{children}</div>
+      <div className={follows ? "mt-6 lg:mt-8" : "mt-6 md:mt-8"}>{children}</div>
     </section>
   )
 }

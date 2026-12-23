@@ -32,17 +32,17 @@ export function ReadMore({ href, title }: { href: string; title: string }) {
 /**
  * One work, always in the same order: its name, its figure, what the figure shows. A lead work has its name in the
  * type of the list, the words at the left and the figure at the right, up to the `edge` of the screen if it is a picture. The
- * others stand three to a row, with their figures and their words level, and on a phone go side by side with
+ * others stand side by side, each as wide as its `span`, with their figures and their words level, and on a phone with
  * one line of words each. A `small` one has one line everywhere. Where the figure has nothing to touch, it `opens` the page too.
  */
-export function Work({ work, lead, small, edge, opens, children }: { work: Item; lead?: boolean; small?: boolean; edge?: boolean; opens?: boolean | "phone"; children?: ReactNode }) {
+export function Work({ work, lead, small, edge, opens, span = "", children }: { work: Item; lead?: boolean; small?: boolean; edge?: boolean; opens?: boolean | "phone"; span?: string; children?: ReactNode }) {
   const { id, title, meta, brief, summary, href, links, note } = work
   return (
     <article
       id={id}
       data-work={href}
       aria-labelledby={`${id}-title`}
-      className={lead ? "grid-12 border-t border-line pt-5 lg:grid-rows-[auto_1fr]" : `min-w-0 md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0 ${small ? "" : "border-t border-line pt-5"}`}
+      className={lead ? "grid-12 border-t border-line pt-5 lg:grid-rows-[auto_1fr]" : `min-w-0 md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0 ${span} ${small ? "" : "border-t border-line pt-5"}`}
     >
       <header className={lead ? "lg:col-span-4" : ""}>
         <h3 id={`${id}-title`} data-part="title" className={`w-fit ${lead ? "lead-name" : small ? "text-work md:text-lead" : "text-work"}`}>

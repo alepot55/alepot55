@@ -17,7 +17,7 @@ export function Heard() {
     <div ref={table} className="relative xl:grid xl:grid-cols-[minmax(0,calc(var(--room)-0.5rem))_minmax(13rem,1fr)] xl:gap-x-8">
       <Genres at={genre} pick={(g) => g !== genre && dissolve(table.current, () => setGenre(g))} />
       <div>
-      {/* as tall as the longest list, so the page does not move */}
+        {/* as tall as the longest list, so the page does not move */}
       <p className="mt-4 min-h-[6.7em] max-w-read sm:min-h-[5.2em] xl:mt-6 xl:min-h-[14em]" aria-live="polite">
         <span className="font-semibold text-out">
           {NAMES[genre]}: {ROWS[genre][genre]} clips of 200 right.

@@ -2,6 +2,8 @@ import type { ReactNode } from "react"
 import { Branches } from "@/components/figures/branches"
 import { Chess } from "@/components/figures/chess"
 import { Clip } from "@/components/figures/clip"
+import { Concepts } from "@/components/figures/concepts"
+import { Decoder } from "@/components/figures/decoder"
 import { Genres } from "@/components/figures/genres"
 import { Grids } from "@/components/figures/grids"
 import { Heap } from "@/components/figures/heap"
@@ -10,6 +12,8 @@ import { Hours } from "@/components/figures/counts"
 import { Inventory } from "@/components/figures/inventory"
 import { Launches } from "@/components/figures/launches"
 import { Languages } from "@/components/figures/relative"
+import { Objects } from "@/components/figures/objects"
+import { Overrun } from "@/components/figures/overrun"
 import { Pennies } from "@/components/figures/pennies"
 import { Prefix } from "@/components/figures/prefix"
 import { Rounding } from "@/components/figures/rounding"
@@ -20,6 +24,7 @@ import { Sparse } from "@/components/figures/sparse"
 import { Timeline } from "@/components/figures/timeline"
 import { Trials } from "@/components/figures/trials"
 import { Viterbo } from "@/components/figures/viterbo"
+import { Weeks } from "@/components/figures/weeks"
 import { Zones } from "@/components/figures/zones"
 
 /** The figure at the top of the page of a work. */
@@ -56,12 +61,17 @@ export const HOME_FIGURES: Record<string, ReactNode> = {
   ...FIGURES,
   "slam-gaussian-splatting": <Clip />,
   "bsc-computer-engineering": <Clip />,
+  agentrial: <Trials runs />,
+  ttsem: <Overrun />,
+  "flash-sae": <Decoder />,
   "flash-reasoning": <Prefix />,
-  "perivallon-thesis": <Grids />,
+  "perivallon-thesis": <Objects />,
   "verify-cbl": <Rounding />,
   "chessboard-js": <Chess />,
   "music-genre-classification": <Genres />,
   foodwise: <FoodwiseTwo />,
+  "concepthub-ai": <Concepts />,
+  "independent-work": <Weeks />,
   "energy-forecast": (
     <div className="max-w-[23rem]">
       <Zones />

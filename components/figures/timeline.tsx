@@ -69,15 +69,15 @@ export function Timeline() {
     <div>
       <ul role="list" className="narrow mb-5 flex flex-wrap gap-x-7 gap-y-1 text-note">
         <li className="flex items-center gap-2 text-out">
-          <span className="h-[5px] w-6 bg-out" aria-hidden="true" />
+          <span className="h-[7px] w-6 bg-out" aria-hidden="true" />
           {count("landed")} landed
         </li>
         <li className="flex items-center gap-2 text-mute">
-          <span className="h-px w-6 bg-mute" aria-hidden="true" />
+          <span className="h-[7px] w-6 bg-line" aria-hidden="true" />
           {count("open")} open
         </li>
         <li className="flex items-center gap-2 text-mute">
-          <span className="h-[5px] w-6 border-y border-mute" aria-hidden="true" />
+          <span className="h-[7px] w-6 border border-rest" aria-hidden="true" />
           {count("closed")} closed without landing
         </li>
       </ul>
@@ -153,12 +153,14 @@ export function Timeline() {
                       }}
                     >
                       <span
-                        className={`absolute top-1/2 -translate-y-1/2 ${
+                        className={`absolute inset-y-px max-md:inset-y-[12%] ${
                           p.state === "landed"
-                            ? "h-[5px] min-w-[8px] bg-out max-md:h-[min(7px,70%)]"
+                            ? "min-w-[8px] bg-out"
                             : p.state === "open"
-                              ? "h-px bg-mute"
-                              : "h-[5px] min-w-[5px] border-y border-mute max-md:h-[min(6px,70%)]"
+                              ? on
+                                ? "bg-rest"
+                                : "bg-line"
+                              : "min-w-[6px] border border-rest"
                         }`}
                         style={{ left: `${left}%`, width: `${right - left}%` }}
                       />
