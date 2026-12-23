@@ -7,7 +7,7 @@ Needs:  pip install fonttools brotli pillow
 
 The first screen of the site, as pictures: the line of a work in the largest type, on a strip of paper that
 cuts its figure. One square is one thing, and green is what came out. The words are in source/readme.md,
-where {{name}} hangs a picture and {{one two}} hangs two that touch.
+where {{name}} hangs a picture. Four works have one, each before its own words, and the others are words only.
 
 A drawing is made for a phone and, if it changes there, for the wide column. Each has a day and a night, and
 a still if it moves. What moves is complete when it opens and for eight seconds or more of every loop, is
@@ -224,11 +224,12 @@ def joined(squares):
 def viterbo(t):
     """every parcel is read from west to east: black goes in, green is what the law leaves"""
     c, m, t.air = t.c, data("viterbo"), 6
-    # the window on the map: size of a cell, first column and row, height
-    pitch, ox, oy, t.h = (6.4, -6, 6, 432) if t.wide else (3.6, 30, 24, 240)
-    cols, rows = math.ceil(t.w / pitch), math.ceil(t.h / pitch)
-    inside = lambda d: [(x + i - ox, y - oy) for x, y, n in cells(d) for i in range(n) if 0 <= x + i - ox < cols and 0 <= y - oy < rows]
-    base, kept = inside(m["base"]), [inside(d) for d in m["kept"]]
+    # the whole province, because the words count all of it: at the right of the line where that is wide, under it on a phone
+    cols, rows = m["w"], m["h"]
+    pitch, top = (432 / rows, 0) if t.wide else (t.w / cols, 80)
+    left, t.h = t.w - cols * pitch, top + rows * pitch
+    every = lambda d: [(x + i, y) for x, y, n in cells(d) for i in range(n)]
+    base, kept = every(m["base"]), [every(d) for d in m["kept"]]
 
     loop, start, sweep, thick, late = 13, 0.9, 2.7, 0.62, 0.16
     noise = random.Random(7)
@@ -240,11 +241,11 @@ def viterbo(t):
     # a wide band, and halfway through the rest of the loop a thin one, which changes nothing
     t.move("k", loop, [(0, GONE), (0.001, SEEN), (thick, SEEN), (thick + 0.001, GONE), (7.5, GONE), (7.501, SEEN), (7.58, SEEN), (7.581, GONE), (loop, GONE)])
     t.move("g", loop, [(0, GONE), (thick + late, GONE), (thick + late + 0.001, SEEN), (loop, SEEN)])
-    t.add(f'<g transform="scale({pitch})" shape-rendering="crispEdges"><path fill="{c["field"]}" d="{joined(base)}"/>')
+    t.add(f'<g transform="translate({num(left)} {num(top)}) scale({num(pitch, 4)})" shape-rendering="crispEdges"><path fill="{c["field"]}" d="{joined(base)}"/>')
     for fill, squares in zip(c["steps"], kept):
         t.add(f'<g fill="{fill}">' + "".join(f'<path class="g" {when(b)} d="{joined(s)}"/>' for b, s in enumerate(by(squares)) if s) + "</g>")
     t.add(f'<g data-moving fill="{c["area"]}" visibility="hidden">' + "".join(f'<path class="k" {when(b)} d="{joined(s)}"/>' for b, s in enumerate(by(base)) if s) + "</g></g>")
-    t.title(["Where a solar", "plant may go"], t.type)
+    t.title(["Where a solar", "plant may go"], 90 if t.wide else t.type)
 
 
 
@@ -354,150 +355,13 @@ def runs(t):
             lambda x: left + max(-1, math.ceil((x - left) / step)) * step - gap / 2, lambda y: top + max(0, round((y - top) / step)) * step - gap / 2)
 
 
-ROOM = 1200, 640  # pixels of the film of the room, and the shape of the drawing that touches it
-
-
-# ---- one cell of a satellite image --------------------------------------------------------------
-
-
-def landfill(t):
-    """components/figures/grids.tsx, to scale: cells of 38.4 metres, and in one of them a heap of 7.5"""
-    c, cell, metre = t.c, 38.4, 2.05
-    x, y, heap = 126, 77.8, 7.5
-    if t.wide:
-        t.w, t.type, t.air = 360, 46, 0  # half of the column, as large as the room beside it
-    t.h, side = ROOM[1] / ROOM[0] * t.w, cell * metre
-    down = t.h - 3 * side  # the third row ends with the picture
-    at = lambda q, r: (q * side, down + r * side)
-    t.add(f'<svg width="{t.w}" height="{num(t.h)}">')
-    for r in range(3):
-        for q in range(5):
-            a, b = at(q, r)
-            w, h = min(side, t.w - a) - 2, min(side, t.h - b) - 2
-            t.rect(a, b, w, h, c["field"])
-    hot = (int(x // cell), int(y // cell))
-    # the cell looks at the others and comes back. What the words hide is one move
-    way = [(3, 2), (4, 2), (4, 1), (4, 0), (0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (3, 2)]
-    assert way[0] == way[-1] == hot
-    loop, start, beat = 13, 1.0, 0.3
-    place = lambda p: f"transform:translate({num((p[0] - hot[0]) * side)}px,{num((p[1] - hot[1]) * side)}px)"
-    frames, a = [(0, place(hot))], start
-    for p, after in zip(way, way[1:]):
-        frames += [(a, place(p) + ";animation-timing-function:cubic-bezier(.65,0,.2,1)"), (a + beat * 0.95, place(after))]
-        a += beat
-    t.move("w", loop, frames + [(loop, place(hot))])
-    a, b = at(*hot)
-    t.rect(a, b, side - 2, side - 2, c["area"], ' class="w"')
-    t.css.append(".h{transform-box:fill-box;transform-origin:center}")
-    pop = lambda k: f"transform:scale({k});animation-timing-function:cubic-bezier(.3,0,.3,1)"
-    end = start + (len(way) - 1) * beat
-    t.move("h", loop, [(0, pop(1)), (end - 0.1, pop(1)), (end + 0.1, pop(1.7)), (end + 0.45, pop(1)), (9, pop(1)), (9.2, pop(1.5)), (9.5, pop(1)), (9.7, pop(1.5)), (10, pop(1)), (loop, pop(1))])
-    t.rect(x * metre, down + y * metre, heap * metre, heap * metre, c["g"], ' class="h"')
-    t.add("</svg>")
-    t.title(["Landfills found", "from a satellite"], t.type)
-
-
-# ---- one automaton, four languages --------------------------------------------------------------
-
-# Table 2 of the paper: time relative to CUDA for the same automaton and algorithm on an RTX 4070, as in
-# components/figures/relative.tsx. A square is a tenth of the time CUDA takes, so CUDA is one row.
-LANGUAGES = [("Warp", 8.5, 9, "0.9x"), ("CUDA", 10, 10, "1x"), ("Gluon", 27, 27, "2.7x"), ("Triton", 60, 80, "6 to 8x")]
-
-
-PAIR = ["One automaton, 4 GPU languages", "21 compiler patches landed"]
-
-
-def pair(t):
-    """a drawing that hangs beside another on a wide screen: half of the column, with half of the gutter. Its line is one, as long as the drawing"""
-    t.w = FULL / 2 if t.wide else 360
-    wide = t.w - 14 if t.wide else t.w
-    t.type = wide / LINE.ink(PAIR[0], 1)
-    return wide, 18 if t.wide else 16.5
-
-
-def race(t):
-    """all four start together, and a square is the same time for each"""
-    c = t.c
-    wide, size = pair(t)
-    gap, between = 1.4, 14
-    step = ((wide - 3 * between) / 4 + gap) / 10
-    side, tower = step - gap, 10 * step - gap + between
-    top = 1.02 * t.type + 1.2 * size  # under the line, and under the number of the tallest
-    floor = top + 8 * step - gap
-    t.h = floor + 1.36 * size
-    loop, start, clear, beat = 13, 0.9, 0.5, 0.04
-    used = set()
-    for i, (word, least, most, times) in enumerate(LANGUAGES):
-        left = i * tower
-        spot = lambda n: (left + n % 10 * step, floor - (n // 10 + 1) * step + gap)
-        ghosts = "".join(box(*spot(n), side * min(1, most - n), side) for n in range(math.ceil(most)))
-        t.add(f'<path data-moving fill="{c["field"]}" d="{ghosts}"/>')
-        for n in range(math.ceil(most)):
-            x, y = spot(n)
-            sure = max(0, min(1, least - n))
-            used.add(n)
-            t.add(f'<g class="n{n}">' + (f'<path fill="{c["area"]}" d="{box(x, y, side * sure, side)}"/>' if sure else "")
-                  + (f'<path fill="{c["rest"]}" d="{box(x + side * sure, y, side * (min(1, most - n) - sure), side)}"/>' if sure < min(1, most - n) else "") + "</g>")
-        t.text(word, left, floor + 1.06 * size, size, face=BOLD)
-        t.text(times, left, floor - math.ceil(most / 10) * step - 0.3 * size, size)
-    for n in sorted(used):
-        off, on = start + n * 0.004, start + clear + n * beat
-        again = 8.6 + (n - 60) * 0.04
-        ends = [(again, SEEN), (again + 0.001, GONE), (again + 0.3, GONE), (again + 0.301, SEEN)] if n >= 60 else []  # the part that varies
-        t.move(f"n{n}", loop, [(0, SEEN), (off, SEEN), (off + 0.001, GONE), (on, GONE), (on + 0.001, SEEN), *ends, (loop, SEEN)])
-    t.title(PAIR[:1], t.type)
-
-
-# ---- the patches --------------------------------------------------------------------------------
-
-LANDED = sorted(data("landed"), key=lambda p: (p["to"], p["repo"], p["n"]))
-LIBRARIES = ["LLVM", "Triton", "PyTorch"]
-assert [sum(p["repo"] == r for p in LANDED) for r in LIBRARIES] == [7, 7, 7]
-
-
-def patches(t):
-    """they land in the order they landed"""
-    c = t.c
-    wide, _ = pair(t)
-    edge, first = t.w, t.w - wide
-    size, gap, under = 22, 2, 1.02 * t.type + (6 if t.wide else 4)
-    step = 36 if t.wide else 26
-    t.h = under + 3 * step - gap
-    side, left = step - gap, edge - 7 * step + gap
-    loop, start, clear, beat, fly = 14, 1.6, 0.4, 0.115, 0.38
-    t.css.append("[class^=p]{transform-box:fill-box;transform-origin:center}")
-    count = dict.fromkeys(LIBRARIES, 0)
-    ghosts, body = "", ""
-    for i, p in enumerate(LANDED):
-        row, q = LIBRARIES.index(p["repo"]), count[p["repo"]]
-        count[p["repo"]] += 1
-        x, y = left + q * step, under + row * step
-        ghosts += box(x, y, side, side)
-        off, on = start + (6 - q + row) * 0.03, start + clear + i * beat
-        again = 9.2 + i * 0.06
-        away = f"transform:translateX({num(edge - x + 4)}px) scale(1)"
-        home = "transform:translateX(0) scale(1)"
-        t.move(f"p{i}", loop, [(0, f"{SEEN};{home}"), (off, f"{SEEN};{home}"), (off + 0.001, f"{GONE};{away}"), (on, f"{GONE};{away}"),
-                               (on + 0.001, f"{SEEN};{away};animation-timing-function:cubic-bezier(.2,.7,.2,1)"), (on + fly, f"{SEEN};{home}"),
-                               (again, f"{SEEN};{home};animation-timing-function:ease-in"), (again + 0.14, f"{SEEN};transform:translateX(0) scale(.5);animation-timing-function:cubic-bezier(.3,1.6,.6,1)"),
-                               (again + 0.5, f"{SEEN};{home}"), (loop, f"{SEEN};{home}")])
-        body += f'<path class="p{i}" d="{box(x, y, side, side)}"/>'
-    t.add(f'<path data-moving fill="{c["field"]}" d="{ghosts}"/><g fill="{c["g"]}">{body}</g>')
-    for row, word in enumerate(LIBRARIES):
-        t.text(word, first, under + row * step + side / 2 + CAP * size / 2, size, face=BOLD)
-    if first:
-        t.add(f'<g transform="translate({num(first)} 0)">')
-    t.title(PAIR[1:], t.type)
-    if first:
-        t.add("</g>")
-
-
 # ---- the room -----------------------------------------------------------------------------------
 
 # The clip of the thesis is 1518 by 858, and its last lines hold the axes of the viewer. These frames cross the
 # living room, from the sofa to the piano, and are the sharpest of the clip. The camera goes and comes back. It
 # slows down at both ends by showing a frame for longer: a frame made between two would not come from the map.
 FROM, TO, OPENS, RATE, SLOW = 187, 268, 202, 20, [6, 5, 4, 3, 3, 2, 2, 2]
+ROOM = 1200, 640
 LINES = ["Rooms rebuilt", "from a video"]
 
 
@@ -564,15 +428,12 @@ PICTURES = {
     "viterbo": (viterbo, "/projects/pvsite/", 1, "top", "Where a solar plant may go. Map of the province of Viterbo in squares of 600 metres. A band reads it from west to east and leaves in green the land the law opens."),
     "italy": (italy, "/projects/energy-forecast/", 0.5, "left", "Power prices, 96 hours ahead. Map of Italy in seven price zones. In each, 61 to 66 percent is green, the share of the error the model removes one hour ahead."),
     "runs": (runs, "/projects/agentrial/", 1, "top", "AI agents, tested more than once. Seven rows of twenty squares, a trial each. 132 passed, 8 failed, and 6 of the 8 are in one test."),
-    "landfill": (landfill, "/projects/perivallon-thesis/", 0.5, "top", "Landfills found from a satellite. A grid of cells 38 metres wide, one of them filled, with a green square of 7.5 metres in it."),
-    "room": (None, "/projects/slam-gaussian-splatting/", 0.5, "top", "Rooms rebuilt from a video. The camera crosses a living room, from the sofa to the piano and back."),
-    "race": (race, "/projects/gpufsm/", 0.5, "top", "One automaton, 4 GPU languages. Time in squares, relative to CUDA: Warp 0.85 to 0.9, CUDA 1, Gluon 2.7, Triton 6 to 8."),
-    "patches": (patches, "/projects/upstream-compilers/", 0.5, "top", "21 compiler patches landed. Three rows of seven green squares: LLVM, Triton and PyTorch."),
+    "room": (None, "/projects/slam-gaussian-splatting/", 0.5, "left", "Rooms rebuilt from a video. The camera crosses a living room, from the sofa to the piano and back."),
 }
 WIDE = 1012  # px: from this window on, GitHub has two columns
 
 
-def picture(key, moving, folder, end_line="\n"):
+def picture(key, moving, folder):
     """the first <source> that matches the reader wins, and what no <source> names is a phone by day"""
     _, link, share, side, alt = PICTURES[key]
     room, sources = key == "room", ""
@@ -586,16 +447,18 @@ def picture(key, moving, folder, end_line="\n"):
                 if asks or end == "avif":
                     media = f' media="{" and ".join(asks)}"' if asks else ""
                     kind = ' type="image/avif"' if end == "avif" else ""
-                    sources += f'<source{media}{kind} width="{num((share if screen == "wide" else 1) * 100)}%" srcset="{folder}/{file}">{end_line}'
-    return f'<a href="{SITE}{link}"><picture>{end_line}{sources}<img src="{folder}/{file}" width="100%" align="{side}" alt="{html.escape(alt)}">{end_line}</picture></a>'
+                    sources += f'<source{media}{kind} width="{num((share if screen == "wide" else 1) * 100)}%" srcset="{folder}/{file}">\n'
+    # GitHub gives no margin to a picture that floats, and drops vspace: a drawing has it at its foot, and on a phone an empty one goes under the film.
+    # Where the column is wide it has no height. It floats to the other side, or it would push the first line in
+    air = f'<picture>\n<source media="(min-width: {WIDE}px)" width="1" srcset="{folder}/air.svg">\n<img src="{folder}/air.svg" width="100%" align="right" alt="">\n</picture>' if room else ""
+    return f'<a href="{SITE}{link}"><picture>\n{sources}<img src="{folder}/{file}" width="100%" align="{side}" alt="{html.escape(alt)}">\n</picture>{air}</a>'
 
 
 def readme(moving, path, folder):
-    """a block starts with <p>, or the parser of GitHub breaks the <source> elements. Between two pictures that touch there is no space"""
+    """a block starts with <p>, or the parser of GitHub breaks the <source> elements"""
     words = (HERE / "readme.md").read_text()
-    assert sorted(" ".join(re.findall(r"\{\{([\w ]+)\}\}", words)).split()) == sorted(PICTURES), "every picture hangs once"
-    hang = lambda keys: "<p>" + "".join(picture(k, moving, folder, "" if len(keys) > 1 else "\n") for k in keys) + "</p>"
-    path.write_text(re.sub(r"\{\{([\w ]+)\}\}", lambda m: hang(m[1].split()), words))
+    assert sorted(re.findall(r"\{\{(\w+)\}\}", words)) == sorted(PICTURES), "every picture hangs once"
+    path.write_text(re.sub(r"\{\{(\w+)\}\}", lambda m: f"<p>{picture(m[1], moving, folder)}</p>", words))
 
 
 if __name__ == "__main__":
@@ -616,6 +479,7 @@ if __name__ == "__main__":
                     moving.add(key)
                     (OUT / f"{base}-still.svg").write_text(t.svg(still=True))
             print(f"{base}: {num(t.w)} by {num(t.h + t.air, 1)}, {sizes[base]:.0f} KB")
+    (OUT / "air.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 10" width="360" height="10"></svg>\n')
     readme(moving, OUT / "README.md", ".")
     assert max(sizes.values()) < 200
     print("files:", len(list(OUT.glob("*.*"))), f"{sum(f.stat().st_size for f in OUT.glob('*.*')) / 1024:.0f} KB")
