@@ -56,7 +56,7 @@ const CHAPTERS: [string, number][] = [
 export function Book() {
   const total = CHAPTERS.reduce((n, c) => n + c[1], 0)
   return (
-    <div className="flex aspect-[5/4] gap-4 lg:gap-6">
+    <div className="flex aspect-[5/4] gap-4 lg:h-[var(--room)] lg:gap-6">
       <img
         src={`${base}/media/book-cover.webp`}
         alt="The cover of the manual, Informatica per i concorsi pubblici, 2026"

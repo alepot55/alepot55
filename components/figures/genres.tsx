@@ -10,7 +10,7 @@ const over = (token: string, a: number) => `color-mix(in srgb, var(${token}) ${(
 /** The confusion matrix of the U-Net on 2,000 held-out clips, 200 per genre. Green is right. */
 export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => void }) {
   return (
-    <div className="max-w-[max(20rem,calc(100svh-10rem))]">
+    <div className="max-w-[max(20rem,calc(var(--room,100svh-10rem)-0.5rem))]">
       <p className="sr-only">
         Confusion matrix over ten genres, 200 clips each. Correct: {NAMES.map((l, i) => `${l} ${ROWS[i][i]}`).join(", ")}. The most common mistake is rock heard as country, 30 clips.
       </p>

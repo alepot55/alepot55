@@ -24,7 +24,7 @@ export function Branches() {
         <svg
           viewBox={`0 0 ${PREFIX + SUFFIX} ${HEIGHT}`}
           preserveAspectRatio="none"
-          className="block aspect-[336/195] h-auto w-full"
+          className="block aspect-[336/195] h-auto w-full lg:aspect-auto lg:h-[calc(var(--room,42rem)-11.25rem)]"
           role="img"
           aria-label={`The cache of ${n} branches drawn to scale: ${commas(copies)} tokens with a copy each, ${commas(shared)} with one shared copy of the prompt.`}
         >

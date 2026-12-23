@@ -24,7 +24,7 @@ export const PAINT = {
   "--coverSquare": "rgb(0 0 0 / 0.55)",
   "--hintColor": "var(--square-hint)",
   // the library measures the board once. In these units it follows its column, and fits under the bar
-  "--dimBoard": "min(100cqw, max(20rem, 100svh - 11rem))",
+  "--dimBoard": "min(100cqw, max(20rem, var(--room, 100svh - 6rem) - 5rem))",
   "--square-size": "calc(var(--dimBoard) / 8)",
   width: "var(--dimBoard)",
 } as CSSProperties
@@ -171,7 +171,7 @@ export function Chess({ calls = false }: { calls?: boolean }) {
   }
 
   return (
-    <div className="max-w-[max(20rem,calc(100svh-11rem))]">
+    <div className="max-w-[max(20rem,calc(var(--room,100svh-6rem)-5rem))]">
       <div className="relative">
         <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square" />
         {!ready && (

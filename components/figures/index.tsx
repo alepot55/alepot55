@@ -1,10 +1,10 @@
 import type { ReactNode } from "react"
 import { Branches } from "@/components/figures/branches"
-import { Cells } from "@/components/figures/cells"
 import { Chess } from "@/components/figures/chess"
 import { Clip } from "@/components/figures/clip"
 import { Genres } from "@/components/figures/genres"
 import { Grids } from "@/components/figures/grids"
+import { Heap } from "@/components/figures/heap"
 import { Heard } from "@/components/figures/heard"
 import { Hours } from "@/components/figures/counts"
 import { Inventory } from "@/components/figures/inventory"
@@ -34,7 +34,7 @@ export const FIGURES: Record<string, ReactNode> = {
   "energy-forecast": <Zones />,
   "independent-work": <Hours />,
   "book-author": <Book />,
-  "perivallon-thesis": <Cells />,
+  "perivallon-thesis": <Heap />,
   "slam-gaussian-splatting": <Clip first />,
   "atlas-mm": <Inventory />,
   agentrial: <Trials />,

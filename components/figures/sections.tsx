@@ -3,17 +3,20 @@ import { Automaton } from "@/components/figures/automaton"
 import { Alone, Datasets, Networks } from "@/components/figures/bars"
 import { After, FiveRuns, Fix, Found, Hours, Kernel, Steps } from "@/components/figures/bug"
 import { Teams } from "@/components/figures/counts"
+import { Compare } from "@/components/figures/compare"
 import { EarlyExit } from "@/components/figures/early-exit"
 import { Errors } from "@/components/figures/errors"
 import { Fold } from "@/components/figures/fold"
 import { Forward } from "@/components/figures/forward"
 import { Recall } from "@/components/figures/grids"
 import { Held, Profit } from "@/components/figures/held"
+import { Days } from "@/components/figures/italy"
 import { InPlace } from "@/components/figures/in-place"
 import { Interval } from "@/components/figures/interval"
 import { Latency } from "@/components/figures/latency"
 import { Quotes } from "@/components/figures/market"
 import { OrderBook } from "@/components/figures/order-book"
+import { Parcel } from "@/components/figures/parcel"
 import { Passes } from "@/components/figures/passes"
 import { PastEnd } from "@/components/figures/past-end"
 import { Assistant, Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
@@ -23,10 +26,11 @@ import { Races } from "@/components/figures/races"
 import { Refcount } from "@/components/figures/refcount"
 import { Benchmarks } from "@/components/figures/relative"
 import { Releases } from "@/components/figures/releases"
-import { Runs } from "@/components/figures/runs"
+import { Answers } from "@/components/figures/session"
 import { Sizes } from "@/components/figures/sizes"
 import { Splats } from "@/components/figures/splats"
 import { Split } from "@/components/figures/split"
+import { Stages, Where } from "@/components/figures/stages"
 import { Throughput } from "@/components/figures/throughput"
 import { Tile } from "@/components/figures/tile"
 import { Uniformity } from "@/components/figures/uniformity"
@@ -38,12 +42,15 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   aerial: <Recall on="aerial" />,
   after: <After />,
   alone: <Alone />,
+  answers: <Answers />,
   assistant: <Assistant />,
   automaton: <Automaton />,
   barriers: <Barriers />,
   benchmarks: <Benchmarks />,
+  compare: <Compare />,
   compiled: <Compiled />,
   datasets: <Datasets />,
+  days: <Days />,
   "early-exit": <EarlyExit />,
   errors: <Errors />,
   "five-runs": <FiveRuns />,
@@ -61,6 +68,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   latency: <Latency />,
   networks: <Networks />,
   "order-book": <OrderBook />,
+  parcel: <Parcel />,
   passes: <Passes />,
   "past-end": <PastEnd />,
   predictions: <Predictions />,
@@ -73,15 +81,16 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   recall: <Recall />,
   refcount: <Refcount />,
   releases: <Releases />,
-  runs: <Runs />,
   settled: <Settled />,
   sizes: <Sizes />,
   solver: <Solver />,
   splats: <Splats />,
   split: <Split />,
+  stages: <Stages />,
   steps: <Steps />,
   teams: <Teams />,
   throughput: <Throughput />,
   tile: <Tile lanes={tileLanes} />,
   uniformity: <Uniformity />,
+  where: <Where />,
 }

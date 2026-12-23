@@ -18,6 +18,8 @@ The client uses an assistant inside the portal, built on a language model. Of it
 
 ## Constraints such as parks and landslides remove another 3,638
 
+::figure parcel
+
 Parks, wetlands, common land and areas at high risk of landslide or flood are excluded. A European habitat or a landscape restriction means a longer procedure, so the parcel stays in the list with a lower score. If a source, such as the landslide map, is offline, the parcel also stays, marked to be verified, with the name of the missing layer. 45,728 parcels come out ranked.
 
 ## 611 parcels are big enough on their own

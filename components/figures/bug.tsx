@@ -1,5 +1,5 @@
 import { By } from "@/components/figures/by"
-import { Fragment, type ReactNode } from "react"
+import { Fragment, type CSSProperties, type ReactNode } from "react"
 import { Key } from "@/components/figures/controls"
 import programs from "@/data/figures/shift-programs.json"
 import { commas } from "@/lib/site"
@@ -255,33 +255,45 @@ export function Fix() {
 
 const at = (iso: string) => (Date.parse(iso) - Date.parse("2026-09-20T18:06:23Z")) / 3_600_000
 /** public times of the issue and of the pull request */
-const TIMES = [
-  { what: "Cause found, and posted on the issue", to: at("2026-09-20T19:06:24Z"), took: "1 hour" },
-  { what: "Patch opened, with a test", to: at("2026-09-21T18:42:13Z"), took: "23 h 36 min" },
-  { what: "Approved by a PyTorch maintainer", to: at("2026-09-21T19:52:39Z"), took: "1 h 10 min" },
-  { what: "PyTorch's own tests, then merged", to: at("2026-09-22T00:22:07Z"), took: "4 h 29 min" },
-]
+const CAUSE = at("2026-09-20T19:06:24Z")
+const PATCH = at("2026-09-21T18:42:13Z")
+const APPROVED = at("2026-09-21T19:52:39Z")
+const MERGED = at("2026-09-22T00:22:07Z")
+const hour = (h: number) => `${(100 * h) / MERGED}%`
 
-/** From the report to the merge, each step from where the one before it ended. */
+/** From the report to the merge on one track, each step from where the one before it ended. The long one has its name inside, the others at their end. */
 export function Hours() {
-  const end = TIMES[TIMES.length - 1].to
+  const step = "relative block h-full border-r-[3px] border-paper last:border-0"
   return (
-    <ol className="space-y-4">
-      {TIMES.map((t, i) => {
-        const from = i ? TIMES[i - 1].to : 0
-        return (
-          <li key={t.what} className="narrow text-note">
-            <p className="flex justify-between gap-4">
-              <span>{t.what}</span>
-              <span className="shrink-0 font-semibold">{t.took}</span>
-            </p>
-            <span className="mt-1.5 block h-7 bg-field sm:h-9" aria-hidden="true">
-              <span className={`grow-x block h-full ${i === TIMES.length - 1 ? "bg-out" : "bg-ink"}`} style={{ marginLeft: `${(100 * from) / end}%`, width: `${(100 * (t.to - from)) / end}%` }} />
-            </span>
-          </li>
-        )
-      })}
+    <ol role="list" className="narrow relative pb-12 pt-12 text-note leading-tight" aria-label="From the report to the merge">
+      <li>
+        <Step className="left-0 top-[8.75rem] lg:top-[10.75rem]" what="Cause posted" took="1 hour" />
+      </li>
+      <li>
+        <Step className="left-[6%] top-[4.25rem] text-paper" what="Patch opened, with a test" took="23 h 36 min" />
+      </li>
+      <li>
+        <Step className="top-[8.75rem] text-right lg:top-[10.75rem]" style={{ right: `calc(100% - ${hour(APPROVED)})` }} what="Approved by a maintainer" took="1 h 10 min" />
+      </li>
+      <li>
+        <Step className="right-0 top-0 text-right" what="PyTorch's own tests, then merged" took="4 h 29 min" />
+      </li>
+      <li aria-hidden="true" className="flex h-20 lg:h-28">
+        <span className={`${step} bg-ink`} style={{ width: hour(CAUSE) }} />
+        <span className={`${step} bg-ink`} style={{ width: hour(PATCH - CAUSE) }} />
+        <span className={`${step} bg-ink`} style={{ width: hour(APPROVED - PATCH) }} />
+        <span className={`${step} bg-out`} style={{ width: hour(MERGED - APPROVED) }} />
+      </li>
     </ol>
+  )
+}
+
+function Step({ what, took, className, style }: { what: string; took: string; className: string; style?: CSSProperties }) {
+  return (
+    <p className={`absolute z-[1] ${className}`} style={style}>
+      <span className="block font-semibold">{took}</span>
+      {what}
+    </p>
   )
 }
 

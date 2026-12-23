@@ -1942,3 +1942,226 @@
     }
   }
 }
+
+/*
+  ---- the page of a work: components/detail.tsx ----
+  The first screen is one composition: the name on one row, as large as the row lets it be (--em is its width, from
+  lib/measure.ts), a line that says what the work is, and the figure in what is left of the screen, --room. A figure that
+  opens a page reads --room for its height. Anywhere else --room is not there, and the figure is as tall as it was.
+*/
+@layer components {
+  .work-page {
+    --name: max(min(12vw, 4.25rem, 15svh), min(6.5rem, 20svh, (100vw - 2.75rem) / var(--em)));
+  }
+
+  .work-name {
+    font-stretch: 82%;
+    font-size: var(--name);
+    line-height: 0.96;
+    letter-spacing: -0.028em;
+    /* the stem of a letter this large starts after its box */
+    margin-left: -0.045em;
+  }
+
+  .work-what {
+    margin-top: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .opening-figure {
+    margin-top: 1.5rem;
+  }
+
+  .opening-words {
+    margin-top: 1.5rem;
+  }
+
+  /* a figure that opens a page on a wide screen goes to the end of the screen, and its parts share the height */
+  .fill-room {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--room);
+  }
+
+  /* the claims of a write-up are read alone, one after the other */
+  .claim {
+    font-stretch: 82%;
+    font-size: 1.625rem;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  /* `contents` is a value of display in Tailwind, and here it is a list */
+  nav.contents {
+    display: block;
+  }
+
+  @media print {
+    nav.contents {
+      display: none;
+    }
+  }
+
+  .contents summary {
+    list-style: none;
+  }
+
+  .contents summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details:not([open]) > summary .when-open,
+  details[open] > summary .when-closed {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .work-page {
+      --name: min(7.25rem, 13svh, (min(92rem, 100vw - 1rem) - 5.25rem) / var(--em));
+      --room: max(21rem, 100svh - 12.5rem - 0.96 * var(--name));
+    }
+
+    .work-name {
+      white-space: nowrap;
+    }
+
+    .work-what {
+      margin-top: 0.875rem;
+    }
+
+    .opening {
+      margin-top: 1.625rem;
+      grid-template-rows: auto 1fr;
+    }
+
+    .opening-figure {
+      margin-top: 0;
+      grid-area: 1 / 5 / span 2 / span 8;
+      align-self: start;
+      position: sticky;
+      top: 4.75rem;
+    }
+
+    .opening-words {
+      margin-top: 0;
+      grid-column: 1 / span 4;
+    }
+
+    .contents {
+      grid-column: 1 / span 4;
+      align-self: start;
+    }
+
+    /* the section comes to rest with its heading under the bar, and the figure beside it whole */
+    .work-section {
+      scroll-margin-top: -2.5rem;
+    }
+  }
+
+  /* the map of Viterbo that opens the page of pvsite. The province leaves its corner in the north east free, and the words stand there */
+  .land-words {
+    margin-top: 1rem;
+  }
+
+  .land-key {
+    margin-top: 1rem;
+  }
+
+  /* the names of the zones stand in the sea at the right of the map, and need this much of it */
+  .italy-map {
+    width: min(100% - 4rem, 33rem);
+  }
+
+  .italy-words {
+    margin-top: 1.5rem;
+    max-width: 30rem;
+  }
+
+  @media (min-width: 1024px) {
+    .land {
+      position: relative;
+    }
+
+    .land-map {
+      width: min(100%, (var(--room) - 6.5rem) * 147 / 129);
+    }
+
+    .land-words {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    .land-words .control {
+      margin: 0;
+      flex: none;
+    }
+
+    .land-key {
+      margin-top: 0.75rem;
+    }
+
+    .italy {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 5.5rem;
+    }
+
+    .italy-map {
+      width: calc(var(--room) * 0.62);
+    }
+
+    .italy-words {
+      margin: 0;
+      max-width: 18rem;
+      justify-self: end;
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .land-map {
+      width: min(100%, (var(--room) - 2rem) * 147 / 129);
+    }
+
+    .land-words {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: auto;
+      margin: 0;
+    }
+
+    .land-words .control {
+      margin-top: 0.75rem;
+    }
+
+    .italy {
+      column-gap: 7rem;
+    }
+
+    .italy-map {
+      width: min(34rem, var(--room) * 0.846);
+    }
+  }
+
+  /* a low window has no room for them beside the figure: they take the row under it */
+  @media (min-width: 1024px) and (max-height: 799px) {
+    .contents {
+      grid-column: 1 / -1;
+      margin-top: 1.5rem;
+    }
+
+    .contents .contents-list {
+      columns: 3;
+      column-gap: 2.5rem;
+    }
+
+    .contents .contents-list > li {
+      break-inside: avoid;
+    }
+  }
+}

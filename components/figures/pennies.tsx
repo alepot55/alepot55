@@ -55,7 +55,7 @@ export function Pennies() {
           <dd className={`text-page leading-none ${up !== down ? "text-out" : ""}`}>{cents(down)}</dd>
         </div>
       </dl>
-      <div className="relative mt-5 max-w-[max(20rem,calc((100svh-12rem)*1.56))] cursor-crosshair select-none bg-field" onClick={pick} onPointerMove={(e) => (e.pointerType === "mouse" ? pick(e) : undefined)}>
+      <div className="relative mt-5 max-w-[max(20rem,calc((var(--room,100svh+4rem)-16rem)*1.5625))] cursor-crosshair select-none bg-field" onClick={pick} onPointerMove={(e) => (e.pointerType === "mouse" ? pick(e) : undefined)}>
         <canvas
           ref={canvas}
           width={COLS}

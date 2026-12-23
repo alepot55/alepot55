@@ -1,6 +1,6 @@
 ## 14 of 20 on one product, because of a comma
 
-::figure runs
+::figure answers
 
 This is one recorded session of a small agent on Claude 3 Haiku: seven tests, 20 trials each, 132 passes out of 140. The model gets 247 x 18 right every time, but in 6 trials of 20 it writes 4,446 and the test accepts only 4446, so the test is at fault. A single trial would most likely have passed and hidden it.
 

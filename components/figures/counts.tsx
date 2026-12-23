@@ -7,6 +7,7 @@ export function Hours() {
       segments={[{ n: 800, className: "fill-out" }]}
       rows={25}
       gap={0.16}
+      className="block lg:max-w-[calc(var(--room,100svh)*1.28)]"
       label="800 squares, one for each of the first 800 hours taught since February 2022"
     />
   )

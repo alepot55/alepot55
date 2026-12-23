@@ -8,21 +8,21 @@ const LANGUAGES = [
 
 export function Languages() {
   return (
-    <figure>
+    <figure className="fill-room">
       <ul
         role="list"
-        className="space-y-4"
+        className="flex flex-1 flex-col gap-4"
         aria-label="Time relative to CUDA: Warp 0.85 to 0.9, CUDA 1, Gluon 2.7, Triton 6 to 8. Warp and CUDA code is for a thread, Gluon and Triton code for a tile."
       >
         {LANGUAGES.map((l) => (
-          <li key={l.name} className="narrow">
+          <li key={l.name} className="narrow flex flex-1 flex-col">
             <p className="flex justify-between gap-4 text-note">
               <span>
                 <span className="font-semibold">{l.name}</span> <span className="text-mute">code for {l.unit}</span>
               </span>
               <span className="font-semibold">{l.from === l.to ? l.to : `${l.from} to ${l.to}`}x</span>
             </p>
-            <span className="mt-1.5 flex h-7 sm:h-9 lg:h-[3.25rem]" aria-hidden="true">
+            <span className="mt-1.5 flex min-h-7 flex-1 sm:min-h-9 lg:min-h-[3.25rem]" aria-hidden="true">
               <span className="bg-ink" style={{ width: `${(l.from / 8) * 100}%` }} />
               <span className="bg-rest" style={{ width: `${((l.to - l.from) / 8) * 100}%` }} />
             </span>
