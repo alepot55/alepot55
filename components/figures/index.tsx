@@ -1,9 +1,11 @@
 import type { ReactNode } from "react"
 import { Branches } from "@/components/figures/branches"
+import { Cells } from "@/components/figures/cells"
 import { Chess } from "@/components/figures/chess"
 import { Clip } from "@/components/figures/clip"
 import { Genres } from "@/components/figures/genres"
 import { Grids } from "@/components/figures/grids"
+import { Heard } from "@/components/figures/heard"
 import { Hours } from "@/components/figures/counts"
 import { Inventory } from "@/components/figures/inventory"
 import { Launches } from "@/components/figures/launches"
@@ -32,15 +34,18 @@ export const FIGURES: Record<string, ReactNode> = {
   "energy-forecast": <Zones />,
   "independent-work": <Hours />,
   "book-author": <Book />,
-  "perivallon-thesis": <Grids />,
+  "perivallon-thesis": <Cells />,
   "slam-gaussian-splatting": <Clip />,
   "atlas-mm": <Inventory />,
   agentrial: <Trials />,
   "verify-cbl": <Pennies />,
-  "music-genre-classification": <Genres />,
+  "music-genre-classification": <Heard />,
   "chessboard-js": <Chess calls />,
   foodwise: <Foodwise />,
   "concepthub-ai": <Services />,
+  // a degree opens on its thesis
+  "msc-computer-engineering": <Grids />,
+  "bsc-computer-engineering": <Clip />,
 }
 
 /**
@@ -50,8 +55,10 @@ export const FIGURES: Record<string, ReactNode> = {
 export const HOME_FIGURES: Record<string, ReactNode> = {
   ...FIGURES,
   "flash-reasoning": <Prefix />,
+  "perivallon-thesis": <Grids />,
   "verify-cbl": <Rounding />,
   "chessboard-js": <Chess />,
+  "music-genre-classification": <Genres />,
   foodwise: <FoodwiseTwo />,
   "energy-forecast": (
     <div className="max-w-[23rem]">

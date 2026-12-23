@@ -4,7 +4,7 @@
 
 The book matches by price and then by time, and takes limit orders, market orders and cancellations. Prices follow a volatility model, GARCH(1,1), and background traders arrive at random. Of the 85 tests, 23 are on the book and the matching.
 
-## Holding 50 units, the formula lowers both of its prices by 12 cents
+## Holding 10 units, the formula lowers both of its prices by 8 cents
 
 ::figure quotes
 

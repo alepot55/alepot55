@@ -3,17 +3,17 @@
 import { useState } from "react"
 import { Slide } from "@/components/figures/controls"
 
-// the settings of scripts/run_simulation.py, and the volatility its comment gives
+// the settings of scripts/run_simulation.py, and the median volatility of the replayed run
 const GAMMA = 50
 const KAPPA = 50
-const SIGMA = 0.007
+const SIGMA = 0.0126
 const MID = 100
-const HALF = 0.16
+const HALF = 0.4
 const at = (price: number) => ((price - MID + HALF) / (2 * HALF)) * 100
 
 /** Where the formula quotes, for the units held and the time left. */
 export function Quotes() {
-  const [held, setHeld] = useState(50)
+  const [held, setHeld] = useState(10)
   const [left, setLeft] = useState(100)
   const tau = left / 100
   const middle = MID - held * GAMMA * SIGMA ** 2 * tau
@@ -36,9 +36,9 @@ export function Quotes() {
           sells at {ask.toFixed(2)}
         </span>
       </div>
-      <Slide label="Units held" text={held} min={-50} max={50} value={held} onChange={setHeld} />
+      <Slide label="Units held" text={held} min={-45} max={45} value={held} onChange={setHeld} />
       <Slide label="Time left in the run" text={`${left} percent`} min={0} max={100} value={left} onChange={setLeft} />
-      <p className="mt-1 text-mute">The formula, with the settings of the run and a volatility of 0.007. Holding too much moves both prices down, and the shift shrinks as time runs out.</p>
+      <p className="mt-1 text-mute">The formula with the settings of the run and its median volatility, 0.0126. Holding too much moves both prices down, and the shift shrinks as time runs out.</p>
     </div>
   )
 }

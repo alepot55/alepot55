@@ -22,7 +22,11 @@ const screen = (s: (typeof FOODWISE)[number]) => (
 )
 
 export function Foodwise() {
-  return <div className="grid grid-cols-2 gap-4 bg-field p-4 md:grid-cols-4 md:gap-6 md:p-6">{FOODWISE.map(screen)}</div>
+  return (
+    <div className="bleed bg-field">
+      <div role="group" aria-label="Four screens of the app" tabIndex={0} className="screens flex gap-4 overflow-x-auto p-5 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:p-6">{FOODWISE.map(screen)}</div>
+    </div>
+  )
 }
 
 /** two of the four, large enough to read, for the narrow column of the home page */

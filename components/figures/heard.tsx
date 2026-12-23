@@ -1,44 +1,27 @@
 "use client"
 
 import { useState } from "react"
-import data from "@/data/figures/genres.json"
+import { Genres, NAMES, ROWS } from "@/components/figures/genres"
 
-const NAMES = data.labels.map((l) => (l === "hiphop" ? "Hip hop" : l[0].toUpperCase() + l.slice(1)))
-
-/** One row of the table above at a time: what the network called the 200 clips of a genre. */
+/** The same table, one genre at a time: a tap on a row says what the network heard in its 200 clips. */
 export function Heard() {
   const [genre, setGenre] = useState(NAMES.indexOf("Rock"))
-  const heard = data.rows[genre].map((n, i) => ({ n, i })).filter((h) => h.n > 0).sort((a, b) => b.n - a.n)
+  const others = ROWS[genre]
+    .map((n, i) => ({ n, i }))
+    .filter((h) => h.n > 0 && h.i !== genre)
+    .sort((a, b) => b.n - a.n)
+  const last = others.length - 1
   return (
-    <div className="narrow text-note">
-      <div role="group" aria-label="Genre" className="flex flex-wrap gap-x-5">
-        {NAMES.map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={i === genre}
-            onClick={() => setGenre(i)}
-            className={`h-11 border-b-2 transition-colors duration-150 ${i === genre ? "border-ink" : "border-transparent text-mute hover:text-ink"}`}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <p className="mt-5 min-h-[2.9em] sm:min-h-0" aria-live="polite">
-        200 clips of {NAMES[genre].toLowerCase()}, and the genre the network gave them
-      </p>
+    <div>
+      <Genres at={genre} pick={setGenre} />
       {/* as tall as the longest list, so the page does not move */}
-      <ul role="list" className="mt-3 min-h-[17.5rem] space-y-[3px]">
-        {heard.map(({ n, i }) => (
-          <li key={i} className="grid h-7 grid-cols-[5rem_1fr] items-center gap-3">
-            <span className={i === genre ? "font-semibold" : ""}>{NAMES[i]}</span>
-            <span className="flex h-full items-center gap-2">
-              <span className={`h-full min-w-[2px] transition-[width] duration-300 ${i === genre ? "bg-out" : "bg-ink"}`} style={{ width: `calc((100% - 2.5rem) * ${n / 200})` }} aria-hidden="true" />
-              {n}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <p className="mt-4 min-h-[6.4em] max-w-read sm:min-h-[4.9em]" aria-live="polite">
+        <span className="font-semibold text-out">
+          {NAMES[genre]}: {ROWS[genre][genre]} clips of 200 right.
+        </span>{" "}
+        {others.length > 0 && `Heard as ${others.map(({ n, i }, k) => `${k === last && k ? "and " : ""}${NAMES[i].toLowerCase()} ${n}`).join(", ")}.`}
+      </p>
+      <p className="narrow text-data text-mute">Each row is 200 clips of one genre, each column the genre the network gave them. Tap a row.</p>
     </div>
   )
 }

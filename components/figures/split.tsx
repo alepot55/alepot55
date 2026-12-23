@@ -19,7 +19,7 @@ const DRAWN = (() => {
 })()
 
 const MODES = {
-  song: { test: (i: number) => i % SONGS >= 16, accuracy: "82.3 percent" },
+  song: { test: (i: number) => i % SONGS >= 16, accuracy: "84.4 percent" },
   clip: { test: (i: number) => DRAWN.has(i), accuracy: "90.4 percent, with a network a tenth of the size" },
 }
 
@@ -47,7 +47,7 @@ export function Split() {
       <p className="narrow mt-3 min-h-[4.35em] text-note sm:min-h-0" aria-live="polite">
         <span className="font-semibold">{both}</span> of these 20 songs are in both training and test. Accuracy measured this way: <span className="font-semibold">{accuracy}</span>.
       </p>
-      <p className="narrow mt-1 text-note text-mute">A sample of 20 songs. One column is a song, one square a clip, and black is held out for the test.</p>
+      <p className="narrow mt-1 text-note text-mute">A drawing with 20 songs: one column is a song, one square a clip, and black is held out. Both accuracies are the best epoch on the held-out clips, without augmentation.</p>
     </div>
   )
 }

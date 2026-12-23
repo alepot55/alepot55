@@ -10,8 +10,4 @@ Each Gaussian has a position, a shape, a colour that depends on the viewpoint, a
 
 ## One frame at a time, chosen against the last ten
 
-A new frame enters training only if it overlaps less than 80 percent with each of the ten in the window, so the steps go to parts of the room not covered yet. Camera positions start from COLMAP or from the phone's own tracking, and are refined together with the map. It does not run in real time.
-
-## Three rooms, judged by eye
-
-I filmed a room, a kitchen and a living room, the one in the clip. There are no numbers to compare with other methods.
+A new frame enters training only if it overlaps less than 80 percent with each of the ten in the window, so the steps go to parts of the room not covered yet. Camera positions start from COLMAP or from the phone's own tracking, and are refined together with the map. It does not run in real time. I filmed three rooms and judged them by eye: there are no numbers to compare with other methods.

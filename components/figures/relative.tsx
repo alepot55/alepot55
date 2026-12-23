@@ -22,7 +22,7 @@ export function Languages() {
               </span>
               <span className="font-semibold">{l.from === l.to ? l.to : `${l.from} to ${l.to}`}x</span>
             </p>
-            <span className="mt-1.5 flex h-9 lg:h-[3.25rem]" aria-hidden="true">
+            <span className="mt-1.5 flex h-7 sm:h-9 lg:h-[3.25rem]" aria-hidden="true">
               <span className="bg-ink" style={{ width: `${(l.from / 8) * 100}%` }} />
               <span className="bg-[#a3a3a3]" style={{ width: `${((l.to - l.from) / 8) * 100}%` }} />
             </span>
@@ -30,8 +30,8 @@ export function Languages() {
         ))}
       </ul>
       <figcaption className="mt-4 text-note text-mute">
-        Time for the same automaton and the same algorithm, relative to CUDA, on an RTX 4070. A tile is a block of
-        data that a group of threads works through together. The grey end of Triton&apos;s bar is the range. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
+        Time relative to CUDA for the same automaton and algorithm, on an RTX 4070. A tile is a block of data that a group of threads works through together. The grey end is the
+        range. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
       </figcaption>
     </figure>
   )

@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
+  // after a tap a finger leaves no hover behind
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     // replaced, not extended: these are the only colours, sizes and faces there are
     colors: {

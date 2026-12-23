@@ -9,6 +9,7 @@ export function Clip() {
   const size = "block aspect-[1400/792] w-full bg-ink object-cover"
   if (playing)
     return (
+      <div className="bleed">
       <video
         className={size}
         poster={`${base}/media/splatslam.webp`}
@@ -21,9 +22,10 @@ export function Clip() {
       >
         <source src={`${base}/media/splatslam.mp4`} type="video/mp4" />
       </video>
+      </div>
     )
   return (
-    <div className="relative">
+    <div className="bleed relative">
       <img
         src={`${base}/media/splatslam.webp`}
         alt="A living room rebuilt as 3D Gaussians, seen from a viewpoint where the camera never was"

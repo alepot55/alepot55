@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Press } from "@/components/figures/controls"
 
 interface Level {
   price: number
@@ -57,7 +58,7 @@ export function OrderBook() {
     const n = fills.reduce((s, f) => s + f.n, 0)
     setBook({ ...book, [side]: left })
     const verb = side === "asks" ? "Bought" : "Sold"
-    setSaid(n ? `${verb} ${fills.map((f) => `${f.n} at ${money(f.price)}`).join(" and ")}${n < QUANTITY ? ", and the book is empty" : ""}.` : "Nobody is left on that side.")
+    setSaid(n ? `${verb} ${fills.map((f) => `${f.n} at ${money(f.price)}`).join(" and ")}${n < QUANTITY ? side === "asks" ? ", and nobody is left selling" : ", and nobody is left buying" : ""}.` : "Nobody is left on that side.")
   }
 
   const row = (l: Level, tone: string) => (
@@ -87,25 +88,23 @@ export function OrderBook() {
       <ul role="list" className="space-y-[3px]" aria-label="Buy orders, by price">
         {book.bids.map((l) => row(l, "bg-ink text-paper"))}
       </ul>
-      <div className="mt-3 flex flex-wrap gap-x-6">
-        <button type="button" className="link h-11" onClick={() => trade("asks")}>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Press onClick={() => trade("asks")}>
           Buy {QUANTITY}
-        </button>
-        <button type="button" className="link h-11" onClick={() => trade("bids")}>
+        </Press>
+        <Press onClick={() => trade("bids")}>
           Sell {QUANTITY}
-        </button>
-        <button
-          type="button"
-          className="link h-11"
+        </Press>
+        <Press
           onClick={() => {
             setBook(START)
             setSaid("Best price first, then the order that came first.")
           }}
         >
           Start over
-        </button>
+        </Press>
       </div>
-      <p className="mt-1 min-h-[1.45em] font-semibold" aria-live="polite">
+      <p className="mt-3 min-h-[1.45em] font-semibold" aria-live="polite">
         {said}
       </p>
       <p className="mt-1 text-mute">A toy book to try the rule on. Grey sells, black buys. In a row the oldest order is on the left.</p>

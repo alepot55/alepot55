@@ -19,8 +19,4 @@ board.getLegalMoves("g8")
 board.isCheckmate()
 ```
 
-Moves, legality, undo, history and the end of the game all have a method, so a puzzle or a lesson can play the board without a mouse.
-
-## The rules are chess.js, bundled in
-
-The package includes [chess.js](https://github.com/jhlywa/chess.js) and checks every move against it. An illegal move goes back to its square. It is written in JavaScript, with styles you can replace.
+Moves, legality, undo, history and the end of the game all have a method, so a puzzle or a lesson can play the board without a mouse. The rules come from [chess.js](https://github.com/jhlywa/chess.js), bundled in, and an illegal move goes back to its square.

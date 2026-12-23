@@ -7,6 +7,8 @@ import { GROUPS, detailHref, type Entry } from "@/lib/works"
 /** What every page needs to know about a work, whichever data file it lives in. */
 export interface Item {
   id: string
+  /** the name in the index */
+  label: string
   title: string
   meta: string
   summary: string
@@ -20,7 +22,7 @@ export interface Item {
 }
 
 export function item(entry: Entry): Item {
-  const base = { id: entry.id, href: detailHref(entry) }
+  const base = { id: entry.id, label: entry.label, href: detailHref(entry) }
   if (entry.kind === "projects") {
     const p = projects.find((x) => x.id === entry.id)
     if (p)

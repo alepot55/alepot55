@@ -27,7 +27,7 @@ export function Errors() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-mute">Mean absolute error in EUR/MWh. The whole bar is the price of a week before, black is the model, green the error it removes.</p>
+      <p className="mt-3 text-mute">Mean absolute error in EUR/MWh. The whole bar is the price of a week before, black is the model, green the error it removes. The week-before error is computed from the model&apos;s and their ratio.</p>
     </div>
   )
 }

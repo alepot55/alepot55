@@ -1,8 +1,8 @@
 "use client"
 
-import type { CSSProperties, ReactNode } from "react"
+import { useRef, type CSSProperties, type ReactNode } from "react"
 
-/** Two or more states of a figure, one at a time. */
+/** Two or more states of a figure, one at a time: equal cells, the chosen one black. */
 export function Choice<T extends string>({
   label,
   options,
@@ -15,19 +15,33 @@ export function Choice<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div role="group" aria-label={label} className="control flex flex-wrap gap-x-6 text-note">
+    <div role="group" aria-label={label} className={`control narrow grid grid-flow-col border border-ink sm:w-fit ${options.length > 4 ? "max-sm:text-data sm:text-note" : "auto-cols-fr text-note"}`}>
       {options.map(([v, text]) => (
         <button
           key={v}
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`h-11 border-b-2 transition-colors duration-150 ${value === v ? "border-ink text-ink" : "border-transparent text-mute hover:text-ink"}`}
+          className={`min-h-12 px-1.5 leading-tight transition-colors duration-150 sm:min-h-11 sm:px-5 ${value === v ? "bg-ink text-paper" : "hover:bg-field"}`}
         >
           {text}
         </button>
       ))}
     </div>
+  )
+}
+
+/** Something the figure does when asked. A link looks like a link, this looks like a button. */
+export function Press({ children, onClick, disabled, className = "" }: { children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`control narrow min-h-12 min-w-[4.5rem] max-sm:flex-1 border border-ink px-4 text-note leading-tight transition-colors duration-150 enabled:hover:bg-field enabled:active:bg-ink enabled:active:text-paper disabled:border-line disabled:text-mute sm:min-h-11 ${className}`}
+    >
+      {children}
+    </button>
   )
 }
 
@@ -49,6 +63,8 @@ export function Slide({
   step?: number
   onChange: (v: number) => void
 }) {
+  // a finger that scrolls the page may start here: when the page takes the gesture, the number goes back
+  const before = useRef(value)
   return (
     <label className="control block text-note">
       <span className="narrow flex justify-between gap-4">
@@ -61,6 +77,8 @@ export function Slide({
         max={max}
         step={step}
         value={value}
+        onPointerDown={() => (before.current = value)}
+        onPointerCancel={() => onChange(before.current)}
         onChange={(e) => onChange(Number(e.target.value))}
         style={{ "--at": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         aria-label={label}

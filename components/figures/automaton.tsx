@@ -1,9 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import { Press } from "@/components/figures/controls"
 
 const WORDS = ["cat", "cart", "art"]
 const MAX = 24
+const TRY = ["the cat", "art cart", "cartcat"]
 
 /** after each character, which letters of the word have just been matched in a row */
 function run(word: string, text: string): boolean[][] {
@@ -23,7 +25,7 @@ export function Automaton() {
 
   return (
     <div>
-      <label className="block text-note">
+      <label className="block scroll-mt-20 text-note">
         <span className="narrow text-mute">Type a text</span>
         <input
           type="text"
@@ -33,11 +35,24 @@ export function Automaton() {
           autoCapitalize="none"
           autoComplete="off"
           autoCorrect="off"
+          enterKeyHint="done"
           onChange={(e) => setInput(e.target.value)}
+          onFocus={(e) => e.target.select()}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
           className="mt-1 block h-12 w-full rounded-none border border-ink bg-paper px-3 font-mono text-body"
         />
       </label>
-      <div className="mt-4 space-y-3" aria-hidden="true">
+      <div className="mt-2 flex gap-2">
+        {TRY.map((t) => (
+          <Press key={t} onClick={() => setInput(t)} className="flex-1 font-mono sm:flex-none">
+            {t}
+          </Press>
+        ))}
+      </div>
+      <p className="narrow mt-3 min-h-[2.9em] text-note sm:min-h-0 sm:truncate" aria-live="polite">
+        {found.length ? `Found ${found.map((f) => `${f.word} at ${f.t - f.word.length + 2}`).join(", ")}.` : "None of the three words so far."}
+      </p>
+      <div className="mt-3 space-y-3" aria-hidden="true">
         <div className="grid gap-[2px]" style={columns}>
           <span />
           {Array.from({ length: MAX }, (_, t) => (
@@ -64,10 +79,7 @@ export function Automaton() {
           </div>
         ))}
       </div>
-      <p className="narrow mt-3 min-h-[2.9em] text-note sm:min-h-0 sm:truncate" aria-live="polite">
-        {found.length ? `Found ${found.map((f) => `${f.word} at ${f.t - f.word.length + 2}`).join(", ")}.` : "None of the three words so far."}
-      </p>
-      <p className="narrow mt-1 text-note text-mute">
+      <p className="narrow mt-4 text-note text-mute">
         It looks for cat, cart and art at once. One row is one state, one column one character. Black is an active state, green a word found.
       </p>
     </div>

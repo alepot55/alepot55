@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState, type PointerEvent } from "react"
-import { Slide } from "@/components/figures/controls"
+import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { Press, Slide } from "@/components/figures/controls"
 
 const COLS = 125
 const ROWS = 80
@@ -30,7 +30,7 @@ export function Pennies() {
     c.putImageData(image, 0, 0)
   }, [rate])
 
-  const pick = (e: PointerEvent<HTMLDivElement>) => {
+  const pick = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     const col = Math.min(COLS - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * COLS)))
     const row = Math.min(ROWS - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * ROWS)))
@@ -42,20 +42,20 @@ export function Pennies() {
 
   return (
     <div>
-      <dl className="narrow grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-1">
-        <dt className="text-note text-mute">Input</dt>
-        <dd className="text-lead sm:text-work">
-          {cents(amount)} x {cents(rate)} = {(product / 10000).toFixed(4)}
-        </dd>
-        <dt className="text-note text-mute">COBOL, rounded</dt>
-        <dd className="text-lead sm:text-work">{cents(up)}</dd>
-        <dt className="text-note text-mute">Java, truncated</dt>
-        <dd className={`text-lead sm:text-work ${up !== down ? "text-out" : ""}`}>
-          {cents(down)}
-          {up !== down && <span className="text-note">, one cent less</span>}
-        </dd>
+      <p className="narrow text-lead sm:text-work">
+        {cents(amount)} x {cents(rate)} = {(product / 10000).toFixed(4)}
+      </p>
+      <dl className="narrow mt-3 grid grid-cols-2 gap-x-4 sm:max-w-[30rem]" aria-live="polite">
+        <div>
+          <dt className="text-note text-mute">COBOL, rounded</dt>
+          <dd className="text-page leading-none">{cents(up)}</dd>
+        </div>
+        <div>
+          <dt className="text-note text-mute">Java, truncated</dt>
+          <dd className={`text-page leading-none ${up !== down ? "text-out" : ""}`}>{cents(down)}</dd>
+        </div>
       </dl>
-      <div className="relative mt-4 cursor-crosshair touch-pan-y bg-field" onPointerDown={pick} onPointerMove={(e) => (e.pointerType === "mouse" ? pick(e) : undefined)}>
+      <div className="relative mt-5 cursor-crosshair bg-field" onClick={pick} onPointerMove={(e) => (e.pointerType === "mouse" ? pick(e) : undefined)}>
         <canvas
           ref={canvas}
           width={COLS}
@@ -75,8 +75,15 @@ export function Pennies() {
         by a cent.
       </p>
       <div className="mt-3 grid gap-x-10 sm:grid-cols-2">
-        <Slide label="Amount" text={cents(amount)} min={1} max={N} value={amount} onChange={setAmount} />
         <Slide label="Rate" text={cents(rate)} min={1} max={99} value={rate} onChange={setRate} />
+        <div className="mt-2 flex gap-2 sm:self-end sm:pb-1">
+          <Press disabled={amount === 1} onClick={() => setAmount(amount - 1)} className="flex-1">
+            One cent less
+          </Press>
+          <Press disabled={amount === N} onClick={() => setAmount(amount + 1)} className="flex-1">
+            One cent more
+          </Press>
+        </div>
       </div>
     </div>
   )

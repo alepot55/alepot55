@@ -1,0 +1,23 @@
+[
+  {"repo": "Triton", "n": 11311, "title": "[DOCS] examples/plugins: make the Example 4 python block parse", "url": "https://github.com/triton-lang/triton/pull/11311", "to": "2026-08-15"},
+  {"repo": "LLVM", "n": 216851, "title": "[mlir][memref] Fix mem2reg crash on zero-extent alloca", "url": "https://github.com/llvm/llvm-project/pull/216851", "to": "2026-08-19"},
+  {"repo": "Triton", "n": 11324, "title": "[Membar] Treat the warp_specialize terminators as CTA sync points", "url": "https://github.com/triton-lang/triton/pull/11324", "to": "2026-08-20"},
+  {"repo": "LLVM", "n": 217392, "title": "[mlir][scf] Do not read non-constant loop bounds when unrolling", "url": "https://github.com/llvm/llvm-project/pull/217392", "to": "2026-08-23"},
+  {"repo": "LLVM", "n": 216854, "title": "[mlir][vector] Verify multi_reduction reduction dimensions", "url": "https://github.com/llvm/llvm-project/pull/216854", "to": "2026-08-24"},
+  {"repo": "Triton", "n": 10766, "title": "[TRITON] Fold split(join(a,b)) -> (a,b) and join(split(x)) -> x", "url": "https://github.com/triton-lang/triton/pull/10766", "to": "2026-08-31"},
+  {"repo": "LLVM", "n": 216852, "title": "[mlir][scf] Declare ControlFlow as a dependent dialect", "url": "https://github.com/llvm/llvm-project/pull/216852", "to": "2026-08-31"},
+  {"repo": "LLVM", "n": 216947, "title": "[mlir][VectorToSCF] Decline transfer ops with no automatic allocation scope", "url": "https://github.com/llvm/llvm-project/pull/216947", "to": "2026-08-31"},
+  {"repo": "LLVM", "n": 219691, "title": "[mlir][shard] Bounds-check the axis attributes in the collective verifiers", "url": "https://github.com/llvm/llvm-project/pull/219691", "to": "2026-09-01"},
+  {"repo": "Triton", "n": 11751, "title": "[INTERPRETER] Honor round_f32_to_tf32 on host tensor descriptor loads", "url": "https://github.com/triton-lang/triton/pull/11751", "to": "2026-09-14"},
+  {"repo": "Triton", "n": 11752, "title": "[NVWS] Print and parse the result types of nvws.warp_group", "url": "https://github.com/triton-lang/triton/pull/11752", "to": "2026-09-14"},
+  {"repo": "LLVM", "n": 219917, "title": "[mlir][vector] Reject a 0-d operand in the outerproduct parser", "url": "https://github.com/llvm/llvm-project/pull/219917", "to": "2026-09-17"},
+  {"repo": "Triton", "n": 11738, "title": "[TEST] Give test_int_annotation a buffer its store fits in", "url": "https://github.com/triton-lang/triton/pull/11738", "to": "2026-09-18"},
+  {"repo": "Triton", "n": 11862, "title": "[KERNELS] Don't take the TMA scatter path on sm_12x", "url": "https://github.com/triton-lang/triton/pull/11862", "to": "2026-09-21"},
+  {"repo": "PyTorch", "n": 198010, "title": "[inductor] Don't reinplace a scatter whose src is a view of the mutated storage", "url": "https://github.com/pytorch/pytorch/pull/198010", "to": "2026-09-22"},
+  {"repo": "PyTorch", "n": 198325, "title": "[inductor] Count reads of an earlier mutation of the buffer in fusable_weak_dep", "url": "https://github.com/pytorch/pytorch/pull/198325", "to": "2026-09-29"},
+  {"repo": "PyTorch", "n": 198622, "title": "[aot_autograd] Return an input mutated in the graph at its own output slot", "url": "https://github.com/pytorch/pytorch/pull/198622", "to": "2026-09-29"},
+  {"repo": "PyTorch", "n": 198549, "title": "[inductor] Don't swing a realized buffer in mutate_to", "url": "https://github.com/pytorch/pytorch/pull/198549", "to": "2026-10-01"},
+  {"repo": "PyTorch", "n": 198598, "title": "[inductor] Fix Triton floordiv of the minimum integer by a negative divisor", "url": "https://github.com/pytorch/pytorch/pull/198598", "to": "2026-10-08"},
+  {"repo": "PyTorch", "n": 199009, "title": "[aot_autograd] Remove the forward debug_assert on the number of mutated inputs", "url": "https://github.com/pytorch/pytorch/pull/199009", "to": "2026-12-20"},
+  {"repo": "PyTorch", "n": 198601, "title": "[inductor][cpu] Wrap neg and abs of the integer minimum like eager", "url": "https://github.com/pytorch/pytorch/pull/198601", "to": "2026-12-22"}
+]

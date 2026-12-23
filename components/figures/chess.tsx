@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
+import { Press } from "@/components/figures/controls"
 import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
@@ -35,7 +36,7 @@ const said = (v: unknown) => JSON.stringify(v) ?? "undefined"
 
 // methods of the package, and what each one answers
 const CALLS: [string, (b: ChessboardInstance) => string][] = [
-  ['movePiece("e2e4")', (b) => said(!!b.movePiece("e2e4"))],
+  ['movePiece("e2e4")', (b) => said(b.movePiece("e2e4"))],
   ['getLegalMoves("g8")', (b) => `[${b.getLegalMoves("g8").map((m) => `{ san: "${m.san}", ... }`).join(", ")}]`],
   ["turn()", (b) => said(b.turn())],
   ["isCheckmate()", (b) => said(b.isCheckmate())],
@@ -122,7 +123,12 @@ export function Chess({ calls }: { calls?: boolean }) {
 
   const call = (f: (b: ChessboardInstance) => string) => () => {
     if (!board.current) return
-    setAnswer(f(board.current))
+    try {
+      setAnswer(f(board.current))
+    } catch (e) {
+      // an illegal move throws, and that is the answer
+      setAnswer(e instanceof Error ? e.message : String(e))
+    }
     read()
   }
 
@@ -143,7 +149,7 @@ export function Chess({ calls }: { calls?: boolean }) {
                 </span>
               ))}
         </p>
-        <div className="flex gap-6">
+        <div className="flex gap-2 max-sm:order-last max-sm:mt-2 max-sm:w-full max-sm:[&>*]:flex-1">
           {(
             [
               ["Undo", act((b) => b.undoMove())],
@@ -151,23 +157,23 @@ export function Chess({ calls }: { calls?: boolean }) {
               ["Start over", act((b) => b.reset())],
             ] as const
           ).map(([label, run]) => (
-            <button key={label} type="button" onClick={run} className="link h-11">
+            <Press key={label} onClick={run}>
               {label}
-            </button>
+            </Press>
           ))}
         </div>
       </div>
       {calls && (
         <div className="mt-4 bg-field p-4 font-mono text-data">
           <p className="font-sans text-note">Or play it from code:</p>
-          <div className="mt-1 flex flex-wrap gap-x-6">
+          <div className="mt-3 flex flex-wrap gap-2">
             {CALLS.map(([code, run]) => (
-              <button key={code} type="button" onClick={call(run)} className="link h-11">
+              <Press key={code} onClick={call(run)} className="bg-paper font-mono text-data [font-stretch:100%]">
                 {code}
-              </button>
+              </Press>
             ))}
           </div>
-          <p className="line-clamp-3 h-[4.05em] break-all text-mute" aria-live="polite">
+          <p className="mt-3 line-clamp-3 h-[4.05em] break-all text-mute" aria-live="polite">
             {answer || "The answer of the library comes here."}
           </p>
         </div>

@@ -78,7 +78,7 @@ function Section({ heading, body, figure }: Part) {
 
   if (!figure)
     return (
-      <section className="grid-12 gap-y-4 border-t border-line py-8 lg:py-12">
+      <section className="grid-12 gap-y-3 border-t border-line py-7 lg:py-12">
         <div className="lg:col-span-4">{title}</div>
         <div className="min-w-0 max-w-[46rem] lg:col-span-8 lg:col-start-5">{text}</div>
       </section>
@@ -114,10 +114,10 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
   return (
     <article aria-labelledby="title" data-work={work.href} className="pt-2 lg:pt-6">
       <div className="narrow flex justify-between gap-6 text-note">
-        <Link href={`/#${group.id}`} className={step}>
+        <Link href={`/#${id}`} className={step}>
           {group.label}
         </Link>
-        <nav aria-label="Previous and next work" className="flex gap-6">
+        <nav aria-label="Previous and next work" className="hidden gap-6 md:flex">
           {previous && (
             <Link href={previous.href!} rel="prev" className={step}>
               Previous<span className="sr-only">: {previous.title}</span>
@@ -165,6 +165,13 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
         <div className="mt-12 border-t border-ink pt-5 lg:mt-20">
           <Peek work={next} label="Next" className="grid-12" />
         </div>
+      )}
+      {previous && (
+        <p className="narrow mt-10 border-t border-line pt-2 text-note md:hidden">
+          <Link href={previous.href!} rel="prev" className={step}>
+            Previous: {previous.label}
+          </Link>
+        </p>
       )}
     </article>
   )

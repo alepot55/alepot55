@@ -39,7 +39,7 @@ const STEPS = [
   { n: 677534, label: "parcels in the cadastre" },
   { n: 49366, label: "in a category the law opens to solar plants" },
   { n: 45728, label: "left after the excluding constraints, and ranked" },
-  { n: 611, label: "with room for the smallest plant, 2.25 hectares" },
+  { n: 611, label: "with room for the smallest plant, in the run of 11 August" },
 ]
 
 /** what is left after each step, so the first cut looks as large as it is */

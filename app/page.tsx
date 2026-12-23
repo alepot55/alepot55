@@ -47,6 +47,7 @@ export default function Page() {
                 </Work>
               ))}
               {rest.length > 0 && (
+                <div className={leads.length ? "max-md:!mt-7" : "max-md:-mt-3"}>
                 <Row id={g.id} className="md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:gap-x-10 lg:gap-y-20 xl:grid-cols-3">
                   {rest.map((e) => (
                     <Work key={e.id} work={item(e)} opens={!PLAYABLE.has(e.id)}>
@@ -54,6 +55,7 @@ export default function Page() {
                     </Work>
                   ))}
                 </Row>
+                </div>
               )}
             </div>
           </Section>

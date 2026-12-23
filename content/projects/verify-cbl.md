@@ -4,6 +4,8 @@ COBOL's `ROUNDED` rounds the half cent up. A translation that truncates gives a 
 
 ## 42 of 42 cases classified, 19 by Z3 and 23 by sampling
 
+::figure settled
+
 The benchmark is 42 COBOL statements made for this purpose, with amounts from 0.01 to 100. Each is compared with a copy that truncates where COBOL rounds, the usual migration bug. Statements without `ROUNDED` are compared with themselves, as controls. Z3 looks for an input that separates the pair, or proves there is none. When its time runs out, the tool samples random inputs.
 
 ## 5 seconds are enough for about half

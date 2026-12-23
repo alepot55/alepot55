@@ -10,7 +10,7 @@
 
 ::figure barriers
 
-Triton inserted a barrier after every `warp_specialize`, next to a synchronisation the hardware already does. [The patch](https://github.com/triton-lang/triton/pull/11324) was measured over 75 kernels. The running time moves by less than 0.4 percent either way, which is noise.
+Triton already ends each region of a `warp_specialize` with a barrier. The pass that places barriers did not count it, and added a second one. [The patch](https://github.com/triton-lang/triton/pull/11324) removes 60 from the generated code of 75 kernels. On a matrix product the running time moves by less than 0.5 percent either way, which is noise.
 
 ## One fold takes a kernel from 16,384 bytes of shared memory to 0
 
@@ -18,11 +18,11 @@ Triton inserted a barrier after every `warp_specialize`, next to a synchronisati
 
 When a kernel splits a tensor it had just joined, Triton kept both halves even if one was dropped. If that one is a matrix product, [the fold](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory, and 224 machine instructions become 72.
 
-## Seven PyTorch patches: five about writing in place, two about the smallest integer
+## Six of the seven PyTorch patches fix silent wrong answers from `torch.compile`
 
 ::figure in-place
 
-`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed. The first, [a scatter whose source is a view of its target](https://github.com/pytorch/pytorch/pull/198010), came out of the race detector in [ttsem](/projects/ttsem/).
+`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, one returns a changed input in the right place, and two are about dividing or negating the smallest integer. The first, [a scatter whose source is a view of its target](https://github.com/pytorch/pytorch/pull/198010), came out of the race detector in [ttsem](/projects/ttsem/).
 
 ## Three open patches add a uniformity analysis to MLIR
 

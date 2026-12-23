@@ -49,7 +49,7 @@ function useScroll(sections: Section[], home: boolean, pathname: string) {
 }
 
 /**
- * A click on a link of the page glides to it. The style is set for the click only: in the
+ * A click on a link of the page glides to it, when it is near. The style is set for the click only: in the
  * stylesheet it would also replay the whole page every time the browser goes back to a place.
  */
 function useGlide() {
@@ -57,7 +57,10 @@ function useGlide() {
     const root = document.documentElement
     let timer = 0
     const onClick = (e: MouseEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest('a[href^="#"]')) return
+      const link = e.target instanceof Element && e.target.closest('a[href^="#"]')
+      const target = link && document.getElementById(link.getAttribute("href")!.slice(1))
+      // two screens can be followed with the eye. Further away it is a jump
+      if (!target || Math.abs(target.getBoundingClientRect().top) > 2.5 * window.innerHeight) return
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
       root.style.scrollBehavior = "smooth"
       window.clearTimeout(timer)
@@ -167,16 +170,16 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
           </button>
         </div>
         <nav aria-label="All works" className="page pb-12 pt-2">
-          <ul role="list">
+          <ul role="list" className="grid grid-cols-3">
             {sections.map((s) => {
               const group = groups.find((g) => g.id === s.id)
               return (
-                <li key={s.id} className="border-b border-line py-4 last:border-0">
-                  <Link href={to(s.id)} onClick={close} aria-current={here === s.id ? "location" : undefined} className={`block py-1.5 text-lead font-semibold ${here === s.id ? "text-out" : ""}`}>
+                <li key={s.id} className={group ? "col-span-3 border-b border-line py-2.5" : "py-2"}>
+                  <Link href={to(s.id)} onClick={close} aria-current={here === s.id ? "location" : undefined} className={`block py-2 text-body font-semibold leading-tight ${here === s.id ? "text-out" : ""}`}>
                     {s.label}
                   </Link>
                   {group && (
-                    <ul role="list" className="mt-1 grid grid-cols-2 gap-x-4">
+                    <ul role="list" className="grid grid-cols-2 gap-x-4">
                       {group.entries.map((e) => (
                         <li key={e.id}>
                           <Link
@@ -196,7 +199,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
               )
             })}
           </ul>
-          <Contact className="mt-4 gap-x-6" />
+          <Contact className="mt-1 gap-x-6 border-t border-line pt-2" />
         </nav>
       </dialog>
     </header>

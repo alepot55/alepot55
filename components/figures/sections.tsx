@@ -1,13 +1,12 @@
 import type { ReactNode } from "react"
 import { Automaton } from "@/components/figures/automaton"
-import { Cells } from "@/components/figures/cells"
+import { Alone, Datasets, Networks } from "@/components/figures/bars"
 import { Teams } from "@/components/figures/counts"
 import { EarlyExit } from "@/components/figures/early-exit"
 import { Errors } from "@/components/figures/errors"
 import { Fold } from "@/components/figures/fold"
 import { Forward } from "@/components/figures/forward"
 import { Recall } from "@/components/figures/grids"
-import { Heard } from "@/components/figures/heard"
 import { Held, Profit } from "@/components/figures/held"
 import { InPlace } from "@/components/figures/in-place"
 import { Interval } from "@/components/figures/interval"
@@ -16,7 +15,7 @@ import { Quotes } from "@/components/figures/market"
 import { OrderBook } from "@/components/figures/order-book"
 import { Passes } from "@/components/figures/passes"
 import { PastEnd } from "@/components/figures/past-end"
-import { Barriers, Compiled, Predictions, Solver } from "@/components/figures/predictions"
+import { Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
 import { Prototype } from "@/components/figures/prototype"
 import { Quadrants } from "@/components/figures/quadrants"
 import { Races } from "@/components/figures/races"
@@ -35,27 +34,31 @@ import { tileLanes } from "@/lib/tile-lanes"
 
 /** What a write-up can show beside a claim, with `::figure name` on a line of its own. */
 export const SECTION_FIGURES: Record<string, ReactNode> = {
+  aerial: <Recall on="aerial" />,
+  alone: <Alone />,
   automaton: <Automaton />,
   barriers: <Barriers />,
   benchmarks: <Benchmarks />,
-  cells: <Cells />,
   compiled: <Compiled />,
+  datasets: <Datasets />,
   "early-exit": <EarlyExit />,
   errors: <Errors />,
   fold: <Fold />,
   forward: <Forward />,
   funnel: <Funnel />,
-  heard: <Heard />,
   held: <Held />,
   "in-place": <InPlace />,
   interval: <Interval />,
+  known: <Known />,
   latency: <Latency />,
+  networks: <Networks />,
   "order-book": <OrderBook />,
   passes: <Passes />,
   "past-end": <PastEnd />,
   predictions: <Predictions />,
   profit: <Profit />,
   prototype: <Prototype />,
+  provinces: <Provinces />,
   quadrants: <Quadrants />,
   quotes: <Quotes />,
   races: <Races />,
@@ -63,6 +66,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   refcount: <Refcount />,
   releases: <Releases />,
   runs: <Runs />,
+  settled: <Settled />,
   sizes: <Sizes />,
   solver: <Solver />,
   splats: <Splats />,

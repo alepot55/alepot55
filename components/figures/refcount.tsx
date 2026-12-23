@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Press } from "@/components/figures/controls"
 
 const PROMPT = 4
 const MOST = 8
@@ -27,15 +28,15 @@ export function Refcount() {
           ))}
         </div>
       </div>
-      <div className="mt-3 flex gap-6">
-        <button type="button" className="link h-11 disabled:text-mute disabled:no-underline" disabled={n === MOST} onClick={() => setN(n + 1)}>
+      <div className="mt-4 flex gap-2">
+        <Press disabled={n === MOST} onClick={() => setN(n + 1)}>
           Fork a branch
-        </button>
-        <button type="button" className="link h-11 disabled:text-mute disabled:no-underline" disabled={n === 0} onClick={() => setN(n - 1)}>
+        </Press>
+        <Press disabled={n === 0} onClick={() => setN(n - 1)}>
           Drop a branch
-        </button>
+        </Press>
       </div>
-      <p className="mt-1 min-h-[2.9em]" aria-live="polite">
+      <p className="mt-3 min-h-[2.9em]" aria-live="polite">
         {n === 0
           ? "No branch is left, so every count is 0 and all the blocks are free again."
           : `${n} ${n === 1 ? "branch" : "branches"}, ${used} blocks in memory. With a copy each they would be ${n * (PROMPT + 1)}.`}

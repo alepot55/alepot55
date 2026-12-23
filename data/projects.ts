@@ -6,9 +6,9 @@ export const projects: Project[] = [
     title: "Finite automata on the GPU",
     summary: "One automaton in 4 GPU languages, a paper at IEEE HPEC 2026",
     brief:
-      "One automaton, which looks for patterns in a text, in four GPU languages on an RTX 4070. OpenAI's Triton, at its default settings, takes 6 to 8 times as long as CUDA. The paper is at IEEE HPEC 2026, and I am its only author. My later compiler pass lets each thread leave a loop on its own.",
+      "One automaton, which looks for patterns in a text, in four GPU languages on an RTX 4070. OpenAI's Triton, at its default settings, takes 6 to 8 times as long as CUDA. The paper is at IEEE HPEC 2026. My later compiler pass lets each thread leave a loop on its own.",
     description:
-      "A finite automaton looks for many patterns in a text at once. In OpenAI's Triton, at its default settings, it takes 6 to 8 times as long as the same algorithm in CUDA on an RTX 4070, and 3.2 times on an A100. NVIDIA Warp, also Python, takes 0.85 to 0.9 times as long as CUDA on the RTX 4070. Warp and CUDA code is for one thread, Triton code for a tile, which groups of 32 lanes run together. The measurements are in my paper at IEEE HPEC 2026, and my later compiler pass lets each lane leave a loop on its own.",
+      "A finite automaton looks for many patterns in a text at once. I wrote the same one in four GPU languages. In CUDA and NVIDIA Warp the code is for one thread, in Gluon and OpenAI's Triton for a tile, which groups of 32 lanes run together. The measurements are in my paper at IEEE HPEC 2026, and my later compiler pass lets each lane leave a loop on its own.",
     technologies: ["OpenAI Triton", "CUDA", "NVIDIA Warp", "C++", "MLIR", "LLVM", "Python", "Nsight Compute"],
     period: "2025 to 2026",
     links: [
@@ -22,9 +22,9 @@ export const projects: Project[] = [
     title: "Patches in LLVM, Triton and PyTorch",
     summary: "21 patches landed in LLVM, Triton and PyTorch",
     brief:
-      "Every pull request since June 2026, one line each. PyTorch's bot closes the ones it lands. Most fix bugs found by fuzzers, by my interpreter ttsem or by an audit of the compiler, and each fix has a test that shows the wrong result. Other people fixed nine more bugs from my reports.",
+      "Every pull request since June 2026, one line each. PyTorch's bot closes the ones it lands. Most fix bugs found by fuzzers, by my interpreter ttsem or by an audit of the compiler, and most add a test that fails without the fix. Other people fixed nine more bugs from my reports.",
     description:
-      "Most of these fix bugs found by fuzzers, by my interpreter ttsem or by an audit of the compiler, and each fix has a test that shows the wrong result. Since June 2026, 21 patches have landed: seven in LLVM, seven in Triton and seven in PyTorch. Another 29 are open, seven of them backports to Triton 3.8. Other people fixed nine more bugs from my reports.",
+      "Most of these fix bugs found by fuzzers, by my interpreter ttsem or by an audit of the compiler, and most add a test that fails without the fix. Since June 2026, 21 patches have landed: seven in LLVM, seven in Triton and seven in PyTorch. Another 29 are open, seven of them backports to Triton 3.8. Other people fixed nine more bugs from my reports.",
     technologies: ["C++", "MLIR", "LLVM", "OpenAI Triton", "PyTorch", "Python"],
     period: "2026",
     links: [
@@ -51,7 +51,7 @@ export const projects: Project[] = [
   {
     id: "flash-sae",
     title: "Flash-SAE",
-    summary: "A sparse decoder in Triton, 13.6x over the dense one",
+    summary: "A decoder that reads 64 of 65,536 features, in 1.3 ms",
     brief:
       "A sparse autoencoder with 65,536 features uses 64 of them per token. This Triton kernel reads only those: on an RTX 4070 the decoder takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. With the encoder, still in PyTorch, the total goes from 40.9 to 23.0.",
     description:
@@ -154,7 +154,7 @@ export const projects: Project[] = [
     brief:
       "COBOL and Java round money differently, so a translated program can be one cent off. This tool looks for an input where the two disagree, first with the Z3 solver, then by sampling. The squares are its 42 test pairs.",
     description:
-      "COBOL and Java round money differently, so a translated program can be one cent off. This tool translates one COBOL statement to Java with a language model, then looks for an input where the two disagree, first with the Z3 solver and then, if Z3 runs out of time, by random sampling. The figure tries one product on 10,000 amounts: move the rate, or point at an amount.",
+      "COBOL and Java round money differently, so a translated program can be one cent off. This tool translates one COBOL statement to Java with a language model, then looks for an input where the two disagree, first with the Z3 solver and then, if Z3 runs out of time, by random sampling. The figure tries one product on 10,000 amounts: move the rate, or pick an amount.",
     technologies: ["Python", "Z3 SMT Solver", "LLM APIs", "Formal Verification"],
     period: "2026",
     links: [

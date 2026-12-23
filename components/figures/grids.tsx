@@ -63,22 +63,34 @@ function Two() {
   )
 }
 
-const RECALL = [
-  { label: "120 cm images", from: 0.28, to: 0.66 },
-  { label: "60 cm images", from: 0.57, to: 0.79 },
-]
-const TEACHER = 0.82
+const SATELLITE = {
+  rows: [
+    { label: "120 cm images", from: 0.28, to: 0.66 },
+    { label: "60 cm images", from: 0.57, to: 0.79 },
+  ],
+  teacher: 0.82,
+  label:
+    "Objects found in the top 10 percent of the map. At 120 cm, 28 percent before and 66 after. At 60 cm, 57 before and 79 after. The 30 cm teacher finds 82.",
+}
+const AERIAL = {
+  rows: [
+    { label: "Aerial images at 120 cm", from: 0.36, to: 0.53 },
+    { label: "Moved to the satellite, not retrained", from: 0.24, to: 0.46 },
+  ],
+  label: "On aerial images at 120 cm recall goes from 36 to 53 percent. Moved to the satellite patches, 24 percent for the baseline and 46 for the student.",
+}
 
-/** share of the 351 objects found in the top 10 percent of the map, before and after */
-export function Recall() {
+/** share of the objects found in the top 10 percent of the map, before and after */
+export function Recall({ on = "satellite" }: { on?: "satellite" | "aerial" }) {
+  const { rows, label, teacher } = on === "aerial" ? { ...AERIAL, teacher: undefined } : SATELLITE
   return (
     <div
       role="img"
-      aria-label="Objects found in the top 10 percent of the map. At 120 cm, 28 percent before and 66 after. At 60 cm, 57 before and 79 after. The 30 cm teacher finds 82."
+      aria-label={label}
     >
       <div className="relative" aria-hidden="true">
-        <ul role="list" className="space-y-5 pb-1 pt-7">
-          {RECALL.map((r) => (
+        <ul role="list" className={`space-y-5 pb-1 ${teacher ? "pt-7" : ""}`}>
+          {rows.map((r) => (
             <li key={r.label}>
               <p className="narrow text-note">{r.label}</p>
               <div className="relative mt-1.5 h-9 bg-field">
@@ -95,10 +107,14 @@ export function Recall() {
             </li>
           ))}
         </ul>
-        <div className="absolute inset-y-0 w-px bg-ink" style={{ left: `${TEACHER * 100}%` }} />
-        <span className="narrow absolute top-0 -translate-x-full whitespace-nowrap pr-2 text-data" style={{ left: `${TEACHER * 100}%` }}>
-          The teacher, on 30 cm images: 82%
-        </span>
+        {teacher && (
+          <>
+            <div className="absolute inset-y-0 w-px bg-ink" style={{ left: `${teacher * 100}%` }} />
+            <span className="narrow absolute top-0 -translate-x-full whitespace-nowrap pr-2 text-data" style={{ left: `${teacher * 100}%` }}>
+              The teacher, on 30 cm images: 82%
+            </span>
+          </>
+        )}
       </div>
     </div>
   )

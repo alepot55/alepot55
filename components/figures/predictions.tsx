@@ -1,6 +1,8 @@
 import { Field } from "@/components/figures/field"
 import { Key } from "@/components/figures/controls"
 
+const cells = (n: number, tone: string) => Array.from({ length: n }, (_, i) => <span key={`${tone}${i}`} className={`aspect-square ${tone}`} />)
+
 /** 124 results written down before the runs, and how they came out. */
 export function Predictions() {
   return (
@@ -54,7 +56,7 @@ export function Compiled() {
     <div>
       <Field
         rows={37}
-        label="3,292 programs. 856 return a wrong result on the GPU, and ttsem flags all of them. It also flags 90 of the 2,436 that are right."
+        label="3,292 programs. 856 return a wrong result on the GPU, and ttsem flags all of them. It also flags 90 that the GPU got right at the shapes tried."
         segments={[
           { n: 856, className: "fill-ink" },
           { n: 90, className: "fill-[#7fc2a4]" },
@@ -65,8 +67,65 @@ export function Compiled() {
         className="mt-3"
         items={[
           ["bg-ink", "856 wrong on the GPU, all flagged"],
-          ["bg-[#7fc2a4]", "90 right, but flagged"],
+          ["bg-[#7fc2a4]", "90 flagged, right on the GPU at the shapes tried"],
           ["bg-out", "2,346 right, and not flagged"],
+        ]}
+      />
+    </div>
+  )
+}
+
+/** 17 parcels the client already knew the answer for. */
+export function Known() {
+  return (
+    <div>
+      <div className="wipe grid grid-cols-[repeat(9,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(17,minmax(0,1fr))]" role="img" aria-label="17 parcels: 4 were kept and 13 were not proposed, all as the client expected.">
+        {cells(4, "bg-out")}
+        {cells(13, "bg-ink")}
+      </div>
+      <Key
+        className="mt-3"
+        items={[
+          ["bg-out", "4 to keep, and kept"],
+          ["bg-ink", "13 to leave out, and left out"],
+        ]}
+      />
+    </div>
+  )
+}
+
+/** The provinces of Italy, by how much of each is listed. */
+export function Provinces() {
+  return (
+    <div>
+      <div className="wipe grid grid-cols-[repeat(18,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(27,minmax(0,1fr))]" role="img" aria-label="107 provinces. 6 list every ranked parcel, and 101 a selection of about 3,000.">
+        {cells(6, "bg-out")}
+        {cells(101, "bg-[#7fc2a4]")}
+      </div>
+      <Key
+        className="mt-3"
+        items={[
+          ["bg-out", "6 provinces with every ranked parcel"],
+          ["bg-[#7fc2a4]", "101 with a selection of about 3,000 each"],
+        ]}
+      />
+    </div>
+  )
+}
+
+/** The 42 cases, by how each was settled. */
+export function Settled() {
+  return (
+    <div>
+      <div className="wipe grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases: 19 settled by Z3, 23 by sampling.">
+        {cells(19, "bg-out")}
+        {cells(23, "bg-[#7fc2a4]")}
+      </div>
+      <Key
+        className="mt-3"
+        items={[
+          ["bg-out", "19 settled by Z3"],
+          ["bg-[#7fc2a4]", "23 by sampling, once Z3 was out of time"],
         ]}
       />
     </div>
@@ -75,7 +134,6 @@ export function Compiled() {
 
 /** The 42 cases, by what Z3 alone settles in five seconds. */
 export function Solver() {
-  const cells = (n: number, tone: string) => Array.from({ length: n }, (_, i) => <span key={`${tone}${i}`} className={`aspect-square ${tone}`} />)
   return (
     <div>
       <div className="wipe grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases. In 5 seconds Z3 alone finds a counterexample for 14, proves 6 equal, and runs out of time on 22.">

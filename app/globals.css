@@ -78,35 +78,36 @@
     appearance: none;
     display: block;
     width: 100%;
-    height: 2.75rem;
+    height: 3rem;
     margin: 0;
     background: none;
     cursor: pointer;
+    touch-action: pan-y;
     --rule: linear-gradient(var(--ink), var(--ink)) 0 / var(--at, 50%) 100% no-repeat, var(--line);
   }
 
   input[type="range"]::-webkit-slider-runnable-track {
-    height: 2px;
+    height: 4px;
     background: var(--rule);
   }
 
   input[type="range"]::-moz-range-track {
-    height: 2px;
+    height: 4px;
     background: var(--rule);
   }
 
   input[type="range"]::-webkit-slider-thumb {
     appearance: none;
-    width: 1.375rem;
-    height: 1.375rem;
-    margin-top: calc(1px - 0.6875rem);
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: calc(2px - 0.875rem);
     background: var(--ink);
     transition: background-color 120ms;
   }
 
   input[type="range"]::-moz-range-thumb {
-    width: 1.375rem;
-    height: 1.375rem;
+    width: 1.75rem;
+    height: 1.75rem;
     border: 0;
     border-radius: 0;
     background: var(--ink);
@@ -190,12 +191,11 @@
   overflow: clip;
 }
 
+/* the two pictures of a figure keep their proportions, so its words are never seen twice */
 ::view-transition-old(work-figure),
 ::view-transition-new(work-figure) {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 0 0;
+  height: auto;
 }
 
 @layer components {
@@ -240,14 +240,16 @@
 
   .link {
     text-decoration: underline;
-    text-decoration-color: var(--line);
+    text-decoration-color: #8c8c8c;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
     transition: text-decoration-color 120ms;
   }
 
-  .link:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* an entry of the bar is as wide as its bold form, so nothing moves when it becomes current */
@@ -270,8 +272,10 @@
     animation: land 280ms calc(250ms + var(--at) * 50ms) ease-out backwards;
   }
 
-  .landed:hover {
-    background: var(--ink);
+  @media (hover: hover) {
+    .landed:hover {
+      background: var(--ink);
+    }
   }
 
   /* the blocks are 2 pixels apart, so the ring is black and stays inside */
@@ -297,6 +301,26 @@
   }
 
   @media (max-width: 767px) {
+    /* read outdoors, at arm's length */
+    :root {
+      --mute: #595959;
+    }
+
+    .works:not(:target),
+    a:has(+ .works:target) {
+      display: none;
+    }
+
+    .grow-x,
+    .grow-y,
+    .grow-xy {
+      transition-duration: 450ms;
+    }
+
+    .wipe {
+      transition-duration: 600ms;
+    }
+
     /* works side by side, each a card with the next one showing at its edge */
     .row {
       --edge: 1.25rem;
@@ -324,9 +348,23 @@
       }
     }
 
+    /* the marks take the place of the rule above each card */
+    @supports selector(::scroll-marker) {
+      .row > * {
+        border-top: 0;
+        padding-top: 0;
+      }
+    }
+
+    /* the patch whose title is written under the figure */
+    .landed-at {
+      background: var(--ink);
+    }
+
     /* one mark for each card, the current one black: they can be tapped */
     .row::scroll-marker-group {
       display: flex;
+      height: 2rem;
       margin-bottom: 0.25rem;
     }
 
@@ -349,8 +387,50 @@
       display: none;
     }
 
-    .on-home .line {
+    /* one project at a time where the lines can be tapped, all of them where it is a picture */
+    .line {
+      height: min(1.5rem, calc(25rem / var(--rows)));
+    }
+
+    [data-off] {
+      display: none;
+    }
+
+    .on-home [data-off],
+    .peek [data-off] {
+      display: block;
+    }
+
+    .on-home .line,
+    .peek .line {
       height: 5px;
+    }
+
+    .screens {
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 1.25rem;
+      scrollbar-width: none;
+    }
+
+    .screens > img {
+      flex: 0 0 min(62vw, 16rem);
+      width: min(62vw, 16rem);
+      scroll-snap-align: start;
+    }
+
+    /* a picture goes to the edge of the screen, a chart keeps the margin */
+    .bleed {
+      margin-inline: -1.25rem;
+    }
+
+    .bleed > p {
+      padding-inline: 1.25rem;
+    }
+
+    .peek .bleed,
+    .on-home .bleed {
+      margin-inline: 0;
     }
   }
 
@@ -399,8 +479,14 @@
     }
   }
 
+  /* a tall figure fades out where the next page cuts it */
+  .peek {
+    mask-image: linear-gradient(#000 23rem, transparent 28rem);
+  }
+
   /* seen from another page a figure is a picture: nothing to press */
   .peek .control,
+  .peek .reader,
   .peek figcaption {
     display: none;
   }

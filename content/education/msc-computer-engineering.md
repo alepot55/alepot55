@@ -1,6 +1,6 @@
 ## The thesis raises the objects found from 28 to 66 percent
 
-::work perivallon-thesis
+::figure recall
 
 In the [thesis](/projects/perivallon-thesis/) a classifier of coarse satellite images learns where illegal landfills are from a teacher that sees finer ones.
 

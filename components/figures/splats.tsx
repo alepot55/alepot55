@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Slide } from "@/components/figures/controls"
+import { Press, Slide } from "@/components/figures/controls"
 import { base } from "@/lib/site"
 
 // scripts/figures/splats.py: 11 bytes each, in the order they are painted
@@ -90,7 +90,9 @@ export function Splats() {
   const n = count(t)
   return (
     <div>
-      <canvas ref={canvas} width={W} height={H} className="block h-auto w-full bg-field" role="img" aria-label={`The living room of the clip, approximated with ${n} Gaussians.`} />
+      <div className="bleed">
+        <canvas ref={canvas} width={W} height={H} className="block h-auto w-full bg-field" role="img" aria-label={`The living room of the clip, approximated with ${n} Gaussians.`} />
+      </div>
       <div className="mt-4 grid gap-x-10 sm:grid-cols-[1fr_auto] sm:items-end">
         <Slide
           label="Gaussians"
@@ -104,11 +106,11 @@ export function Splats() {
             draw(v)
           }}
         />
-        <button type="button" onClick={build} className="link h-11 justify-self-start text-note">
+        <Press onClick={build} className="justify-self-start">
           Build it again
-        </button>
+        </Press>
       </div>
-      <p className="narrow mt-1 text-note text-mute">
+      <p className="narrow mt-3 text-note text-mute">
         One frame of the clip, rebuilt in two dimensions for this page. Each Gaussian has a position, a shape, a colour and an opacity, fitted to the image. The thesis does it in
         three.
       </p>

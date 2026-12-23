@@ -10,21 +10,16 @@ If the clips are shuffled first, pieces of one song end up in both training and 
 
 ## Three architectures, 7 points apart
 
-| Network | Test accuracy |
-| --- | --- |
-| U-Net encoder, with augmentation | 82.3 |
-| U-Net encoder | 81.8 |
-| Residual blocks with attention | 79.8 |
-| Small VGG | 75.2 |
+::figure networks
 
-All of them read a Mel spectrogram, a picture of the sound with 128 bands of pitch.
+All four read a Mel spectrogram, a picture of the sound with 128 bands of pitch.
 
 ## Rock has the lowest score, 114 of 200
-
-::figure heard
 
 The network takes it most often for country (30 clips) and disco (17). Classical gets all 200, jazz 193.
 
 ## Three more datasets, after retraining
 
-Starting from these weights and training again, the network reaches 72.2 percent on Indian classical music, 96.5 on tabla rhythms (57 clips) and 41.1 on the eight genres of FMA Small. I built this with Camilla Sed in 2025.
+::figure datasets
+
+Starting from these weights, the network reaches 72.2 percent on Indian classical music and 96.5 on tabla rhythms (57 clips). A smaller one, trained from zero, reaches 41.1 on the eight genres of FMA Small. I built this with Camilla Sed in 2025.

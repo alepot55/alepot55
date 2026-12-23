@@ -6,7 +6,7 @@ A sparse autoencoder rewrites one activation of a language model as a few featur
 
 ::figure forward
 
-The kernel receives the 64 indices and their values, reads those 64 columns, and adds them up. The bytes it reads grow with `batch * k * d_model` and do not depend on the number of features. The decoder alone is 13.6 times faster, and the whole pass 1.78 times.
+The kernel receives the 64 indices and their values, reads those 64 columns, and adds them up. The bytes it reads grow with `batch * k * d_model` and do not depend on the number of features. Against a dense product the decoder alone is 13.6 times faster, before rounding, and the whole pass 1.78 times.
 
 These are forward passes on one RTX 4070, in bfloat16, with a batch of 1,024 and a model width of 4,096. PyTorch can also decode sparsely with `embedding_bag`, and I did not measure against that.
 

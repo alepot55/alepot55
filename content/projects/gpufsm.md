@@ -22,11 +22,11 @@ The paper reports a much larger gap here. A later control run showed that the Tr
 
 A worklist visits only the active states. On automata of up to 64 states CUDA reaches 164 to 170 gigabits per second, Gluon 51 and Triton 24 to 25. With one warp instead of the default four, the Triton kernel runs 2.8 to 3.7 times faster. Profiled later at equal occupancy, the Triton kernel issues an instruction in 9.9 percent of the cycles and CUDA in 41.
 
-## The pass makes a divergent loop 2.5 to 4.2x faster
+## The pass gives each of the 32 lanes its own way out of a loop
 
 ::figure tile
 
-Triton's loop condition is one bit for the whole tile, and every iteration pays a reduction across the warp to compute it. [The pass](https://github.com/alepot55/triton-perlane-retire) runs during the lowering to LLVM. Once a verifier has shown that the result cannot change, it gives each lane its own exit and deletes the reduction, and the loop issues 39 times fewer instructions. On sparse matrix products and mixture-of-experts routing, where memory sets the pace, it gains 1.25x at most. I have not published a measurement on the automaton itself.
+Triton's loop condition is one bit for the whole tile, and every iteration pays a reduction across the warp to compute it. [The pass](https://github.com/alepot55/triton-perlane-retire) runs during the lowering to LLVM and deletes that reduction. First a verifier has to show that the result cannot change: the body has no barriers or atomics, a lane that is done stops updating its values, and its condition, once false, cannot turn true again.
 
 ## The pass is a plugin for Triton 3.8, outside the tree
 

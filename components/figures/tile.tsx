@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Choice } from "@/components/figures/controls"
 
 export interface Lane {
   title: string
@@ -75,28 +76,20 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
       </div>
 
       <div className="mt-3 text-note">
-        <div role="group" aria-label="Where a lane may leave the loop" className="flex flex-wrap gap-x-6">
-          {(
-            [
-              ["tile", "One exit for all"],
-              ["lane", "One exit per lane"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              onClick={() => setMode(value)}
-              className={`h-11 border-b-2 ${
-                mode === value ? "border-ink text-ink" : "border-transparent text-mute hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="narrow mt-2 text-mute" aria-live="polite">
-          {wait} of {total} character steps {mode === "tile" ? "run after the end of a line" : "no longer run"}
+        <Choice
+          label="Where a lane may leave the loop"
+          value={mode}
+          onChange={setMode}
+          options={[
+            ["tile", "One exit for all"],
+            ["lane", "One exit per lane"],
+          ]}
+        />
+        <p className="narrow mt-3 min-h-[5.8em] text-mute sm:min-h-[2.9em]" aria-live="polite">
+          {mode === "tile"
+            ? `${wait} of ${total} steps belong to lanes that have already finished, in green.`
+            : `Finished lanes are out. The warp still takes ${COLS} steps, and what goes is the reduction that each one paid.`}{" "}
+          Each row stands for a lane: the title of a pull request of mine, read a character at a time.
         </p>
       </div>
     </div>
