@@ -1,9 +1,12 @@
 import type { ReactNode } from "react"
 
-/** One part of the home page: a rule, its name, and what is in it. */
-export function Section({ id, label, contents, children }: { id: string; label: string; contents?: { id: string; label: string }[]; children: ReactNode }) {
+/**
+ * One part of the home page: a rule, its name, and what is in it. The one that `follows` the list keeps close to it: the
+ * list has just named its works, and the first of them is as wide as the page.
+ */
+export function Section({ id, label, contents, follows, children }: { id: string; label: string; contents?: { id: string; label: string }[]; follows?: boolean; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-label`} className="mt-20 border-t md:mt-24 border-ink pt-4 lg:mt-32 lg:pt-5">
+    <section id={id} aria-labelledby={`${id}-label`} className={`border-t border-ink pt-4 lg:pt-5 ${follows ? "mt-10 lg:mt-12" : "mt-20 md:mt-24 lg:mt-32"}`}>
       <header className="grid-12 items-baseline gap-y-1">
         <h2 id={`${id}-label`} className="text-section lg:col-span-4">
           {label}
@@ -20,7 +23,7 @@ export function Section({ id, label, contents, children }: { id: string; label: 
           </ul>
         )}
       </header>
-      <div className="mt-6 md:mt-10 lg:mt-14">{children}</div>
+      <div className={follows ? "mt-6 lg:mt-8" : "mt-6 md:mt-8 lg:mt-10"}>{children}</div>
     </section>
   )
 }

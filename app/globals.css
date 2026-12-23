@@ -44,7 +44,7 @@
     --paper: #000000;
     --ink: #e0e0e0;
     --ink-area: #d0d0d0;
-    --wall: #4a4a4a;
+    --wall: #3a3a3a;
     --wall-less: #242424;
     --mute: #a3a3a3;
     --rest: #8c8c8c;
@@ -270,7 +270,9 @@
   /* a heading goes with what it names */
   h2,
   h3,
-  div:has(> h2) {
+  div:has(> h2),
+  section > header,
+  .smaller-name {
     break-after: avoid;
   }
 
@@ -289,19 +291,16 @@
     transform: none !important;
   }
 
-  [data-armed] .wipe,
-  [data-armed] .fall {
+  [data-armed] .wipe {
     clip-path: none !important;
   }
 
-  /* a canvas has the width and the colours of the screen. The flat blocks under it are the same figure */
-  .fall:has(> canvas) {
-    --side: 27% !important;
-    height: 15rem !important;
+  [data-armed] .drop {
+    transform: none !important;
   }
 
-  .fall > canvas {
-    display: none;
+  .parcels-in > p {
+    position: static !important;
   }
 }
 
@@ -754,28 +753,166 @@
   }
 
   /* a work for a client: the name in the type of the list, cut into a figure as wide as the screen */
+  .client {
+    --name: clamp(3.75rem, 17.5vw, 9rem);
+  }
+
   .client-name {
     position: relative;
     z-index: 1;
     padding-inline: var(--gutter);
     font-stretch: 82%;
-    font-size: clamp(3.75rem, 17.5vw, 9rem);
+    font-size: var(--name);
     line-height: 0.94;
     letter-spacing: -0.035em;
     text-wrap: wrap;
   }
 
-  /* half of the name is over the figure */
-  .client-over {
-    margin-bottom: -0.47em;
-  }
-
+  /* the stem of a letter this large starts after its box: it is taken back to the margin of the page */
   .client-name .strip {
+    margin-left: calc(var(--gutter) * -1 - 0.05em);
     padding-right: 0.12em;
   }
 
   .client-name:not(.client-over) {
     margin-bottom: 0.16em;
+  }
+
+  /* half of the name is over the figure, and what it is follows on the figure */
+  .client-over {
+    margin-bottom: -0.47em;
+  }
+
+  .client-what {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--name) * 0.47);
+    padding-left: var(--gutter);
+    font-size: 1.3125rem;
+    line-height: 2rem;
+    font-weight: 600;
+  }
+
+  .client-what .strip {
+    padding-block: 0.35rem;
+  }
+
+  /* a work that takes a row, between the names above and the ones that stand three to a row */
+  .lead-name {
+    font-stretch: 82%;
+    font-size: clamp(2.375rem, 4.4vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.028em;
+  }
+
+  /* a picture beside it goes on to the edge of the screen */
+  .to-edge {
+    margin-right: -1.25rem;
+  }
+
+  /* four to a row a figure is as narrow as on a phone, and its words are as large as there */
+  .smaller .text-lead {
+    font-size: 1.3125rem !important;
+  }
+
+  /* where each tool was used: components/figures/tools.tsx. Rows on the grid of the page */
+  .tools tbody {
+    display: block;
+  }
+
+  .tools tr {
+    display: grid;
+    grid-template-columns: 6.75rem 1fr;
+    padding-block: 0.4375rem;
+  }
+
+  .tools th {
+    text-align: left;
+  }
+
+  .tools td {
+    padding: 0;
+  }
+
+  /* no figure to show: "BCG X" is 2.36 times as wide as its type is large, and goes from margin to margin */
+  .client-wide {
+    margin-bottom: 0.06em !important;
+    font-size: calc((100vw - var(--gutter) * 2) / 2.345);
+    text-indent: -0.0155em; /* the stem of the B stands on the margin, not its box */
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    color: var(--ink-area);
+  }
+
+  .client-wide .strip {
+    background: none;
+    padding-right: 0;
+  }
+
+  .client-says {
+    max-width: 21em;
+    text-wrap: balance;
+    font-stretch: 82%;
+    font-size: clamp(1.75rem, 3.2vw, 2.875rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* the land registry as a wall of squares: components/figures/parcels.tsx */
+  .parcels {
+    --cols: 24;
+    --gap: 1.5px;
+    --unit: calc(100cqw / var(--cols));
+  }
+
+  .parcels-out {
+    position: absolute;
+    right: 0;
+    width: calc(var(--unit) * 10);
+    margin-top: calc(var(--unit) * -1);
+  }
+
+  .drop {
+    transition: transform 900ms cubic-bezier(0.5, 0, 0.1, 1);
+  }
+
+  [data-armed] .drop {
+    transform: translateY(-80%);
+  }
+
+  .parcels-in {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto calc(var(--unit) * 5) 0;
+    padding: calc(var(--name) * 0.47 + 2.5rem + var(--unit) * 2) 0 0 var(--gutter);
+    pointer-events: none;
+  }
+
+  .parcels-in > p {
+    position: sticky;
+    top: 3.5rem;
+  }
+
+  /* no hair of the wall between the two */
+  .parcels-in .strip {
+    display: block;
+    width: fit-content;
+    padding-block: 0.25rem;
+  }
+
+  .parcels-in .strip + .strip {
+    margin-top: -1px;
+    padding-top: 0;
+  }
+
+  .parcels-foot {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-height: calc(var(--unit) * 4);
+    padding: 0.75rem calc(var(--unit) * 10 + 0.75rem) 0 var(--gutter);
   }
 
   @media (min-width: 640px) {
@@ -797,6 +934,15 @@
     .first {
       --map: min(100vw, max(62vw, (100svh - 19rem - 2 * var(--title)) * 1.14));
     }
+
+    .parcels {
+      --cols: 32;
+      --gap: 2px;
+    }
+
+    .to-edge {
+      margin-right: -2rem;
+    }
   }
 
   /* a short phone has a small map, with a lake smaller than its name */
@@ -810,6 +956,18 @@
     /* these words end before the find */
     [data-line="perivallon-thesis"] .line-text {
       max-width: 76vw;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .tools tr {
+      grid-template-columns: 9rem 1fr;
+    }
+
+    .tools td {
+      display: grid;
+      grid-template-columns: 13.5rem 1fr;
+      align-items: center;
     }
   }
 
@@ -898,8 +1056,50 @@
       --gutter: max(2.5rem, 50vw - 43.5rem);
     }
 
-    .client-name {
-      font-size: min(11vw, 10rem);
+    .client {
+      --name: min(11vw, 10rem);
+    }
+
+    .parcels {
+      --cols: 44;
+    }
+
+    .client-what {
+      font-size: 1.625rem;
+    }
+
+    /* the number stands beside its squares */
+    .parcels-foot {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 2.5rem;
+      padding-right: calc(var(--unit) * 10 + 1.25rem);
+    }
+
+    .to-edge {
+      margin-right: calc(max(2.5rem, 50vw - 43.5rem) * -1);
+    }
+
+    .tools tr {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .tools th {
+      grid-column: span 2;
+    }
+
+    .tools td {
+      grid-column: span 10;
+      grid-template-columns: subgrid;
+    }
+
+    .tools td > :first-child {
+      grid-column: span 2;
+    }
+
+    .tools td > :last-child {
+      grid-column: span 8;
     }
   }
 
@@ -1321,12 +1521,6 @@
     transition: clip-path 900ms cubic-bezier(0.3, 0, 0.2, 1);
   }
 
-  /* read row by row, at one speed */
-  .fall {
-    clip-path: inset(0);
-    transition: clip-path 1400ms linear;
-  }
-
   [data-armed] .grow-x {
     transform: scaleX(0);
   }
@@ -1352,10 +1546,6 @@
     from {
       clip-path: inset(0 100% 0 0);
     }
-  }
-
-  [data-armed] .fall {
-    clip-path: inset(0 0 100% 0);
   }
 
   .skip-link {

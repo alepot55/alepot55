@@ -1,7 +1,3 @@
-"use client"
-
-import { useLayoutEffect, useRef } from "react"
-import { By } from "@/components/figures/by"
 import { commas } from "@/lib/site"
 
 /** The land registry of the province of Viterbo: data/figures/viterbo.json, components/figures/viterbo.tsx. */
@@ -9,86 +5,81 @@ const ALL = 677534
 /** in a category the law opens, of which a constraint excludes some and the rest is ranked */
 const OPEN = 49366
 const OUT = 3638
-/** large enough for a plant without a neighbour */
-const ALONE = 611
-const SIDE = Math.round(Math.sqrt(OPEN))
+const LEFT = OPEN - OUT
+/** parcels in a square, and squares in a row of what comes out */
+const EACH = 1000
+const WIDE = 10
+/** rows of what comes out, and how many of them go down past the edge of the wall */
+const DEEP = Math.ceil(LEFT / EACH / WIDE)
+const DROP = DEEP - 1
 
-/** n pixels in rows from the top left of a block, and how many rows they took */
-function fill(c: CanvasRenderingContext2D, tone: string, x: number, y: number, w: number, from: number, n: number) {
-  c.fillStyle = tone
-  for (let left = n, at = from; left > 0; ) {
-    const col = at % w
-    const run = col || left < w ? Math.min(w - col, left) : left - (left % w)
-    c.fillRect(x + col, y + Math.floor(at / w), Math.min(run, w), Math.max(1, Math.floor(run / w)))
-    at += run
-    left -= run
-  }
+const n = (v: number) => +v.toFixed(3)
+const grid = (w: number, h: number) =>
+  Array.from({ length: w - 1 }, (_, i) => `M${i + 1} 0V${h}`).join("") + Array.from({ length: h - 1 }, (_, i) => `M0 ${i + 1}H${w}`).join("")
+
+/**
+ * The registry in rows of `cols` squares, the first one short. What comes out is gone from the corner, and
+ * the squares a constraint keeps back stand at the edge of the hole.
+ */
+function Wall({ cols, className }: { cols: number; className: string }) {
+  const rows = Math.ceil(ALL / EACH / cols)
+  const first = cols * rows - ALL / EACH
+  const top = rows - DEEP
+  /** the row of the hole that is not whole */
+  const out = cols - ((LEFT / EACH) % WIDE)
+  const kept = out - OUT / EACH
+  return (
+    <svg viewBox={`0 0 ${cols} ${rows}`} className={`h-auto w-full ${className}`} shapeRendering="crispEdges" aria-hidden="true">
+      <path className="fill-wall" d={`M${n(first)} 0H${cols}V${top}H${n(out)}v1H${cols - WIDE}V${rows}H0V1H${n(first)}z`} />
+      <path className="fill-[var(--rest)]" d={`M${n(kept)} ${top}H${n(out)}v1H${n(kept)}z`} />
+      <path className="stroke-paper [stroke-width:var(--gap)]" vectorEffect="non-scaling-stroke" d={grid(cols, rows)} />
+    </svg>
+  )
 }
 
 /**
- * Every parcel of the province as one pixel: of the screen on a phone, of the page on a wide one. The square is
- * what the law leaves. Until the canvas is there, and without scripts, the same areas are flat blocks.
+ * Every parcel of the province, a thousand to a square: the wall is what goes in, and what the law leaves
+ * comes out of its corner once, when it is in sight. The height is set by the stylesheet alone, so an address with an anchor
+ * further down lands in the right place, and paper shows the same figure.
  */
 export function Parcels() {
-  const canvas = useRef<HTMLCanvasElement>(null)
-
-  useLayoutEffect(() => {
-    const el = canvas.current!
-    const box = el.parentElement!
-    const draw = () => {
-      const c = el.getContext("2d")
-      if (!c) return
-      const dpr = window.devicePixelRatio || 1
-      const wide = box.clientWidth >= 1024
-      /** pixels of the canvas in one of the page */
-      const per = wide ? dpr / Math.max(1, Math.floor(dpr)) : dpr
-      const w = Math.ceil(box.clientWidth * per)
-      const h = Math.ceil(ALL / w)
-      el.width = w
-      el.height = h
-      el.style.width = `${w / per}px`
-      el.style.height = box.style.height = `${h / per}px`
-      box.style.setProperty("--side", `${SIDE / per}px`)
-      const css = getComputedStyle(el)
-      const tone = (name: string) => css.getPropertyValue(`--${name}`).trim()
-      fill(c, tone("field"), 0, 0, w, 0, ALL)
-      const [x, y] = [w - SIDE, h - Math.ceil(OPEN / SIDE)]
-      fill(c, tone("ink-area"), x, y, SIDE, 0, OUT)
-      fill(c, tone("out"), x, y, SIDE, OUT, OPEN - OUT)
-      const small = Math.round(Math.sqrt(ALONE))
-      fill(c, tone("ink-area"), w - small, h - Math.ceil(ALONE / small), small, 0, ALONE)
-    }
-    draw()
-    const resized = new ResizeObserver(draw)
-    resized.observe(box.parentElement!)
-    window.addEventListener("theme", draw)
-    return () => {
-      resized.disconnect()
-      window.removeEventListener("theme", draw)
-    }
-  }, [])
-
-  const share = `${Math.sqrt(OPEN / ALL) * 100}%`
   return (
-    <div>
+    <div className="parcels">
       <div
         role="img"
-        aria-label={`The ${commas(ALL)} parcels of the province of Viterbo, one pixel each. A square at the corner is the ${commas(OPEN)} in a category the law opens: ${commas(OUT)} of them are excluded by a constraint, ${commas(OPEN - OUT)} are left.`}
-        className="fall relative h-60 overflow-hidden bg-field [--side:27%] lg:h-[30rem]"
+        aria-label={`The ${commas(ALL)} parcels of the province of Viterbo, ${commas(EACH)} to a square. ${commas(ALL - OPEN)} are in no category the law opens to solar plants, a constraint excludes ${commas(OUT)} more, and ${commas(LEFT)} come out.`}
       >
-        <span className="absolute bottom-0 right-0 border-ink bg-out" style={{ width: share, height: share, borderTopWidth: `${(OUT / OPEN) * 4}rem` }} />
-        <canvas ref={canvas} className="absolute left-0 top-0 bg-paper [image-rendering:pixelated]" />
-        <p className="narrow absolute bottom-2 left-[var(--gutter)] text-body leading-tight lg:bottom-5 lg:text-work" aria-hidden="true">
-          <b className="font-semibold">{commas(ALL)}</b> parcels go in
-        </p>
-        <p className="narrow absolute bottom-[calc(var(--side)+0.5rem)] right-2 text-body leading-tight lg:bottom-5 lg:right-[calc(var(--side)+1.25rem)] lg:text-work" aria-hidden="true">
-          <b className="font-semibold">{commas(OPEN - OUT)}</b> come out
+        <Wall cols={24} className="block sm:hidden" />
+        <Wall cols={32} className="hidden sm:block lg:hidden" />
+        <Wall cols={44} className="hidden lg:block" />
+      </div>
+      <div className="figure parcels-out" aria-hidden="true">
+        <svg viewBox={`0 0 ${WIDE} ${DEEP}`} className="drop block h-auto w-full" shapeRendering="crispEdges">
+          <path className="fill-out" d={`M${n(WIDE - ((LEFT / EACH) % WIDE))} 0H${WIDE}V${DEEP}H0V1H${n(WIDE - ((LEFT / EACH) % WIDE))}z`} />
+          <path className="stroke-paper [stroke-width:var(--gap)]" vectorEffect="non-scaling-stroke" d={grid(WIDE, DEEP)} />
+        </svg>
+      </div>
+      {/* it stays under the bar while the wall goes by */}
+      <div className="parcels-in" aria-hidden="true">
+        <p className="narrow">
+          <span className="strip text-lead lg:text-work">
+            <span>
+              <b className="font-semibold">{commas(ALL)}</b> parcels go in
+            </span>
+          </span>
+          <span className="strip text-note lg:text-body">
+            <span>One square is {commas(EACH)}</span>
+          </span>
         </p>
       </div>
-      <p className="narrow mx-[var(--gutter)] mt-3 max-w-[46rem] text-note text-mute">
-        One pixel is one parcel of the province of Viterbo. The <By day="black" night="white" /> line is {commas(OUT)} that a constraint excludes, the small square the {ALONE} large
-        enough for a plant on their own.
-      </p>
+      <div className="parcels-foot narrow">
+        <p className="max-w-[46rem] text-note text-mute">
+          {commas(ALL - OPEN)} are in no category the law opens to solar plants. The lighter squares are {commas(OUT)} more, which a constraint excludes.
+        </p>
+        <p className="whitespace-nowrap text-lead leading-tight lg:text-work" aria-hidden="true">
+          <b className="font-semibold">{commas(LEFT)}</b> come out
+        </p>
+      </div>
     </div>
   )
 }
