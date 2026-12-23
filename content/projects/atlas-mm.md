@@ -12,9 +12,9 @@ A market maker always offers to buy and to sell, and risks being left with goods
 
 ## The formula holds 5 units or fewer for 86 percent of the run, PPO for 39
 
-::figure held
+::figure inventory
 
-PPO learned its own rule in 500,000 steps on the same simulator. For most of its first 1,500 steps it buys 5 units and sells them at the next step. After step 2,477 it holds -30 and trades no more.
+PPO learned its own rule in 500,000 steps on the same simulator. For most of its first 1,500 steps it buys 5 units and sells them at the next one, the grey block. After step 2,477 it holds -30 and trades no more. The formula corrects less and less as the end comes near, and ends at -51.
 
 | Over 5,000 steps | Formula | PPO | Random quotes |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ PPO learned its own rule in 500,000 steps on the same simulator. For most of its
 | Standard deviation of the units held | 7.27 | 15.17 | 42.49 |
 | Final profit | -1.51 | -37.67 | -5.70 |
 
-It is one run of each, on the same market. PPO trained with three other seeds holds 5 units or fewer for 37 to 74 percent of it.
+It is one run of each, on the same market. The first published run counted only part of the trades, and there PPO ended at -19.23: [what I corrected](https://github.com/alepot55/atlas-mm/pull/3).
 
 ## PPO ends between -0.02 and -65.40, depending on the seed of its training
 

@@ -6,7 +6,7 @@ The kernel above adds two vectors of 1,000 numbers in blocks of 256, and nothing
 
 ::figure launches
 
-They are all the launches of Triton's `test_core.py`, one cell each. Most of the 173 that differ come from the order in which threads update the same number. I also used this file while writing ttsem, so the numbers measure how much of it ttsem covers. The recordings from the GPU are not published, and [the tolerance is](https://github.com/alepot55/ttsem/blob/main/docs/SEMANTICS.md).
+They are all the launches of Triton's `test_core.py`, one cell each. Most of the 173 that differ come from the order in which threads update the same number. I used this file while writing ttsem, so the numbers measure how much of it ttsem covers. The recordings from the GPU are not published, and [the tolerance is](https://github.com/alepot55/ttsem/blob/main/docs/SEMANTICS.md).
 
 ## 88 stages of one compilation, the first 23 correct
 

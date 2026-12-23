@@ -18,13 +18,18 @@ export function Languages() {
         aria-label="Time relative to CUDA: Warp 0.85 to 0.9, CUDA 1, Gluon 2.7, Triton 6 to 8. Warp and CUDA code is for a thread, Gluon and Triton code for a tile."
       >
         {LANGUAGES.map((l) => {
+          const times = `${l.from === l.to ? l.to : `${l.from} to ${l.to}`}x`
           const value = (
-            <span className={`relative z-[1] self-center whitespace-nowrap px-1.5 text-note font-semibold sm:px-3.5 lg:text-lead ${l.to === WIDEST ? "bg-rest" : ""}`}>{l.from === l.to ? l.to : `${l.from} to ${l.to}`}x</span>
+            <span className={`relative z-[1] self-center whitespace-nowrap px-1.5 text-note font-semibold sm:px-3.5 lg:text-lead ${l.to === WIDEST ? "bg-rest max-sm:hidden" : ""}`}>{times}</span>
           )
           return (
             <li key={l.name} className="narrow flex flex-1 flex-col">
-              <p className="text-note">
-                <span className="font-semibold">{l.name}</span> <span className="text-mute">code for {l.unit}</span>
+              <p className="flex gap-3 text-note">
+                <span>
+                  <span className="font-semibold">{l.name}</span> <span className="text-mute">code for {l.unit}</span>
+                </span>
+                {/* the longest bar leaves no room after it, and on a phone none in its end */}
+                {l.to === WIDEST && <span className="font-semibold sm:hidden">{times}</span>}
               </p>
               <span className="relative mt-1.5 flex min-h-8 flex-1 items-stretch sm:min-h-9 lg:min-h-[3.25rem]">
                 <span className="bg-ink" style={{ width: `${(l.from / WIDEST) * 100}%` }} aria-hidden="true" />
@@ -42,7 +47,7 @@ export function Languages() {
       </ul>
       <figcaption className="mt-4 max-w-[46rem] text-note text-mute">
         Time for the same automaton and algorithm, on an RTX 4070: one block is the time of CUDA, and the grey end is the range. A tile is a block of data that a group of threads
-        works through together. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
+        works through together. Gluon ran with one group of 32 threads, Triton with its default four. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
       </figcaption>
     </figure>
   )

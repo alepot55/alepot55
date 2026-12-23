@@ -3,6 +3,5 @@ import { pages } from "@/lib/entries"
 import { siteUrl } from "@/lib/site"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date()
-  return [{ url: `${siteUrl}/`, lastModified }, ...pages().map((p) => ({ url: `${siteUrl}${p.href}`, lastModified }))]
+  return ["/", ...pages().map((p) => p.href)].map((href) => ({ url: `${siteUrl}${href}` }))
 }

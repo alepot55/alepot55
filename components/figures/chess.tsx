@@ -173,7 +173,7 @@ export function Chess({ calls = false }: { calls?: boolean }) {
   return (
     <div className="max-w-[max(20rem,calc(var(--room,100svh-6rem)-5rem))]">
       <div className="relative">
-        <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square" />
+        <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square [overflow-anchor:none]" />
         {!ready && (
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <ChessStill />
@@ -197,12 +197,12 @@ export function Chess({ calls = false }: { calls?: boolean }) {
         <div className="flex gap-2 max-sm:order-last max-sm:mt-2 max-sm:w-full max-sm:[&>*]:flex-1">
           {(
             [
-              ["Undo", act((b) => b.undoMove())],
-              ["Flip", act((b) => b.flip())],
-              ["Start over", act((b) => b.reset())],
+              ["Undo", act((b) => b.undoMove()), !moves.length],
+              ["Flip", act((b) => b.flip()), false],
+              ["Start over", act((b) => b.reset()), !moves.length],
             ] as const
-          ).map(([label, run]) => (
-            <Press key={label} onClick={run}>
+          ).map(([label, run, nothing]) => (
+            <Press key={label} onClick={run} disabled={nothing}>
               {label}
             </Press>
           ))}

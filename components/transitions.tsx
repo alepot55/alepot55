@@ -78,10 +78,14 @@ function listen() {
 
 // ---- the figure that goes from one page to the other ----
 
-/** the figure of a work, if it is in sight. `within` is what was pressed, when the page shows the work twice */
+/**
+ * The figure of a work, if it is in sight: the picture in it that another page has too, or the whole of it. `within` is what was
+ * pressed, when the page shows the work twice. The plate has its figures beside its words.
+ */
 function figureOf(work: string, within?: Element | null): HTMLElement | undefined {
-  const all = within ? [within] : [...document.querySelectorAll(`[data-work="${work}"]`)]
-  return all.map((w) => w.querySelector<HTMLElement>('[data-part="figure"]')).find((f) => f && inView(f)) ?? undefined
+  const all = within ? [within.matches("[data-plate]") ? within.parentElement! : within] : [...document.querySelectorAll(`[data-work="${work}"]`)]
+  const parts = (name: string) => all.flatMap((w) => [...w.querySelectorAll<HTMLElement>(`[data-part="${name}"]`)])
+  return [...parts("picture"), ...parts("figure")].find((f) => inView(f) && getComputedStyle(f).visibility === "visible")
 }
 
 /**
@@ -235,8 +239,12 @@ export function Transitions() {
         figure = other
         figure!.style.viewTransitionName = "figure"
         root.dataset.figure = kind
-      }, unname)
+      }, () => {
+        unname()
+        delete root.dataset.bar
+      })
       if (figure) figure.style.viewTransitionName = "figure"
+      if (from === "/" || to === "/") root.dataset.bar = ""
     }
 
     const jump = (a: HTMLAnchorElement) => {

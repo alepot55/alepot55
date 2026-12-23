@@ -1,4 +1,4 @@
-import { landed, scene, trials, type Cell, type Shape, type Tone } from "@/lib/list-figures"
+import { SHAPES, type Cell, type Shape, type Tone } from "@/lib/list-figures"
 import { base } from "@/lib/site"
 
 /** columns and rows of squares the picture of the room is read in, before the picture itself */
@@ -22,6 +22,10 @@ type Curve = (t: number) => number
 /** under a finger the squares go along with it: they leave slowly, and half of the way is half of the drag */
 const along: Curve = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
+/** without a flight a figure is gone before the half of the way, and the other comes after it: two of them, one over the other, would be read as one */
+const going = (p: number) => Math.max(0, 1 - p * 2.4)
+const coming = (p: number) => Math.max(0, p * 2.4 - 1.4)
+
 /** the times and the curve of app/globals.css, for what is drawn by hand */
 function pace(el: Element) {
   const css = getComputedStyle(el)
@@ -40,7 +44,7 @@ function pace(el: Element) {
     const i = Math.min(255, Math.floor(t * 256))
     return heights[i] + (heights[i + 1] - heights[i]) * (t * 256 - i)
   }
-  return { flight: ms("--draw"), fade: ms("--go"), curve, ease }
+  return { flight: ms("--draw"), hand: ms("--hand"), fade: ms("--turn"), curve, ease }
 }
 
 /** the cells of a map file, a path of `Mx yhWv1h-Wz` for each part */
@@ -300,12 +304,18 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
         },
       }
     } else {
-      const shape = i === firstAt ? province! : i === italyAt ? italy! : id === "perivallon-thesis" ? scene() : id === "agentrial" ? trials() : landed()
+      const shape = i === firstAt ? province! : i === italyAt ? italy! : SHAPES[id]()
       const [cols, rows] = shape.box
       let gap = shape.gap ? Math.max(1, Math.round(shape.gap * dpr)) : 0
       let unit = s.w / cols
       let fit = (cell: Cell, gap: number): Cell => snap(cell, s, unit, gap)
-      if (shape.names) {
+      if (shape.stretch) {
+        const [across, down, least] = [s.w / cols, s.h / rows, Math.round(shape.stretch * dpr)]
+        fit = ([x, y, w, h]) => {
+          const [left, top] = [Math.round(s.x + x * across), Math.round(s.y + y * down)]
+          return [left, top, Math.max(least, Math.round(s.x + (x + w) * across) - left), Math.max(1, Math.round(h * down))]
+        }
+      } else if (shape.names) {
         // the first mark stands on one edge of the box and the last ends on the other, whatever the width is. The height is
         // free: a mark takes what its row leaves, and the last row stands on the bottom
         const [over, side, least] = [shape.names.over, shape.names.side, 6].map((v) => Math.round(v * dpr))
@@ -390,18 +400,17 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   /** the drawing or the picture in the page, a sheet, the air, or nothing: one at a time */
   let top: HTMLElement | null = drawing
 
-  /** `fade` is how much of the next one is in sight already, when it comes in and does not take the place at once */
-  const see = (next: HTMLElement | null, fade?: number) => {
+  /** `from` is how much of the two is in sight already, the old one and the next, when the next comes in and does not take the place at once */
+  const see = (next: HTMLElement | null, from?: [number, number]) => {
     if (top === next) return
-    const how = { duration: time.fade, easing: time.curve }
     if (top) {
       top.style.visibility = "hidden"
-      if (fade !== undefined) top.animate([{ visibility: "visible", opacity: 1 - fade }, { visibility: "visible", opacity: 0 }], how)
+      if (from?.[0]) top.animate([{ visibility: "visible", opacity: from[0] }, { visibility: "visible", opacity: 0 }], { duration: time.hand * from[0], easing: "linear" })
     }
     if (next) {
       next.getAnimations().forEach((a) => a.cancel())
       next.style.visibility = "visible"
-      if (fade !== undefined) next.animate([{ opacity: fade }, { opacity: 1 }], how)
+      if (from) next.animate([{ opacity: from[1] }, { opacity: 1 }], { duration: time.fade, delay: time.hand * from[0], easing: time.curve, fill: "backwards" })
     }
     top = next
   }
@@ -419,9 +428,9 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     return sheet
   }
 
-  const settle = (i: number, fade?: number) => {
+  const settle = (i: number, from?: [number, number]) => {
     cancelAnimationFrame(frame)
-    see(still(i), fade)
+    see(still(i), from)
     now = null
     trip = null
     shown = i
@@ -534,7 +543,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       load().then(then(() => show(i, cut)), then(empty))
       return
     }
-    if (cut || !flies(i)) settle(i, cut ? undefined : 0)
+    if (cut || !flies(i)) settle(i, cut ? undefined : [1, 0])
     else run(leave(i, time.ease), 0, true)
     if (!province && !cut) load().catch(() => {})
   }
@@ -546,8 +555,8 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   /** the one that goes and the one that comes, each as much in sight as the finger says */
   const mix = (next: HTMLElement, p: number) => {
     next.style.visibility = "visible"
-    next.style.opacity = String(p)
-    top!.style.opacity = String(1 - p)
+    next.style.opacity = String(coming(p))
+    top!.style.opacity = String(going(p))
   }
   const unmix = () => {
     if (!blend) return
@@ -588,15 +597,15 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       unmix()
       if (on) {
         at = shown = to
-        see(next, pulled)
+        see(next, [going(pulled), coming(pulled)])
       } else {
         // back: as if the other one had been there
         top = next
-        see(was, 1 - pulled)
+        see(was, [coming(pulled), going(pulled)])
       }
       name(shown)
       // the picture came while the finger was down
-      if (on && to === roomAt && mosaic && next !== room) settle(to, 0)
+      if (on && to === roomAt && mosaic && next !== room) settle(to, [1, 0])
       return true
     }
     if (!trip) return false

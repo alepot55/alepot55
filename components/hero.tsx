@@ -9,7 +9,7 @@ import { Stage } from "@/components/stage"
 import patches from "@/data/figures/landed.json"
 import zones from "@/data/figures/zones.json"
 import { glue, LAZY, base } from "@/lib/site"
-import { landed, REPOS, scene, SCENE, TESTS, trials } from "@/lib/list-figures"
+import { CALENDAR, FOUND, SHAPES, TESTS } from "@/lib/list-figures"
 import { GROUPS, detailHref } from "@/lib/works"
 
 interface Plate {
@@ -44,26 +44,26 @@ const PLATES: Plate[] = [
     id: "pvsite",
     line: "Where a solar plant may go",
     name: "pvsite",
-    kind: "for a client",
+    kind: "independent work",
     short: "pvsite",
     whose: ["pvsite, independent work for a renewable energy developer", "pvsite, independent, for a client"],
     key: [
-      [<Swatch tones={["bg-out-1", "bg-out-2", "bg-out", "bg-out-4"]} />, <>usable land<i>, less to more</i></>],
+      [<Swatch tones={["bg-out-1", "bg-out-2", "bg-out", "bg-out-4"]} />, <>usable land<i> in each square of 600 m</i></>],
       [<Swatch tones={["bg-field"]} />, <><i>the rest of </i>Viterbo province</>],
     ],
-    shows: "The law leaves 45,728 of 677,534 parcels. One square is 600\u00a0metres wide.",
+    shows: "45,728 of 677,534 parcels are left. The client searches them with an AI assistant.",
     still: <Province />,
   },
   {
     id: "energy-forecast",
     line: "Power prices in Italy's 7\u00a0zones",
     name: "Energy Forecast IT",
-    kind: "for a client",
+    kind: "independent work",
     short: "Energy Forecast IT",
     whose: ["Energy Forecast IT, independent work for a renewable energy developer", "Energy Forecast IT, independent, for a client"],
     key: [
-      [<Swatch tones={["bg-out"]} />, "error the forecast removes"],
-      [<Swatch tones={["bg-line"]} />, "error that is left"],
+      [<Swatch tones={["bg-out"]} />, <>share of the error removed<i> in each zone</i></>],
+      [<Swatch tones={["bg-line"]} />, "what is left"],
     ],
     shows: "It forecasts 96 hours, every day. This is the first hour, the easiest, against last week's price.",
     still: <Zones />,
@@ -80,21 +80,21 @@ const PLATES: Plate[] = [
       [<Swatch tones={["bg-ink"]} />, "a trial that failed"],
     ],
     shows: "Seven tests of one agent, 20 trials each. 247 x 18 passes five times in a row, then fails six of 15.",
-    still: <Shapes shape={trials()} />,
+    still: <Shapes shape={SHAPES.agentrial()} />,
   },
   {
     id: "perivallon-thesis",
-    line: "Landfills found from a satellite",
+    line: "Landfills from a satellite",
     name: "Politecnico di Milano",
     kind: "master's thesis",
     short: "Landfills",
     whose: ["My master's thesis, Politecnico di Milano"],
     key: [
-      [<Swatch tones={["bg-ink"]} />, "the cell a classifier points at"],
-      [<Swatch tones={["bg-out"]} />, <>a <i>typical </i>heap of waste</>],
+      [<Swatch tones={["bg-ink"]} />, <>found before<i>: one square is 1 percent of the objects</i></>],
+      [<Swatch tones={["bg-out"]} />, "found more now"],
     ],
-    shows: "The tenth of the image it marks most now holds 66 percent of the objects, up from 28.",
-    still: <Shapes shape={scene()} />,
+    shows: "Search the tenth of the image it marks most, and you find 66 percent of the waste objects, up from 28.",
+    still: <Shapes shape={SHAPES["perivallon-thesis"]()} className="max-w-[18rem]" />,
   },
   {
     id: "upstream-compilers",
@@ -102,9 +102,9 @@ const PLATES: Plate[] = [
     name: "LLVM, Triton, PyTorch",
     short: "Compiler patches",
     whose: ["Open source, in LLVM, Triton and PyTorch"],
-    key: [[<Swatch tones={["bg-out"]} />, "one patch that landed"]],
+    key: [[<Swatch tones={["bg-out"]} />, "one patch, from opened to landed"]],
     shows: "Seven in each. The three turn code into programs for processors and GPUs.",
-    still: <Shapes shape={landed()} />,
+    still: <Calendar />,
   },
   {
     id: "slam-gaussian-splatting",
@@ -122,7 +122,7 @@ const PLATES: Plate[] = [
 /** The other things a reader checks first. */
 const FACTS = [
   { label: "Work", text: "BCG X, since April 2026", href: "#experience" },
-  { label: "Paper", text: "IEEE HPEC 2026, as the only author", href: "#gpufsm" },
+  { label: "Paper", text: "GPU languages compared, IEEE HPEC 2026", href: "#gpufsm" },
   { label: "Degree", text: "MSc, Politecnico di Milano, 110/110", href: "#education" },
 ]
 
@@ -130,7 +130,7 @@ function Facts() {
   return (
     <dl className="facts narrow">
       {/* on a wide screen the bar has them */}
-      <div className="fact lg:hidden">
+      <div className="fact fact-contact lg:hidden">
         <dt>Contact</dt>
         <dd>
           <Contact className="gap-x-5" />
@@ -154,9 +154,31 @@ const percent = (rmae: number) => `${Math.round((1 - rmae) * 100)}%`
 /** where the name of each zone starts, in percent of the map, or ends for the one that stands west of its zone */
 const ZONE: Record<string, [number, number, "end"?]> = { NORD: [62, 22], CNOR: [63, 33.5], CSUD: [46, 47, "end"], SUD: [71, 43.5], CALA: [53, 74], SICI: [77.5, 94], SARD: [4, 80.5] }
 const along = (percent: number) => `calc(${percent}% * var(--fit, 1) + (100% - 100% * var(--fit, 1)) * var(--anchor, 0))`
+/** The patches on paper and without scripts, with the names that the plate writes over them. */
+function Calendar() {
+  return (
+    <div className="narrow text-note">
+      <p className="relative h-5 text-mute">
+        {CALENDAR.months.map((m) => (
+          <span key={m.name} className="absolute" style={{ left: `${m.x}%` }}>
+            {m.name.slice(0, 3)}
+          </span>
+        ))}
+      </p>
+      <div className="relative">
+        <Shapes shape={SHAPES["upstream-compilers"]()} />
+        {CALENDAR.repos.map((r) => (
+          <span key={r.name} className="absolute left-1 font-semibold" style={{ top: `${r.y}%` }}>
+            {r.name}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** a place on a figure whose cells are whole pixels, which can be a little smaller than its box. A name never ends under the figure */
-const on = (x: number, y: number): CSSProperties => ({ left: along(x), top: `min(${along(y)}, 100% - 1.4em)` })
-const metres = (m: number) => (m / SCENE.side) * 100
+const on = (x: number, y: number): CSSProperties => ({ left: along(x), top: `min(${along(y)}, 100% - var(--tag, 1.4em))` })
 
 /** the names of the rows, each over its own */
 function Rows({ names }: { names: string[] }) {
@@ -169,12 +191,10 @@ function Rows({ names }: { names: string[] }) {
 
 /** the places of the figures, with the names on them. The first figure is here, before any script */
 function Slots() {
-  const [x, y] = SCENE.at
-  const edge = (Math.floor(y / SCENE.cell) + 1) * SCENE.cell
   return (
     <>
       {/* A black line reads the land once, from west to east, and leaves the green behind it */}
-      <div data-slot="pvsite" className="slot first" data-rest="">
+      <div data-slot="pvsite" data-work={hrefs.get("pvsite")} className="slot first" data-rest="">
         {/* asked for with the page: the line that reads the map must not run over empty paper. A `use` does not take what was asked for as an image */}
         <link rel="preload" as="fetch" crossOrigin="anonymous" href={FILE} fetchPriority="high" />
         <Province />
@@ -195,16 +215,26 @@ function Slots() {
         <Rows names={TESTS.map((t) => CASES[t.name])} />
       </div>
       <div data-slot="perivallon-thesis" className="slot">
-        {/* over the heap, outside the cell it is measured against */}
-        <span className="tag" style={on(metres(x), metres(edge - SCENE.cell) - 0.8)} data-over="">
-          <b>7.5 m</b>
+        {/* beside the gauge, each at its own level */}
+        <span className="tag level" style={{ top: along(100 - FOUND.after) }}>
+          <b>{FOUND.after}%</b> after
         </span>
-        <span className="tag" style={on(metres(Math.floor(x / SCENE.cell) * SCENE.cell), metres(edge) + 0.8)}>
-          38 m
+        <span className="tag level" style={{ top: along(100 - FOUND.before) }}>
+          <strong>{FOUND.before}%</strong> before
         </span>
       </div>
       <div data-slot="upstream-compilers" className="slot">
-        <Rows names={REPOS} />
+        {CALENDAR.months.map((m) => (
+          <span key={m.name} className="tag bare month" style={{ left: `${m.x}%` }}>
+            <span className="if-wide">{m.name}</span>
+            <span className="if-narrow">{m.name.slice(0, 3)}</span>
+          </span>
+        ))}
+        {CALENDAR.repos.map((r) => (
+          <span key={r.name} className="tag bare repo" style={{ top: `${r.y}%` }}>
+            {r.name}
+          </span>
+        ))}
       </div>
       <div data-slot="slam-gaussian-splatting" className="slot" />
     </>
@@ -291,6 +321,8 @@ export function Hero() {
             </span>
           </h1>
           <p className="job narrow">I work with enterprise clients on generative AI, from the first conversation until the system is in use.</p>
+          {/* a tablet has room for it here. A phone has it among the facts, and a wide screen in the bar */}
+          <Contact className="person-contact narrow gap-x-5" />
         </div>
         <Facts />
         <nav className="index narrow" aria-label="Six works">

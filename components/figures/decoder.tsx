@@ -35,7 +35,7 @@ export function Decoder({ large }: { large?: boolean }) {
         role="img"
         aria-label="A dense decoder in PyTorch goes through all 65,536 features in 18.0 milliseconds. This kernel reads the 64 in use, in 1.3 milliseconds."
       >
-        <Time ms={DENSE}>PyTorch goes through all 65,536 features</Time>
+        <Time ms={DENSE}>a dense decoder in PyTorch goes through all 65,536</Time>
         <div className="mt-2 bg-wall">
           <Lines className="h-[calc(var(--ms)*18)]" />
         </div>

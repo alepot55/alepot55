@@ -7,7 +7,7 @@ const SHADES = ["bg-out-1", "bg-out-2", "bg-out", "bg-out-4"]
 /** The province of Viterbo on a 600 metre grid: all of it, and the part that comes through. */
 export function Viterbo() {
   return (
-    <div className="max-w-[max(20rem,calc((100svh-13rem)*1.14))]">
+    <div className="max-w-[max(20rem,calc((var(--room,100svh-10rem)-3rem)*1.14))]">
       <div className="relative">
         <Drawn
           name="viterbo"
@@ -35,7 +35,7 @@ export function Viterbo() {
 const STEPS = [
   { n: 677534, label: "parcels in the land registry", kept: 49366, went: "bg-line", stays: "bg-ink", gone: "in no category the law opens" },
   { n: 49366, label: "in a category the law opens to solar plants", kept: 45728, went: "bg-rest", stays: "bg-out", gone: "excluded by a constraint" },
-  { n: 45728, label: "ranked", kept: 611, went: "bg-out", stays: "bg-out-4", gone: "" },
+  { n: 45728, label: "ranked", kept: 45728, went: "bg-out", stays: "bg-out", gone: "" },
 ]
 
 /** What is left after each step. The cut of the first is so large that every step gets the full width again, and the field between two bars says where it comes from. */
@@ -56,10 +56,12 @@ export function Funnel() {
               <p>
                 <span className="mr-1.5 text-work font-semibold leading-none">{commas(s.n)}</span> {s.label}
               </p>
-              <p className="flex gap-2">
-                <span className={`mt-[0.32rem] size-3 shrink-0 ${last ? s.stays : s.went}`} aria-hidden="true" />
-                {last ? "611 with room for the smallest plant, counted on an earlier run" : `${commas(s.n - s.kept)} ${s.gone}`}
-              </p>
+              {!last && (
+                <p className="flex gap-2">
+                  <span className={`mt-[0.32rem] size-3 shrink-0 ${s.went}`} aria-hidden="true" />
+                  {commas(s.n - s.kept)} {s.gone}
+                </p>
+              )}
             </div>
             <span className="relative flex h-14" aria-hidden="true">
               <span className={s.stays} style={{ width: `${(100 * s.kept) / s.n}%` }} />

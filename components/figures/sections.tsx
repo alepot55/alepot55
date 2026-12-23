@@ -9,10 +9,11 @@ import { Errors } from "@/components/figures/errors"
 import { Fold } from "@/components/figures/fold"
 import { Forward } from "@/components/figures/forward"
 import { Recall } from "@/components/figures/grids"
-import { Held, Profit } from "@/components/figures/held"
+import { Profit } from "@/components/figures/held"
 import { InPlace } from "@/components/figures/in-place"
 import { Interval } from "@/components/figures/interval"
 import { Latency } from "@/components/figures/latency"
+import { Inventory } from "@/components/figures/inventory"
 import { Launches } from "@/components/figures/launches"
 import { Quotes } from "@/components/figures/market"
 import { OrderBook } from "@/components/figures/order-book"
@@ -59,10 +60,10 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   forward: <Forward />,
   found: <Found />,
   funnel: <Funnel />,
-  held: <Held />,
   hours: <Hours />,
   "in-place": <InPlace />,
   interval: <Interval />,
+  inventory: <Inventory />,
   kernel: <Kernel />,
   known: <Known />,
   latency: <Latency />,

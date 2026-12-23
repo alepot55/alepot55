@@ -9,7 +9,7 @@ import { Links } from "@/components/work"
 import { readContent, type Kind } from "@/lib/content-utils"
 import { pages, type Item } from "@/lib/entries"
 import { ems, words } from "@/lib/measure"
-import { glue, preview, siteUrl } from "@/lib/site"
+import { glue, person, preview, siteUrl } from "@/lib/site"
 import { GROUPS, STUDY } from "@/lib/works"
 
 function find(kind: Kind, id: string): Item {
@@ -26,12 +26,13 @@ export function detailParams(kind: Kind): { id: string }[] {
 
 export function detailMetadata(kind: Kind, id: string): Metadata {
   const { title, summary } = find(kind, id)
+  const images = [id === "bcg-x" ? person : preview]
   return {
     title,
     description: summary,
     alternates: { canonical: `${siteUrl}/${kind}/${id}/` },
-    openGraph: { title, description: summary, type: "article", url: `${siteUrl}/${kind}/${id}/`, images: [preview] },
-    twitter: { card: "summary_large_image", title, description: summary, images: [preview] },
+    openGraph: { title, description: summary, type: "article", url: `${siteUrl}/${kind}/${id}/`, images },
+    twitter: { card: "summary_large_image", title, description: summary, images },
   }
 }
 
@@ -113,13 +114,13 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`
 
 /**
  * What the page holds and how long it is: its headings, which are its claims, each a link. A wide screen has them beside
- * the figure. On a phone the line that counts them opens the list, so the first section stays near.
+ * the figure. On a phone they are behind one line, which says how long they take, so the first section stays near.
  */
 function Contents({ of, length }: { of: Part[]; length: number }) {
   const headed = of.filter((p) => p.heading)
   if (headed.length < 3) return null
-  const figures = headed.filter((p) => p.figure).length
-  const line = [count(headed.length, "section"), figures > 0 && count(figures, "figure"), count(length, "word")].filter(Boolean).join(", ")
+  // at 220 words a minute
+  const line = `${count(headed.length, "section")}, ${count(Math.max(1, Math.round(length / 220)), "minute")}`
   const list = (
     <ol role="list" className="contents-list narrow text-note leading-[1.32]">
       {headed.map((p) => (
@@ -133,8 +134,7 @@ function Contents({ of, length }: { of: Part[]; length: number }) {
   )
   return (
     <nav aria-label="On this page" className="contents min-w-0 border-t border-line max-lg:mt-4 print:hidden">
-      <p className="narrow py-2 text-note text-mute max-lg:hidden">{line}</p>
-      <div className="max-lg:hidden">{list}</div>
+      <div className="pt-2 max-lg:hidden">{list}</div>
       <details className="lg:hidden">
         <summary className="narrow flex min-h-12 cursor-pointer items-center justify-between gap-4 text-note">
           <span>{line}</span>
@@ -146,6 +146,29 @@ function Contents({ of, length }: { of: Part[]; length: number }) {
         <div className="pb-3">{list}</div>
       </details>
     </nav>
+  )
+}
+
+/**
+ * A work that has words and no figure to show: what it is, in the type of the home page where a figure would be, and beside it
+ * the sections of its write-up as notes.
+ */
+function Said({ work, notes }: { work: Item; notes: Part[] }) {
+  return (
+    <div className="grid-12 mt-8 gap-y-10 lg:mt-14">
+      <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1">
+        <p className="client-says page-says">{glue(work.text)}</p>
+        <Links note={work.note} className="mt-4" />
+      </div>
+      <div className="space-y-7 lg:col-span-4 lg:col-start-1 lg:row-start-1">
+        {notes.map((n) => (
+          <section key={n.slug} id={n.slug} className="max-w-read text-note">
+            <h2 className="font-semibold">{glue(n.heading ?? "")}</h2>
+            <MarkdownRenderer content={n.body} />
+          </section>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -197,25 +220,28 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
         {figure && <p className="work-what narrow text-balance text-lead">{glue(work.summary)}</p>}
       </header>
 
-      <div className={`opening grid-12 ${figure ? "" : "mt-6 lg:mt-10"}`}>
-        {figure && (
-          <div data-part="figure" className="opening-figure figure min-w-0">
-            {figure}
+      {figure ? (
+        <>
+          <div className="opening grid-12">
+            <div data-part="figure" className="opening-figure figure min-w-0">
+              {figure}
+            </div>
+            <div className="opening-words pb-4">
+              <p className="max-w-read">{glue(work.text)}</p>
+              <Links links={work.links} note={work.note} className="mt-1 items-baseline [&_a]:py-3" />
+              {work.tools && <p className="narrow mt-1 text-note text-mute">Made with {work.tools.join(", ")}.</p>}
+            </div>
+            <Contents of={sections} length={words(markdown)} />
           </div>
-        )}
-        <div className={figure ? "opening-words pb-4" : "lg:col-span-8 lg:col-start-5"}>
-          <p className={figure ? "max-w-read" : "max-w-[34ch] text-work"}>{glue(work.text)}</p>
-          <Links links={work.links} note={work.note} className="mt-1 items-baseline [&_a]:py-3" />
-          {work.tools && <p className="narrow mt-1 text-note text-mute">Made with {work.tools.join(", ")}.</p>}
-        </div>
-        {figure && <Contents of={sections} length={words(markdown)} />}
-      </div>
-
-      <div className={figure && sections.length > 2 ? "lg:mt-20" : "mt-12 lg:mt-20"}>
-        {sections.map((p, i) => (
-          <Section key={i} {...p} />
-        ))}
-      </div>
+          <div className={sections.length > 2 ? "lg:mt-20" : "mt-12 lg:mt-20"}>
+            {sections.map((p, i) => (
+              <Section key={i} {...p} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <Said work={work} notes={sections} />
+      )}
 
       {next && (
         <div className="mt-12 border-t border-ink pt-5 lg:mt-20 print:hidden">

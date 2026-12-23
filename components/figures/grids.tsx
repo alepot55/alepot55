@@ -22,7 +22,7 @@ export function Grid({ cell }: { cell: number }) {
         strokeWidth="1.5"
         vectorEffect="non-scaling-stroke"
       />
-      <rect x={AT.x} y={AT.y} width={OBJECT} height={OBJECT} className="fill-out stroke-paper" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <rect x={AT.x} y={AT.y} width={OBJECT} height={OBJECT} className={`fill-out ${cell > 2 * OBJECT ? "stroke-paper" : ""}`} strokeWidth="1" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }

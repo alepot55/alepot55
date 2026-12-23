@@ -8,7 +8,7 @@ import { Genres } from "@/components/figures/genres"
 import { Grids } from "@/components/figures/grids"
 import { Heap } from "@/components/figures/heap"
 import { Heard } from "@/components/figures/heard"
-import { Inventory } from "@/components/figures/inventory"
+import { Held } from "@/components/figures/held"
 import { Languages } from "@/components/figures/relative"
 import { Objects } from "@/components/figures/objects"
 import { Overrun } from "@/components/figures/overrun"
@@ -33,7 +33,7 @@ export const FIGURES: Record<string, ReactNode> = {
   "book-author": <Book />,
   "perivallon-thesis": <Heap />,
   "slam-gaussian-splatting": <Clip first />,
-  "atlas-mm": <Inventory />,
+  "atlas-mm": <Held />,
   "verify-cbl": <Pennies />,
   "music-genre-classification": <Heard />,
   "chessboard-js": <Chess calls />,

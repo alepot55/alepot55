@@ -9,7 +9,7 @@ import { glue } from "@/lib/site"
 const still = { inert: "" } as Record<string, string>
 
 /**
- * A work seen from another page: its name, and its figure as a picture. The whole block opens it.
+ * A work seen from another page: its name, whose it is, and its figure as a picture, whole. The whole block opens it.
  */
 export function Peek({ work, label, className = "" }: { work: Item; label?: string; className?: string }) {
   // the board that plays is 90 KB of rules, for a picture nobody can touch
@@ -23,10 +23,11 @@ export function Peek({ work, label, className = "" }: { work: Item; label?: stri
             {glue(work.title)}
           </Link>
         </h3>
+        <p className="narrow mt-1.5 text-note text-mute">{work.meta}</p>
         <p className={`max-w-read ${label ? "mt-3" : "mt-2"}`}>{glue(work.summary)}</p>
       </div>
       {figure && (
-        <div data-part="figure" className={`figure peek mt-6 max-h-[40rem] min-w-0 overflow-hidden lg:col-span-8 ${label ? "lg:mt-0" : ""}`} aria-hidden="true" {...still}>
+        <div data-part="figure" className={`figure on-home peek mt-6 min-w-0 lg:col-span-8 ${label ? "lg:mt-0" : ""}`} aria-hidden="true" {...still}>
           {figure}
         </div>
       )}

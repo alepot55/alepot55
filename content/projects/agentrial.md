@@ -1,4 +1,4 @@
-## 14 of 20 on one product, because of a comma
+## 247 x 18 passes 14 times of 20, because of a comma
 
 ::figure answers
 

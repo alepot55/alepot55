@@ -21,7 +21,9 @@ const RIGHT = ones(data.right)
 const WRONG = ones(data.wrong)
 const box = "block h-auto w-full bg-field"
 // a wide screen shows fewer rows of each, so that both are in sight together
-const crop = "relative overflow-hidden lg:min-h-0 lg:flex-1 lg:[.peek_&]:aspect-[3/1] lg:[.peek_&]:flex-none lg:[.on-home_&]:aspect-[96/27] xl:[.on-home_&]:aspect-[96/19] lg:[.on-home_&]:flex-none"
+const crop = "relative overflow-hidden lg:min-h-0 lg:flex-1 lg:[.on-home_&]:aspect-[96/27] lg:[.on-home_&]:flex-none"
+// on the home page the two stand side by side, or it would be the largest figure of a small work
+const pane = "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
 
 function Name({ children, what }: { children: string; what: string }) {
   return (
@@ -39,34 +41,36 @@ function Name({ children, what }: { children: string; what: string }) {
  */
 export function Shift() {
   return (
-    <figure className="fill-room lg:h-[max(var(--room),30rem)]">
+    <figure className="fill-room lg:h-[max(var(--room),30rem)] lg:[.on-home_&]:h-auto">
       {/* the 22 characters of the program, 0.6 em each, as wide as the figure */}
-      <p className="whitespace-pre font-mono text-[length:calc(100cqw/13.2)] leading-none">x[1:] = x[:-1].clone()</p>
-      <div className="mt-5 sm:mt-7 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-        <Name what="every row moves down by one">Python</Name>
-        <div className={crop}>
-          <svg viewBox={`0 0 ${COLS} ${ROWS}`} shapeRendering="crispEdges" className={box} role="img" aria-label="Random numbers as Python returns them, a green square for each one over 0.5: no row is like another but the first two.">
-            <path d={RIGHT} className="fill-out" />
-          </svg>
+      <p className="whitespace-pre font-mono text-[length:calc(100cqw/13.2)] leading-none lg:[.on-home_&]:text-[length:min(100cqw/13.2,2.25rem)]">x[1:] = x[:-1].clone()</p>
+      <div className="mt-5 flex flex-col gap-4 sm:mt-7 sm:gap-5 lg:min-h-0 lg:flex-1 lg:[.on-home_&]:flex-row">
+        <div className={pane}>
+          <Name what="every row moves down by one">Python</Name>
+          <div className={crop}>
+            <svg viewBox={`0 0 ${COLS} ${ROWS}`} shapeRendering="crispEdges" className={box} role="img" aria-label="Random numbers as Python returns them, a green square for each one over 0.5: no row is like another but the first two.">
+              <path d={RIGHT} className="fill-out" />
+            </svg>
+          </div>
         </div>
-      </div>
-      <div className="mt-4 sm:mt-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-        <Name what="the first row, in every row">torch.compile</Name>
-        <div className={crop}>
-          <svg viewBox={`0 1 ${COLS} ${ROWS}`} shapeRendering="crispEdges" className={box} aria-hidden="true">
-            <path d={RIGHT} className="fill-out" />
-          </svg>
-          <svg
-            viewBox={`0 0 ${COLS} ${ROWS}`}
-            shapeRendering="crispEdges"
-            className={`${box} grow-y absolute inset-x-0 top-0`}
-            style={{ transformOrigin: "50% 0", transitionDuration: "1400ms", transitionTimingFunction: "linear" }}
-            role="img"
-            aria-label="What the compiled program returns: vertical bars, because every row is equal to the first."
-          >
-            <rect width={COLS} height={ROWS} className="fill-field" />
-            <path d={WRONG} className="fill-ink" />
-          </svg>
+        <div className={pane}>
+          <Name what="the first row, in every row">torch.compile</Name>
+          <div className={crop}>
+            <svg viewBox={`0 1 ${COLS} ${ROWS}`} shapeRendering="crispEdges" className={box} aria-hidden="true">
+              <path d={RIGHT} className="fill-out" />
+            </svg>
+            <svg
+              viewBox={`0 0 ${COLS} ${ROWS}`}
+              shapeRendering="crispEdges"
+              className={`${box} grow-y absolute inset-x-0 top-0`}
+              style={{ transformOrigin: "50% 0", transitionDuration: "1400ms", transitionTimingFunction: "linear" }}
+              role="img"
+              aria-label="What the compiled program returns: vertical bars, because every row is equal to the first."
+            >
+              <rect width={COLS} height={ROWS} className="fill-field" />
+              <path d={WRONG} className="fill-ink" />
+            </svg>
+          </div>
         </div>
       </div>
       <figcaption className="narrow mt-3 text-note text-mute">

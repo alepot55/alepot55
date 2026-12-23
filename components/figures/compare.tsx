@@ -1,14 +1,18 @@
 "use client"
 
-import { useState, type CSSProperties, type MouseEvent } from "react"
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react"
 import { Slide, follow } from "@/components/figures/controls"
 import { LAZY, base } from "@/lib/site"
 
+/** a finger has moved sideways, and not up or down */
+const SIDEWAYS = 9
 const picture = "block aspect-[960/543] w-full"
 
 /** The same Gaussians twice, one picture over the other: as points, up to the line, and painted whole after it. */
 export function Compare() {
   const [at, setAt] = useState(50)
+  /** where a finger came down, where the line was then, and whether it has the line */
+  const finger = useRef<{ x: number; y: number; at: number; holds: boolean } | null>(null)
   /** the line goes where the picture is held, and the slider says the same to a key */
   const to = (e: MouseEvent<HTMLDivElement>) => {
     const { left, width } = e.currentTarget.getBoundingClientRect()
@@ -23,11 +27,28 @@ export function Compare() {
           style={{ "--cut": `${at}%` } as CSSProperties}
           onPointerDown={(e) => {
             // a finger may be about to scroll the page: it waits for a tap, or for the finger to go sideways
-            if (e.pointerType !== "mouse") return
+            if (e.pointerType !== "mouse") {
+              finger.current = { x: e.clientX, y: e.clientY, at, holds: false }
+              return
+            }
+            finger.current = null
             e.currentTarget.setPointerCapture(e.pointerId)
             to(e)
           }}
-          onPointerMove={(e) => e.buttons && to(e)}
+          onPointerMove={(e) => {
+            const f = finger.current
+            if (f && !f.holds) {
+              const [dx, dy] = [Math.abs(e.clientX - f.x), Math.abs(e.clientY - f.y)]
+              f.holds = dx > SIDEWAYS && dx > dy
+              if (!f.holds) return
+            }
+            if (e.buttons) to(e)
+          }}
+          onPointerCancel={() => {
+            // the page took the gesture: the line goes back
+            if (finger.current?.holds) setAt(finger.current.at)
+            finger.current = null
+          }}
           onClick={to}
         >
           <img src={`${base}/figures/points.svg`} alt="A living room as 1,200 coloured points, with empty space between them" width={960} height={543} draggable={false} {...LAZY} className={picture} />

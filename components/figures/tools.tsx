@@ -8,14 +8,15 @@ export interface ToolWork {
   tools: string[]
 }
 
-/** Works by name, each a link to its page. */
+/** Works by name, each a link to its page. Under a finger they are words: forty links in lines this close would be pressed by mistake, and the index has them. */
 function Names({ of }: { of: ToolWork[] }) {
   return of.map((w, i) => (
     <span key={w.id}>
       {i > 0 && ", "}
-      <Link href={w.href} prefetch={false} className="hover:text-out">
+      <Link href={w.href} prefetch={false} className="hover:text-out [@media(pointer:coarse)]:hidden">
         {w.label}
       </Link>
+      <span className="hidden [@media(pointer:coarse)]:inline">{w.label}</span>
     </span>
   ))
 }

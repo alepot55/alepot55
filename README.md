@@ -13,7 +13,7 @@
 ><source media="(min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: light)" srcset="profile/film-wide-light.svg"
 ><source media="(prefers-color-scheme: dark)" srcset="profile/film-phone-dark.svg"
 ><source media="(prefers-color-scheme: light)" srcset="profile/film-phone-light.svg"
-><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, that the law leaves open to a solar plant. The seven zones of the Italian power market, and the share of last week&#x27;s error that the model removes one hour ahead, the easiest test: North 65 percent, Centre-North 65 percent, Centre-South 61 percent, South 66 percent, Calabria 66 percent, Sicily 66 percent, Sardinia 64 percent. Seven tests of an AI agent, 20 runs each: 8 runs fail, 6 of them in one test. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And 21 patches landed, 7 each in LLVM, Triton and PyTorch."></picture></a></p>
+><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, left for a solar plant by the law and its constraints. The seven zones of the Italian power market, and the share of last week&#x27;s error that the model removes one hour ahead, the easiest test: North 65 percent, Centre-North 65 percent, Centre-South 61 percent, South 66 percent, Calabria 66 percent, Sicily 66 percent, Sardinia 64 percent. Seven tests of an AI agent, 20 runs each: 8 runs fail, 6 of them in one test. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And 21 patches landed, 7 each in LLVM, Triton and PyTorch."></picture></a></p>
 
 I work with enterprise clients on generative AI, from the first conversation until the system is in use.
 
@@ -23,9 +23,9 @@ I work with enterprise clients on generative AI, from the first conversation unt
 
 **[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. One of the systems is a content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
 
-**[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, for a renewable energy developer. It checks every parcel of the Italian land registry against the law on solar plants, in all 107 provinces.
+**[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, independent work for a renewable energy developer. It checks every parcel of the Italian land registry against the law on solar plants, in all 107 provinces.
 
-**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, for the same developer. Every day it forecasts the next 96 hours of power prices in seven zones, with a range around each. The map in the film is one hour ahead, the easiest test, against last week's price.
+**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, independent work for the same developer. Every day it forecasts the next 96 hours of power prices in seven zones, with a range around each. The map in the film is one hour ahead, the easiest test, against last week's price.
 
 ### Agents and models
 
@@ -45,7 +45,7 @@ I work with enterprise clients on generative AI, from the first conversation unt
 
 **[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, my bachelor's thesis, rebuilds rooms from ordinary video. It needs no depth sensor, and the camera was never at these viewpoints.
 
-**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, my master's thesis: objects found go from 28 to 66 percent.<br clear="all">
+**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, my master's thesis: in the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.<br clear="all">
 
 ### GPU compilers
 

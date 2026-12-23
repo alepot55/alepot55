@@ -133,12 +133,10 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
           <Contact className="gap-x-4 lg:max-[1080px]:gap-x-3 xl:gap-x-5" />
         </div>
         <div className="-mr-3 ml-auto flex text-body lg:hidden print:hidden">
-          {/* on the home page the sections take its place, and the index has it */}
-          {!home && (
-            <a href={CONTACT[0].href} className="link px-3 py-2.5 max-[319px]:hidden">
-              {CONTACT[0].label}
-            </a>
-          )}
+          {/* on the home page a tall phone has it in sight, under the figure */}
+          <a href={CONTACT[0].href} className={`link px-3 py-2.5 max-[319px]:hidden ${home ? "bar-email" : ""}`}>
+            {CONTACT[0].label}
+          </a>
           {/* a button. Without scripts it goes to the same list at the end of the page */}
           <a
             href="#index"

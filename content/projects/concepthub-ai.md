@@ -1,4 +1,4 @@
-## Two of the four features call Gemini
+## Two features call Gemini
 
 ::figure features
 

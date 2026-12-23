@@ -10,15 +10,15 @@ const N = COLS * ROWS
 
 const cents = (c: number) => (c / 100).toFixed(2)
 
-/** An amount, green from the first digit where the other program has another one. */
-function Amount({ value, other }: { value: number; other: number }) {
+/** An amount, marked from the first digit where the other program has another one: green if it is the right one, underlined if it is not. */
+function Amount({ value, other, right }: { value: number; other: number; right?: boolean }) {
   const [a, b] = [cents(value), cents(other).padStart(cents(value).length)]
   let same = 0
   while (same < a.length && a[same] === b[b.length - a.length + same]) same++
   return (
-    <dd className="text-page leading-none">
+    <dd className="text-page leading-[1.05]">
       {a.slice(0, same)}
-      <span className="text-out">{a.slice(same)}</span>
+      <span className={right ? "text-out" : "lost"}>{a.slice(same)}</span>
     </dd>
   )
 }
@@ -61,11 +61,11 @@ export function Pennies() {
       </p>
       <dl className="narrow mt-3 grid grid-cols-2 gap-x-4 sm:max-w-[30rem]" aria-live="polite">
         <div>
-          <dt className="text-note text-mute">COBOL, rounded</dt>
-          <Amount value={up} other={down} />
+          <dt className="text-note text-mute">COBOL, rounded: right</dt>
+          <Amount value={up} other={down} right />
         </div>
         <div>
-          <dt className="text-note text-mute">Java, truncated</dt>
+          <dt className="text-note text-mute">Java, truncated: {up === down ? "right too" : "one cent lost"}</dt>
           <Amount value={down} other={up} />
         </div>
       </dl>

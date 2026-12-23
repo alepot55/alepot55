@@ -3,7 +3,7 @@ import type { Project } from "@/lib/types"
 export const projects: Project[] = [
   {
     id: "gpufsm",
-    title: "Finite automata on the GPU",
+    title: "Automata on the GPU",
     summary: "One automaton in 4 GPU languages, a paper at IEEE HPEC 2026",
     brief:
       "A finite automaton looks for a list of patterns in a text. I timed one in four GPU languages on an RTX 4070: OpenAI's Triton, at its defaults, takes 6 to 8 times as long as NVIDIA's CUDA. The paper is at IEEE HPEC 2026. My later compiler pass lets each thread leave a loop on its own.",
@@ -19,7 +19,7 @@ export const projects: Project[] = [
   },
   {
     id: "upstream-compilers",
-    title: "Patches in LLVM, Triton and PyTorch",
+    title: "Compiler patches",
     summary: "21 patches landed in LLVM, Triton and PyTorch",
     brief:
       "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. Since June 2026, 21 of my patches have landed in them. One line is one patch. Most fix bugs found by random test programs, by my interpreter ttsem or by an audit of the compiler. Other people fixed nine more bugs from my reports.",
@@ -35,7 +35,7 @@ export const projects: Project[] = [
   },
   {
     id: "torch-compile-bug",
-    title: "One wrong answer from torch.compile",
+    title: "One bug in PyTorch",
     summary: "A line torch.compile got wrong, fixed 30 hours after the report",
     brief:
       "This line moves every row of a tensor down by one. torch.compile, which makes PyTorch faster, got it wrong and raised no error. On one CPU thread every row became the first. On a GPU up to 2.2 percent of numbers were wrong, a different count at each run. My fix was merged 30 hours after my report.",
@@ -53,9 +53,9 @@ export const projects: Project[] = [
     title: "ttsem: test Triton kernels without a GPU",
     summary: "Runs GPU programs on a CPU, 14,235 launches checked against a GPU",
     brief:
-      "ttsem runs a Triton kernel, a GPU program, on a CPU. It names the source line that touches memory outside a tensor, or memory another thread is writing. On 14,032 of 14,235 launches in Triton's core test file it agrees with an RTX PRO 6000. I used that file while writing ttsem, so the test is not independent.",
+      "ttsem runs a Triton kernel, a GPU program, on a CPU. It names the source line that touches memory outside a tensor, or memory another thread is writing. On Triton's core test file, which I developed it against, it agrees with an RTX PRO 6000 on 14,032 of 14,235 launches.",
     description:
-      "ttsem runs a Triton kernel, a program for the GPU, on an ordinary CPU, one operation at a time. It names the source line that touches memory outside a tensor, or memory another thread is writing, and the step of the compiler that changed what a kernel computes. In the figure one line writes 24 numbers past the end of a vector. On 14,032 of 14,235 launches in Triton's core test file ttsem agrees with an RTX PRO 6000. I used that file while writing ttsem, so the test is not independent.",
+      "ttsem runs a Triton kernel, a program for the GPU, on an ordinary CPU, one operation at a time. It names the source line that touches memory outside a tensor, or memory another thread is writing, and the step of the compiler that changed what a kernel computes. In the figure one line writes 24 numbers past the end of a vector. On Triton's core test file, which I developed it against, ttsem agrees with an RTX PRO 6000 on 14,032 of 14,235 launches.",
     technologies: ["Python", "OpenAI Triton", "MLIR", "PyTorch", "NumPy"],
     period: "2026",
     links: [
@@ -66,11 +66,11 @@ export const projects: Project[] = [
   {
     id: "flash-sae",
     title: "Flash-SAE",
-    summary: "A decoder that reads 64 of 65,536 features, in 1.3 ms",
+    summary: "Reads 64 of 65,536 features: 1.3 ms, a dense decoder takes 18.0",
     brief:
       "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study it. This Triton kernel reads only those 64: on an RTX 4070 the decoder takes 1.3 milliseconds, against 18.0 for a dense one in PyTorch. The sum with the encoder, still PyTorch, goes from 40.9 to 23.0.",
     description:
-      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study the model. A dense decoder multiplies through all of them, and this Triton kernel reads only the 64. On an RTX 4070 the decoder's forward pass takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. The encoder is still PyTorch. The two times add up to 40.9 before and 23.0 after. There is no separate time for the whole pass.",
+      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study the model. A dense decoder multiplies through all of them, and this Triton kernel reads only the 64. On an RTX 4070 the decoder's forward pass takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. The encoder is still PyTorch. The two times add up to 40.9 before and 23.0 after.",
     technologies: ["OpenAI Triton", "CUDA", "PyTorch", "Python"],
     period: "2026",
     links: [{ label: "Source", href: "https://github.com/alepot55/flash-sae" }],
@@ -92,9 +92,9 @@ export const projects: Project[] = [
     title: "pvsite: where a solar plant may go",
     summary: "Finds land for solar plants: 677,534 parcels read, 45,728 ranked",
     brief:
-      "I built pvsite for a renewable energy developer looking for land. It checks every parcel of a province against the law on solar plants and ranks what is left. An assistant searches it and moves the map. pvsite lists all 4 parcels of a site the client had approved, and none of 13 it had rejected.",
+      "I built pvsite for a renewable energy developer. It checks every parcel of a province against the law on solar plants and ranks what is left. The client uses an assistant built on a language model: its 35 tools read the data, move the map and write notes, and every write can be undone or must be confirmed.",
     description:
-      "I built pvsite for a renewable energy developer looking for land. Italian law opens only certain land to ground-mounted solar. pvsite checks every parcel of a province against it, ranks what is left, and shows it on a map in the browser, with a report for each parcel. In the province of Viterbo 677,534 parcels go in and 45,728 come out.",
+      "I built pvsite for a renewable energy developer looking for land. Italian law opens only certain land to ground-mounted solar. pvsite checks every parcel of a province against it, ranks what is left, and shows it on a map in the browser, with a report for each parcel and an assistant built on a language model. In the province of Viterbo 677,534 parcels go in and 45,728 come out.",
     technologies: ["Python", "GeoPandas", "Shapely", "DuckDB", "FastAPI", "LLM APIs", "TypeScript", "MapLibre GL", "Docker"],
     role: "Independent work, for a renewable energy developer",
     note: "Private code, delivered to the client",
@@ -104,7 +104,7 @@ export const projects: Project[] = [
     title: "Energy Forecast IT",
     summary: "Power prices for the 7 Italian zones, 96 hours ahead, every day",
     brief:
-      "I built it for a renewable energy developer. Every day it forecasts 96 hours of power prices in Italy's seven zones. The figure is one hour ahead, the easiest test, because the auction of the day before has already fixed the price. The forecast beats yesterday's price in every zone only from the third day on.",
+      "Every day it forecasts 96 hours of power prices in Italy's seven zones, with a range around each, and computes the risk of a set of contracts. From the third day on it is closer than yesterday's price in all seven zones. The client, a renewable energy developer, reads it in a dashboard.",
     description:
       "I built it for a renewable energy developer. Every day it forecasts the next 96 hours of power prices in Italy's seven zones, each with its own models. The map shows only the next hour, the easiest test, because the auction of the day before has already fixed the price. The green part of a zone is the share of error the model removes, compared with repeating the price of a week before.",
     technologies: ["Python", "LightGBM", "TimescaleDB", "FastAPI", "Celery", "React", "Docker"],
@@ -113,13 +113,13 @@ export const projects: Project[] = [
   },
   {
     id: "perivallon-thesis",
-    title: "Finding landfills in a satellite image",
-    summary: "Master's thesis: at 120 cm, objects found go from 28 to 66 percent",
+    title: "Landfills from a satellite",
+    summary: "Master's thesis: waste objects found go from 28 to 66 percent",
     brief:
-      "My master's thesis finds landfills in coarse satellite images, 120 cm per pixel. A classifier there points at squares 38 metres wide, and a typical heap of waste is 7.5. I trained it next to one that sees 30 cm images. The tenth of the image it marks most holds 66 percent of the objects, up from 28.",
+      "My master's thesis finds landfills in coarse satellite images. A classifier there points at squares 38 metres wide, and a typical heap of waste is 7.5. Trained next to one that sees finer images, it points at 9.6. Search the tenth of the image it marks most: you find 66 percent of the waste, up from 28.",
     description:
-      "My master's thesis finds illegal landfills in coarse satellite images, 120 cm per pixel. A classifier there points at squares 38 metres wide, and a typical heap of waste is 7.5. I trained it next to a second model that sees the same places at 30 cm. Afterwards, from the coarse image alone, the tenth of the image it marks most strongly holds 66 percent of the objects, up from 28.",
-    technologies: ["Python", "PyTorch", "Swin Transformer", "Knowledge Distillation", "Remote Sensing"],
+      "My master's thesis finds illegal landfills in coarse satellite images, 120 cm per pixel. A classifier there points at squares 38 metres wide, and a typical heap of waste is 7.5. I trained it next to a second model that sees the same places at 30 cm. Afterwards it has the coarse image alone. Search only the tenth of it that the model marks most, and you find 66 percent of the waste objects, up from 28.",
+    technologies: ["Python", "PyTorch", "Swin Transformer"],
     period: "2026",
     note: "Private code",
   },
@@ -130,7 +130,7 @@ export const projects: Project[] = [
     brief:
       "My bachelor's thesis at Sapienza rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
     description:
-      "My bachelor's thesis at Sapienza rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
+      "My bachelor's thesis at Sapienza rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. It builds the map and does not track the camera: the camera positions are given to it. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
     technologies: ["Python", "PyTorch", "Nerfstudio", "CUDA"],
     period: "2024",
     links: [{ label: "Source", href: "https://github.com/alepot55/SplatSLAM" }],
@@ -138,11 +138,11 @@ export const projects: Project[] = [
   {
     id: "atlas-mm",
     title: "atlas-mm: two market makers in a simulator",
-    summary: "A simulated exchange: 2 market makers, over 100,000 orders a second",
+    summary: "A formula against a trained agent, 5,000 steps in one simulator",
     brief:
-      "A simulated exchange, and two programs that always offer to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each holds during one run, where both lose money. The grey block is PPO buying 5 and selling them at the next step.",
+      "A simulated exchange, and two programs that always offer to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The formula stays close to zero units for longer. In this run it loses 1.51 and PPO 37.67, where one unit costs about 100.",
     description:
-      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during the same run. The formula falls to -41, comes back and ends at -51. The grey block is PPO buying 5 units and selling them at the next step. Then it falls to -30 and stops trading. In this run the formula loses 1.51 and PPO 37.67, where one unit costs about 100. PPO trained with another seed loses 0.02.",
+      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The more units they hold, the more a change of price can cost. The formula stays within 5 units for 86 percent of the run, PPO for 39. Both lose money: the formula 1.51 and PPO 37.67, where one unit costs about 100. With three other seeds of its training PPO loses between 0.02 and 65.40.",
     technologies: ["Python", "Z3 SMT Solver", "Gymnasium", "Stable-Baselines3"],
     period: "2026",
     links: [{ label: "Source", href: "https://github.com/alepot55/atlas-mm" }],
@@ -152,10 +152,10 @@ export const projects: Project[] = [
     title: "agentrial: test an AI agent more than once",
     summary: "Repeats every test of an AI agent and gives a 95 percent interval",
     brief:
-      "An AI agent can pass a test once and fail it the next time. agentrial repeats each test and gives a 95 percent interval for the pass rate. Move the slider: after 3 trials 247 x 18 has passed every time, after 20 it has failed six times, because the model wrote 4,446 and the test expected 4446.",
+      "An AI agent can pass a test once and fail the next time. agentrial repeats each test and gives a 95 percent interval for the pass rate. After 3 trials 247 x 18 has passed every time. After 20 it has failed six: the model wrote 4,446 and the test expected 4446. The fault was in the test.",
     description:
-      "An AI agent can pass a test once and fail it the next time. agentrial repeats each test and gives a 95 percent confidence interval for its pass rate. In this recorded run, after 3 trials 247 x 18 has passed every time and the price with tax has failed once. After 20 trials 247 x 18 has failed six times, because the model wrote 4,446 and the test expected 4446.",
-    technologies: ["Python", "Statistics", "LLM APIs", "CI/CD"],
+      "An AI agent can pass a test once and fail it the next time. agentrial repeats each test and gives a 95 percent confidence interval for its pass rate. In this recorded run, after 3 trials 247 x 18 has passed every time and the price with tax has failed once. After 20 trials 247 x 18 has failed six times: the model wrote 4,446 and the test expected 4446. The fault was in the test.",
+    technologies: ["Python", "LLM APIs", "GitHub Actions"],
     period: "2025 to 2026",
     links: [
       { label: "Source", href: "https://github.com/alepot55/agentrial" },
@@ -165,12 +165,12 @@ export const projects: Project[] = [
   {
     id: "verify-cbl",
     title: "Verify-CBL",
-    summary: "Finds cents lost from COBOL to Java, right on 42 of 42 pairs",
+    summary: "Finds cents lost from COBOL to Java, right on 42 made-up pairs",
     brief:
       "When COBOL rounds to the nearest cent and its Java translation truncates, the program can be one cent off. This tool looks for an input where the two disagree, first with the Z3 solver, then by sampling. The squares are its 42 test pairs.",
     description:
       "When COBOL rounds to the nearest cent and its Java translation truncates, the program can be one cent off. This tool translates one COBOL statement to Java with a language model, then looks for an input where the two disagree: first with the Z3 solver, which can also prove that there is none, and then, if Z3 runs out of time, by random sampling. The figure tries one product on 10,000 amounts: move the rate, or pick an amount.",
-    technologies: ["Python", "Z3 SMT Solver", "LLM APIs", "Formal Verification"],
+    technologies: ["Python", "Z3 SMT Solver", "LLM APIs"],
     period: "2026",
     links: [
       { label: "Source", href: "https://github.com/alepot55/verify-cbl" },

@@ -92,7 +92,16 @@ export function Timeline() {
         {/* above the lines: under them it would be off the screen when a finger is on one */}
         <div className="mt-3 text-note">
           <p className={end}>{outcome(at)}</p>
-          <p className="line-clamp-2 min-h-[2.9em]">{name}</p>
+          <p className="line-clamp-2 h-[2.9em]">{name}</p>
+        </div>
+        {/* the thumb stays where it is while the lines go by under it */}
+        <div className="mt-3 flex gap-2">
+          <Press disabled={at === rows[0]} onClick={() => step(-1)} className="flex-1">
+            Patch before
+          </Press>
+          <Press disabled={at === rows[rows.length - 1]} onClick={() => step(1)} className="flex-1">
+            Patch after
+          </Press>
         </div>
       </div>
 
@@ -173,17 +182,9 @@ export function Timeline() {
         </div>
       </div>
 
-      <div className="control reader mt-5 min-h-[3rem] text-note sm:pl-24">
-        <p className="max-md:hidden">{name}</p>
-        <p className={`max-md:hidden ${end}`}>{outcome(at)}</p>
-        <div className="flex gap-2 md:hidden">
-          <Press disabled={at === rows[0]} onClick={() => step(-1)} className="flex-1">
-            Patch before
-          </Press>
-          <Press disabled={at === rows[rows.length - 1]} onClick={() => step(1)} className="flex-1">
-            Patch after
-          </Press>
-        </div>
+      <div className="control reader mt-5 min-h-[3rem] text-note max-md:hidden sm:pl-24">
+        <p>{name}</p>
+        <p className={end}>{outcome(at)}</p>
       </div>
     </div>
   )

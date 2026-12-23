@@ -113,7 +113,7 @@ function run(paper: typeof PAPER) {
       delete root.dataset.still
     }
     if (!document.startViewTransition) return turn()
-    root.dataset.whole = ""
+    root.dataset.whole = "theme"
     const t = (last = document.startViewTransition(turn))
     t.ready.catch(() => {})
     t.finished.finally(() => last === t && delete root.dataset.whole)

@@ -31,6 +31,7 @@ export function Land() {
           viewBox="0 0 147 129"
           className="block h-auto w-full"
           shapeRendering="crispEdges"
+          data-part="picture"
           role="img"
           aria-label="Map of the province of Viterbo. Grey is the whole land registry, 677,534 parcels. Green, scattered in thin clusters, is the land of the 45,728 parcels ranked as admissible, in a stronger shade where a cell holds more of it."
         >

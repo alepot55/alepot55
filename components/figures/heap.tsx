@@ -21,7 +21,7 @@ type Model = keyof typeof MODELS
 
 const under = (v: number, cell: number) => Math.floor(v / cell) * cell
 
-/** The square a model can point at, on the ground and to scale, and how many objects it finds of a hundred. */
+/** The square a model can point at, on the ground and to scale, and the percent of the objects it finds, one to a square, filled from the bottom as on the home page. */
 export function Heap() {
   const [at, setAt] = useState<Model>("added")
   const { cell, found, text } = MODELS[at]
@@ -41,10 +41,10 @@ export function Heap() {
           </svg>
         </div>
         <div>
-          <Head n={`${found}`} text="objects found of 100" />
+          <Head n={`${found}%`} text="of the objects found" />
           <div className="mt-3 grid aspect-square grid-cols-10 gap-[2px] lg:gap-[3px]" aria-hidden="true">
             {Array.from({ length: 100 }, (_, i) => (
-              <span key={i} className={i >= found ? "bg-field" : at === "added" && i >= MODELS.plain.found ? "bg-out" : "bg-ink"} />
+              <span key={i} style={{ gridRow: 10 - Math.floor(i / 10) }} className={i >= found ? "bg-field" : at === "added" && i >= MODELS.plain.found ? "bg-out" : "bg-ink"} />
             ))}
           </div>
         </div>

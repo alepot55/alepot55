@@ -169,7 +169,7 @@ export function Board({
 
   return (
     <div
-      className="figure relative select-none"
+      className="figure relative select-none [overflow-anchor:none]"
       onPointerDown={onPointerDown}
       onClick={() => setChosen(picked())}
     >

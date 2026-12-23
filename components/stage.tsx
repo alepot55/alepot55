@@ -7,6 +7,8 @@ import { flight } from "@/lib/flight"
 const STAY = 6500
 /** a pointer that only passes over a row of the index asks for nothing */
 const PASSING = 60
+/** a tap this soon after the plate has turned by itself was meant for the work that was there */
+const LATE = 450
 /** a finger has moved sideways, and not up or down */
 const SIDEWAYS = 9
 
@@ -14,6 +16,8 @@ const SIDEWAYS = 9
 let last = 0
 /** a reader who has chosen once is not shown around again */
 let chosen = false
+/** the line reads the land once a visit, and not at each return to this page */
+let read = false
 
 /**
  * Which work is on the plate. By itself it goes once around the six, and a line in the index says how long each still has. A
@@ -41,13 +45,18 @@ export function Stage({ children }: { children: ReactNode }) {
     const n = works.length
     let at = 0
 
+    const light = (i: number) => rows.forEach((r, k) => (k === i ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current")))
     const mark = (i: number) => {
       // on a small phone the names are one row, wider than the screen. Measured first, or the page is laid out twice
       const slides = tray.scrollWidth > tray.clientWidth + 1
       const left = slides ? names[i].offsetLeft - (tray.clientWidth - names[i].offsetWidth) / 2 : 0
       at = last = i
-      works.forEach((w, k) => w.toggleAttribute("data-on", k === i))
-      rows.forEach((r, k) => (k === i ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current")))
+      works.forEach((w, k) => {
+        w.toggleAttribute("data-on", k === i)
+        // what is not on the plate is not there for a reader who listens either
+        w.inert = k !== i
+      })
+      light(i)
       names.forEach((t, k) => t.setAttribute("aria-pressed", String(k === i)))
       if (slides) tray.scrollTo({ left, behavior: calm.matches ? "auto" : "smooth" })
     }
@@ -62,6 +71,8 @@ export function Stage({ children }: { children: ReactNode }) {
     /** the line that fills, in the index and under the figure. None when there is nothing to wait for */
     let clock: Animation[] = []
     const holds = new Set<string>()
+    /** when the plate last turned by itself, and what was on it */
+    let turned = { time: -LATE, was: 0 }
     const playing = () => "playing" in hero.dataset
     const tick = () => clock.forEach((c) => (playing() && !holds.size ? c.play() : c.pause()))
     const clear = () => {
@@ -74,6 +85,7 @@ export function Stage({ children }: { children: ReactNode }) {
       clock = lines.map((l) => l[at].animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: STAY, fill: "both" }))
       tick()
       clock[0].onfinish = () => {
+        turned = { time: performance.now(), was: at }
         turn((at + 1) % n)
         if (--left) wind()
         else stop()
@@ -127,16 +139,22 @@ export function Stage({ children }: { children: ReactNode }) {
 
     // ---- the pointer and the keyboard ----
     let passing = 0
+    /** the row under the pointer */
+    let over = -1
     const rowOf = (e: Event) => rows.findIndex((r) => e.target instanceof Node && r.contains(e.target))
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return
       hold("index", true)
       figures.wake()
       const i = rowOf(e)
+      // the time is of the row, and not of the last move in it: a hand that goes on moving waits no longer
+      if (i === over) return
+      over = i
       window.clearTimeout(passing)
       if (i >= 0 && i !== at) passing = window.setTimeout(pass, PASSING, i)
     }
     const onOut = () => {
+      over = -1
       window.clearTimeout(passing)
       hold("index", false)
     }
@@ -166,7 +184,12 @@ export function Stage({ children }: { children: ReactNode }) {
       const i = rowOf(e)
       chosen = true
       stop()
-      if (i >= 0 && i !== at) turn(i, true)
+      if (i < 0 || i === at) return
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return turn(i)
+      // its page is on its way: the row says so, and the plate does not change under it
+      last = i
+      window.clearTimeout(passing)
+      light(i)
     }
     /** a finger has no pointer to pass over a row: the first tap shows the work, the next one opens it */
     let pressed: Touch | null = null
@@ -198,6 +221,15 @@ export function Stage({ children }: { children: ReactNode }) {
       if (e.pointerType === "mouse" || !e.isPrimary || (e.target as Element).closest(".names")) return
       down = { x: e.clientX, y: e.clientY, time: e.timeStamp, to: null }
       hold("finger", true)
+      if (performance.now() - turned.time > LATE) return
+      // back to it at once, words too: what the finger opens is what the eye had chosen
+      chosen = true
+      stop()
+      turned.time = -LATE
+      hero.dataset.drag = ""
+      turn(turned.was, true)
+      void plate.offsetWidth
+      delete hero.dataset.drag
     }
     const onDrag = (e: PointerEvent) => {
       if (!down || !e.isPrimary) return
@@ -248,7 +280,10 @@ export function Stage({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", onHidden)
     seen.observe(plate)
     onHidden()
+    hero.toggleAttribute("data-read", read)
+    read = true
     if (last) turn(last, true)
+    else mark(0)
     if (!chosen && !last) play()
     else stop()
 

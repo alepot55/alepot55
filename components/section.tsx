@@ -15,7 +15,7 @@ export function Section({ id, label, contents, follows, children }: { id: string
           <ul role="list" className="narrow hidden flex-wrap md:flex gap-x-5 text-note lg:col-span-8">
             {contents.map((c) => (
               <li key={c.id}>
-                <a href={`#${c.id}`} className="link inline-block py-2.5">
+                <a href={`#${c.id}`} className="link inline-block py-3">
                   {c.label}
                 </a>
               </li>

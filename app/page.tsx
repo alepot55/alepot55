@@ -81,9 +81,9 @@ export default function Page() {
       {GROUPS.map((g) => {
         const leads = g.entries.filter((e) => e.lead)
         const rest = g.entries.filter((e) => !e.lead)
-        // more than two have one line of words each, and beside works that take a row they are the smaller ones
-        const small = rest.length > 2
-        const under = small && leads.length > 0
+        // beside works that take a row they are the smaller ones, with one line of words each, and so are more than two
+        const under = leads.length > 0 && rest.length > 0
+        const small = under || rest.length > 2
         const clients = g.id === "experience"
         return (
           <Section key={g.id} id={g.id} label={g.label} contents={clients ? undefined : g.entries} follows={clients}>
@@ -100,7 +100,7 @@ export default function Page() {
                 ),
               )}
               {rest.length > 0 && (
-                <div className={under ? "border-t border-line pt-5" : leads.length ? "max-md:!mt-7" : "max-md:-mt-3"}>
+                <div className={under ? "border-t border-line pt-5" : "max-md:-mt-3"}>
                   {under && <p className="smaller-name text-work font-semibold md:mb-7">Smaller works</p>}
                   <Row
                     id={g.id}

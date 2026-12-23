@@ -8,7 +8,7 @@ const MAP: [string, string[]][] = [
 ]
 
 /**
- * What ConceptHub made of a book: its ideas, and under each what it is made of. A square on the home page. `large` opens a page:
+ * What the first page of ConceptHub promises for a book: its ideas, and under each what it is made of. A square on the home page. `large` opens a page:
  * there a wide screen has the book at the left, as tall as what came out of it.
  */
 export function Concepts({ large }: { large?: boolean }) {
@@ -19,7 +19,7 @@ export function Concepts({ large }: { large?: boolean }) {
         <ul role="list" className="flex flex-1 flex-col gap-[3px]">
           {MAP.map(([idea, parts]) => (
             <li key={idea} className="grid flex-1 grid-cols-[1fr_1.1fr] gap-[3px]">
-              <span className={`flex items-center text-balance bg-out px-2.5 font-semibold leading-tight text-paper ${large ? "text-note lg:px-5 lg:text-work" : ""}`}>{idea}</span>
+              <span className={`flex items-center text-balance bg-line px-2.5 font-semibold leading-tight ${large ? "text-note lg:px-5 lg:text-work" : ""}`}>{idea}</span>
               <ul role="list" className="flex flex-col gap-[2px]">
                 {parts.map((p) => (
                   <li key={p} className={`flex flex-1 items-center whitespace-nowrap bg-field px-2 leading-none ${large ? "sm:text-note lg:px-4 lg:text-lead lg:leading-none" : ""}`}>
@@ -31,7 +31,7 @@ export function Concepts({ large }: { large?: boolean }) {
           ))}
         </ul>
       </div>
-      <figcaption className="mt-3 text-note text-mute">The sample map on its first page, still online: one book, 4 ideas, 12 parts.</figcaption>
+      <figcaption className="mt-3 text-note text-mute">An example written into its first page, still online: one book, 4 ideas, 12 parts. It is not an answer of the model.</figcaption>
     </figure>
   )
 }

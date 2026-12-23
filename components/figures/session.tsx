@@ -1,19 +1,19 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { CASES, wilson } from "@/components/figures/cases"
-import { Choice, Key, Press, Slide, follow } from "@/components/figures/controls"
+import { wilson } from "@/components/figures/cases"
+import { Choice, Press, Slide, follow } from "@/components/figures/controls"
+import { Meaning, Tests } from "@/components/figures/trials"
 import run from "@/data/figures/trials.json"
 
 const TRIALS = 20
+/** as many as a hasty reader would run */
+const FEW = 3
 const percent = (v: number) => Math.round(v * 100)
 
-/**
- * The recorded run, trial by trial: under the squares that have run, the 95 percent interval they leave for the true rate.
- * It runs again when asked, or the reader moves the number of trials.
- */
+/** The recorded run whole. A press takes it back to three trials, where every test has passed, and the next one goes on from there. */
 export function Session() {
-  const [n, setN] = useState(3)
+  const [n, setN] = useState(TRIALS)
   const [running, setRunning] = useState(false)
   const figure = useRef<HTMLDivElement>(null)
 
@@ -27,44 +27,17 @@ export function Session() {
 
   return (
     <div ref={figure} className="fill-room">
-      <ul role="list" className="flex flex-1 flex-col gap-3 lg:gap-2">
-        {run.cases.map((c) => {
-          const k = c.passed.slice(0, n).split("1").length - 1
-          const [lo, hi] = wilson(k, n)
-          return (
-            <li key={c.name} className="narrow grid flex-1 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 text-note lg:grid-cols-[8rem_1fr_7.5rem] lg:gap-x-5">
-              <span className="leading-tight">{CASES[c.name] ?? c.name}</span>
-              <span className="text-right leading-tight lg:order-3 lg:text-left">
-                <b className="font-semibold lg:text-lead lg:leading-none">
-                  {percent(lo)} to {percent(hi)}%
-                </b>
-                <span className="text-mute max-lg:ml-2 lg:block">
-                  {k} of {n} passed
-                </span>
-              </span>
-              <span className="flex flex-col self-stretch max-lg:col-span-2 lg:order-2" aria-hidden="true">
-                <span className="grid min-h-6 flex-1 grid-cols-[repeat(20,minmax(0,1fr))] gap-[2px] lg:gap-[3px]">
-                  {Array.from(c.passed, (p, i) => (
-                    <span key={i} className={`transition-colors ${i >= n ? "bg-field" : p === "1" ? "bg-out" : "bg-ink"}`} />
-                  ))}
-                </span>
-                <span className="relative mt-[3px] block h-2 lg:h-2.5">
-                  <span className="absolute inset-y-0 bg-out-4 transition-[left,width]" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
-                </span>
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+      <Tests n={n} tall />
       <div className="control mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
         <Press
           onClick={() => {
-            if (n >= TRIALS) setN(1)
-            setRunning(!running)
+            if (running) return setRunning(false)
+            if (n === TRIALS) setN(FEW)
+            else setRunning(true)
           }}
           className="max-sm:order-2"
         >
-          {running ? "Stop" : n >= TRIALS ? "Run again" : "Run all 20"}
+          {running ? "Stop" : n === TRIALS ? `After ${FEW} trials` : `Go on to ${TRIALS}`}
         </Press>
         <div className="min-w-0 flex-1 max-sm:basis-full">
           <Slide
@@ -80,14 +53,9 @@ export function Session() {
           />
         </div>
       </div>
-      <Key
-        className="mt-2 text-mute"
-        items={[
-          ["bg-out", "passed"],
-          ["bg-ink", "failed"],
-          ["bg-out-4", "95 percent interval of the true rate, on the same row from 0 to 100"],
-        ]}
-      />
+      <div className="mt-2">
+        <Meaning />
+      </div>
     </div>
   )
 }

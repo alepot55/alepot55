@@ -48,7 +48,7 @@ def province():
 
 
 def italy():
-    """each zone is a gauge: from the bottom up, the share of its cells equal to the error removed"""
+    """each zone is a gauge: from the bottom up, the share of its cells in sight equal to the error removed"""
     m, scale = data("zones"), 8
     x0, y0, x1, y1 = m["box"]
     cols, rows = int((x1 - x0) / CELL) + 1, int((y1 - y0) / CELL) + 1
@@ -65,9 +65,12 @@ def italy():
                 share = small.getpixel((x, y)) / 255
                 if share > owner.get((x, y), (0, ""))[0]:
                     owner[x, y] = (share, z["id"])
+    # one empty cell where two zones meet, or the grey of one and the green of the next would be stripes across the country
+    land = {c: i for c, (share, i) in owner.items() if share >= 0.45}
+    meets = lambda c: any(land.get((c[0] + dx, c[1] + dy), land[c]) != land[c] for dx, dy in ((1, 0), (0, 1), (1, 1), (-1, 1)))
     on, off = [], []
     for z in m["zones"]:
-        cells = sorted((c for c, (share, i) in owner.items() if i == z["id"] and share >= 0.45), key=lambda c: (-c[1], c[0]))
+        cells = sorted((c for c, i in land.items() if i == z["id"] and not meets(c)), key=lambda c: (-c[1], c[0]))
         n = round((1 - z["rmae"]) * len(cells))
         on += cells[:n]
         off += cells[n:]

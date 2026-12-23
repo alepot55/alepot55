@@ -1,12 +1,12 @@
-/** the digit the two programs do not agree on */
-function Cents({ value, who }: { value: string; who: string }) {
+/** One of the two amounts, with the digit the two programs do not agree on: green where it is right, underlined where it is not. */
+function Cents({ value, who, right }: { value: string; who: string; right?: boolean }) {
   return (
     <div>
-      <dd className="text-[length:20cqw] font-semibold leading-[0.86] tracking-[-0.035em]">
+      <dd className="text-[length:min(20cqw,4rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
         {value.slice(0, -1)}
-        <span className="text-out">{value.slice(-1)}</span>
+        <span className={right ? "text-out" : "lost"}>{value.slice(-1)}</span>
       </dd>
-      <dt className="mt-2 text-note text-mute">{who}</dt>
+      <dt className="mt-1.5 text-note text-mute">{who}</dt>
     </div>
   )
 }
@@ -19,11 +19,11 @@ export function Rounding() {
   return (
     <div className="narrow max-w-[36rem] [container-type:inline-size]">
       <p className="text-lead leading-none">63.12 x 0.22 = 13.8864</p>
-      <dl className="mt-4 grid grid-cols-2 gap-x-4">
-        <Cents value="13.89" who="COBOL, rounded" />
-        <Cents value="13.88" who="Java, truncated" />
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 sm:max-w-[26rem]">
+        <Cents value="13.89" who="COBOL, rounded: right" right />
+        <Cents value="13.88" who="Java, truncated: one cent lost" />
       </dl>
-      <div className="mt-4 grid grid-cols-[repeat(14,minmax(0,1fr))] xl:grid-cols-[repeat(21,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases, all classified correctly: 19 by Z3 and 23 by random sampling.">
+      <div className="mt-5 grid grid-cols-[repeat(14,minmax(0,1fr))] xl:grid-cols-[repeat(21,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases, all classified correctly: 19 by Z3 and 23 by random sampling.">
         {Array.from({ length: 42 }, (_, i) => (
           <span key={i} className={`aspect-square ${i < 19 ? "bg-out" : "bg-out-2"}`} />
         ))}

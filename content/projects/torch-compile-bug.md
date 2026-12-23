@@ -1,4 +1,4 @@
-## Right on 768 numbers, wrong on 2,097,152
+## On a GPU, right on 768 numbers and wrong on 2,097,152
 
 ::figure five-runs
 
@@ -10,7 +10,7 @@ On an RTX 4070 the compiled line gets a small tensor right every time, so a test
 
 I was generating programs that overwrite one part of a tensor with another, and comparing each one, compiled, with plain PyTorch. On the GPU none of these 540 failed at a small size, and 28 did at a large one. [ttsem](/projects/ttsem/), my interpreter for GPU programs, stopped at the same 28 from the code made for the small size, where the GPU is still right.
 
-## The fix is 9 lines, and all 13 ways of writing the line come out right
+## The fix is 5 lines of code, and all 13 ways of writing the line come out right
 
 ::figure fix
 

@@ -68,7 +68,7 @@ export function Parcels() {
             </span>
           </span>
           <span className="strip text-note lg:text-body">
-            <span>One square is {commas(EACH)}</span>
+            <span>One square is {commas(EACH)} parcels</span>
           </span>
         </p>
       </div>

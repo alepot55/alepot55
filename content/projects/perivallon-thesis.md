@@ -36,11 +36,11 @@ At 120 cm it finds 23 percent, and at both resolutions less than the baseline in
 
 That test set has 370 annotated images and 4,032 objects. Moved to the satellite patches without retraining, the aerial students beat their baselines in all six runs, 46 percent against 24 at 120 cm. They are worse at saying whether a patch has waste: with the threshold set on aerial images they score 0.44 (F1, where 1 is perfect), and calling every patch waste would score 0.57.
 
-## Of 124 predictions written before the runs, 37 were wrong
+## I wrote 124 predictions before the runs, and 87 came out as written
 
 ::figure predictions
 
-I wrote each expected result with a threshold before training, and a script checked it. Training again from the same seeds moved single runs by up to 3 points, so smaller gaps are noise.
+Each had a threshold, written before training, and a script checked it. Training again from the same seeds moved single runs by up to 3 points, so smaller gaps are noise.
 
 ## Defended at Politecnico di Milano in December 2026
 
