@@ -5,8 +5,9 @@
  *   npx serve@latest -l 3333 /tmp/site
  *   node scripts/check-navigation.js http://localhost:3333/alepot55      needs Playwright; three minutes
  *
- * Three ways: with view transitions, in a browser without them, and with reduced motion. On a phone and on a wide screen,
- * and also after a link to a place on the same page, which the router does not see.
+ * Three ways: with view transitions, in a browser without them, and with reduced motion, where there is a transition too, but
+ * one that only fades. On a phone and on a wide screen, and also after a link to a place on the same page, which the router
+ * does not see.
  */
 const { chromium } = require("playwright")
 const B = process.argv[2] ?? "http://localhost:3333/alepot55"
@@ -112,16 +113,42 @@ async function back(page) {
     }
   }
 
+  // a page never takes the place of another in one frame. With motion the figure goes with it, with less motion nothing goes anywhere
+  const changes = async (page, mode, want) => {
+    await page.evaluate(() => {
+      const start = document.startViewTransition.bind(document)
+      window.seen = []
+      document.startViewTransition = (change) => {
+        const t = start(change)
+        t.ready.then(() => {
+          const parts = document.getAnimations().map((a) => a.effect).filter((e) => e.pseudoElement?.startsWith("::view-transition"))
+          // the browser moves these two also from a place to the same place
+          const moved = parts.filter((e) => !/\((root|site-bar)\)/.test(e.pseudoElement)).flatMap((e) => e.getKeyframes()).some((k) => k.transform || k.width)
+          window.seen.push(moved ? "travels" : parts.some((e) => e.getKeyframes().some((k) => k.opacity)) ? "fades" : "cut")
+        })
+        return t
+      }
+    })
+    const seen = () => page.evaluate(() => window.seen.splice(0).join(" "))
+    await open(page, "agentrial")
+    check(mode, `a work that opens ${want}`, await seen(), want)
+    await back(page)
+    check(mode, `a work that closes ${want}`, await seen(), want)
+    await jump(page, '.site-bar nav a[href="#skills"]')
+    check(mode, "a section far away fades", await seen(), "fades")
+  }
+
   // the bar of the browser has the colour of the page, also after React has written the tags of another one
   const colour = async (page, mode) => {
     const pair = () => page.evaluate(() => `${document.documentElement.dataset.theme} ${[...document.querySelectorAll("meta[name=theme-color]")].find((m) => !m.media || matchMedia(m.media).matches).content}`)
-    await page.evaluate(() => document.querySelector("[data-press=theme]").click())
+    const press = () => page.evaluate(() => document.querySelector("[data-press=theme]").click()).then(() => wait(600))
+    await press()
     check(mode, "the colour of the bar", await pair(), "dark #000")
     await open(page, "agentrial")
     check(mode, "the colour of the bar after a link", await pair(), "dark #000")
     await back(page)
     check(mode, "the colour of the bar after a back", await pair(), "dark #000")
-    await page.evaluate(() => document.querySelector("[data-press=theme]").click())
+    await press()
     check(mode, "and after another press", await pair(), "light #fff")
   }
 
@@ -136,6 +163,8 @@ async function back(page) {
     await run(inPage, mode, true, `${mode}, phone,`)
     await run(inPage, mode, false, `${mode}, wide,`)
   }
+  await run((page, name) => changes(page, name, "travels"), "transitions", true)
+  await run((page, name) => changes(page, name, "fades"), "reduced motion", true)
   await run(colour, "transitions", true, "phone,")
   await browser.close()
   process.exit(failed ? 1 : 0)
