@@ -8,6 +8,21 @@ const COLS = 125
 const ROWS = 80
 const N = COLS * ROWS
 
+const cents = (c: number) => (c / 100).toFixed(2)
+
+/** An amount, green from the first digit where the other program has another one. */
+function Amount({ value, other }: { value: number; other: number }) {
+  const [a, b] = [cents(value), cents(other).padStart(cents(value).length)]
+  let same = 0
+  while (same < a.length && a[same] === b[b.length - a.length + same]) same++
+  return (
+    <dd className="text-page leading-none">
+      {a.slice(0, same)}
+      <span className="text-out">{a.slice(same)}</span>
+    </dd>
+  )
+}
+
 /** 10,000 amounts, from 0.01 to 100.00, at one rate. Integers all the way: cents times percent. */
 export function Pennies() {
   const [amount, setAmount] = useState(6312)
@@ -37,7 +52,6 @@ export function Pennies() {
     setAmount(row * COLS + col + 1)
   }
 
-  const cents = (c: number) => (c / 100).toFixed(2)
   const at = amount - 1
 
   return (
@@ -48,11 +62,11 @@ export function Pennies() {
       <dl className="narrow mt-3 grid grid-cols-2 gap-x-4 sm:max-w-[30rem]" aria-live="polite">
         <div>
           <dt className="text-note text-mute">COBOL, rounded</dt>
-          <dd className="text-page leading-none">{cents(up)}</dd>
+          <Amount value={up} other={down} />
         </div>
         <div>
           <dt className="text-note text-mute">Java, truncated</dt>
-          <dd className={`text-page leading-none ${up !== down ? "text-out" : ""}`}>{cents(down)}</dd>
+          <Amount value={down} other={up} />
         </div>
       </dl>
       <div className="relative mt-5 max-w-[max(20rem,calc((var(--room,100svh+4rem)-16rem)*1.5625))] cursor-crosshair select-none bg-field" onClick={pick} onPointerMove={(e) => (e.pointerType === "mouse" ? pick(e) : undefined)}>

@@ -2539,7 +2539,6 @@
   @media (min-width: 1024px) {
     .work-page {
       --name: min(7.25rem, 13svh, (min(92rem, 100vw - 1rem) - 5.25rem) / var(--em));
-      --room: max(21rem, 100svh - 12.5rem - 0.96 * var(--name));
     }
 
     .work-name {
@@ -2556,6 +2555,7 @@
     }
 
     .opening-figure {
+      --room: max(21rem, 100svh - 12.5rem - 0.96 * var(--name));
       margin-top: 0;
       grid-area: 1 / 5 / span 2 / span 8;
       align-self: start;
@@ -2727,6 +2727,17 @@
     }
   }
 
+  /* the same figure where it opens a page: 19.3 milliseconds and its words, in what is left of the screen */
+  .decoder-large {
+    --ms: 0.95rem;
+  }
+
+  @media (min-width: 1024px) {
+    .decoder-large {
+      --ms: calc((var(--room) - 8rem) / 19.3);
+    }
+  }
+
   /* the timeline with its readout is in sight as a whole under the bar */
   @media (min-width: 768px) {
     .on-home .line {
@@ -2791,7 +2802,7 @@
     }
   }
 
-  @container (min-width: 40rem) {
+  @container (min-width: 38rem) {
     .overrun-wide {
       display: block;
     }

@@ -29,12 +29,12 @@ export function Heap() {
   for (let v = cell; v < SCENE - 1; v += cell) lines.push(v)
   return (
     <div>
-      <div className="narrow grid grid-cols-2 gap-4 lg:max-w-[calc((var(--room)-10.5rem)*2+2.5rem)] lg:gap-10">
+      <div className="narrow grid grid-cols-2 gap-4 lg:max-w-[calc((var(--room)-12rem)*2+2.5rem)] lg:gap-10">
         <div>
           <Head n={`${cell} m`} text="the square it points at" />
           <svg viewBox={`0 0 ${SCENE} ${SCENE}`} className="mt-3 block h-auto w-full" role="img" aria-label={`Ground 115 metres wide, cut in squares of ${cell} metres. A heap of 7.5 metres lies in the one the model points at.`}>
             <rect width={SCENE} height={SCENE} className="fill-field" />
-            <rect x={under(AT.x, COARSE)} y={under(AT.y, COARSE)} width={COARSE} height={COARSE} className={`transition-colors duration-300 ${cell === COARSE ? "fill-ink" : "fill-line"}`} />
+            <rect x={under(AT.x, COARSE)} y={under(AT.y, COARSE)} width={COARSE} height={COARSE} className={cell === COARSE ? "fill-ink" : "fill-line"} />
             {cell === FINE && <rect x={under(AT.x, FINE)} y={under(AT.y, FINE)} width={FINE} height={FINE} className="fill-ink" />}
             <path d={lines.map((v) => `M${v} 0V${SCENE}M0 ${v}H${SCENE}`).join("")} className="stroke-paper" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
             <rect x={AT.x} y={AT.y} width={HEAP} height={HEAP} className="fill-out" />
@@ -44,7 +44,7 @@ export function Heap() {
           <Head n={`${found}`} text="objects found of 100" />
           <div className="mt-3 grid aspect-square grid-cols-10 gap-[2px] lg:gap-[3px]" aria-hidden="true">
             {Array.from({ length: 100 }, (_, i) => (
-              <span key={i} className={`transition-colors duration-300 ${i >= found ? "bg-field" : at === "added" && i >= MODELS.plain.found ? "bg-out" : "bg-ink"}`} />
+              <span key={i} className={i >= found ? "bg-field" : at === "added" && i >= MODELS.plain.found ? "bg-out" : "bg-ink"} />
             ))}
           </div>
         </div>

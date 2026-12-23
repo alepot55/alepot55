@@ -5,7 +5,7 @@ import type { Item } from "@/lib/entries"
 import { glue } from "@/lib/site"
 
 /**
- * A work for a client: its name in the type of the list, on a strip of paper that cuts the figure, and the
+ * A work for a client: its name in large type, on a strip of paper that cuts the figure, and the
  * figure from one edge of the screen to the other. What it is stands below, in two columns. With no figure
  * to show, the first sentence takes its place, in large type, beside the name on a wide screen.
  */

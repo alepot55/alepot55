@@ -36,7 +36,7 @@ export function Parcel() {
     <div>
       <ol role="list" className="narrow grid grid-cols-3 gap-[3px]">
         {STEPS.map((name, i) => (
-          <li key={name} className={`flex h-32 flex-col justify-between p-2.5 transition-colors duration-200 lg:h-40 lg:p-4 ${i === step ? TONE[i] : i < step ? "bg-field" : "border border-line text-mute"}`}>
+          <li key={name} className={`flex h-32 flex-col justify-between p-2.5 lg:h-40 lg:p-4 ${i === step ? TONE[i] : i < step ? "bg-field" : "border border-line text-mute"}`}>
             <span className="text-note leading-tight">{name}</span>
             <span className={`leading-none ${i === step ? "text-lead font-semibold lg:text-section" : "text-note"}`}>{i === step ? state : i < step ? "Passed" : ""}</span>
           </li>

@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { Key } from "@/components/figures/controls"
+import { useState, type MouseEvent, type PointerEvent } from "react"
+import { Key, change, follow } from "@/components/figures/controls"
 import data from "@/data/figures/zones.json"
 import { base } from "@/lib/site"
 
@@ -30,16 +30,21 @@ const LABEL: Record<string, [number, number]> = {
 export function Italy() {
   const [at, setAt] = useState("NORD")
   const zone = zones.find((z) => z.id === at)!
+  /** a press picks a zone, and so does a mouse that goes over it */
+  const pick = (id: string) => ({
+    onClick: (e: MouseEvent) => id !== at && change(e, () => setAt(id)),
+    onPointerEnter: (e: PointerEvent) => e.pointerType === "mouse" && id !== at && follow(e.currentTarget, () => setAt(id)),
+  })
   return (
     <div className="italy">
       <div className="italy-map relative">
         <svg viewBox={BOX} className="block h-auto w-full overflow-visible" role="img" aria-label={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${zones.map((z) => `${z.name} ${z.removed}%`).join(", ")}.`}>
           {zones.map((z) => (
-            <g key={z.id} onClick={() => setAt(z.id)} onPointerEnter={(e) => e.pointerType === "mouse" && setAt(z.id)} className="cursor-pointer">
+            <g key={z.id} {...pick(z.id)} className="cursor-pointer">
               <clipPath id={`gauge-${z.id}`}>
                 <rect x={x0} y={z.level} width={x1 - x0} height={y1 - z.level} />
               </clipPath>
-              <use href={`${FILE}#${z.id}`} className={`transition-colors duration-200 ${z.id === at ? "fill-rest" : "fill-line"}`} />
+              <use href={`${FILE}#${z.id}`} className={z.id === at ? "fill-rest" : "fill-line"} />
               <g clipPath={`url(#gauge-${z.id})`}>
                 <use href={`${FILE}#${z.id}`} className="fill-out" />
               </g>
@@ -54,8 +59,7 @@ export function Italy() {
                 type="button"
                 aria-pressed={z.id === at}
                 aria-label={`${z.name}, ${z.removed} percent of the error removed`}
-                onClick={() => setAt(z.id)}
-                onPointerEnter={(e) => e.pointerType === "mouse" && setAt(z.id)}
+                {...pick(z.id)}
                 className="-m-1.5 whitespace-nowrap p-1.5 text-left"
               >
                 <span className={`hold ${z.id === at ? "font-semibold" : ""}`} data-label={z.name}>
@@ -88,50 +92,6 @@ export function Italy() {
         />
         <p className="mt-3 text-note text-mute">Pick a zone on the map.</p>
       </div>
-    </div>
-  )
-}
-
-const DAYS = [
-  { day: "First day", tone: "fill-ink", bar: "bg-ink" },
-  { day: "Second day", tone: "fill-rest", bar: "bg-rest" },
-  { day: "Third day", tone: "fill-out", bar: "bg-out" },
-  { day: "Fourth day", tone: "fill-out", bar: "bg-out" },
-]
-
-/**
- * The 96 hours of a forecast, a day to a map, against the price of the day before: which of the two does better. No number
- * is given, because the report with the errors by day is not public: the write-up says who is ahead, and so does this.
- */
-export function Days() {
-  return (
-    <div>
-      <ol className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-6">
-        {DAYS.map((d) => (
-          <li key={d.day}>
-            <p className="narrow mb-3 text-note font-semibold">{d.day}</p>
-            <svg viewBox={BOX} className={`block h-auto w-full ${d.tone}`} aria-hidden="true">
-              {zones.map((z) => (
-                <use key={z.id} href={`${FILE}#${z.id}`} />
-              ))}
-            </svg>
-            <span className="mt-4 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-px" aria-hidden="true">
-              {Array.from({ length: 24 }, (_, i) => (
-                <span key={i} className={`h-4 ${d.bar}`} />
-              ))}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <Key
-        className="mt-5"
-        items={[
-          ["bg-ink", "the price of the day before does better"],
-          ["bg-rest", "the model is not ahead in every zone yet"],
-          ["bg-out", "the model is ahead in all seven"],
-        ]}
-      />
-      <p className="narrow mt-2 text-note text-mute">One mark under a map is one hour, 96 in all.</p>
     </div>
   )
 }

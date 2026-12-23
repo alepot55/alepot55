@@ -2,7 +2,7 @@
 
 ::figure order-book
 
-The order book is the list of open offers to buy and to sell. The best price trades first, and at the same price the oldest order. The price moves by a standard model (GARCH), and other traders arrive at random. The benchmark gave 134,000 orders per second in February 2026, and between 114,000 and 196,000 on a shared server in December. Of the 90 tests, 23 are on the book and the matching.
+The order book is the list of open offers to buy and to sell. The best price trades first, and at the same price the oldest order. The price moves by a standard model (GARCH), and other traders arrive at random. On a shared server the benchmark gives between 114,000 and 196,000 orders per second. Of the 90 tests, 23 are on the book and the matching.
 
 ## Holding 10 units, the formula lowers both of its prices by 8 cents
 
@@ -22,7 +22,7 @@ PPO learned its own rule in 500,000 steps on the same simulator. For most of its
 | Standard deviation of the units held | 7.27 | 15.17 | 42.49 |
 | Final profit | -1.51 | -37.67 | -5.70 |
 
-It is one run of each, on the market of seed 42. PPO trained with three other seeds holds 5 units or fewer for 37 to 74 percent of it. An earlier run, published in February 2026, missed trades and gave PPO the volatility in the wrong units.
+It is one run of each, on the same market. PPO trained with three other seeds holds 5 units or fewer for 37 to 74 percent of it.
 
 ## PPO ends between -0.02 and -65.40, depending on the seed of its training
 
@@ -35,7 +35,7 @@ It is one run of each, on the market of seed 42. PPO trained with three other se
 | 200 | -0.55 | 186 | 11 of 11 |
 | 300 | -0.02 | 59 | 10 of 11 |
 
-The settings are the same. Profit and trades are on the market of the figure, and the last column adds seeds 0 to 9. PPO is trained to earn a profit and to pay a penalty for what it holds. In the figure the penalty averages about 5 per step and the profit moves by 0.02, so what it holds weighs more than what it loses.
+The settings are the same. Profit and trades are on the market of the figure, and the last column adds ten more markets. PPO is trained to earn a profit and to pay a penalty for what it holds. In the figure the penalty averages about 5 per step and the profit moves by 0.02, so what it holds weighs more than what it loses.
 
 ## Z3 checks four properties of a simplified model
 
