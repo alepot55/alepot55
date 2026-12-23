@@ -1755,6 +1755,12 @@
     display: block;
   }
 
+  @media print {
+    nav.contents {
+      display: none;
+    }
+  }
+
   .contents summary {
     list-style: none;
   }
