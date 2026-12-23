@@ -7,20 +7,41 @@ const MOSAIC = [44, 25] as const
 const CROWD = 1000
 /** in flight a pixel of the canvas is larger: nobody sees the edge of a square that moves, and a phone keeps its 60 frames */
 const FLIGHT_DPR = 1.25
-const FLIGHT = 620
-const SPREAD = 260
-/** from the first square that leaves to the last that lands */
-const WHOLE = FLIGHT + SPREAD
+/** the squares do not leave together: the last one goes after this part of the flight */
+const SPREAD = 0.3
 /** a figure waits this long for its map before the one in sight leaves without it */
 const PATIENCE = 250
-/** with reduced motion nothing flies: one figure goes out while the next comes in */
-const FADE = 320
+/** a mark in a row that has a name is at most this much taller than it is wide */
+const TALL = 1.5
 
 const FIRST = "pvsite"
 const ITALY = "energy-forecast"
 const ROOM = "slam-gaussian-splatting"
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+type Curve = (t: number) => number
+/** under a finger the squares go along with it: they leave slowly, and half of the way is half of the drag */
+const along: Curve = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+
+/** the times and the curve of app/globals.css, for what is drawn by hand */
+function pace(el: Element) {
+  const css = getComputedStyle(el)
+  const read = (name: string) => css.getPropertyValue(name).trim()
+  const ms = (name: string) => parseFloat(read(name)) * (read(name).endsWith("ms") ? 1 : 1000)
+  const curve = read("--ease")
+  const [x1, y1, x2, y2] = (curve.match(/-?\d*\.?\d+/g) ?? [0.2, 0, 0, 1]).map(Number)
+  const on = (a: number, b: number, u: number) => 3 * (1 - u) ** 2 * u * a + 3 * (1 - u) * u * u * b + u ** 3
+  // its height at 257 places, read once
+  const heights = new Float32Array(257)
+  for (let i = 0, u = 0; i <= 256; i++) {
+    while (u < 1 && on(x1, x2, u) < i / 256) u += 1 / 2048
+    heights[i] = i === 256 ? 1 : on(y1, y2, Math.min(1, u))
+  }
+  const ease: Curve = (t) => {
+    const i = Math.min(255, Math.floor(t * 256))
+    return heights[i] + (heights[i + 1] - heights[i]) * (t * 256 - i)
+  }
+  return { flight: ms("--draw"), fade: ms("--go"), curve, ease }
+}
 
 /** the cells of a map file, a path of `Mx yhWv1h-Wz` for each part */
 async function map(name: string, layers: { id: string; tone: Tone; still?: boolean }[], gap: number): Promise<Shape> {
@@ -115,11 +136,17 @@ interface Placed {
   rest(c: CanvasRenderingContext2D): void
 }
 
-/** a flight from one figure to another. `draw` puts the squares where they are after so many milliseconds */
+/** a flight from one figure to another. `draw` puts the squares where they are after a part of it, from 0 to 1 */
 interface Trip {
   from: number
   to: number
   draw(t: number): void
+}
+
+/** with reduced motion, a figure that comes in over the one that goes out, as far as a finger has brought it */
+interface Blend {
+  to: number
+  next: HTMLElement
 }
 
 /** a cell in device pixels, on whole ones, so that nothing is blurred and neighbours touch */
@@ -151,7 +178,7 @@ function match(a: Crowd, b: Crowd) {
   const to = new Float32Array(n * 4)
   const delay = new Float32Array(n)
   const tones: [string, string][] = []
-  const lands: boolean[] = []
+  /** on top of all the others: the find, in the figure that it leaves and in the one where it lands */
   const high: boolean[] = []
   for (let k = 0; k < n; k++) {
     const i = Math.floor((k * a.n) / n)
@@ -161,15 +188,14 @@ function match(a: Crowd, b: Crowd) {
       to[k * 4 + o] = b.at[j * 4 + o]
     }
     tones.push([a.tone[i], b.tone[j]])
-    lands.push(b.last[j])
-    high.push(lands[k] || a.last[i])
-    delay[k] = lands[k] ? SPREAD : (k / n) * SPREAD
+    high.push(b.last[j] || a.last[i])
+    delay[k] = b.last[j] ? SPREAD : (k / n) * SPREAD
   }
   // the find is on top of all the others. For the rest those of one colour together: a canvas is slow to change it
   const number = new Map<string, number>()
   for (const tone of [...a.tone, ...b.tone]) if (!number.has(tone)) number.set(tone, number.size)
   const rank = Float64Array.from(tones, ([x, y], k) => ((+high[k] * number.size + number.get(y)!) * number.size + number.get(x)!) * n + k).sort()
-  return { n, from, to, delay, tones, lands, order: Uint16Array.from(rank, (v) => v % n) }
+  return { n, from, to, delay, tones, high, order: Uint16Array.from(rank, (v) => v % n) }
 }
 
 /** what the plate can ask of its figures */
@@ -180,6 +206,8 @@ export interface Flight {
   pull(i: number, p: number): boolean
   /** the finger is gone: on to the other figure, or back to the one that was there. False when it had taken nothing */
   drop(on: boolean): boolean
+  /** somebody is about to choose: what is large and not here yet is asked for */
+  wake(): void
   end(): void
 }
 
@@ -197,12 +225,14 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   const [one, two, air] = el.querySelectorAll("canvas")
   const f = air.getContext("2d")
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
-  if (!f) return { show: () => {}, pull: () => false, drop: () => false, end: () => {} }
+  if (!f) return { show: () => {}, pull: () => false, drop: () => false, wake: () => {}, end: () => {} }
 
   let dpr = 1
-  /** the stage in pixels of the screen */
+  /** the sheets in pixels of the screen, and where they start in the stage: on a whole pixel, or every edge would be blurred */
   let full = [0, 0]
+  let start = [0, 0]
   let colours = paint(el)
+  let time = pace(el)
   let gone = false
 
   // ---- the figures ----
@@ -243,7 +273,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   const slot = (i: number): Slot => {
     const b = slots[i].getBoundingClientRect()
     const o = el.getBoundingClientRect()
-    return { x: (b.left - o.left) * dpr, y: (b.top - o.top) * dpr, w: b.width * dpr, h: b.height * dpr }
+    return { x: (b.left - o.left - start[0]) * dpr, y: (b.top - o.top - start[1]) * dpr, w: b.width * dpr, h: b.height * dpr }
   }
 
   const place = (i: number): Placed => {
@@ -274,38 +304,40 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       const [cols, rows] = shape.box
       let gap = shape.gap ? Math.max(1, Math.round(shape.gap * dpr)) : 0
       let unit = s.w / cols
-      /** from the top of a row to the top of the next, where the rows have names */
-      let pitch = 0
-      let rise = 0
+      let fit = (cell: Cell, gap: number): Cell => snap(cell, s, unit, gap)
       if (shape.names) {
-        const [over, side] = [shape.names.over, shape.names.side].map((v) => Math.round(v * dpr))
-        // whole pixels, and the last column ends on the edge, without the gap that follows a cell
-        const above = Math.floor(Math.min((s.w + gap) / cols, s.h / rows - over))
-        const beside = Math.floor(Math.min((s.w + gap - side) / cols, s.h / rows))
-        const aside = above * 1.4 < beside
-        unit = Math.max(1, aside ? beside : above)
-        pitch = Math.max(unit, Math.floor(Math.min((s.h + gap) / rows, aside ? unit * 1.8 : unit + over * 2)))
-        rise = aside ? Math.round((pitch - unit) / 2) : pitch - unit
-        if (aside) s = { ...s, x: s.x + side }
-        s = { ...s, w: unit * cols - gap, h: pitch * rows - gap }
+        // the first mark stands on one edge of the box and the last ends on the other, whatever the width is. The height is
+        // free: a mark takes what its row leaves, and the last row stands on the bottom
+        const [over, side, least] = [shape.names.over, shape.names.side, 6].map((v) => Math.round(v * dpr))
+        const right = Math.round(s.x + s.w)
+        const top = Math.round(s.y)
+        let left = Math.round(s.x)
+        const row = (s.h + least) / rows - least
+        const aside = row - over < (0.9 * s.w) / cols
+        if (aside) left += side
+        const head = aside ? 0 : over
+        const wide = (right - left + gap) / cols
+        const tall = Math.floor(Math.min(wide * TALL, row - head))
+        const pitch = Math.floor((s.h - head - tall) / (rows - 1))
+        fit = ([x, y], gap) => {
+          const from = Math.round(left + x * wide)
+          return [from, top + y * pitch + head, Math.round(left + (x + 1) * wide) - from - gap, tall]
+        }
+        s = { ...s, x: left, w: right - left }
         slots[i].dataset.names = aside ? "side" : "over"
-      } else if (gap && cols < 90) {
-        unit = Math.max(1, Math.floor(unit))
-        // small cells have less paper between them, or the figure would fade
-        gap = Math.min(gap, Math.floor(unit / 4))
-      }
-      // the names on the figure follow it
-      const box = slot(i)
-      for (const [key, value] of [
-        ["--fit", (unit * cols) / box.w],
-        ["--pitch", `${pitch / dpr}px`],
-        ["--rise", `${rise / dpr}px`],
-      ])
-        slots[i].style.setProperty(key as string, String(value))
-      const fit = (cell: Cell, gap: number): Cell => {
-        const c = snap(pitch ? [cell[0], 0, cell[2], cell[3]] : cell, s, unit, gap)
-        if (pitch) c[1] += cell[1] * pitch + rise
-        return c
+        slots[i].style.setProperty("--pitch", `${pitch / dpr}px`)
+        slots[i].style.setProperty("--middle", `${tall / 2 / dpr}px`)
+      } else {
+        if (gap && cols < 90) {
+          unit = Math.max(1, Math.floor(unit))
+          // small cells have less paper between them, or the figure would fade
+          gap = Math.min(gap, Math.floor(unit / 4))
+        }
+        // the names on the figure follow it
+        slots[i].style.setProperty("--fit", String((unit * cols) / s.w))
+        const anchor = Number(getComputedStyle(slots[i]).getPropertyValue("--anchor"))
+        const [w, h] = [unit * cols, unit * rows]
+        if (gap) s = { x: s.x + (s.w - w) * anchor, y: s.y + (s.h - h) * anchor, w, h }
       }
       const layers = shape.layers.map((l) => ({ ...l, tone: colours[l.tone], cells: l.cells.map((cell) => fit(cell, l.still && !shape.gap ? 0 : gap)) }))
       const moving = layers.filter((l) => !l.still)
@@ -358,34 +390,38 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   /** the drawing or the picture in the page, a sheet, the air, or nothing: one at a time */
   let top: HTMLElement | null = drawing
 
-  const see = (next: HTMLElement | null, fade?: boolean) => {
+  /** `fade` is how much of the next one is in sight already, when it comes in and does not take the place at once */
+  const see = (next: HTMLElement | null, fade?: number) => {
     if (top === next) return
+    const how = { duration: time.fade, easing: time.curve }
     if (top) {
       top.style.visibility = "hidden"
-      if (fade) top.animate([{ visibility: "visible", opacity: 1 }, { visibility: "visible", opacity: 0 }], { duration: FADE, easing: "ease-in-out" })
+      if (fade !== undefined) top.animate([{ visibility: "visible", opacity: 1 - fade }, { visibility: "visible", opacity: 0 }], how)
     }
     if (next) {
       next.getAnimations().forEach((a) => a.cancel())
       next.style.visibility = "visible"
-      if (fade) next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE, easing: "ease-in-out" })
+      if (fade !== undefined) next.animate([{ opacity: fade }, { opacity: 1 }], how)
     }
     top = next
   }
   /** the names stand on a figure at rest */
   const name = (i: number) => slots.forEach((s, k) => s.toggleAttribute("data-rest", k === i))
 
-  const settle = (i: number, fade?: boolean) => {
+  /** the figure at rest: the drawing or the picture in the page, or a sheet that is not in sight */
+  const still = (i: number): HTMLElement => {
+    if (i === firstAt) return drawing
+    if (i === roomAt && mosaic) return room!
+    const sheet = top === one ? two : one
+    const c = sheet.getContext("2d")!
+    c.clearRect(0, 0, full[0], full[1])
+    place(i).rest(c)
+    return sheet
+  }
+
+  const settle = (i: number, fade?: number) => {
     cancelAnimationFrame(frame)
-    let own: HTMLElement = drawing
-    if (i === roomAt && mosaic) own = room!
-    else if (i !== firstAt) {
-      const sheet = top === one ? two : one
-      const c = sheet.getContext("2d")!
-      c.clearRect(0, 0, full[0], full[1])
-      place(i).rest(c)
-      own = sheet
-    }
-    see(own, fade)
+    see(still(i), fade)
     now = null
     trip = null
     shown = i
@@ -408,7 +444,10 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     return { x: s.x + 28.8 * unit, y: s.y + 33.9 * unit, w: 6.35 * unit, h: 5.6 * unit }
   }
 
-  const leave = (i: number): Trip => {
+  /** the squares are cut out of whole cells: until they leave no line of paper may show between them */
+  const seam = 0.6 * dpr
+
+  const leave = (i: number, ease: Curve): Trip => {
     const to = place(i)
     const before = now ? null : place(shown)
     const from = before ? before.crowd : now!
@@ -416,18 +455,17 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     // between the province and the country the ground is a map too: one is a small part of the other
     const zoom = !before ? null : shown === firstAt && i === italyAt ? "out" : shown === italyAt && i === firstAt ? "in" : null
     const pair = before ? matched(shown, i) : match(from, to.crowd)
-    const { n, tones, lands, order } = pair
-    const flying: Crowd = { n, at: Float32Array.from(pair.from), tone: tones.map((t) => t[0]), last: lands }
+    const { n, tones, order } = pair
+    const flying: Crowd = { n, at: Float32Array.from(pair.from), tone: tones.map((t) => t[0]), last: pair.high }
     now = flying
     name(-1)
-    const draw = (t: number) => {
-      const all = Math.min(1, t / WHOLE)
+    const draw = (all: number) => {
       sheets = []
       if (zoom) {
         // the zoom keeps a constant speed for the eye, and the place moves with the size
         const [small, big] = zoom === "out" ? [spot(to.slot), left[0].s] : [spot(left[0].s), to.slot]
         const near = zoom === "out" ? 1 - all : all
-        const w = big.w * (small.w / big.w) ** ease(1 - near)
+        const w = big.w * (small.w / big.w) ** (zoom === "out" ? ease(all) : 1 - ease(all))
         const q = (big.w - w) / (big.w - small.w)
         const s = { x: big.x + (small.x - big.x) * q, y: big.y + (small.y - big.y) * q, w, h: (w * big.h) / big.w }
         const land: Sheet = { c: zoom === "out" ? left[0].c : to.ground!, s, alpha: Math.min(1, near * 4) }
@@ -446,14 +484,15 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       f.globalAlpha = 1
       let brush = ""
       for (const k of order) {
-        const local = Math.min(1, Math.max(0, (t - pair.delay[k]) / FLIGHT))
+        const local = Math.min(1, Math.max(0, (all - pair.delay[k]) / (1 - SPREAD)))
         const e = ease(local)
+        const more = local ? 0 : seam
         const o = k * 4
         for (let j = 0; j < 4; j++) flying.at[o + j] = pair.from[o + j] + (pair.to[o + j] - pair.from[o + j]) * e
         const tone = tones[k][local > 0.5 ? 1 : 0]
         flying.tone[k] = tone
         if (tone !== brush) f.fillStyle = brush = tone
-        f.fillRect(flying.at[o], flying.at[o + 1], flying.at[o + 2], flying.at[o + 3])
+        f.fillRect(flying.at[o], flying.at[o + 1], flying.at[o + 2] + more, flying.at[o + 3] + more)
       }
       see(air)
     }
@@ -463,16 +502,17 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   /** a flight by the clock, from where it is to its end, or back */
   const run = (trip: Trip, since: number, on: boolean) => {
     cancelAnimationFrame(frame)
-    let start = 0
-    const step = (time: number) => {
-      start ||= time
-      const t = since + (on ? time - start : (start - time) * 1.5)
-      if (t >= WHOLE) return settle(trip.to)
+    // from the press, and not from the first frame after it
+    const begin = performance.now()
+    const step = () => {
+      const t = since + ((performance.now() - begin) / time.flight) * (on ? 1 : -1.5)
+      if (t >= 1) return settle(trip.to)
       if (t <= 0 && !on) return settle(trip.from)
       trip.draw(t)
       frame = requestAnimationFrame(step)
     }
-    frame = requestAnimationFrame(step)
+    // the first frame lays out the words, and the crowd leaves in the next one: a slow phone cannot do both in one
+    frame = requestAnimationFrame(since || trip.from < 0 ? step : () => (frame = requestAnimationFrame(step)))
   }
 
   /** the two maps are asked for again at each work that would use one */
@@ -481,6 +521,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   const show = (i: number, cut?: boolean) => {
     window.clearTimeout(waiting)
     trip = null
+    unmix()
     at = i
     if (i >= roomAt - 1) loadRoom()
     if (i === italyAt && !italy) {
@@ -493,28 +534,71 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       load().then(then(() => show(i, cut)), then(empty))
       return
     }
-    if (cut || !flies(i)) settle(i, !cut)
-    else run(leave(i), 0, true)
+    if (cut || !flies(i)) settle(i, cut ? undefined : 0)
+    else run(leave(i, time.ease), 0, true)
     if (!province && !cut) load().catch(() => {})
   }
 
   // ---- under a finger ----
   let trip: Trip | null = null
+  let blend: Blend | null = null
   let pulled = 0
+  /** the one that goes and the one that comes, each as much in sight as the finger says */
+  const mix = (next: HTMLElement, p: number) => {
+    next.style.visibility = "visible"
+    next.style.opacity = String(p)
+    top!.style.opacity = String(1 - p)
+  }
+  const unmix = () => {
+    if (!blend) return
+    blend.next.style.opacity = top!.style.opacity = ""
+    blend.next.style.visibility = "hidden"
+    blend = null
+  }
   const pull = (i: number, p: number) => {
+    pulled = Math.max(0.001, Math.min(0.94, p))
+    if (calm.matches) {
+      if (blend?.to !== i) {
+        unmix()
+        if (!top || i === shown || (i === italyAt && !italy)) return false
+        if (i >= roomAt - 1) loadRoom()
+        const next = still(i)
+        next.getAnimations().forEach((a) => a.cancel())
+        blend = { to: i, next }
+        name(-1)
+      }
+      mix(blend.next, pulled)
+      return true
+    }
     if (!trip || trip.to !== i) {
       if (trip) settle(trip.from)
       if (now || i === shown || !flies(i)) return false
       if (i >= roomAt - 1) loadRoom()
-      trip = leave(i)
+      trip = leave(i, along)
     }
     const mine = trip
-    pulled = Math.max(0.001, Math.min(0.94, p)) * WHOLE
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => mine.draw(pulled))
     return true
   }
   const drop = (on: boolean) => {
+    if (blend) {
+      const { to, next } = blend
+      const was = top!
+      unmix()
+      if (on) {
+        at = shown = to
+        see(next, pulled)
+      } else {
+        // back: as if the other one had been there
+        top = next
+        see(was, 1 - pulled)
+      }
+      name(shown)
+      // the picture came while the finger was down
+      if (on && to === roomAt && mosaic && next !== room) settle(to, 0)
+      return true
+    }
     if (!trip) return false
     const mine = trip
     trip = null
@@ -525,6 +609,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
 
   // ---- the size, and the theme ----
   const redraw = () => {
+    unmix()
     placed.clear()
     pairs.clear()
     colours = paint(el)
@@ -533,14 +618,17 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   }
   const size = () => {
     dpr = Math.min(3, window.devicePixelRatio || 1)
-    const [w, h] = [Math.round(el.clientWidth * dpr), Math.round(el.clientHeight * dpr)]
+    const box = el.getBoundingClientRect()
+    const from = [box.left + window.scrollX, box.top + window.scrollY].map((v) => Math.ceil(v * dpr - 0.02) / dpr - v)
+    const [w, h] = [Math.round((box.width - from[0]) * dpr), Math.round((box.height - from[1]) * dpr)]
     // on paper there is no stage
-    if (!w || !h || (w === full[0] && h === full[1])) return
+    if (!el.clientWidth || (w === full[0] && h === full[1])) return
     full = [w, h]
-    el.style.setProperty("--w", `${el.clientWidth}px`)
-    el.style.setProperty("--h", `${el.clientHeight}px`)
+    start = from
+    time = pace(el)
     // as large as the stage from now on: a change of figure must not ask the page for a new layout
     for (const sheet of [one, two]) [sheet.width, sheet.height] = full
+    for (const sheet of [one, two, air]) sheet.style.cssText = `inset:${start[1]}px auto auto ${start[0]}px;width:${w / dpr}px;height:${h / dpr}px;visibility:${sheet.style.visibility}`
     const k = Math.min(1, FLIGHT_DPR / dpr)
     air.width = Math.round(w * k)
     air.height = Math.round(h * k)
@@ -576,6 +664,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     show,
     pull,
     drop,
+    wake: () => void loadRoom(),
     end: () => {
       gone = true
       window.clearTimeout(idle)

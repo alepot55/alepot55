@@ -6,7 +6,7 @@ import { flight } from "@/lib/flight"
 /** how long a work stays on the plate when nobody asks for another */
 const STAY = 6500
 /** a pointer that only passes over a row of the index asks for nothing */
-const PASSING = 70
+const PASSING = 60
 /** a finger has moved sideways, and not up or down */
 const SIDEWAYS = 9
 
@@ -16,9 +16,10 @@ let last = 0
 let chosen = false
 
 /**
- * Which work is on the plate. By itself it goes once around the six, and a line in the index says how long each still has. The
- * pointer, the keyboard and a finger choose one, and then nothing moves again until "Play". It waits while it is out of
- * sight, and while a pointer rests on the plate to read it. lib/flight.ts draws the figures.
+ * Which work is on the plate. By itself it goes once around the six, and a line in the index says how long each still has. A
+ * pointer or the focus that passes over the index shows the works it passes and holds the round, which goes on from there
+ * when it leaves. "Pause", a click, a key or a finger stop it for good. It waits while it is out of sight, and while
+ * somebody reads the plate. lib/flight.ts draws the figures.
  */
 export function Stage({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null)
@@ -29,20 +30,26 @@ export function Stage({ children }: { children: ReactNode }) {
     const all = <T extends HTMLElement>(s: string) => [...hero.querySelectorAll<T>(s)]
     const works = all("[data-plate]")
     const rows = all<HTMLAnchorElement>(".index a")
-    const ticks = all<HTMLButtonElement>(".ticks [aria-pressed]")
-    const bars = [all(".index .run"), all(".ticks .run")]
+    const names = all<HTMLButtonElement>(".names [aria-pressed]")
+    const lines = [all(".index .run"), all(".names .run")]
     const buttons = all("[data-press=play]")
     const plate = hero.querySelector<HTMLElement>(".plate")!
+    const index = hero.querySelector<HTMLElement>(".index")!
+    const tray = hero.querySelector<HTMLElement>(".names-row")!
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
     const figures = flight(el, works.map((w) => w.dataset.plate!))
     const n = works.length
     let at = 0
 
     const mark = (i: number) => {
+      // on a small phone the names are one row, wider than the screen. Measured first, or the page is laid out twice
+      const slides = tray.scrollWidth > tray.clientWidth + 1
+      const left = slides ? names[i].offsetLeft - (tray.clientWidth - names[i].offsetWidth) / 2 : 0
       at = last = i
       works.forEach((w, k) => w.toggleAttribute("data-on", k === i))
       rows.forEach((r, k) => (k === i ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current")))
-      ticks.forEach((t, k) => t.setAttribute("aria-pressed", String(k === i)))
+      names.forEach((t, k) => t.setAttribute("aria-pressed", String(k === i)))
+      if (slides) tray.scrollTo({ left, behavior: calm.matches ? "auto" : "smooth" })
     }
     const turn = (i: number, cut?: boolean) => {
       if (i === at && !cut) return
@@ -52,14 +59,20 @@ export function Stage({ children }: { children: ReactNode }) {
 
     // ---- once around, by itself ----
     let left = 0
+    /** the line that fills, in the index and under the figure. None when there is nothing to wait for */
     let clock: Animation[] = []
     const holds = new Set<string>()
-    const wind = () => {
+    const playing = () => "playing" in hero.dataset
+    const tick = () => clock.forEach((c) => (playing() && !holds.size ? c.play() : c.pause()))
+    const clear = () => {
       clock.forEach((c) => c.cancel())
-      // the line grows, or with reduced motion comes out of the paper where it is
-      const steps = calm.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "scaleX(0)" }, { transform: "none" }]
-      clock = bars.map((b) => b[at].animate(steps, { duration: STAY, fill: "both" }))
-      if (holds.size) clock.forEach((c) => c.pause())
+      clock = []
+    }
+    const wind = () => {
+      clear()
+      // it says how long, and nothing goes anywhere: with reduced motion too it fills
+      clock = lines.map((l) => l[at].animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: STAY, fill: "both" }))
+      tick()
       clock[0].onfinish = () => {
         turn((at + 1) % n)
         if (--left) wind()
@@ -67,58 +80,93 @@ export function Stage({ children }: { children: ReactNode }) {
       }
     }
     const play = () => {
-      left = n
       hero.dataset.playing = ""
-      wind()
+      delete hero.dataset.stopped
+      left ||= n
+      if (clock.length) tick()
+      else wind()
+    }
+    /** the line stays where it is, and "Play" goes on from there */
+    const pause = () => {
+      delete hero.dataset.playing
+      tick()
     }
     const stop = () => {
       delete hero.dataset.playing
-      clock.forEach((c) => c.cancel())
-      clock = []
+      hero.dataset.stopped = ""
+      left = 0
+      clear()
     }
     const hold = (why: string, on: boolean) => {
+      if (on === holds.has(why)) return
       if (on) holds.add(why)
       else holds.delete(why)
-      clock.forEach((c) => (holds.size ? c.pause() : c.playState === "paused" && c.play()))
+      tick()
     }
     const choose = (i: number) => {
       chosen = true
       stop()
       turn(i)
     }
+    /** shown because a pointer or the focus is on its row. The round starts again from here when they go */
+    const pass = (i: number) => {
+      if (i === at) return
+      turn(i)
+      if (playing()) {
+        left = n
+        wind()
+      } else stop()
+    }
     const onPlay = () => {
-      if ("playing" in hero.dataset) {
-        chosen = true
-        stop()
-      } else play()
+      chosen = true
+      if (playing()) pause()
+      else play()
     }
     const seen = new IntersectionObserver(([e]) => hold("away", e.intersectionRatio < 0.4), { threshold: [0, 0.4, 0.8] })
     const onHidden = () => hold("hidden", document.hidden)
 
-    // ---- the pointer and the keyboard, on the index ----
+    // ---- the pointer and the keyboard ----
     let passing = 0
     const rowOf = (e: Event) => rows.findIndex((r) => e.target instanceof Node && r.contains(e.target))
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return
+      hold("index", true)
+      figures.wake()
       const i = rowOf(e)
       window.clearTimeout(passing)
-      if (i >= 0 && (i !== at || "playing" in hero.dataset)) passing = window.setTimeout(choose, PASSING, i)
+      if (i >= 0 && i !== at) passing = window.setTimeout(pass, PASSING, i)
     }
-    const onOut = () => window.clearTimeout(passing)
+    const onOut = () => {
+      window.clearTimeout(passing)
+      hold("index", false)
+    }
     const onFocus = (e: FocusEvent) => {
+      const el = e.target as Element
       const i = rowOf(e)
-      if (i >= 0 && rows[i].matches(":focus-visible")) choose(i)
       // what is read with the keyboard must not leave
-      else if (plate.contains(e.target as Node) && (e.target as Element).matches(":focus-visible")) stop()
+      const reads = e.type === "focusin" && el.matches(":focus-visible") && (i >= 0 || (plate.contains(el) && !el.matches("[data-press]")))
+      hold("focus", reads)
+      if (!reads || i < 0) return
+      figures.wake()
+      pass(i)
     }
     const onKey = (e: KeyboardEvent) => {
-      const from = e.target instanceof Element ? [rows, ticks].find((r) => r.includes(e.target as never)) : null
+      const from = [rows, names].find((r) => r.includes(e.target as never))
+      const here = from?.indexOf(e.target as never) ?? 0
       const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
-      const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : by ? (at + by + n) % n : -1
+      const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : by ? (here + by + n) % n : -1
       if (!from || to < 0 || e.metaKey || e.ctrlKey || e.altKey) return
       e.preventDefault()
       choose(to)
-      from[to].focus()
+      from[to].focus({ preventScroll: true })
+    }
+    /** a link was pressed: "back" finds this work here, and nothing goes around */
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element).closest("a")) return
+      const i = rowOf(e)
+      chosen = true
+      stop()
+      if (i >= 0 && i !== at) turn(i, true)
     }
     /** a finger has no pointer to pass over a row: the first tap shows the work, the next one opens it */
     let pressed: Touch | null = null
@@ -131,10 +179,23 @@ export function Stage({ children }: { children: ReactNode }) {
       choose(i)
     }
 
-    // ---- a finger on the plate takes the figure along ----
+    // ---- a finger on the plate takes the figure along, and its words ----
+    /** how far the words are from one work to another: the old ones are gone before the half, and the new ones come after it */
+    const words = (to: number, p: number) => {
+      hero.dataset.drag = ""
+      works.forEach((w, k) => {
+        const o = k === at ? 1 - p * 2.4 : k === to ? p * 2.4 - 1.4 : 0
+        w.style.opacity = k === at || k === to ? String(Math.min(1, Math.max(0, o))) : ""
+        w.style.visibility = o > 0 ? "visible" : k === at ? "hidden" : ""
+      })
+    }
+    const loose = () => {
+      delete hero.dataset.drag
+      works.forEach((w) => w.removeAttribute("style"))
+    }
     let down: { x: number; y: number; time: number; to: number | null } | null = null
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" || !e.isPrimary || (e.target as Element).closest("button")) return
+      if (e.pointerType === "mouse" || !e.isPrimary || (e.target as Element).closest(".names")) return
       down = { x: e.clientX, y: e.clientY, time: e.timeStamp, to: null }
       hold("finger", true)
     }
@@ -148,7 +209,8 @@ export function Stage({ children }: { children: ReactNode }) {
         stop()
       }
       down.to = to
-      figures.pull(to, (Math.abs(dx) - SIDEWAYS) / (plate.clientWidth * 0.85))
+      const p = Math.min(1, Math.max(0, (Math.abs(dx) - SIDEWAYS) / (plate.clientWidth * 0.85)))
+      if (figures.pull(to, p)) words(to, p)
     }
     const onUp = (e: PointerEvent) => {
       if (!down || !e.isPrimary) return
@@ -158,7 +220,8 @@ export function Stage({ children }: { children: ReactNode }) {
       if (to === null) return
       const dx = Math.abs(e.clientX - x)
       const on = e.type === "pointerup" && dx > 24 && (dx > plate.clientWidth * 0.2 || dx / (e.timeStamp - time) > 0.25)
-      // with a flight under the finger it goes on from there. Without one the next figure comes as it does from a tap
+      loose()
+      // with a figure under the finger it goes on from there. Without one the next comes as it does from a tap
       if (figures.drop(on)) return void (on && mark(to))
       if (on) turn(to)
     }
@@ -167,28 +230,30 @@ export function Stage({ children }: { children: ReactNode }) {
       for (const t of types) on.addEventListener(t, f as EventListener, o)
       return () => types.forEach((t) => on.removeEventListener(t, f as EventListener, o))
     }
-    const index = hero.querySelector<HTMLElement>(".index")!
     const off = [
       listen(index, ["pointermove"], onMove),
       listen(index, ["pointerleave"], onOut),
       listen(index, ["touchstart", "touchend"], onTouch, { passive: false }),
-      listen(hero, ["focusin"], onFocus),
+      listen(tray, ["pointerdown"], figures.wake),
+      listen(hero, ["focusin", "focusout"], onFocus),
       listen(hero, ["keydown"], onKey),
+      listen(hero, ["click"], onClick),
       ...buttons.map((b) => listen(b, ["click"], onPlay)),
       listen(plate, ["pointerdown"], onDown),
       listen(plate, ["pointermove"], onDrag),
       listen(plate, ["pointerup", "pointercancel"], onUp),
       listen(plate, ["pointerenter", "pointerleave"], (e) => e.pointerType === "mouse" && hold("reading", e.type === "pointerenter")),
-      ...ticks.map((t, i) => listen(t, ["click"], () => choose(i))),
+      ...names.map((t, i) => listen(t, ["click"], () => choose(i))),
     ]
     document.addEventListener("visibilitychange", onHidden)
     seen.observe(plate)
     onHidden()
     if (last) turn(last, true)
     if (!chosen && !last) play()
+    else stop()
 
     return () => {
-      stop()
+      clear()
       window.clearTimeout(passing)
       document.removeEventListener("visibilitychange", onHidden)
       seen.disconnect()

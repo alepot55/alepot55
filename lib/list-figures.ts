@@ -9,7 +9,7 @@ export type Cell = [x: number, y: number, w: number, h: number]
 export interface Shape {
   box: [w: number, h: number]
   gap: number
-  /** each row has its name: this many pixels over it, or beside it where the figure is too low for that */
+  /** each row has its name, which takes this many pixels over the marks, or beside them where the figure is too low for that */
   names?: { over: number; side: number }
   /** `still` stays in place while the other cells move. `last` lands last, on top of the others. */
   layers: { tone: Tone; cells: Cell[]; still?: boolean; last?: boolean }[]
@@ -45,7 +45,7 @@ export function trials(): Shape {
   return {
     box: [20, 7],
     gap: 2,
-    names: { over: 21, side: 96 },
+    names: { over: 22, side: 112 },
     layers: [
       { tone: "out", cells: at("1") },
       { tone: "ink", cells: at("0") },
@@ -58,5 +58,5 @@ export const REPOS = ["LLVM", "Triton", "PyTorch"]
 /** One square for each patch that landed, a row for each project. */
 export function landed(): Shape {
   const cells = REPOS.flatMap((repo, i) => patches.filter((p) => p.repo === repo).map((_, n): Cell => [n, i, 1, 1]))
-  return { box: [7, 3], gap: 3, names: { over: 21, side: 52 }, layers: [{ tone: "out", cells }] }
+  return { box: [7, 3], gap: 3, names: { over: 22, side: 62 }, layers: [{ tone: "out", cells }] }
 }
