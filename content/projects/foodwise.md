@@ -8,4 +8,6 @@ Tech4Good is the team competition inside Huawei's Seeds for the Future. I led ou
 
 ## A prototype, with data for one sample kitchen
 
-You can open it on a phone from the link above.
+::figure prototype
+
+It runs in the browser, here or on a phone from the link above.

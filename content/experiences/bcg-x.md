@@ -11,6 +11,8 @@ I joined the Milan office in April as a visiting engineer and have been permanen
 
 ## Five parts every agent shares, three of its own
 
+::figure fleet
+
 An agent needs a way to call tools, limits on what it may do, a test of whether it works, a path to production, and a record of which step failed. Those five are nearly the same every time, so the platform keeps them. A new agent adds its task, the tools it may touch, and the checks that say it did the job.
 
 ## Evaluation is about half of the work

@@ -8,6 +8,8 @@ The benchmark is 42 COBOL statements made for this purpose, with amounts from 0.
 
 ## 5 seconds are enough for about half
 
+::figure solver
+
 Decimal rounding makes hard equations. Run alone with a limit of 5 seconds, Z3 settles 20 of the 42, 14 with a counterexample and 6 with a proof of equality. Agreement found by sampling is evidence, weaker than a proof, and the tool reports which one you got.
 
 ## A language model writes the Java, and its success rate is unmeasured

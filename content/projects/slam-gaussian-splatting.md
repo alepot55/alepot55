@@ -4,6 +4,8 @@ A camera can find its place in a cloud of points or in a mesh, but neither looks
 
 ## Four properties per Gaussian, fitted to the video
 
+::figure splats
+
 Each Gaussian has a position, a shape, a colour that depends on the viewpoint, and an opacity. The map is rendered from the camera's position, compared with the real frame, and corrected where they differ. New Gaussians appear where the map is too coarse.
 
 ## One frame at a time, chosen against the last ten

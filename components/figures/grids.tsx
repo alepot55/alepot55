@@ -7,7 +7,7 @@ const SCENE = 210
 const OBJECT = 7.5
 const AT = { x: 126, y: 77.8 }
 
-function Grid({ cell }: { cell: number }) {
+export function Grid({ cell }: { cell: number }) {
   const lines: number[] = []
   for (let v = cell; v < SCENE; v += cell) lines.push(v)
   const cx = Math.floor(AT.x / cell) * cell

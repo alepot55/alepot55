@@ -1,5 +1,7 @@
 ## 22 versions since July 2024
 
+::figure releases
+
 I wanted to drive a chess board from a script, and what I found either needed jQuery or drew the pieces and left the rules to someone else. It was the first package I published, as `@alepot55/chessboardjs`.
 
 ## One call puts a board on the page

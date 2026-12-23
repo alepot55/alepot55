@@ -32,18 +32,19 @@ export function ReadMore({ href, title }: { href: string; title: string }) {
 /**
  * One work, always in the same order: its name, its figure, what the figure shows. A lead work has
  * the words at the left and the figure at the right; the others stand three to a row, with their
- * figures and their words level.
+ * figures and their words level. Where the figure has nothing to touch, it `opens` the page too.
  */
-export function Work({ work, lead, children }: { work: Item; lead?: boolean; children?: ReactNode }) {
+export function Work({ work, lead, opens, children }: { work: Item; lead?: boolean; opens?: boolean; children?: ReactNode }) {
   const { id, title, meta, brief, href, links, note } = work
   return (
     <article
       id={id}
+      data-work={href}
       aria-labelledby={`${id}-title`}
       className={lead ? "grid-12 border-t border-line pt-5 lg:grid-rows-[auto_1fr]" : "row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 border-t border-line pt-5"}
     >
       <header className={lead ? "lg:col-span-4" : ""}>
-        <h3 id={`${id}-title`} className="text-work">
+        <h3 id={`${id}-title`} data-part="title" className="w-fit text-work">
           {href ? (
             <Link href={href} className="hover:text-out">
               {glue(title)}
@@ -54,7 +55,13 @@ export function Work({ work, lead, children }: { work: Item; lead?: boolean; chi
         </h3>
         <p className="narrow mt-1.5 text-note text-mute">{meta}</p>
       </header>
-      {children && <div className={`figure mt-6 min-w-0 ${lead ? "lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-1" : ""}`}>{children}</div>}
+      {children && (
+        <div data-part="figure" className={`figure relative mt-6 min-w-0 ${lead ? "lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-1" : ""}`}>
+          {children}
+          {/* the title is the same link, for a keyboard and a screen reader */}
+          {opens && href && <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />}
+        </div>
+      )}
       <div className={`mt-5 ${lead ? "lg:col-span-4" : ""}`}>
         <p className="max-w-read">{glue(brief)}</p>
         <Links className="mt-1.5" links={links} note={note} first={href && <ReadMore href={href} title={title} />} />

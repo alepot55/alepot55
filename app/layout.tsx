@@ -2,7 +2,9 @@ import type React from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { Colophon } from "@/components/colophon"
+import { Draw } from "@/components/draw"
 import { SiteBar } from "@/components/site-bar"
+import { Transitions } from "@/components/transitions"
 import { base, preview, siteUrl } from "@/lib/site"
 import { PRIZES, STUDY, TOOLS, indexGroups } from "@/lib/works"
 import "./globals.css"
@@ -69,6 +71,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
           <Colophon />
         </div>
+        <Transitions />
+        <Draw />
       </body>
     </html>
   )

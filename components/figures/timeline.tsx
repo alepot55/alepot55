@@ -68,7 +68,7 @@ export function Timeline() {
           <span className="h-[5px] w-6 border-y border-mute" aria-hidden="true" />
           {count("closed")} closed without landing
         </li>
-        <li className="md:hidden">Tap a line to read it</li>
+        <li className="control md:hidden">Tap a line to read it</li>
       </ul>
 
       <div
@@ -142,7 +142,7 @@ export function Timeline() {
       </div>
 
       {/* taller than a phone, so there the text stays at the bottom of the screen while the chart is in view */}
-      <div className="mt-5 min-h-[3rem] bg-paper text-note max-md:sticky max-md:bottom-0 max-md:border-t max-md:border-line max-md:pb-3 max-md:pt-1 sm:pl-24">
+      <div className="control mt-5 min-h-[3rem] bg-paper text-note max-md:sticky max-md:bottom-0 max-md:border-t max-md:border-line max-md:pb-3 max-md:pt-1 sm:pl-24">
         <div className="flex items-center gap-5 md:hidden">
           <button type="button" className="link h-11 disabled:text-mute" disabled={at === rows[0]} onClick={() => step(-1)}>
             Back

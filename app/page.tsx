@@ -1,4 +1,4 @@
-import { HOME_FIGURES } from "@/components/figures"
+import { HOME_FIGURES, PLAYABLE } from "@/components/figures"
 import { Teams } from "@/components/figures/counts"
 import { Tools } from "@/components/figures/tools"
 import { Years } from "@/components/figures/years"
@@ -41,14 +41,14 @@ export default function Page() {
           <Section key={g.id} id={g.id} label={g.label} contents={g.entries}>
             <div className="space-y-16 lg:space-y-24">
               {leads.map((e) => (
-                <Work key={e.id} work={item(e)} lead>
+                <Work key={e.id} work={item(e)} lead opens={!PLAYABLE.has(e.id)}>
                   {HOME_FIGURES[e.id]}
                 </Work>
               ))}
               {rest.length > 0 && (
                 <div className="grid gap-x-8 gap-y-16 md:grid-cols-2 lg:gap-x-10 lg:gap-y-20 xl:grid-cols-3">
                   {rest.map((e) => (
-                    <Work key={e.id} work={item(e)}>
+                    <Work key={e.id} work={item(e)} opens={!PLAYABLE.has(e.id)}>
                       {HOME_FIGURES[e.id]}
                     </Work>
                   ))}

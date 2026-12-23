@@ -31,11 +31,23 @@ function status(b: ChessboardInstance): string {
   return b.inCheck() ? `Check, ${side} to move` : `${side} to move`
 }
 
-/** The published package, running. */
-export function Chess() {
+const said = (v: unknown) => JSON.stringify(v) ?? "undefined"
+
+// methods of the package, and what each one answers
+const CALLS: [string, (b: ChessboardInstance) => string][] = [
+  ['movePiece("e2e4")', (b) => said(!!b.movePiece("e2e4"))],
+  ['getLegalMoves("g8")', (b) => `[${b.getLegalMoves("g8").map((m) => `{ san: "${m.san}", ... }`).join(", ")}]`],
+  ["turn()", (b) => said(b.turn())],
+  ["isCheckmate()", (b) => said(b.isCheckmate())],
+  ["fen()", (b) => said(b.fen())],
+]
+
+/** The published package, running. With `calls`, its methods can be called too. */
+export function Chess({ calls }: { calls?: boolean }) {
   const board = useRef<ChessboardInstance | null>(null)
   const [moves, setMoves] = useState<string[]>([])
   const [line, setLine] = useState("White to move")
+  const [answer, setAnswer] = useState("")
   const list = useRef<HTMLParagraphElement>(null)
 
   const read = useCallback(() => {
@@ -108,6 +120,12 @@ export function Chess() {
     read()
   }
 
+  const call = (f: (b: ChessboardInstance) => string) => () => {
+    if (!board.current) return
+    setAnswer(f(board.current))
+    read()
+  }
+
   return (
     <div className="max-w-[max(20rem,calc(100svh-11rem))]">
       <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square" />
@@ -139,6 +157,21 @@ export function Chess() {
           ))}
         </div>
       </div>
+      {calls && (
+        <div className="mt-4 bg-field p-4 font-mono text-data">
+          <p className="font-sans text-note">Or play it from code:</p>
+          <div className="mt-1 flex flex-wrap gap-x-6">
+            {CALLS.map(([code, run]) => (
+              <button key={code} type="button" onClick={call(run)} className="link h-11">
+                {code}
+              </button>
+            ))}
+          </div>
+          <p className="line-clamp-3 h-[4.05em] break-all text-mute" aria-live="polite">
+            {answer || "The answer of the library comes here."}
+          </p>
+        </div>
+      )}
     </div>
   )
 }

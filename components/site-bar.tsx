@@ -100,7 +100,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
   const to = (id: string) => (home ? `#${id}` : `/#${id}`)
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
+    <header className={`site-bar sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
       <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note xl:gap-x-8">
         {/* its place is kept while the large name is in view, so the sections never move */}
         <Link

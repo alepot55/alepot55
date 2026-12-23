@@ -8,6 +8,8 @@ The system forecasts four days for every zone, as a middle value and two bounds.
 
 ## One hour ahead, a third of the error of last week's price is left
 
+::figure errors
+
 This is the test on the map. Over the last 60 days of real prices from ENTSO-E, held out from training, the model keeps between 34 and 39 percent of the error of the price at the same hour a week before. The mean absolute error is 7.4 EUR/MWh in the north and 10.5 in Sicily, the largest of the seven. At this horizon the hour before is known and the day-ahead auction has already fixed the price.
 
 ## Six families of inputs

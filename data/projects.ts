@@ -154,7 +154,7 @@ export const projects: Project[] = [
     brief:
       "COBOL and Java round money differently, so a translated program can be one cent off. This tool looks for an input where the two disagree, first with the Z3 solver, then by sampling. The squares are its 42 test pairs.",
     description:
-      "COBOL and Java round money differently, so a translated program can be one cent off. This tool translates one COBOL statement to Java with a language model, then looks for an input where the two disagree, first with the Z3 solver and then, if Z3 runs out of time, by random sampling. The figure is its 42 test pairs.",
+      "COBOL and Java round money differently, so a translated program can be one cent off. This tool translates one COBOL statement to Java with a language model, then looks for an input where the two disagree, first with the Z3 solver and then, if Z3 runs out of time, by random sampling. The figure tries one product on 10,000 amounts: move the rate, or point at an amount.",
     technologies: ["Python", "Z3 SMT Solver", "LLM APIs", "Formal Verification"],
     period: "2026",
     links: [
