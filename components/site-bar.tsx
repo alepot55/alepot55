@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { Contact } from "@/components/contact"
 import { Theme } from "@/components/theme"
 import { CONTACT } from "@/lib/contact"
+import { calm } from "@/lib/fade"
 import type { IndexGroup } from "@/lib/works"
 
 export interface Section {
@@ -87,8 +88,8 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
     const row = tabs.current
     const tab = row?.querySelector<HTMLElement>("[aria-current]")
     if (!row) return
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    row.scrollTo({ left: tab ? tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 : 0, behavior: still ? "auto" : "smooth" })
+    const left = tab ? row.scrollLeft + tab.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2 : 0
+    row.scrollTo({ left, behavior: calm() ? "auto" : "smooth" })
   }, [here])
 
   const to = (id: string) => (home ? `#${id}` : `/#${id === here ? pathname.split("/")[2] : id}`)
