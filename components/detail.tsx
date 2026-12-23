@@ -123,7 +123,7 @@ function Contents({ of, length }: { of: Part[]; length: number }) {
     <ol role="list" className="contents-list narrow text-note leading-[1.32]">
       {headed.map((p) => (
         <li key={p.slug}>
-          <a href={`#${p.slug}`} className="block py-3 hover:text-out lg:py-[0.3125rem]">
+          <a href={`#${p.slug}`} className="block py-3 hover:text-out lg:[@media(pointer:fine)]:py-[0.3125rem]">
             {glue(p.heading!.replace(/`/g, ""))}
           </a>
         </li>

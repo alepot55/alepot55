@@ -55,7 +55,7 @@ Fully static export (`output: "export"` in next.config.mjs):
 | first screen: its lines and words, its figures, the flight between them | `LINES` in `components/hero.tsx`, `lib/list-figures.ts`, `components/stage.tsx` |
 | facts of each work | `data/projects.ts`, `experiences.ts`, `education.ts`, `achievements.ts`, `skills.ts` |
 | write-ups | `content/projects`, `content/experiences`, `content/education` |
-| figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `sections.tsx` for the write-ups |
+| figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `openings.tsx` for the ones larger on their own page, `sections.tsx` for the write-ups |
 | data the figures draw | `data/figures/*.json` |
 | maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py`, once for each theme |
 | colours of the two themes | `.day` and `.night` in `app/globals.css` |

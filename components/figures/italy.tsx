@@ -56,7 +56,7 @@ export function Italy() {
                 aria-label={`${z.name}, ${z.removed} percent of the error removed`}
                 onClick={() => setAt(z.id)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setAt(z.id)}
-                className="whitespace-nowrap text-left"
+                className="-m-1.5 whitespace-nowrap p-1.5 text-left"
               >
                 <span className={`hold ${z.id === at ? "font-semibold" : ""}`} data-label={z.name}>
                   {z.name}
