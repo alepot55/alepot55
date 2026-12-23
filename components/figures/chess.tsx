@@ -5,6 +5,7 @@ import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { ChessStill } from "@/components/figures/chess-still"
 import { Press } from "@/components/figures/controls"
+import { STILL, calm, destroy, patch } from "@/components/play/patch"
 import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
@@ -67,14 +68,8 @@ export function Chess({ calls }: { calls?: boolean }) {
 
   useEffect(() => {
     let gone = false
-    // the library draws its pieces without an alternative text; the board as a whole has one
-    const name = () => document.querySelectorAll("#chess-board img:not([alt])").forEach((img) => img.setAttribute("alt", ""))
     const container = document.getElementById("chess-board")!
-    const pieces = new MutationObserver(name)
-    pieces.observe(container, { childList: true, subtree: true })
-    // the library answers both the touch and the click of one tap, and the second undoes the first
-    const once = (e: TouchEvent) => e.stopPropagation()
-    container.addEventListener("touchstart", once, { capture: true, passive: true })
+    const unpatch = patch(container)
     let begun = false
     const start = async () => {
       if (begun) return
@@ -91,6 +86,7 @@ export function Chess({ calls }: { calls?: boolean }) {
         hints: true,
         moveHighlight: true,
         piecesPath: `${base}/pieces`,
+        ...(calm() ? STILL : {}),
         onMoveEnd: () => {
           read()
           return true
@@ -128,13 +124,8 @@ export function Chess({ calls }: { calls?: boolean }) {
       window.removeEventListener("scroll", still)
       container.removeEventListener("pointerdown", go)
       near.disconnect()
-      pieces.disconnect()
-      container.removeEventListener("touchstart", once, { capture: true })
-      try {
-        board.current?.destroy()
-      } catch {
-        /* the library throws when its container is already gone */
-      }
+      unpatch()
+      destroy(board.current)
       board.current = null
     }
   }, [read])
@@ -199,12 +190,12 @@ export function Chess({ calls }: { calls?: boolean }) {
           <p className="font-sans text-note">Or play it from code:</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {CALLS.map(([code, run]) => (
-              <Press key={code} onClick={call(run)} className="bg-paper font-mono text-data [font-stretch:100%]">
+              <Press key={code} onClick={call(run)} className="bg-paper font-mono text-data [font-stretch:100%] max-sm:!flex-auto max-sm:px-2.5">
                 {code}
               </Press>
             ))}
           </div>
-          <p className="mt-3 line-clamp-3 h-[4.05em] break-all text-mute" aria-live="polite">
+          <p className="mt-3 line-clamp-3 h-[4.05em] text-mute [overflow-wrap:anywhere]" aria-live="polite">
             {answer || "The answer of the library comes here."}
           </p>
         </div>

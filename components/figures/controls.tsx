@@ -15,14 +15,14 @@ export function Choice<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div role="group" aria-label={label} className={`control narrow grid grid-flow-col border border-ink sm:w-fit ${options.length > 4 ? "max-sm:text-data sm:text-note" : "auto-cols-fr text-note"}`}>
+    <div role="group" aria-label={label} className={`control grid grid-flow-col border border-ink sm:w-fit sm:max-w-full ${options.length > 4 ? "max-sm:text-data sm:text-note" : "auto-cols-fr text-note"}`}>
       {options.map(([v, text]) => (
         <button
           key={v}
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`min-h-12 px-1.5 leading-tight transition-colors duration-150 sm:min-h-11 sm:px-5 ${value === v ? "bg-ink text-paper" : "hover:bg-field"}`}
+          className={`narrow min-h-12 min-w-0 px-1.5 leading-tight transition-colors duration-150 sm:min-h-11 sm:px-5 ${value === v ? "bg-ink text-paper" : "hover:bg-field"}`}
         >
           {text}
         </button>
@@ -31,14 +31,19 @@ export function Choice<T extends string>({
   )
 }
 
-/** Something the figure does when asked. A link looks like a link, this looks like a button. */
+/**
+ * Something the figure does when asked. A link looks like a link, this looks like a button. When there is nothing to do it says
+ * so and stays: `disabled` would take the focus away from whoever has just pressed it with a key.
+ */
 export function Press({ children, onClick, disabled, className = "" }: { children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`control narrow min-h-12 min-w-[4.5rem] max-sm:flex-1 border border-ink px-4 text-note leading-tight transition-colors duration-150 enabled:hover:bg-field enabled:active:bg-ink enabled:active:text-paper disabled:border-line disabled:text-mute sm:min-h-11 ${className}`}
+      onClick={disabled ? undefined : onClick}
+      aria-disabled={disabled}
+      className={`control narrow min-h-12 min-w-[4.5rem] max-sm:flex-1 border px-4 text-note leading-tight transition-colors duration-150 sm:min-h-11 ${
+        disabled ? "cursor-default border-line text-mute" : "border-ink hover:bg-field active:bg-ink active:text-paper"
+      } ${className}`}
     >
       {children}
     </button>

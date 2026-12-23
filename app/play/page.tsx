@@ -7,7 +7,7 @@ import { siteUrl } from "@/lib/site"
 const [first] = data.positions
 const description = "Three positions of real games to finish, and a full game against a small engine that runs in the page. No account."
 
-// The README of the GitHub profile opens it. It is not a work, so it is in no list of the site and in no search engine.
+// The page of Chessboard.js links it. It is not a work, so it is in no list of the site and in no search engine.
 export const metadata: Metadata = {
   title: "Play chess",
   description,
