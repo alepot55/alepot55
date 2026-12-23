@@ -70,7 +70,7 @@ export const projects: Project[] = [
     brief:
       "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study it. This Triton kernel reads only those 64: on an RTX 4070 the decoder takes 1.3 milliseconds, against 18.0 for a dense one in PyTorch. The sum with the encoder, still PyTorch, goes from 40.9 to 23.0.",
     description:
-      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study the model. A dense decoder multiplies through all of them, and this Triton kernel reads only the 64. On an RTX 4070 the decoder's forward pass takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. The encoder is still PyTorch. The two times add up to 40.9 before and 23.0 after, and the whole pass was not measured.",
+      "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study the model. A dense decoder multiplies through all of them, and this Triton kernel reads only the 64. On an RTX 4070 the decoder's forward pass takes 1.3 milliseconds, against 18.0 for the dense one in PyTorch. The encoder is still PyTorch. The two times add up to 40.9 before and 23.0 after. There is no separate time for the whole pass.",
     technologies: ["OpenAI Triton", "CUDA", "PyTorch", "Python"],
     period: "2026",
     links: [{ label: "Source", href: "https://github.com/alepot55/flash-sae" }],
@@ -138,11 +138,11 @@ export const projects: Project[] = [
   {
     id: "atlas-mm",
     title: "atlas-mm: two market makers in a simulator",
-    summary: "A simulated exchange, 100,000 orders a second, with 2 market makers",
+    summary: "A simulated exchange: 2 market makers, over 100,000 orders a second",
     brief:
-      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during one run: the grey block is PPO buying 5 and selling them at the next step. Both lose money.",
+      "A simulated exchange, and two programs that always offer to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each holds during one run, where both lose money. The grey block is PPO buying 5 and selling them at the next step.",
     description:
-      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during the same run. The formula falls to -41, comes back and ends at -51. The grey block is PPO buying 5 units and selling them at the next step. Then it falls to -30 and stops trading. The formula loses 1.51 and PPO 37.67, where one unit costs about 100.",
+      "A simulated exchange, and two programs that keep offering to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The lines are the units each one holds during the same run. The formula falls to -41, comes back and ends at -51. The grey block is PPO buying 5 units and selling them at the next step. Then it falls to -30 and stops trading. In this run the formula loses 1.51 and PPO 37.67, where one unit costs about 100. PPO trained with another seed loses 0.02.",
     technologies: ["Python", "Z3 SMT Solver", "Gymnasium", "Stable-Baselines3"],
     period: "2026",
     links: [{ label: "Source", href: "https://github.com/alepot55/atlas-mm" }],
