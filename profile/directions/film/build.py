@@ -192,7 +192,7 @@ class Cut:
             self.w, self.h = 360, 450
             self.title, self.lead, self.note, self.tag = 39, 38, 17.5, 16
             self.lines = ("Alessandro Potenza",)
-            self.near, self.far = (-44, -14, 3.55), (0, 137, 2.449)  # the map of Viterbo: left, top, units in a cell of 600 m
+            self.near, self.far = (-60, -42, 3.8), (0, 137, 2.449)  # the map of Viterbo: left, top, units in a cell of 600 m
             self.italy = 14, 134, 316, 0.9
             # where the name of each zone goes: left, base line, does the line end there
             self.tags = dict(NORD=(172, 196, 0), CNOR=(206, 240, 0), CSUD=(130, 288, 1), SUD=(244, 290, 0), CALA=(214, 384, 1), SICI=(218, 436, 0), SARD=(0, 398, 0))
@@ -209,9 +209,8 @@ class Cut:
             self.runs = 286, 244, 28
             self.scene = 32, -146, 176
             self.shelf = 307, 210, 77.4, 77.4
-        # his name as wide as the frame on a phone, and as his role allows on a wide screen
+        # his name as wide as the frame on a phone. His role is the line of text over the film, which is there at every second
         self.size = self.w / TITLE.ink("Alessandro Potenza") * TITLE.upm if narrow else 104
-        self.role = self.w / TITLE.ink(ROLE) * TITLE.upm if narrow else 25
 
 
 # ---- the figures --------------------------------------------------------------------------------
@@ -584,11 +583,10 @@ SNAP, SLIDE = ".7 0 .1 1", ".5 0 .1 1"
 
 # ---- the words ----------------------------------------------------------------------------------
 
-ROLE = "Forward Deployed AI Engineer, BCG X, Milan"
 # the title as on the site, in lines for a phone, then whose it is, then the key
 SCENES = {
     viterbo: (("Where a solar", "plant may go"), "pvsite, for a renewable energy developer", [("field", f"{READ:,} parcels, province of Viterbo"), ("out", f"{LEFT:,} that the law leaves open")]),
-    italy: (("Power prices,", "96 hours ahead"), "Energy Forecast IT, for the same developer", [("rest", "Error of last week's price"), ("out", "Removed by the model, 1 hour ahead")]),
+    italy: (("Power prices,", "96 hours ahead"), "Energy Forecast IT, for the same developer", [("rest", "Error of last week's price"), ("out", "Removed 1 hour ahead, the easiest test")]),
     agentrial: (("AI agents,", "tested more", "than once"), "agentrial: 7 tests, 20 runs each", [("out", f"{140 - sum(FAILED)} runs passed"), ("area", f"{sum(FAILED)} failed, {FAILED[-1]} in one test")]),
     landfill: (("Landfills found", "from a satellite"), "Master's thesis", [("area", "The area a model points at, 38 m wide"), ("out", "A typical heap of waste, 7.5 m wide")]),
     patches: (("21 compiler", "patches landed"), "One square is one patch", []),
@@ -651,13 +649,13 @@ def notes(cut, scene, y, width, c, type_, instead=None):
 # Each is a function of the time if it moves, and the finished figure if it does not.
 
 
-def stand_viterbo(cut, c, type_, moves, name):
+def stand_viterbo(cut, c, type_, moves):
     m = data("viterbo")
     whole = f'<path id="m" d="{drawn(m["base"])}"/>'
     land = f'<use href="#m" stroke="{c["field"]}"/>' + "".join(f'<path stroke="{c[f"out{i + 1}"]}" d="{drawn(d)}"/>' for i, d in enumerate(m["kept"]))
     inside = f'<defs>{whole}</defs><g transform="translate(0 .5)" fill="none">{{}}</g>'
     if not moves:
-        x, y, s = cut.near if name else cut.far
+        x, y, s = cut.far
         return f'<g transform="translate({num(x)} {num(y)})scale({num(s, 4)})">{inside.format(land)}</g>'
     (nx, ny, ns), (fx, fy, fs) = cut.near, cut.far
     edges = [x for x, *_ in sorted(province()[0])]
@@ -686,7 +684,7 @@ def stand_viterbo(cut, c, type_, moves, name):
     )
 
 
-def stand_italy(cut, c, type_, moves, name):
+def stand_italy(cut, c, type_, moves):
     """each zone is written once and seen twice: all of it, and in green the part its clip lets through, from the bottom up"""
     _, turns, done, end = TIMES[1]
     cells = italy(cut)
@@ -717,7 +715,7 @@ def stand_italy(cut, c, type_, moves, name):
     return crowd(f'<defs>{shapes}</defs><g stroke-width="{num(side * FINE)}"><g stroke="{c["rest"]}">{turn}{whole}</g><g stroke="{c["out"]}">{green}</g></g>') + words
 
 
-def stand_agentrial(cut, c, type_, moves, name):
+def stand_agentrial(cut, c, type_, moves):
     there, turns, done, end = TIMES[2]
     x, y, p = cut.runs
     side = p - cut.gap
@@ -734,7 +732,7 @@ def stand_agentrial(cut, c, type_, moves, name):
     return crowd(out)
 
 
-def stand_landfill(cut, c, type_, moves, name):
+def stand_landfill(cut, c, type_, moves):
     _, turns, done, _ = TIMES[3]
     side = cut.scene[2] - cut.gap
     out = "".join(squares([(x + side / 2, y + side / 2) for x, y, h in ground(cut) if h == hot], side, c["area" if hot else "field"]) for hot in (False, True))
@@ -742,7 +740,7 @@ def stand_landfill(cut, c, type_, moves, name):
     return crowd(out + squares([(x + w / 2, y + w / 2)], w, c["out"], animate("stroke", [(0, c["area"]), (turns, c["area"]), (done, c["out"])]) if moves else ""))
 
 
-def stand_patches(cut, c, type_, moves, name):
+def stand_patches(cut, c, type_, moves):
     there, _, _, end = TIMES[4]
     at = list(shelf(cut))
     out = crowd(squares([(x + w / 2, y + w / 2) for x, y, w in at], at[0][2], c["out"]))
@@ -765,12 +763,8 @@ STAND = {viterbo: stand_viterbo, italy: stand_italy, agentrial: stand_agentrial,
 
 
 def opening(cut, c, type_):
-    """his name and his role, on strips"""
-    lead = cut.size * (0.93 if cut.narrow else 0.92)
-    paper, words, y = heading(cut.lines, 0, cut.size, lead, type_)
-    high = cut.role * 1.5
-    paper += strip(y, TITLE.width(ROLE, cut.role) + cut.role * 0.4, high)
-    words += type_.set(TITLE, ROLE, -TITLE.edge(ROLE) * cut.role / TITLE.upm, y + high * 0.5 + cut.role * 0.33, cut.role)
+    """his name, on strips"""
+    paper, words, _ = heading(cut.lines, 0, cut.size, cut.size * (0.93 if cut.narrow else 0.92), type_)
     return f'<path fill="{c["paper"]}" d="{paper}"/><g fill="{c["ink"]}">{words}</g>'
 
 
@@ -809,7 +803,7 @@ def film(cut, theme, groups):
 
     still = ""
     for i, scene in enumerate(SCENE):
-        figure = STAND[scene](cut, c, type_, True, False)
+        figure = STAND[scene](cut, c, type_, True)
         there, _, _, end = TIMES[i]
         if scene is viterbo:
             first = figure
@@ -861,10 +855,13 @@ def words_of(cut, scene, x, y, width, c, type_):
 
 
 def still(cut, theme):
-    """for those who asked for less motion: the first frame with its land read, and under it the other four, each with its words"""
+    """for those who asked for less motion: his name on the whole province with its land read, and under it the other four, each with its words"""
     c, type_ = THEMES[theme], Type()
-    whole = 430 if cut.narrow else 440  # the height of the first figure
-    out = f'<clipPath id="e"><path d="M0 0h{cut.w}v{whole}H0z"/></clipPath><g clip-path="url(#e)">{stand_viterbo(cut, c, type_, False, True)}</g>{opening(cut, c, type_)}'
+    first = copy.copy(cut)
+    if cut.narrow:
+        first.far = 0, 38, cut.far[2]  # under his name
+    whole = 354 if cut.narrow else 440  # the height of the first figure
+    out = f'<clipPath id="e"><path d="M0 0h{cut.w}v{whole}H0z"/></clipPath><g clip-path="url(#e)">{stand_viterbo(first, c, type_, False)}</g>{opening(cut, c, type_)}'
     if cut.narrow:
         text, y = words_of(cut, viterbo, 0, whole + 16, cut.w, c, type_)
         out, y = out + text, y + 34
@@ -881,7 +878,7 @@ def still(cut, theme):
     side = tall * 0.62
     box.scene = wide - 4.14 * side, tall * 0.24 - 2 * side, side
     box.shelf = 0, tall - wide / 7 * 3, wide / 7, wide / 7
-    figures = {scene: STAND[scene](box, c, type_, False, False) for scene in SCENE[1:]}
+    figures = {scene: STAND[scene](box, c, type_, False) for scene in SCENE[1:]}
     figures[patches] = figures[patches][0]
     end = 0
     for i, (scene, figure) in enumerate(figures.items()):
@@ -898,7 +895,7 @@ def still(cut, theme):
 ALT = (
     "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. "
     f"The province of Viterbo, read from west to east: in green the land of the {LEFT:,} parcels, of {READ:,}, that the law leaves open to a solar plant. "
-    "The seven zones of the Italian power market, and the share of last week's error that the model removes one hour ahead: "
+    "The seven zones of the Italian power market, and the share of last week's error that the model removes one hour ahead, the easiest test: "
     + ", ".join(f"{z['name']} {round((1 - z['rmae']) * 100)} percent" for z in ZONES["zones"])
     + f". Seven tests of an AI agent, 20 runs each: {sum(FAILED)} runs fail, {FAILED[-1]} of them in one test. "
     "A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. "
@@ -908,11 +905,18 @@ ALT = (
 WIDE_AT = ("(min-width: 1012px)", "(min-width: 680px) and (max-width: 767px)")
 
 
-def picture(link, alt, sources, last):
-    """GitHub breaks a <picture> that stands on lines of its own, so the lines break inside the tags. The first <source> that matches wins"""
-    media = lambda asks, name: f' media="{" and ".join(asks)}"' if asks else ' type="image/avif"'
-    lines = "".join(f'<source{media(*s)} srcset="profile/{s[1]}"\n>' for s in sources)
-    return f'<p><a href="{link}"><picture\n>{lines}<img src="profile/{last}" width="100%" alt="{html.escape(alt)}"></picture></a></p>'
+AIR = 360, 10  # an empty drawing. GitHub gives no margin to a picture that floats, and drops vspace: on a phone this keeps the words off it
+
+
+def picture(link, alt, sources, last, floats=False):
+    """GitHub breaks a <picture> that stands on lines of its own, so the lines break inside the tags. The first <source> that matches wins, and its width too"""
+    lines = "".join(
+        "<source" + (f' media="{" and ".join(asks)}"' if asks else "") + (' type="image/avif"' if name.endswith("avif") else "") + "".join(f' width="{w}"' for w in width) + f' srcset="profile/{name}"\n>'
+        for asks, name, *width in sources
+    )
+    side = ' align="right"' if floats else ""
+    under = f'<picture\n><source media="{WIDE_AT[0]}" width="1" srcset="profile/air.svg"\n><img src="profile/air.svg" width="100%"{side} alt=""></picture>' if floats else ""
+    return f'<p><a href="{link}"><picture\n>{lines}<img src="profile/{last}" width="100%"{side} alt="{html.escape(alt)}"></picture>{under}</a></p>'
 
 
 # ---- the clip of SplatSLAM ----------------------------------------------------------------------
@@ -952,7 +956,10 @@ def readme():
     ]
     text = (HERE / "words.md").read_text()
     text = text.replace("{{film}}", picture(f"{SITE}/", ALT, film_, "film-phone.svg"))
-    text = text.replace("{{room}}", picture(f"{SITE}/projects/slam-gaussian-splatting/", ROOMS, [([still_], "room.webp"), ([], "room.avif")], "room.webp"))
+    # half of the column where that is wide, with the words at its left: there 1000 pixels are enough for a screen of two pixels per point
+    half = lambda asks, name: ([WIDE_AT[0], *asks], name, "50%")
+    room_ = [half([still_], "room.webp"), ([still_], "room.webp", "100%"), half([], "room.avif"), ([], "room.avif", "100%"), half([], "room.webp")]
+    text = text.replace("{{room}}", picture(f"{SITE}/projects/slam-gaussian-splatting/", ROOMS, room_, "room.webp", floats=True))
     assert "{{" not in text and not re.search(r"[^\x00-\xff]|\u2014", text)
     (HERE / "README.md").write_text(text)
 
@@ -981,6 +988,7 @@ if __name__ == "__main__":
     assert plain.count(size) == 1 and page in plain
     plain = plain.replace(size, f'viewBox="-{m} -{m} {w + 2 * m} {h + 2 * m}" width="{w + 2 * m}" height="{h + 2 * m}"')
     (OUT / "film-phone.svg").write_text(plain.replace(page, f'd="M-{m}-{m}h{w + 2 * m}v{h + 2 * m}h-{w + 2 * m}z"', 1))
+    (OUT / "air.svg").write_text(svg(*AIR, ""))
     for f in sorted(OUT.glob("*.svg")):
         print(f"{f.name:24} {f.stat().st_size:7,} bytes")
         assert f.stat().st_size < 250_000, f.name
