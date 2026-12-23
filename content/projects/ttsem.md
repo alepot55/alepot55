@@ -24,7 +24,7 @@ The race detector ran over 9,372 compiled programs from the same tests. As they 
 
 ::figure compiled
 
-On a GPU `torch.compile` generates Triton kernels, so ttsem can check those too. I generated 3,292 programs that change tensors in place and compiled each one. On the GPU 856 return a wrong result, 855 of them only at a large shape. ttsem flags every one at a small shape, plus 90 that the GPU got right at the shapes tried. I tuned the detector on these same families of programs. On programs drawn at random it caught 74 of 88. [How it reads them](https://github.com/alepot55/ttsem/blob/main/docs/INDUCTOR.md).
+On a GPU `torch.compile` generates Triton kernels, so ttsem can check those too. I generated 3,292 programs that change tensors in place and compiled each one. On the GPU 856 return a wrong result, 855 of them only at a large shape. ttsem flags every one at a small shape, plus 90 that the GPU got right at the shapes tried. I tuned the detector on these same families of programs. On programs drawn at random it caught 74 of 88. The [first bug](/projects/torch-compile-bug/) has its own page. [How it reads them](https://github.com/alepot55/ttsem/blob/main/docs/INDUCTOR.md).
 
 ## Version 0.2.1 on PyPI, under the MIT licence
 

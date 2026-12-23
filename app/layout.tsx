@@ -6,6 +6,7 @@ import { Draw } from "@/components/draw"
 import { SiteBar } from "@/components/site-bar"
 import { Transitions } from "@/components/transitions"
 import { base, preview, siteUrl } from "@/lib/site"
+import { PAPER, script } from "@/lib/theme"
 import { PRIZES, STUDY, TOOLS, indexGroups } from "@/lib/works"
 import "./globals.css"
 
@@ -51,14 +52,21 @@ export const metadata: Metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
-  themeColor: "#ffffff",
+  colorScheme: "light dark",
+  // without scripts. With them lib/theme.ts puts one in front
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: PAPER.light },
+    { media: "(prefers-color-scheme: dark)", color: PAPER.dark },
+  ],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const groups = indexGroups()
   return (
-    <html lang="en" className={`${archivo.variable} ${chivoMono.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${chivoMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: script }} />
+      </head>
       <body>
         <a href="#main" className="skip-link">
           Skip to content

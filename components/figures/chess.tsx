@@ -10,16 +10,17 @@ import { base } from "@/lib/site"
 // chessboard.css paints squares from these properties, which the library writes on <html>.
 // Declaring them on the container shadows that for this board only.
 // The package calls a1 white, so the light colour goes to its black squares and the dark one to its white.
-const PAINT = {
-  "--whiteSquare": "#c4c4c4",
-  "--blackSquare": "#f4f4f4",
-  "--selectedSquareWhite": "#6db894",
-  "--selectedSquareBlack": "#8ecbae",
-  "--movedSquareWhite": "#a5cdb9",
-  "--movedSquareBlack": "#d6ebe0",
-  "--choiceSquare": "#ffffff",
+export const PAINT = {
+  "--whiteSquare": "var(--square-dark)",
+  "--blackSquare": "var(--square-light)",
+  "--selectedSquareWhite": "color-mix(in srgb, var(--square-mark) 85%, var(--square-dark))",
+  "--selectedSquareBlack": "color-mix(in srgb, var(--square-mark) 65%, var(--square-light))",
+  "--movedSquareWhite": "color-mix(in srgb, var(--square-mark) 40%, var(--square-dark))",
+  "--movedSquareBlack": "color-mix(in srgb, var(--square-mark) 25%, var(--square-light))",
+  "--choiceSquare": "var(--square-light)",
+  // a shadow over the rest of the board while a pawn is promoted, by day and by night
   "--coverSquare": "rgb(0 0 0 / 0.55)",
-  "--hintColor": "rgb(0 133 74 / 0.75)",
+  "--hintColor": "var(--square-hint)",
   // the library measures the board once. In these units it follows its column, and fits under the bar
   "--dimBoard": "min(100cqw, max(20rem, 100svh - 11rem))",
   "--square-size": "calc(var(--dimBoard) / 8)",

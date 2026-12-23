@@ -20,9 +20,9 @@ When a kernel splits a tensor it had just joined, Triton kept both halves even i
 
 ## Six of the seven PyTorch patches fix silent wrong answers from `torch.compile`
 
-::figure in-place
+::work torch-compile-bug
 
-`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, one returns a changed input in the right place, and two are about dividing or negating the smallest integer. The first, [a scatter whose source is a view of its target](https://github.com/pytorch/pytorch/pull/198010), came out of the race detector in [ttsem](/projects/ttsem/).
+`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, one returns a changed input in the right place, and two are about dividing or negating the smallest integer. The first of the six has [a page of its own](/projects/torch-compile-bug/), from the wrong answer to the merge.
 
 ## Three open patches add a uniformity analysis to MLIR
 

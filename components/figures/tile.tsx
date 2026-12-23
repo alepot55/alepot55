@@ -62,8 +62,8 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
           role="img"
           aria-label={`${lanes.length} lines of text of different lengths. The space between the end of each line and the end of the longest is the steps a lane runs after its line has ended.`}
         >
-          <path d={wordBars(lanes, false)} />
-          <path d={wordBars(lanes, true)} className="fill-[#a3a3a3]" />
+          <path d={wordBars(lanes, false)} className="fill-ink" />
+          <path d={wordBars(lanes, true)} className="fill-rest" />
         </svg>
         <svg
           viewBox={`0 0 ${COLS} ${lanes.length}`}

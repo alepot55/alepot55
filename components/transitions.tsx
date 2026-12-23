@@ -55,7 +55,8 @@ function leave(to: string) {
  * page to where they are on the next. `within` is what was clicked, when the page shows it twice.
  */
 function mark(work: string, within?: Element | null): HTMLElement[] {
-  const root = within ?? document.querySelector(`[data-work="${work}"]`)
+  // the home page has some works twice, in the list and in their section: the one in sight is meant
+  const root = within ?? [...document.querySelectorAll(`[data-work="${work}"]`)].find((w) => [...w.querySelectorAll("[data-part]")].some(inView))
   const marked: HTMLElement[] = []
   for (const part of ["title", "figure"]) {
     const el = root?.querySelector<HTMLElement>(`[data-part="${part}"]`)

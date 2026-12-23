@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { By } from "@/components/figures/by"
 import { CASES, wilson } from "@/components/figures/cases"
 import { Slide } from "@/components/figures/controls"
 import run from "@/data/figures/trials.json"
@@ -30,7 +31,7 @@ export function Trials() {
       </ul>
       <div className="control mt-4">
         <Slide label="Trials of each case" text={n} min={1} max={20} value={n} onChange={setN} />
-        <p className="narrow text-data text-mute">Green is the 95 percent interval of the true rate, black the rate so far.</p>
+        <p className="narrow text-data text-mute">Green is the 95 percent interval of the true rate, <By day="black" night="white" /> the rate so far.</p>
       </div>
     </div>
   )

@@ -16,7 +16,7 @@ const screen = (first?: boolean) => (s: (typeof FOODWISE)[number], i: number) =>
     width={600}
     height={1298}
     {...(first && !i ? FIRST : LAZY)}
-    className="block h-auto w-full rounded-[9.6%/4.44%]"
+    className="shade block h-auto w-full rounded-[9.6%/4.44%]"
   />
 )
 
@@ -64,7 +64,7 @@ export function Book() {
         height={1072}
         loading="lazy"
         decoding="async"
-        className="block h-full w-auto min-w-0 border border-line object-contain"
+        className="shade block h-full w-auto min-w-0 border border-line object-contain"
       />
       <ul role="list" className="narrow flex min-w-0 flex-1 flex-col gap-[2px] text-data" aria-label="Parts of the book, by number of pages">
         {CHAPTERS.map(([name, pages]) => (

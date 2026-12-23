@@ -1,5 +1,9 @@
+import type { ReactNode } from "react"
+import { Client } from "@/components/client"
 import { HOME_FIGURES, PLAYABLE } from "@/components/figures"
 import { Teams } from "@/components/figures/counts"
+import { Parcels } from "@/components/figures/parcels"
+import { Removed } from "@/components/figures/removed"
 import { Tools } from "@/components/figures/tools"
 import { Years } from "@/components/figures/years"
 import { Hero } from "@/components/hero"
@@ -25,6 +29,16 @@ function otherTools(): string[] {
   return Object.values(skills).flat().filter((s) => !shared.has(s))
 }
 
+/**
+ * The works for clients, edge to edge. The list above has used their maps, so each has another figure here. The
+ * one at BCG X is confidential, and has words.
+ */
+const CLIENTS: Record<string, ReactNode> = {
+  "bcg-x": null,
+  pvsite: <Parcels />,
+  "energy-forecast": <Removed />,
+}
+
 export default function Page() {
   const label = new Map(GROUPS.flatMap((g) => g.entries).map((e) => [e.id, e.label]))
   const works = pages()
@@ -41,14 +55,20 @@ export default function Page() {
         return (
           <Section key={g.id} id={g.id} label={g.label} contents={g.entries}>
             <div className="space-y-14 md:space-y-16 lg:space-y-24">
-              {leads.map((e) => (
-                <Work key={e.id} work={item(e)} lead opens={!PLAYABLE.has(e.id) || (e.id === "upstream-compilers" && "phone")}>
-                  {HOME_FIGURES[e.id]}
-                </Work>
-              ))}
+              {leads.map((e) =>
+                e.id in CLIENTS ? (
+                  <Client key={e.id} work={item(e)} over={e.id === "pvsite"}>
+                    {CLIENTS[e.id]}
+                  </Client>
+                ) : (
+                  <Work key={e.id} work={item(e)} lead opens={!PLAYABLE.has(e.id) || (e.id === "upstream-compilers" && "phone")}>
+                    {HOME_FIGURES[e.id]}
+                  </Work>
+                ),
+              )}
               {rest.length > 0 && (
                 <div className={leads.length ? "max-md:!mt-7" : "max-md:-mt-3"}>
-                <Row id={g.id} className="md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:gap-x-10 lg:gap-y-20 xl:grid-cols-3">
+                <Row id={g.id} className={`md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:gap-x-10 lg:gap-y-20 ${rest.length > 2 ? "xl:grid-cols-3" : ""}`}>
                   {rest.map((e) => (
                     <Work key={e.id} work={item(e)} opens={!PLAYABLE.has(e.id)}>
                       {HOME_FIGURES[e.id]}

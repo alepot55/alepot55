@@ -4,11 +4,14 @@
 Run:    python3 scripts/profile/site.py
 Needs:  pip install fonttools brotli pillow
 """
+import re
+
 from PIL import Image, ImageDraw
 
-from build import BOLD, LANDED, REPO, SANS, THEMES, num, pil
+from build import BOLD, REPO, SANS, THEMES, Face, num, pil
 
 C = THEMES["light"]
+LINE = Face(wght=600, wdth=82)
 LANES = (0.62, 0.38, 0.80, 0.50, 0.30, 0.68)  # six lanes of a tile, and where each one ends
 
 
@@ -30,26 +33,38 @@ def icon_svg():
     g = row * 0.14
     bars = lambda x0, x1: "".join(f"M{num(x0(e))} {num(i * row + g / 2)}H{num(x1(e))}v{num(row - g)}H{num(x0(e))}z" for i, e in enumerate(LANES))
     ran, waits = bars(lambda e: 0, lambda e: e * 60 - g / 2), bars(lambda e: e * 60 + g / 2, lambda e: 60)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path fill="#fff" d="M0 0h60v60H0z"/><path d="{ran}"/><path fill="{C["g"]}" d="{waits}"/></svg>\n'
+    # a dark tab strip gets --paper and --ink-area of the night in app/globals.css
+    night = "<style>@media(prefers-color-scheme:dark){.p{fill:#000}.i{fill:#d0d0d0}}</style>"
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">{night}<path class="p" fill="#fff" d="M0 0h60v60H0z"/><path class="i" d="{ran}"/><path fill="{C["g"]}" d="{waits}"/></svg>\n'
 
 
 def preview():
-    """the first screen of the site in one picture: the name, the role, one square per landed patch"""
-    k, w, h, m, side = 2, 1200, 630, 56, 124
+    """the first screen of the site in one picture: who, the first line of the list, and its figure.
+    Its words for a screen reader are `preview` in lib/site.ts: change the two together."""
+    k, w, h, m = 2, 1200, 630, 56
     im = Image.new("RGB", (w * k, h * k), "#ffffff")
     d = ImageDraw.Draw(im)
-    size = (w - 2 * m + 8) / BOLD.width("Alessandro Potenza", 1)
-    d.text((k * (m - BOLD.bearing("A", size)), k * (m + 0.686 * size)), "Alessandro Potenza", font=pil(BOLD, size * k), fill="#000000", anchor="ls")
-    x0, y0 = w - 7 * side, h - 3 * side  # seven to a row, to the right and bottom edges
-    for i in range(len(LANDED)):
-        x, y = x0 + i % 7 * side, y0 + i // 7 * side
-        d.rectangle([k * (x + 4), k * (y + 4), k * (x + side + (i % 7 == 6)), k * (y + side + (i > 13))], fill=C["g"])
-    words = [("Forward Deployed", SANS), ("AI Engineer", SANS), ("BCG X, Milan", SANS), None, (f"{len(LANDED)} patches", BOLD), ("landed in LLVM,", BOLD), ("Triton, PyTorch", BOLD)]
-    y = y0 + 4 + 0.686 * 32
-    for line in words:
-        if line:
-            d.text((k * (m - line[1].bearing(line[0][0], 32)), k * y), line[0], font=pil(line[1], 32 * k), fill="#000000", anchor="ls")
-        y += 40 if line else 86
+    # the province of Viterbo, larger than the picture on the right
+    svg = (REPO / "public/figures/province.svg").read_text()
+    unit, left, top = 5.6, 470, -46
+    for part, fill in (("base", "#ededed"), ("kept1", "#9fd0b3"), ("kept2", "#5fb084"), ("kept3", C["g"]), ("kept4", "#00542e")):
+        path = re.search(rf'id="{part}" d="([^"]+)"', svg)[1]
+        for x, y, a, b in re.findall(r"M(\d+) (\d+)h(\d+)v(\d+)", path):
+            x, y, a, b = map(int, (x, y, a, b))
+            d.rectangle([round(k * (left + x * unit)), round(k * (top + y * unit)), round(k * (left + (x + a) * unit)) - 1, round(k * (top + (y + b) * unit)) - 1], fill=fill)
+
+    words = [
+        ("Alessandro Potenza", BOLD, 92, 122, 0.9, 0.28),
+        ("Forward Deployed AI Engineer, BCG X, Milan", SANS, 34, 182, 1.0, 0.5),
+        ("Where a", LINE, 92, 388, 0.84, 0.26),
+        ("solar plant", LINE, 92, 476, 0.84, 0.26),
+        ("may go", LINE, 92, 564, 0.84, 0.26),
+    ]
+    # a line of words has its own paper, which cuts the figure and not the line above
+    for line, face, size, y, up, down in words:
+        d.rectangle([0, k * (y - up * size), k * (m + face.width(line, size) + 0.16 * size), k * (y + down * size)], fill="#ffffff")
+    for line, face, size, y, *_ in words:
+        d.text((k * (m - face.bearing(line[0], size)), k * y), line, font=pil(face, size * k), fill="#000000", anchor="ls")
     return im.resize((w, h), Image.LANCZOS)
 
 

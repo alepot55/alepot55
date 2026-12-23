@@ -34,6 +34,21 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: "torch-compile-bug",
+    title: "One wrong answer from torch.compile",
+    summary: "A line torch.compile got wrong, fixed 30 hours after the report",
+    brief:
+      "This line moves every row of a tensor down by one. On a CPU, torch.compile filled the tensor with its first row. On a GPU a few numbers were wrong, different ones at each run, and only in large tensors. I found it with a fuzzer, and the fix was merged 30 hours after my report.",
+    description:
+      "This line moves every row of a tensor down by one. On a CPU, torch.compile filled the tensor with its first row. On a GPU a small tensor came out right, and a large one had a few wrong numbers, different ones at each run. I found it with a fuzzer in September 2026, and the fix was merged 30 hours after my report.",
+    technologies: ["PyTorch", "OpenAI Triton", "Python"],
+    period: "September 2026",
+    links: [
+      { label: "Report", href: "https://github.com/pytorch/pytorch/issues/197829" },
+      { label: "Fix", href: "https://github.com/pytorch/pytorch/pull/198010" },
+    ],
+  },
+  {
     id: "ttsem",
     title: "ttsem: test Triton kernels without a GPU",
     summary: "14,235 kernel launches checked against a GPU, on PyPI",

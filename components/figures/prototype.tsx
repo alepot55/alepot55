@@ -7,8 +7,8 @@ import { base } from "@/lib/site"
 export function Prototype() {
   const [open, setOpen] = useState(false)
   const app = "https://alepot55.github.io/foodwise.github.io/"
-  const still = <img src={`${base}/media/foodwise-pantry.webp`} alt="" width={600} height={1298} loading="lazy" decoding="async" className="absolute inset-x-0 top-0 h-auto w-full" />
-  const cover = "absolute inset-x-4 bottom-4 flex h-12 items-center justify-center bg-ink px-5 text-note text-paper group-hover:bg-out"
+  const still = <img src={`${base}/media/foodwise-pantry.webp`} alt="" width={600} height={1298} loading="lazy" decoding="async" className="shade absolute inset-x-0 top-0 h-auto w-full" />
+  const cover = "on-shade absolute inset-x-4 bottom-4 flex h-12 items-center justify-center px-5 text-note group-hover:bg-out"
   const size = "block h-[min(47rem,calc(100svh-7rem))] w-full max-w-[24rem]"
   return (
     <div className="flex justify-center bg-field px-4 py-6">
@@ -18,7 +18,7 @@ export function Prototype() {
         <span className={cover}>Open the app</span>
       </a>
       {open ? (
-        <iframe src={app} title="The Foodwise prototype" className={`${size} bg-paper`} />
+        <iframe src={app} title="The Foodwise prototype" className={`shade ${size}`} />
       ) : (
         <button type="button" onClick={() => setOpen(true)} className={`group relative overflow-hidden max-md:hidden ${size}`}>
           {still}

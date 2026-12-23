@@ -1,3 +1,4 @@
+import { By } from "@/components/figures/by"
 import data from "@/data/figures/zones.json"
 
 const zones = data.zones.map((z) => ({ name: z.name, model: z.mae, naive: z.mae / z.rmae })).sort((a, b) => b.naive - a.naive)
@@ -27,7 +28,7 @@ export function Errors() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-mute">Mean absolute error in EUR/MWh. The whole bar is the price of a week before, black is the model, green the error it removes. The week-before error is computed from the model&apos;s and their ratio.</p>
+      <p className="mt-3 text-mute">Mean absolute error in EUR/MWh. The whole bar is the price of a week before, <By day="black" night="white" /> is the model, green the error it removes. The week-before error is computed from the model&apos;s and their ratio.</p>
     </div>
   )
 }

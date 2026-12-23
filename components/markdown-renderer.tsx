@@ -4,10 +4,10 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { glue } from "@/lib/site"
 
-/** inline code wraps after a space, a dot or an underscore, and nowhere else */
+/** inline code wraps after a space, a dot or an underscore inside a name, and nowhere else */
 function breakable(code: ReactNode) {
   if (typeof code !== "string" || code.includes("\n")) return code
-  return code.split(/(?<=[ _.])/).map((part, i) => (
+  return code.split(/(?<=[ .]|[a-z0-9]_)/i).map((part, i) => (
     <Fragment key={i}>
       {i > 0 && <wbr />}
       <span className="whitespace-nowrap">{part}</span>

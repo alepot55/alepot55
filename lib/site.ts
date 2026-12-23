@@ -9,7 +9,7 @@ export const preview = {
   url: `${siteUrl}/preview.png`,
   width: 1200,
   height: 630,
-  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan, with 21 green squares, one for each patch landed in LLVM, Triton and PyTorch",
+  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. Where a solar plant may go: a map of the province of Viterbo, with the land the law leaves in green",
 }
 
 /** Keep a number on the same line as its unit, and a name in one piece. */

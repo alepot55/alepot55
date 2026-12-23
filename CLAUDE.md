@@ -11,6 +11,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 No test framework and no ESLint are configured. Use `npx tsc --noEmit`, `python3 scripts/lint-copy.py` and
 `npm run build` as the gate. After a change to `components/transitions.tsx` or to the height of a page, also
 `scripts/check-navigation.js`: it needs Playwright, and checks that "back" returns to the exact place.
+After a change to `lib/chess/`, `components/play/` or `data/figures/chess.json`, also `scripts/check-play.mjs`: alone it
+checks the rules and the engine, and with the address of a build it plays there like a visitor with a phone.
 
 ## Tech Stack
 
@@ -29,7 +31,8 @@ component.** The short version:
 
 - Every work is its name, one large figure drawn from its own data, and what the figure shows.
 - One 12-column grid on every page: words in columns 1 to 4, figures in 5 to 12.
-- White, black, three greys and one colour, `out`, which always means "what came out".
+- White, black, a few greys and one colour, `out`, which always means "what came out".
+- Two themes on the same names. Never write a hex in a component: `bg-ink`, `fill-out`, `text-paper` are right by day and at night.
 - `.narrow` (Archivo at 82 percent width) for data; the mono for code only.
 - The bar on top (tabs and an index dialog on phones) is the navigation of every page. The footer
   lists every work.
@@ -49,11 +52,15 @@ Fully static export (`output: "export"` in next.config.mjs):
 | what | where |
 | --- | --- |
 | order of the site, sections, layout of each work | `lib/works.ts` |
+| first screen: its lines and words, its figures, the flight between them | `LINES` in `components/hero.tsx`, `lib/list-figures.ts`, `components/stage.tsx` |
 | facts of each work | `data/projects.ts`, `experiences.ts`, `education.ts`, `achievements.ts`, `skills.ts` |
 | write-ups | `content/projects`, `content/experiences`, `content/education` |
 | figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `sections.tsx` for the write-ups |
 | data the figures draw | `data/figures/*.json` |
-| maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py` |
+| maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py`, once for each theme |
+| colours of the two themes | `.day` and `.night` in `app/globals.css` |
+| which theme a page wears, and Dark Reader | `lib/theme.ts` |
+| `/play/`, a board to play on, linked from the page of Chessboard.js | `app/play/`, `components/play/`, rules and engine in `lib/chess/engine.ts`, positions in `data/figures/chess.json` |
 | GitHub profile | `README.md` and `profile/`, both written by `scripts/profile/build.py` |
 | link preview and tab icon | `public/`, drawn by `scripts/profile/site.py` |
 
@@ -85,7 +92,7 @@ PyTorch lands through a bot, so its landed numbers are a list in that script, ea
 The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
 `content/projects/upstream-compilers.md` and `scripts/profile/build.py`. The
 11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
-The first screen draws `data/figures/landed.json`, which the same script writes.
+The last line of the first screen draws `data/figures/landed.json`, which the same script writes.
 
 ## Writing style
 

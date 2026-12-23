@@ -3,9 +3,9 @@ import { commas } from "@/lib/site"
 
 const SEGMENTS = [
   { n: 12548, className: "fill-out", text: "bit-exact with the GPU", key: "bg-out" },
-  { n: 1484, className: "fill-[#7fc2a4]", text: "equal within a written float tolerance", key: "bg-[#7fc2a4]" },
+  { n: 1484, className: "fill-out-2", text: "equal within a written float tolerance", key: "bg-out-2" },
   { n: 173, className: "fill-ink", text: "different", key: "bg-ink" },
-  { n: 30, className: "fill-[#a3a3a3]", text: "not modelled or undefined", key: "bg-[#a3a3a3]" },
+  { n: 30, className: "fill-rest", text: "not modelled or undefined", key: "bg-rest" },
 ]
 const LABEL =
   "14,235 kernel launches, one cell each. 12,548 are bit-exact with the GPU, 1,484 are within the float tolerance, 173 differ, 30 are not modelled or undefined."

@@ -11,7 +11,7 @@ function Square({ name, from, to }: (typeof CELLS)[number]) {
   return (
     <div className="flex flex-col justify-end">
       <div className="relative w-[min(40cqw,17rem)]" aria-hidden="true">
-        <div className="grow-xy relative bg-[#a3a3a3]" style={{ width: side(to), paddingTop: side(to) }}>
+        <div className="grow-xy relative bg-rest" style={{ width: side(to), paddingTop: side(to) }}>
           <span className="absolute bottom-0 left-0 bg-ink" style={{ width: `${Math.sqrt(from / to) * 100}%`, height: `${Math.sqrt(from / to) * 100}%` }} />
         </div>
       </div>

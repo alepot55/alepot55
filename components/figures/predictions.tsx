@@ -59,7 +59,7 @@ export function Compiled() {
         label="3,292 programs. 856 return a wrong result on the GPU, and ttsem flags all of them. It also flags 90 that the GPU got right at the shapes tried."
         segments={[
           { n: 856, className: "fill-ink" },
-          { n: 90, className: "fill-[#7fc2a4]" },
+          { n: 90, className: "fill-out-2" },
           { n: 2346, className: "fill-out" },
         ]}
       />
@@ -67,7 +67,7 @@ export function Compiled() {
         className="mt-3"
         items={[
           ["bg-ink", "856 wrong on the GPU, all flagged"],
-          ["bg-[#7fc2a4]", "90 flagged, right on the GPU at the shapes tried"],
+          ["bg-out-2", "90 flagged, right on the GPU at the shapes tried"],
           ["bg-out", "2,346 right, and not flagged"],
         ]}
       />
@@ -100,13 +100,13 @@ export function Provinces() {
     <div>
       <div className="wipe grid grid-cols-[repeat(18,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(27,minmax(0,1fr))]" role="img" aria-label="107 provinces. 6 list every ranked parcel, and 101 a selection of about 3,000.">
         {cells(6, "bg-out")}
-        {cells(101, "bg-[#7fc2a4]")}
+        {cells(101, "bg-out-2")}
       </div>
       <Key
         className="mt-3"
         items={[
           ["bg-out", "6 provinces with every ranked parcel"],
-          ["bg-[#7fc2a4]", "101 with a selection of about 3,000 each"],
+          ["bg-out-2", "101 with a selection of about 3,000 each"],
         ]}
       />
     </div>
@@ -119,13 +119,13 @@ export function Settled() {
     <div>
       <div className="wipe grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases: 19 settled by Z3, 23 by sampling.">
         {cells(19, "bg-out")}
-        {cells(23, "bg-[#7fc2a4]")}
+        {cells(23, "bg-out-2")}
       </div>
       <Key
         className="mt-3"
         items={[
           ["bg-out", "19 settled by Z3"],
-          ["bg-[#7fc2a4]", "23 by sampling, once Z3 was out of time"],
+          ["bg-out-2", "23 by sampling, once Z3 was out of time"],
         ]}
       />
     </div>
@@ -138,14 +138,14 @@ export function Solver() {
     <div>
       <div className="wipe grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 cases. In 5 seconds Z3 alone finds a counterexample for 14, proves 6 equal, and runs out of time on 22.">
         {cells(14, "bg-out")}
-        {cells(6, "bg-[#7fc2a4]")}
+        {cells(6, "bg-out-2")}
         {cells(22, "bg-line")}
       </div>
       <Key
         className="mt-3"
         items={[
           ["bg-out", "14 with a counterexample"],
-          ["bg-[#7fc2a4]", "6 proved equal"],
+          ["bg-out-2", "6 proved equal"],
           ["bg-line", "22 out of time"],
         ]}
       />

@@ -3,16 +3,133 @@
 @tailwind utilities;
 
 /*
-  White, black, three greys and one colour. --out is the result in a figure; in the page it is the
-  current entry, link hover, selection and the focus ring.
+  White, black, a few greys and one colour, and the same at night. By day ink takes light away from
+  the paper. By night the page is off and a mark gives light: thin marks more, large ones less, or a black
+  area would come back as a white one that glares. The green of a figure is the same in both, because it
+  stands halfway: 4.7:1 on white, 4.5:1 on black. .design-system.md has the role of each name.
+  scripts/figures/still.py reads these two blocks for the figures that are files.
 */
-:root {
-  --paper: #ffffff;
-  --ink: #000000;
-  --mute: #666666;
-  --line: #cfcfcf;
-  --field: #ededed;
-  --out: #00854a;
+@layer base {
+  .day {
+    color-scheme: only light;
+    --paper: #ffffff;
+    --ink: #000000;
+    --ink-area: #000000;
+    --wall: #000000;
+    --wall-less: #cfcfcf;
+    --mute: #666666;
+    --rest: #949494;
+    --rest-area: #949494;
+    --line: #cfcfcf;
+    --line-area: #cfcfcf;
+    --field: #ededed;
+    --out: #00854a;
+    --out-text: #00854a;
+    --on-out: #ffffff;
+    /* less to more, away from the page. The third is --out */
+    --out-1: #9fd0b3;
+    --out-2: #5fb084;
+    --out-4: #00542e;
+    --square-light: #f4f4f4;
+    --square-dark: #c4c4c4;
+    --square-mark: #5fb084;
+    --square-hint: #00854a;
+    --shade: none;
+    --by-day: initial;
+    --by-night: none;
+  }
+
+  .night {
+    color-scheme: dark;
+    --paper: #000000;
+    --ink: #e0e0e0;
+    --ink-area: #d0d0d0;
+    --wall: #4a4a4a;
+    --wall-less: #242424;
+    --mute: #a3a3a3;
+    --rest: #8c8c8c;
+    --rest-area: #5e5e5e;
+    --line: #383838;
+    --line-area: #484848;
+    --field: #202020;
+    --out: #00854a;
+    --out-text: #40bd84;
+    --on-out: #ffffff;
+    --out-1: #00472a;
+    --out-2: #005f36;
+    --out-4: #63cf9d;
+    --square-light: #808080;
+    --square-dark: #5a5a5a;
+    --square-mark: #00854a;
+    --square-hint: #63cf9d;
+    --shade: brightness(0.816);
+    --by-day: none;
+    --by-night: initial;
+  }
+
+  :root {
+    @apply day;
+  }
+
+  /* the system decides, until the reader does: components/theme.tsx. A sheet of paper is always white */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      @apply night;
+    }
+  }
+
+  @media screen {
+    :root[data-theme="dark"] {
+      @apply night;
+    }
+  }
+}
+
+@layer components {
+  /* a word or a picture that belongs to one of the two */
+  .by-day {
+    display: var(--by-day, inline);
+  }
+
+  .by-night {
+    display: var(--by-night, inline);
+  }
+
+  img.by-day {
+    display: var(--by-day, block);
+  }
+
+  img.by-night {
+    display: var(--by-night, block);
+  }
+
+  /* a white screen or a printed page in a picture: as light as a sheet of paper is at night, --ink-area */
+  .shade {
+    filter: var(--shade);
+  }
+
+  /* a button on such a picture, which is light in both */
+  .on-shade {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* no scripts, nothing to press: the page follows the system */
+  :root:not([data-theme]) [data-press="theme"] {
+    display: none;
+  }
+}
+
+/* what text-paper is on each of the two areas */
+@layer utilities {
+  .bg-out,
+  .bg-wall {
+    --on: var(--on-out);
+  }
+
+  .bg-ink {
+    --on: var(--paper);
+  }
 }
 
 @layer base {
@@ -26,6 +143,8 @@
   body {
     @apply bg-paper font-sans text-body text-ink antialiased;
     min-width: 320px;
+    /* the first screen goes to the edges of the window, scroll bar included */
+    overflow-x: clip;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
@@ -50,11 +169,11 @@
 
   ::selection {
     background: var(--out);
-    color: var(--paper);
+    color: var(--on-out);
   }
 
   :focus-visible {
-    outline: 2px solid var(--out);
+    outline: 2px solid var(--out-text);
     outline-offset: 3px;
   }
 
@@ -83,7 +202,7 @@
     background: none;
     cursor: pointer;
     touch-action: pan-y;
-    --rule: linear-gradient(var(--ink), var(--ink)) 0 / var(--at, 50%) 100% no-repeat, var(--line);
+    --rule: linear-gradient(var(--ink-area), var(--ink-area)) 0 / var(--at, 50%) 100% no-repeat, var(--line);
   }
 
   input[type="range"]::-webkit-slider-runnable-track {
@@ -101,7 +220,7 @@
     width: 1.75rem;
     height: 1.75rem;
     margin-top: calc(2px - 0.875rem);
-    background: var(--ink);
+    background: var(--ink-area);
     transition: background-color 120ms;
   }
 
@@ -110,7 +229,7 @@
     height: 1.75rem;
     border: 0;
     border-radius: 0;
-    background: var(--ink);
+    background: var(--ink-area);
   }
 
   input[type="range"]:hover::-webkit-slider-thumb,
@@ -162,7 +281,8 @@
     transform: none !important;
   }
 
-  [data-armed] .wipe {
+  [data-armed] .wipe,
+  [data-armed] .fall {
     clip-path: none !important;
   }
 }
@@ -258,7 +378,7 @@
 
   .link {
     text-decoration: underline;
-    text-decoration-color: #8c8c8c;
+    text-decoration-color: var(--rest);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
     transition: text-decoration-color 120ms;
@@ -283,29 +403,525 @@
     visibility: hidden;
   }
 
-  /* ---- the patches of the first screen, which fill in the order they landed ---- */
+  /* ---- the first screen: a list of works over the figure of the one in focus ---- */
 
-  .landed {
-    background: linear-gradient(var(--out), var(--out)) no-repeat 0 0 / 100% 100% var(--field);
-    animation: land 280ms calc(250ms + var(--at) * 50ms) ease-out backwards;
+  /* every word stands on a strip of paper as long as itself, and cuts the figure behind it. Two spans:
+     the paper of a row must not cover the letters of the row above */
+  .strip {
+    background: var(--paper);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    margin-left: calc(var(--gutter) * -1);
+    padding: 0 0.16em 0 var(--gutter);
   }
 
-  @media (hover: hover) {
-    .landed:hover {
-      background: var(--ink);
+  .strip > span {
+    position: relative;
+  }
+
+  .list,
+  .client {
+    --gutter: 1.25rem;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .list {
+    --stage: calc(100svh - 3.5rem);
+    display: grid;
+  }
+
+  /* one over the other, so that the stage ends where the list ends */
+  .stage,
+  .over {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .stage {
+    position: sticky;
+    top: 3.5rem;
+    height: var(--stage);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .over {
+    position: relative;
+    padding-inline: var(--gutter);
+  }
+
+  .role {
+    font-size: clamp(0.9375rem, 4.35vw, 1.3125rem);
+    line-height: 1.3;
+    letter-spacing: 0;
+    margin-top: 0.25rem;
+  }
+
+  /* no gap between the paper of the name and that of the role */
+  .role .strip {
+    padding-block: 0.4em 0.25em;
+  }
+
+  .line-title {
+    font-stretch: 82%;
+    font-size: clamp(2.75rem, 13.6vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    text-wrap: wrap;
+    color: var(--mute);
+    transition: color 200ms;
+  }
+
+  .line-text {
+    font-stretch: 82%;
+    max-width: 24rem;
+    /* a pixel less than the paper of the two is long, or a hair of the figure shows between them */
+    margin-top: 0.125rem;
+    text-wrap: balance;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--mute);
+    transition: color 200ms;
+  }
+
+  .line-text .strip {
+    padding-block: 0.2em;
+  }
+
+  [data-on] > .line-title,
+  [data-on] > .line-text {
+    color: var(--ink);
+  }
+
+  .lines > li {
+    position: relative;
+    padding-bottom: 28svh;
+  }
+
+  .over > header {
+    padding-bottom: 10svh;
+  }
+
+  /* most of the first screen is the figure. The facts follow the works for clients */
+  .lines:first-of-type > li:first-child {
+    padding-bottom: 37svh;
+  }
+
+  .lines:first-of-type > li:last-child {
+    padding-bottom: 38svh;
+  }
+
+  /* the figure in sight opens the work, as its words do */
+  .lines a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .still {
+    display: none;
+  }
+
+  .fact {
+    display: grid;
+    grid-template-columns: 5.125rem 1fr;
+    width: fit-content;
+    padding-right: 0.5rem;
+    background: var(--paper);
+  }
+
+  .fact > dt {
+    padding-block: 0.625rem;
+    color: var(--mute);
+  }
+
+  .facts {
+    position: relative;
+    margin-bottom: 22svh;
+  }
+
+  .facts > .fact {
+    margin-left: calc(var(--gutter) * -1);
+    padding-left: var(--gutter);
+  }
+
+  .repo {
+    left: calc(var(--i) * 100% / 3);
+    top: 0;
+  }
+
+  /* where a figure stands: components/stage.tsx reads these boxes */
+  .slot {
+    position: absolute;
+  }
+
+  .slot > .tag {
+    position: absolute;
+    padding: 0.1em 0.4em 0.15em 0.35em;
+    background: var(--paper);
+    font-size: 0.8125rem;
+    font-stretch: 82%;
+    line-height: 1.15;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  .slot > .tag b {
+    font-weight: 600;
+    color: var(--out-text);
+  }
+
+  .stage[data-at="pvsite"] [data-slot="pvsite"] > .tag,
+  .stage[data-at="energy-forecast"] [data-slot="energy-forecast"] > .tag,
+  .stage[data-at="upstream-compilers"] [data-slot="upstream-compilers"] > .tag {
+    opacity: 1;
+    transition: opacity 160ms;
+  }
+
+  [data-slot="pvsite"] {
+    width: 176vw;
+    aspect-ratio: 147 / 129;
+    left: -30vw;
+    top: 0.5rem;
+  }
+
+  [data-slot="energy-forecast"] {
+    width: 100vw;
+    aspect-ratio: 71 / 84;
+    left: 2vw;
+    bottom: 3svh;
+  }
+
+  [data-slot="perivallon-thesis"] {
+    /* the black cell stands on the right, below the words that name it */
+    width: 170vw;
+    aspect-ratio: 1;
+    left: -27vw;
+    bottom: calc(28% - 92vw);
+  }
+
+  [data-slot="slam-gaussian-splatting"] {
+    width: 185vw;
+    aspect-ratio: 1400 / 792;
+    left: -42vw;
+    top: 17svh;
+  }
+
+  [data-slot="agentrial"] {
+    height: 100%;
+    aspect-ratio: 7 / 20;
+    right: 0;
+    top: 0;
+  }
+
+  [data-slot="upstream-compilers"] {
+    height: 64%;
+    aspect-ratio: 3 / 7;
+    right: 0;
+    bottom: 0;
+  }
+
+  /* the first figure is part of the page. The canvas takes its place when it moves */
+  .stage[data-live] .first {
+    visibility: hidden;
+  }
+
+  /* a line reads the land once from west to east, and leaves green behind it */
+  .first .kept {
+    animation: read-land 1500ms 300ms linear backwards;
+  }
+
+  .reader {
+    position: absolute;
+    inset-block: 0;
+    left: 100%;
+    width: 2px;
+    background: var(--ink);
+    opacity: 0;
+    animation: reader 1500ms 300ms linear;
+  }
+
+  @keyframes read-land {
+    from {
+      clip-path: inset(0 100% 0 0);
     }
   }
 
-  /* the blocks are 2 pixels apart, so the ring is black and stays inside */
-  .landed:focus-visible {
-    outline-color: var(--ink);
-    outline-offset: -3px;
+  @keyframes reader {
+    from {
+      left: 0;
+      opacity: 1;
+    }
+    97% {
+      opacity: 1;
+    }
   }
 
-  @keyframes land {
-    from {
-      background-size: 0 100%;
+  /* a work for a client: the name in the type of the list, cut into a figure as wide as the screen */
+  .client-name {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter);
+    font-stretch: 82%;
+    font-size: clamp(3.75rem, 17.5vw, 9rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: wrap;
+  }
+
+  /* half of the name is over the figure */
+  .client-over {
+    margin-bottom: -0.47em;
+  }
+
+  .client-name .strip {
+    padding-right: 0.12em;
+  }
+
+  .client-name:not(.client-over) {
+    margin-bottom: 0.16em;
+  }
+
+  @media (min-width: 640px) {
+    .list,
+    .client {
+      --gutter: 2rem;
+    }
+
+    .line-title {
+      text-wrap: balance;
+    }
+  }
+
+  /* a phone held sideways: words in the left half, figures in the right one */
+  @media (orientation: landscape) and (max-height: 559px) {
+    .line-title {
+      max-width: 50vw;
+      font-size: clamp(2.25rem, 13.5svh, 4rem);
+    }
+
+    .line-text {
+      max-width: 42vw;
+    }
+
+    .over > header {
+      padding-bottom: 4svh;
+    }
+
+    .lines > li,
+    .lines:first-of-type > li:first-child {
+      padding-bottom: 44svh;
+    }
+
+    .stage .slot {
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: auto;
+      width: auto;
+      height: 100%;
+    }
+
+    .stage [data-slot="pvsite"] {
+      right: -9vw;
+      bottom: -52%;
+      width: 72vw;
+      height: auto;
+    }
+
+    .stage [data-slot="energy-forecast"] {
+      right: 7vw;
+    }
+
+    .stage [data-slot="perivallon-thesis"] {
+      bottom: -20%;
+      height: 150%;
+    }
+
+    .stage [data-slot="slam-gaussian-splatting"],
+    .stage [data-slot="agentrial"],
+    .stage [data-slot="upstream-compilers"] {
+      width: 58vw;
+      height: auto;
+    }
+
+    .stage [data-slot="agentrial"] {
+      aspect-ratio: 20 / 7;
+    }
+
+    .stage [data-slot="upstream-compilers"] {
+      aspect-ratio: 7 / 3;
+    }
+
+    .stage .repo {
+      right: 0;
+      left: auto;
+      top: calc(var(--i) * 100% / 3);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .list,
+    .client {
+      --gutter: max(2.5rem, 50vw - 43.5rem);
+    }
+
+    .client-name {
+      font-size: min(11vw, 10rem);
+    }
+  }
+
+  /* wide enough for the whole list: it stays while the scroll goes through it */
+  @media (min-width: 1024px) and (min-height: 560px) {
+    .list {
+      height: calc(var(--stage) + 90svh);
+    }
+
+    .over {
+      position: sticky;
+      top: 3.5rem;
+      height: var(--stage);
+      padding-top: 1.25rem;
+    }
+
+    .over > header {
+      padding-bottom: 3.5svh;
+    }
+
+    .role {
+      font-size: 1.3125rem;
+    }
+
+    .fact {
+      padding-left: 0.625rem;
+    }
+
+    .fact > dt {
+      padding-block: 0.375rem;
+    }
+
+    .repo {
+      right: 0;
+      left: auto;
+      top: calc(var(--i) * 100% / 3);
+    }
+
+    .line-title {
+      font-size: min(4.6vw, 8svh);
+      line-height: 1.04;
+    }
+
+    .lines {
+      width: fit-content;
+    }
+
+    .lines > li,
+    .lines:first-of-type > li:first-child,
+    .lines:first-of-type > li:last-child {
+      position: static;
+      padding: 0;
+    }
+
+    .lines a::after {
+      content: none;
+    }
+
+    .line-text {
+      position: absolute;
+      left: var(--gutter);
+      bottom: 2rem;
+      visibility: hidden;
+      font-size: 1.0625rem;
+    }
+
+    [data-on] > .line-text {
+      visibility: visible;
+    }
+
+    [data-slot="pvsite"] {
+      width: min(66vw, 118svh);
+      left: auto;
+      right: -5vw;
+      top: 2svh;
+    }
+
+    [data-slot="energy-forecast"] {
+      width: auto;
+      height: 100%;
+      left: auto;
+      right: 1vw;
+      bottom: 0;
+    }
+
+    [data-slot="perivallon-thesis"] {
+      width: auto;
+      height: 118%;
+      left: auto;
+      right: 0;
+      bottom: -6%;
+    }
+
+    [data-slot="slam-gaussian-splatting"] {
+      width: min(72vw, 130svh);
+      left: auto;
+      right: 0;
+      top: 14svh;
+    }
+
+    [data-slot="agentrial"] {
+      height: auto;
+      width: 66vw;
+      aspect-ratio: 20 / 7;
+      top: auto;
+      bottom: 0;
+    }
+
+    [data-slot="upstream-compilers"] {
+      height: auto;
+      width: 58vw;
+      aspect-ratio: 7 / 3;
+    }
+  }
+
+  @media print {
+    .list {
+      height: auto;
+    }
+
+    .stage {
+      display: none;
+    }
+
+    .over {
+      position: static;
+      height: auto;
+    }
+
+    .list .still {
+      display: block;
+      max-width: 24rem;
+      margin-block: 1rem;
+    }
+
+    .list .line-text {
+      position: static;
+      visibility: visible;
+    }
+
+    .list .line-title,
+    .list .line-text {
       color: var(--ink);
+    }
+
+    .lines > li {
+      break-inside: avoid;
+      padding-bottom: 1.5rem !important;
+    }
+
+    .over > header,
+    .facts {
+      margin: 0;
+      padding-bottom: 1.5rem;
     }
   }
 
@@ -319,7 +935,7 @@
   }
 
   @media (max-width: 767px) {
-    /* read outdoors, at arm's length */
+    /* read outdoors, at arm's length. The grey of the night is light enough, and its rule wins over this one */
     :root {
       --mute: #595959;
     }
@@ -376,10 +992,11 @@
 
     /* the patch whose title is written under the figure */
     .landed-at {
-      background: var(--ink);
+      --on: var(--paper);
+      background: var(--ink-area);
     }
 
-    /* one mark for each card, the current one black: they can be tapped */
+    /* one mark for each card, the current one in ink: they can be tapped */
     .row::scroll-marker-group {
       display: flex;
       height: 2rem;
@@ -533,6 +1150,12 @@
     transition: clip-path 900ms cubic-bezier(0.3, 0, 0.2, 1);
   }
 
+  /* read row by row, at one speed */
+  .fall {
+    clip-path: inset(0);
+    transition: clip-path 1400ms linear;
+  }
+
   [data-armed] .grow-x {
     transform: scaleX(0);
   }
@@ -547,6 +1170,21 @@
 
   [data-armed] .wipe {
     clip-path: inset(0 100% 0 0);
+  }
+
+  /* what a choice of the reader has just changed */
+  .swap {
+    animation: swap 320ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  @keyframes swap {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  [data-armed] .fall {
+    clip-path: inset(0 0 100% 0);
   }
 
   .skip-link {
@@ -565,7 +1203,37 @@
 
   /* the empty board, until the package draws its own */
   .empty-board {
-    background: repeating-conic-gradient(#c4c4c4 0 25%, #f4f4f4 0 50%) 0 0 / 25% 25%;
+    background: repeating-conic-gradient(var(--square-dark) 0 25%, var(--square-light) 0 50%) 0 0 / 25% 25%;
+  }
+
+  /* the board of /play/: from edge to edge on a phone, beside the words on a wide screen, and never taller than the screen */
+  .play {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .play-board {
+      width: min(100%, max(20rem, 100svh - 18rem));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .play-board {
+      width: min(100%, max(20rem, 100svh - 8.5rem));
+    }
+  }
+
+  /* a phone held sideways */
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+    .play {
+      grid-template-columns: minmax(0, 1fr) clamp(17rem, 100svh - 6rem, 50vw);
+      column-gap: 2rem;
+    }
+
+    .play-board {
+      grid-area: 1 / 2 / span 3;
+      width: 100%;
+    }
   }
 
   /* the finished picture, where the numbers did not arrive or nothing can paint them */
@@ -607,7 +1275,7 @@
   }
 
   .tile-lanes a:hover {
-    background: var(--ink);
+    background: var(--ink-area);
     color: var(--paper);
   }
 

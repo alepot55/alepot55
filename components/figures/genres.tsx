@@ -5,10 +5,7 @@ export const ROWS = data.rows
 const WORST = 20
 
 /** a colour of the palette over the grey of an empty cell, as one opaque colour */
-const FIELD = [237, 237, 237]
-const over = (rgb: number[], a: number) => `rgb(${rgb.map((v, i) => Math.round(v * a + FIELD[i] * (1 - a))).join(" ")})`
-const OUT = [0, 133, 74]
-const INK = [0, 0, 0]
+const over = (token: string, a: number) => `color-mix(in srgb, var(${token}) ${(a * 100).toFixed(1)}%, var(--field))`
 
 /** The confusion matrix of the U-Net on 2,000 held-out clips, 200 per genre. Green is right. */
 export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => void }) {
@@ -38,15 +35,15 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
               </Name>
               {row.map((n, c) => {
                 const right = r === c
-                // white reads on the darkest cells only
-                const light = right ? n > 190 : n >= 14
+                // on the strongest cells the paper reads, on the others full black, or white at night
+                const strong = right ? n > 190 : n >= 14
                 return (
                   <span
                     key={c}
                     onClick={pick && (() => pick(r))}
                     aria-hidden="true"
-                    className={`flex aspect-square items-center justify-center text-[0.75rem] transition-opacity duration-200 sm:text-data ${light ? "text-paper" : ""} ${pick ? "cursor-pointer" : ""} ${at === undefined || at === r || right ? "" : "opacity-40"}`}
-                    style={{ background: right ? over(OUT, 0.25 + (n / 200) * 0.75) : over(INK, n ? 0.12 + (n / 30) * 0.88 : 0) }}
+                    className={`flex aspect-square items-center justify-center text-[0.75rem] transition-opacity duration-200 sm:text-data ${strong ? (right ? "text-paper [--on:var(--on-out)]" : "text-paper") : "text-[CanvasText]"} ${pick ? "cursor-pointer" : ""} ${at === undefined || at === r || right ? "" : "opacity-40"}`}
+                    style={{ background: right ? over("--out", 0.25 + (n / 200) * 0.75) : over("--ink-area", n ? 0.12 + (n / 30) * 0.88 : 0) }}
                   >
                     {right || (at === undefined ? n >= WORST : at === r && n > 0) ? n : null}
                   </span>

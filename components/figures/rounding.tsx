@@ -19,7 +19,7 @@ export function Rounding() {
         aria-label="42 cases, all classified correctly: 19 by Z3 and 23 by random sampling."
       >
         {Array.from({ length: 42 }, (_, i) => (
-          <span key={i} className={`aspect-square ${i < 19 ? "bg-out" : "bg-[#a3a3a3]"}`} />
+          <span key={i} className={`aspect-square ${i < 19 ? "bg-out" : "bg-rest"}`} />
         ))}
       </div>
       <p className="narrow mt-3 flex flex-wrap justify-between gap-x-6 text-data">

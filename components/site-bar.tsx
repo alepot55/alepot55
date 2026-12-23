@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Contact } from "@/components/contact"
+import { Theme } from "@/components/theme"
 import type { IndexGroup } from "@/lib/works"
 
 export interface Section {
@@ -112,7 +113,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
 
   return (
     <header className={`site-bar ${home ? "" : "reading"} sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
-      <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note xl:gap-x-8">
+      <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note lg:max-[1080px]:gap-x-4 xl:gap-x-8">
         {/* its place is kept while the large name is in view, so the sections never move */}
         <Link
           href="/"
@@ -122,7 +123,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
           Alessandro Potenza
         </Link>
         <nav ref={tabs} aria-label="Sections" className={`tabs relative ${home ? "max-lg:-ml-5 max-lg:min-w-0 max-lg:flex-1 max-lg:overflow-x-auto max-lg:pl-5 sm:max-lg:-ml-8 sm:max-lg:pl-8" : "hidden lg:block"}`}>
-          <ul role="list" className="flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 xl:gap-x-6">
+          <ul role="list" className="flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 lg:max-[1080px]:gap-x-3 xl:gap-x-6">
             {sections.map((s) => {
               const className = `block py-3 hover:text-out ${here === s.id ? "font-semibold text-out" : ""}`
               return (
@@ -141,8 +142,9 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
             })}
           </ul>
         </nav>
-        <div className="ml-auto hidden lg:block">
-          <Contact className="gap-x-4 xl:gap-x-5" />
+        <div className="ml-auto hidden gap-x-6 lg:flex lg:max-[1080px]:gap-x-4 xl:gap-x-9">
+          <Theme />
+          <Contact className="gap-x-4 lg:max-[1080px]:gap-x-3 xl:gap-x-5" />
         </div>
         {/* without scripts it goes to the same list at the end of the page */}
         <a
@@ -199,7 +201,10 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
               )
             })}
           </ul>
-          <Contact className="mt-1 gap-x-6 border-t border-line pt-2" />
+          <div className="mt-1 flex justify-between border-t border-line pt-2">
+            <Contact className="gap-x-6" />
+            <Theme />
+          </div>
         </nav>
       </dialog>
     </header>

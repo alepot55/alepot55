@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { By } from "@/components/figures/by"
 import { wilson } from "@/components/figures/cases"
 import { Slide } from "@/components/figures/controls"
 
@@ -30,7 +31,7 @@ export function Interval() {
         <Slide label="Trials" text={n} min={1} max={200} value={n} onChange={setN} />
         <Slide label="Of which failed" text={Math.min(failed, n)} min={0} max={20} value={failed} onChange={setFailed} />
       </div>
-      <p className="narrow mt-1 text-note text-mute">Green is the 95 percent interval, black the rate that was measured.</p>
+      <p className="narrow mt-1 text-note text-mute">Green is the 95 percent interval, <By day="black" night="white" /> the rate that was measured.</p>
     </div>
   )
 }
