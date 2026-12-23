@@ -9,17 +9,19 @@ export function Removed() {
   return (
     <div className="narrow text-note">
       <ul role="list" className="space-y-[3px]" aria-label="Mean absolute error one hour ahead, in euros per megawatt hour">
-        {zones.map((z) => (
+        {zones.map((z, i) => (
           <li key={z.name} className="grow-x flex h-[clamp(2.75rem,5.4cqw,4.5rem)] items-stretch" style={{ width: `${(z.naive / WIDEST) * 100}%` }}>
-            <span className="flex items-center justify-end bg-wall pr-2.5 text-paper lg:pr-4" style={{ width: `${(z.model / z.naive) * 100}%` }}>
+            <span className="flex items-center justify-between bg-wall pl-[var(--gutter)] pr-2.5 text-paper lg:pr-4" style={{ width: `${(z.model / z.naive) * 100}%` }}>
               <span className="sr-only">{z.name}, model </span>
-              {z.model.toFixed(1)}
+              {/* the first bar says what the two numbers are */}
+              <span aria-hidden="true">{i === 0 && "Model"}</span>
+              <span className="lg:text-lead">{z.model.toFixed(1)}</span>
             </span>
             <span className="flex flex-1 items-center justify-between bg-out pl-2.5 text-paper pr-[var(--gutter)] lg:pl-4">
-              <span className="font-semibold lg:text-body" aria-hidden="true">{z.name}</span>
-              <span>
-                <span className="sr-only">, price of a week before </span>
-                {z.naive.toFixed(1)}
+              <span className="font-semibold lg:text-lead" aria-hidden="true">{z.name}</span>
+              <span className="flex items-baseline gap-2 lg:gap-3">
+                <span className={i ? "sr-only" : ""}>Price of a week before </span>
+                <span className="lg:text-lead">{z.naive.toFixed(1)}</span>
               </span>
             </span>
           </li>

@@ -1,6 +1,6 @@
 /**
- * Everything on the CV, by area. Nothing is rated: the table on the home page shows where a tool
- * was used, and lists the rest by name.
+ * Everything on the CV, by area. Nothing is rated: the table on the home page says in which works
+ * a tool was used, and the line under it names the rest.
  */
 export const skills: Record<string, string[]> = {
   Programming: ["Python", "C++", "C", "Java", "SQL", "JavaScript", "TypeScript"],

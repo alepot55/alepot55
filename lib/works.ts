@@ -2,7 +2,8 @@ import { hasContent, type Kind } from "@/lib/content-utils"
 
 /**
  * The order of the site: systems for clients first, then agents and models, then compilers. The home
- * page, the bar, the index and the previous and next links read this list.
+ * page, the bar, the index and the previous and next links read this list. In a section the works that
+ * take a whole row come first.
  */
 export interface Entry {
   /** id in the data file, and the anchor on the home page */
@@ -10,7 +11,7 @@ export interface Entry {
   /** the name in the index */
   label: string
   kind: Kind
-  /** takes the whole row, words at the left and figure at the right. The others go three to a row. */
+  /** takes the whole row, words at the left and figure at the right. The others go two to four to a row. */
   lead?: boolean
 }
 
@@ -39,14 +40,13 @@ export const GROUPS: Group[] = [
     label: "Agents and models",
     short: "Agents",
     entries: [
+      { id: "agentrial", label: "agentrial", kind: "projects", lead: true },
       { id: "perivallon-thesis", label: "Landfills from a satellite", kind: "projects", lead: true },
       { id: "slam-gaussian-splatting", label: "SplatSLAM", kind: "projects", lead: true },
-      { id: "agentrial", label: "agentrial", kind: "projects" },
       { id: "verify-cbl", label: "Verify-CBL", kind: "projects" },
       { id: "flash-sae", label: "Flash-SAE", kind: "projects" },
       { id: "flash-reasoning", label: "Flash-Reasoning", kind: "projects" },
       { id: "atlas-mm", label: "atlas-mm", kind: "projects" },
-      { id: "music-genre-classification", label: "Music genres", kind: "projects" },
     ],
   },
   {
@@ -77,6 +77,7 @@ export const GROUPS: Group[] = [
       { id: "chessboard-js", label: "Chessboard.js", kind: "projects" },
       { id: "foodwise", label: "Foodwise", kind: "projects" },
       { id: "concepthub-ai", label: "ConceptHub", kind: "projects" },
+      { id: "music-genre-classification", label: "Music genres", kind: "projects" },
     ],
   },
 ]
