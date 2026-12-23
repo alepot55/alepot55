@@ -76,6 +76,14 @@ def check_data():
             if not checkable:
                 fail(f"data/projects.ts:{pid}", "summary-has-nothing-checkable", s.group(1))
 
+def check_briefs():
+    for name in ("projects", "experiences"):
+        src = (ROOT / f"data/{name}.ts").read_text()
+        for m in re.finditer(r'brief:\s*(["`])(.*?)\1,\n', src, re.S):
+            words = len(m.group(2).split())
+            if words > 58:
+                fail(f"data/{name}.ts", "brief-too-long", f"{words} words: {m.group(2)[:60]}")
+
 # --- content/*.md: the write-ups --------------------------------------------
 
 WRITEUP_WORD_CAP = 500
@@ -107,6 +115,7 @@ def check_writeups():
             seen[key] = True
 
 check_data()
+check_briefs()
 check_writeups()
 
 if FAIL:

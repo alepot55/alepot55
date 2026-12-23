@@ -9,7 +9,9 @@ export interface Project {
   title: string
   /** one line with a number in it, for the page metadata */
   summary: string
-  /** the caption on the home page and the opening of the detail page */
+  /** beside the figure on the home page: what it is, and how to read the figure */
+  brief: string
+  /** the opening of the detail page */
   description: string
   technologies: string[]
   period: string
@@ -25,7 +27,9 @@ export interface Experience {
   period: string
   /** one line with a number in it, for the page metadata */
   summary: string
-  /** the caption on the home page and the opening of the detail page */
+  /** beside the figure on the home page: what it is, and how to read the figure */
+  brief: string
+  /** the opening of the detail page */
   description: string
   links?: ItemLink[]
   /** stands where a link would be, when there is none */

@@ -19,12 +19,14 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    /* the bar, and some air */
+    scroll-padding-top: 4.5rem;
   }
 
-  @media (min-width: 1024px) {
-    html {
-      scroll-padding-top: 2.5rem;
+  /* smooth after a click on a link of the page, and at once when the browser goes back to a place */
+  @media (prefers-reduced-motion: no-preference) {
+    html:focus-within {
+      scroll-behavior: smooth;
     }
   }
 
@@ -71,6 +73,39 @@
 }
 
 @layer components {
+  .page {
+    margin-inline: auto;
+    max-width: 92rem;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* words in columns 1 to 4, figures in 5 to 12: the home page and every other page */
+  .grid-12 {
+    display: grid;
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      padding-inline: 2.5rem;
+    }
+
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+
+  /* a figure fits its column, which is a third of the page or two */
+  .figure {
+    container-type: inline-size;
+  }
+
   /* the narrow cut of the same family: anything that is data, an axis, or a list to scan */
   .narrow {
     font-stretch: 82%;
@@ -89,6 +124,43 @@
     text-decoration-color: currentColor;
   }
 
+  /* an entry of the bar is as wide as its bold form, so nothing moves when it becomes current */
+  .hold {
+    display: inline-grid;
+  }
+
+  .hold::after {
+    content: attr(data-label);
+    font-weight: 600;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  /* ---- the patches of the first screen, which fill in the order they landed ---- */
+
+  .landed {
+    background: linear-gradient(var(--out), var(--out)) no-repeat 0 0 / 100% 100% var(--field);
+    animation: land 280ms calc(250ms + var(--at) * 50ms) ease-out backwards;
+  }
+
+  .landed:hover {
+    background: var(--ink);
+  }
+
+  /* the blocks are 2 pixels apart, so the ring is black and stays inside */
+  .landed:focus-visible {
+    outline-color: var(--ink);
+    outline-offset: -3px;
+  }
+
+  @keyframes land {
+    from {
+      background-size: 0 100%;
+      color: var(--ink);
+    }
+  }
+
   .skip-link {
     position: absolute;
     left: -9999px;
@@ -103,20 +175,12 @@
     left: 0;
   }
 
+  /* the empty board, until the package draws its own */
+  .empty-board {
+    background: repeating-conic-gradient(#c4c4c4 0 25%, #f4f4f4 0 50%) 0 0 / 25% 25%;
+  }
+
   /* ---- the tile: 32 lanes, one character per step ---- */
-
-  .tile {
-    container-type: inline-size;
-  }
-
-  .tile-body {
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  .tile-key {
-    max-width: 38rem;
-  }
 
   .tile-figure {
     width: 100%;
@@ -126,7 +190,7 @@
     width: 79ch;
     font-family: var(--font-mono);
     /* 79 characters are 47.42em wide, 32 lines are 39.7em tall */
-    font-size: min(calc(100cqw / 47.42), calc((100svh - 19rem) / 39.7));
+    font-size: min(calc(100cqw / 47.42), calc((100svh - 13rem) / 39.7));
     line-height: 1.24;
     white-space: pre;
     font-variant-ligatures: none;
@@ -145,31 +209,6 @@
   @media (min-width: 768px) {
     .tile-figure {
       width: fit-content;
-    }
-  }
-
-  /* with room to spare, the key stands at the right of the tile */
-  @container (min-width: 54rem) {
-    .tile-body {
-      grid-template: "figure head" auto "figure key" 1fr / auto minmax(14.5rem, 1fr);
-      column-gap: 2rem;
-    }
-
-    .tile-head {
-      grid-area: head;
-    }
-
-    .tile-figure {
-      grid-area: figure;
-    }
-
-    .tile-key {
-      grid-area: key;
-      align-self: end;
-    }
-
-    .tile-lanes {
-      font-size: min(calc((100cqw - 16.5rem) / 47.42), calc((100svh - 11rem) / 39.7));
     }
   }
 

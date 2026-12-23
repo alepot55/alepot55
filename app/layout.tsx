@@ -2,24 +2,26 @@ import type React from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { Colophon } from "@/components/colophon"
-import { SiteIndex } from "@/components/site-index"
+import { SiteBar } from "@/components/site-bar"
 import { base, preview, siteUrl } from "@/lib/site"
-import { indexGroups } from "@/lib/works"
+import { STUDY, TOOLS, indexGroups } from "@/lib/works"
 import "./globals.css"
 
 // Archivo and Chivo Mono, by Omnibus-Type, OFL. Self-hosted, so a build needs no font server.
-// The width axis of Archivo is used by .narrow.
+// The width axis of Archivo is used by .narrow. Cut to the weights and widths in use by scripts/fonts.py.
 const archivo = localFont({
-  src: [{ path: "./fonts/Archivo-Variable.woff2", weight: "100 900", style: "normal" }],
+  src: [{ path: "./fonts/Archivo-Variable.woff2", weight: "400 600", style: "normal" }],
   variable: "--font-sans",
   display: "swap",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+  declarations: [{ prop: "font-stretch", value: "82% 100%" }],
 })
 
 const chivoMono = localFont({
-  src: [{ path: "./fonts/ChivoMono-Variable.woff2", weight: "100 900", style: "normal" }],
+  src: [{ path: "./fonts/ChivoMono-Variable.woff2", weight: "400 500", style: "normal" }],
   variable: "--font-mono",
   display: "swap",
+  // code only, and never on the first screen
+  preload: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 })
 
@@ -53,20 +55,19 @@ export const viewport = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const groups = indexGroups()
   return (
     <html lang="en" className={`${archivo.variable} ${chivoMono.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <div className="mx-auto max-w-[96rem] lg:flex lg:gap-14 lg:px-10">
-          <SiteIndex groups={indexGroups()} />
-          <div className="min-w-0 flex-1 px-5 pb-10 pt-2 sm:px-8 lg:px-0 lg:py-10">
-            <main id="main" tabIndex={-1}>
-              {children}
-            </main>
-            <Colophon />
-          </div>
+        <SiteBar sections={[...groups, STUDY, TOOLS].map(({ id, short }) => ({ id, short }))} groups={groups} />
+        <div className="page">
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <Colophon />
         </div>
       </body>
     </html>

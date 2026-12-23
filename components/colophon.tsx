@@ -1,17 +1,18 @@
+import Link from "next/link"
 import { CONTACT } from "@/lib/contact"
+import { indexGroups } from "@/lib/works"
 
-/** The end of every page: how to write to me. */
+/** The end of every page: how to write to me, and every work by name. */
 export function Colophon() {
   const [email, ...rest] = CONTACT
-  const address = email.href.replace("mailto:", "")
   return (
-    <footer className="mt-[7rem] lg:mt-[10rem]">
-      <p className="text-[clamp(1.125rem,0.6rem+2.4vw,2.25rem)] font-medium leading-tight tracking-[-0.02em]">
+    <footer className="mt-28 border-t border-ink pb-12 pt-6 lg:mt-40">
+      <p className="text-[clamp(1.25rem,0.6rem+2.6vw,2.75rem)] font-semibold leading-tight tracking-[-0.025em]">
         <a href={email.href} className="link inline-block py-2 [text-decoration-thickness:2px] hover:text-out">
-          {address}
+          {email.href.replace("mailto:", "")}
         </a>
       </p>
-      <ul role="list" className="mt-2 flex gap-x-6 text-note">
+      <ul role="list" className="mt-1 flex gap-x-6">
         {rest.map((c) => (
           <li key={c.href}>
             <a href={c.href} target="_blank" rel="noopener noreferrer" className="link inline-block py-2.5">
@@ -20,6 +21,22 @@ export function Colophon() {
           </li>
         ))}
       </ul>
+      <nav id="index" aria-label="All works" className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 text-note md:grid-cols-4 md:gap-x-10">
+        {indexGroups().map((g) => (
+          <div key={g.id}>
+            <p className="font-semibold">{g.label}</p>
+            <ul role="list" className="narrow mt-2">
+              {g.entries.map((e) => (
+                <li key={e.id}>
+                  <Link prefetch={false} href={e.href} className="block py-2 leading-tight hover:text-out md:py-1">
+                    {e.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
     </footer>
   )
 }

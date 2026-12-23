@@ -22,7 +22,7 @@ export function Languages() {
               </span>
               <span className="font-semibold">{l.from === l.to ? l.to : `${l.from} to ${l.to}`}x</span>
             </p>
-            <span className="mt-1.5 flex h-9" aria-hidden="true">
+            <span className="mt-1.5 flex h-9 lg:h-[3.25rem]" aria-hidden="true">
               <span className="bg-ink" style={{ width: `${(l.from / 8) * 100}%` }} />
               <span className="bg-[#a3a3a3]" style={{ width: `${((l.to - l.from) / 8) * 100}%` }} />
             </span>

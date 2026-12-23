@@ -3,6 +3,12 @@ import data from "@/data/figures/genres.json"
 const NAMES = data.labels.map((l) => (l === "hiphop" ? "Hip hop" : l[0].toUpperCase() + l.slice(1)))
 const WORST = 20
 
+/** a colour of the palette over the grey of an empty cell, as one opaque colour */
+const FIELD = [237, 237, 237]
+const over = (rgb: number[], a: number) => `rgb(${rgb.map((v, i) => Math.round(v * a + FIELD[i] * (1 - a))).join(" ")})`
+const OUT = [0, 133, 74]
+const INK = [0, 0, 0]
+
 /** The confusion matrix of the U-Net on 2,000 held-out clips, 200 per genre. Green is right. */
 export function Genres() {
   return (
@@ -27,14 +33,12 @@ export function Genres() {
               // white reads on the darkest cells only
               const light = right ? n > 190 : n >= WORST
               return (
-                <span key={c} className="relative flex aspect-square items-center justify-center bg-field">
-                  <span
-                    className={`absolute inset-0 ${right ? "bg-out" : "bg-ink"}`}
-                    style={{ opacity: right ? 0.25 + (n / 200) * 0.75 : n ? 0.12 + (n / 30) * 0.88 : 0 }}
-                  />
-                  {(right || n >= WORST) && (
-                    <span className={`relative text-[0.75rem] sm:text-data ${light ? "text-paper" : "text-ink"}`}>{n}</span>
-                  )}
+                <span
+                  key={c}
+                  className={`flex aspect-square items-center justify-center text-[0.75rem] sm:text-data ${light ? "text-paper" : ""}`}
+                  style={{ background: right ? over(OUT, 0.25 + (n / 200) * 0.75) : over(INK, n ? 0.12 + (n / 30) * 0.88 : 0) }}
+                >
+                  {right || n >= WORST ? n : null}
                 </span>
               )
             })}

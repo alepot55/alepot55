@@ -14,7 +14,7 @@ export function Rounding() {
         <span className="text-lead sm:text-work">13.88</span>
       </div>
       <div
-        className="mt-5 grid grid-cols-[repeat(21,minmax(0,1fr))] gap-[3px]"
+        className="mt-5 grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]"
         role="img"
         aria-label="42 cases, all classified correctly: 19 by Z3 and 23 by random sampling."
       >

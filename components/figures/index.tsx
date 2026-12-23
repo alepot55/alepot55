@@ -20,7 +20,7 @@ import { Trials } from "@/components/figures/trials"
 import { Funnel, Viterbo } from "@/components/figures/viterbo"
 import { Zones } from "@/components/figures/zones"
 
-/** The figure that opens the page of a work. ConceptHub is offline and has none. */
+/** The figure of a work, on the home page and at the top of its own. ConceptHub is offline and has none. */
 export const FIGURES: Record<string, ReactNode> = {
   gpufsm: <Languages />,
   "upstream-compilers": <Timeline />,
@@ -42,14 +42,25 @@ export const FIGURES: Record<string, ReactNode> = {
   foodwise: <Foodwise />,
 }
 
-/** The home page opens with the tile, and has less room for the app. */
-export const HOME_FIGURES: Record<string, ReactNode> = { ...FIGURES, gpufsm: <Tile lanes={tileLanes} />, foodwise: <FoodwiseTwo /> }
+/** The home page has less room for the app, and there Italy is as tall as the figures beside it. */
+export const HOME_FIGURES: Record<string, ReactNode> = {
+  ...FIGURES,
+  foodwise: <FoodwiseTwo />,
+  "energy-forecast": (
+    <div className="max-w-[23rem]">
+      <Zones />
+    </div>
+  ),
+}
 
 /** Second figures, for the detail pages. */
-export const MORE_FIGURES: Record<string, { caption?: string; figure: ReactNode }[]> = {
+export const MORE_FIGURES: Record<string, { caption: string; figure: ReactNode }[]> = {
   gpufsm: [
     { caption: "Triton's time over CUDA's on the 13 benchmarks of the course project the paper grew from, each side with its best technique. The median is 10.2x.", figure: <Benchmarks /> },
-    { figure: <Tile lanes={tileLanes} /> },
+    {
+      caption: "What the pass does. Each lane of a GPU tile reads one line of text, one character per step, and the lines here are 32 of my pull request titles. With one exit, a lane that has finished keeps stepping until the longest is done. Green is the steps that an exit per lane removes. 21 of the 32 landed, and the 11 in grey are open.",
+      figure: <Tile lanes={tileLanes} />,
+    },
   ],
   ttsem: [
     {

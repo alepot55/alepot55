@@ -1,5 +1,3 @@
-const plugin = require("tailwindcss/plugin")
-
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
@@ -25,16 +23,12 @@ module.exports = {
       body: ["1.0625rem", { lineHeight: "1.55" }],
       lead: ["1.3125rem", { lineHeight: "1.42", letterSpacing: "-0.006em" }],
       work: ["1.625rem", { lineHeight: "1.14", letterSpacing: "-0.018em" }],
-      page: ["clamp(2.25rem, 1.4rem + 3.2vw, 4rem)", { lineHeight: "1", letterSpacing: "-0.03em" }],
+      section: ["clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem)", { lineHeight: "1.08", letterSpacing: "-0.026em" }],
+      page: ["clamp(2.125rem, 1.4rem + 2.9vw, 3.75rem)", { lineHeight: "1.02", letterSpacing: "-0.032em" }],
     },
     extend: {
       maxWidth: { read: "38rem" },
       spacing: { bar: "3.5rem" },
     },
   },
-  plugins: [
-    // a laptop window, where the index has to fit beside the page. A variant and not a screen:
-    // one raw screen in the theme switches off every max-* variant.
-    plugin(({ addVariant }) => addVariant("short", "@media (min-width: 1024px) and (max-height: 940px)")),
-  ],
 }

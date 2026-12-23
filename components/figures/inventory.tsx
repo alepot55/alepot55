@@ -25,7 +25,7 @@ export function Inventory() {
         <svg
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
-          className="block h-[17rem] w-full sm:h-[26rem]"
+          className="block h-[clamp(17rem,48cqw,27rem)] w-full"
           role="img"
           aria-label="Inventory over 5,000 steps on the same market, seed 42. The Avellaneda-Stoikov agent falls to minus 38, comes back near zero and ends at minus 51. The PPO agent falls to minus 53 once and ends at 10."
         >
@@ -43,7 +43,7 @@ export function Inventory() {
         <span>Step 0</span>
         <span>5,000</span>
       </div>
-      <ul role="list" className="narrow mt-3 grid gap-x-10 gap-y-2 text-note sm:grid-cols-2 xl:gap-x-14">
+      <ul role="list" className="narrow mt-3 grid gap-x-10 gap-y-2 text-note">
         {[
           { name: "Avellaneda-Stoikov, the formula", fills: "284 fills", line: "h-[2px] bg-ink" },
           { name: "PPO, the learned one", fills: "1,424 fills", line: "h-px bg-[#a3a3a3]" },

@@ -331,7 +331,7 @@ def landfill(c):
 
 
 def room(c):
-    im = Image.open(ROOT / "public/media/splatslam.jpg")
+    im = Image.open(ROOT / "public/media/splatslam.webp")
     w = round(im.height * W / H)
     left = (im.width - w) * 2 // 3
     im = im.crop((left, 0, left + w, im.height)).resize((W * 2, H * 2), Image.LANCZOS)

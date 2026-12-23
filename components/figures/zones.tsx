@@ -22,7 +22,7 @@ const removed = (rmae: number) => `${Math.round((1 - rmae) * 100)}%`
  */
 export function Zones() {
   return (
-    <div className="relative pr-[8%]">
+    <div className="relative max-w-[36rem] pr-[8%]">
       <div className="relative">
         <svg
           viewBox={`${x0} ${y0} ${W} ${H}`}
@@ -44,7 +44,7 @@ export function Zones() {
         </svg>
         <ul role="list" className="narrow text-data leading-[1.2] sm:text-note sm:leading-[1.2]" aria-hidden="true">
           {data.zones.map((z) => (
-            <li key={z.id} className="absolute" style={{ left: `${label[z.id][0]}%`, top: `${label[z.id][1]}%` }}>
+            <li key={z.id} className="absolute whitespace-nowrap" style={{ left: `${label[z.id][0]}%`, top: `${label[z.id][1]}%` }}>
               {z.name}
               <span className="block font-semibold text-out">{removed(z.rmae)}</span>
             </li>

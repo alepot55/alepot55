@@ -29,14 +29,14 @@ export function Trials() {
   const [n, setN] = useState(3)
   return (
     <div>
-      <ul role="list" className="space-y-[7px]">
+      <ul role="list" className="space-y-2">
         {run.cases.map((c) => {
           const k = c.passed.slice(0, n).split("1").length - 1
           const [lo, hi] = wilson(k, n)
           return (
             <li key={c.name} className="grid grid-cols-[6.5rem_1fr_2.75rem] items-center gap-3">
               <span className="narrow text-data">{NAMES[c.name] ?? c.name}</span>
-              <span className="relative block h-5 bg-field" aria-hidden="true">
+              <span className="relative block h-[clamp(1.5rem,5cqw,2.5rem)] bg-field" aria-hidden="true">
                 <span className="absolute inset-y-0 bg-out" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
                 <span className="absolute inset-y-0 w-[2px] -translate-x-full bg-ink" style={{ left: `${(k / n) * 100}%` }} />
               </span>

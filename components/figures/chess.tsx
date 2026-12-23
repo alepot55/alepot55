@@ -54,7 +54,8 @@ export function Chess() {
     // the library answers both the touch and the click of one tap, and the second undoes the first
     const once = (e: TouchEvent) => e.stopPropagation()
     container.addEventListener("touchstart", once, { capture: true, passive: true })
-    import("@alepot55/chessboardjs").then((mod) => {
+    const start = async () => {
+      const mod = await import("@alepot55/chessboardjs")
       if (gone) return
       board.current = mod.default("chess-board", {
         position: "start",
@@ -72,9 +73,20 @@ export function Chess() {
         },
       })
       read()
-    })
+    }
+    // the package is 90 KB of rules and animation, so it waits until the board is a screen away
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        near.disconnect()
+        start().catch(() => setLine("The board did not load"))
+      },
+      { rootMargin: "100% 0px" },
+    )
+    near.observe(container)
     return () => {
       gone = true
+      near.disconnect()
       pieces.disconnect()
       container.removeEventListener("touchstart", once, { capture: true })
       try {
@@ -94,7 +106,7 @@ export function Chess() {
 
   return (
     <div>
-      <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="aspect-square w-full" />
+      <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square w-full" />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note">
         <p className="font-semibold" aria-live="polite">
           {line}

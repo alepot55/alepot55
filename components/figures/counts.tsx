@@ -12,13 +12,19 @@ export function Hours() {
   )
 }
 
+const TEAMS = 193
+const teams = (from: number, to: number, height: number) => {
+  let d = ""
+  for (let i = from; i < to; i++) d += `M${i * 4} ${40 - height}h2.8v${height}h-2.8z`
+  return d
+}
+
 /** 193 teams in the order they finished. */
 export function Teams() {
   return (
-    <div className="mt-4 flex h-10 items-end gap-px" role="img" aria-label="193 teams in the order they finished, the third marked">
-      {Array.from({ length: 193 }, (_, i) => (
-        <span key={i} className={`flex-1 ${i === 2 ? "h-full bg-out" : "h-1/2 bg-line"}`} />
-      ))}
-    </div>
+    <svg viewBox={`0 0 ${TEAMS * 4} 40`} preserveAspectRatio="none" className="mt-4 block h-10 w-full" role="img" aria-label="193 teams in the order they finished, the third marked">
+      <path d={teams(0, 2, 20) + teams(3, TEAMS, 20)} className="fill-line" />
+      <path d={teams(2, 3, 40)} className="fill-out" />
+    </svg>
   )
 }
