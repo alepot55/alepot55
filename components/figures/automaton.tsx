@@ -70,7 +70,7 @@ export function Automaton() {
                 {Array.from({ length: MAX }, (_, t) => (
                   <span
                     key={t}
-                    className={`aspect-square transition-colors duration-150 sm:aspect-[4/3] ${
+                    className={`aspect-square transition-colors sm:aspect-[4/3] ${
                       row[t] ? (i === word.length - 1 ? "bg-out" : "bg-ink") : t < text.length ? "bg-field" : "bg-field opacity-50"
                     }`}
                   />

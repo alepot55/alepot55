@@ -19,8 +19,8 @@ export function Trials() {
             <li key={c.name} className="grid grid-cols-[6.5rem_1fr_2.75rem] items-center gap-3">
               <span className="narrow text-data">{CASES[c.name] ?? c.name}</span>
               <span className="relative block h-[clamp(1.5rem,5cqw,2.5rem)] bg-field" aria-hidden="true">
-                <span className="absolute inset-y-0 bg-out" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
-                <span className="absolute inset-y-0 w-[2px] -translate-x-full bg-ink" style={{ left: `${(k / n) * 100}%` }} />
+                <span className="absolute inset-y-0 bg-out transition-[left,width]" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
+                <span className="absolute inset-y-0 w-[2px] -translate-x-full bg-ink transition-[left]" style={{ left: `${(k / n) * 100}%` }} />
               </span>
               <span className="narrow text-right text-data">
                 {k}/{n}

@@ -1,8 +1,5 @@
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 
-/** the reader asked the system for less motion */
-export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
 /** the settings of a board where the pieces are at once where they go */
 export const STILL = { moveTime: 0, snapbackTime: 0, dropCenterTime: 0, captureStyle: "instant", appearanceStyle: "instant" } as const
 

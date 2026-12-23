@@ -33,8 +33,7 @@ export function Fold() {
               {Array.from({ length: f.cells }, (_, i) => (
                 <span
                   key={i}
-                  className={`aspect-square transition-colors duration-300 ${mode === "after" && i >= f.kept ? "bg-out" : "bg-ink"}`}
-                  style={{ transitionDelay: `${Math.floor(i / 16) * 18}ms` }}
+                  className={`aspect-square ${mode === "after" && i >= f.kept ? "bg-out" : "bg-ink"}`}
                 />
               ))}
             </div>

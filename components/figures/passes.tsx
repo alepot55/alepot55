@@ -36,7 +36,7 @@ export function Passes() {
       </p>
       {/* a mouse reads by pointing. A finger has the slider, or a tap */}
       <div
-        className="mt-3 flex h-24 items-stretch gap-[2px] sm:h-32"
+        className="mt-3 flex h-24 cursor-crosshair select-none items-stretch gap-[2px] sm:h-32"
         role="img"
         aria-label="88 compiler stages in order. The first 23 are correct. Of the 65 after them 62 are wrong and 3 are not covered by ttsem. The pass between them, tritongpu-fuse-nested-loops, changed the meaning of the kernel."
         onClick={pick}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import { Press, Slide } from "@/components/figures/controls"
+import { calm } from "@/lib/fade"
 import { base, commas } from "@/lib/site"
 
 // scripts/figures/splats.py: 11 bytes each, in the order they are painted
@@ -99,7 +100,7 @@ export function Splats() {
 
   useEffect(() => {
     let gone = false
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const still = calm()
     let ready: Promise<void> | null = null
     // the numbers come a screen ahead, and the first shapes with them; the rest waits for a reader
     const near = new IntersectionObserver(
@@ -107,7 +108,7 @@ export function Splats() {
         if (!entry.isIntersecting) return
         near.disconnect()
         ready = load().then(
-          () => (gone ? undefined : draw(calm ? 100 : 0)),
+          () => (gone ? undefined : draw(still ? 100 : 0)),
           () => setFailed(true),
         )
       },
@@ -117,7 +118,7 @@ export function Splats() {
       ([entry]) => {
         if (!entry.isIntersecting) return
         seen.disconnect()
-        ready?.then(() => !gone && !calm && data.current && build())
+        ready?.then(() => !gone && !still && data.current && build())
       },
       { threshold: 0.4 },
     )

@@ -23,7 +23,7 @@ export function Uniformity() {
       <Choice label="The value" value={name} onChange={setName} options={(Object.keys(VALUES) as Name[]).map((k) => [k, VALUES[k].short] as const)} />
       <div className="narrow mt-5 max-w-[34rem] space-y-2 text-note" aria-hidden="true">
         {Array.from({ length: 8 / size }, (_, g) => (
-          <div key={g} className={`space-y-2 transition-colors duration-200 ${rows ? "bg-out text-paper" : ""}`}>
+          <div key={g} className={`space-y-2 ${rows ? "bg-out text-paper" : ""}`}>
             {Array.from({ length: size }, (_, r) => (
               <div key={r} className={`grid grid-cols-8 ${rows ? "" : "gap-2"}`}>
                 {Array.from({ length: 8 }, (_, col) => (

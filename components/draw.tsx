@@ -4,13 +4,12 @@ import { useEffect } from "react"
 import { usePathname } from "next/navigation"
 
 /**
- * A figure draws once, when it comes into view. Only the ones below the screen are armed, so
- * nothing in sight ever disappears, and without scripts every figure is simply there.
+ * A figure draws once, when it comes into view, or fades in where motion is reduced: the stylesheet has both. Only the ones
+ * below the screen are armed, so nothing in sight ever disappears, and without scripts every figure is simply there.
  */
 export function Draw() {
   const pathname = usePathname()
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const seen = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

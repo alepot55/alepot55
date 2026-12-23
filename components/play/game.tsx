@@ -5,6 +5,7 @@ import { Choice, Press } from "@/components/figures/controls"
 import { Board } from "@/components/play/board"
 import data from "@/data/figures/chess.json"
 import { Position, think, type Answer, type Limits } from "@/lib/chess/engine"
+import { calm, dissolve } from "@/lib/fade"
 import { commas } from "@/lib/site"
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
@@ -52,6 +53,9 @@ function words(san: string): string {
   const turns = san.match(/=([QRBN])/)?.[1]
   return `${PIECES[san[0]] ?? "pawn"} ${san.includes("x") ? "takes on" : "to"} ${to}${turns ? `, now a ${PIECES[turns]}` : ""}`
 }
+
+/** a move that nobody made with a hand. The package takes the piece there, or with less motion the board fades to it */
+const move = (play: () => void) => (calm() ? dissolve(document.querySelector(".play-board"), play) : play())
 
 /** the engine on its thread, or on this one where a browser refuses a worker */
 function useEngine() {
@@ -139,8 +143,10 @@ export function Game() {
     const limits = puzzle || state.hard ? { ms: 250 } : { ms: 250, depth: 2, loose: 40 }
     const drop = ask(start, state.moves, limits, (a) => {
       timer = window.setTimeout(() => {
-        setLast(a)
-        if (a.move) setState((s) => (s.moves === state.moves ? { ...s, moves: [...s.moves, a.move!] } : s))
+        move(() => {
+          setLast(a)
+          if (a.move) setState((s) => (s.moves === state.moves ? { ...s, moves: [...s.moves, a.move!] } : s))
+        })
       }, Math.max(0, 420 - (performance.now() - began)))
     })
     return () => {
@@ -153,7 +159,7 @@ export function Game() {
   useEffect(() => {
     const end = puzzle?.end.split(" ") ?? []
     if (!state.answer || state.moves.length >= end.length) return
-    const timer = window.setTimeout(() => setState((s) => ({ ...s, moves: end.slice(0, s.moves.length + 1) })), state.moves.length ? 1100 : 700)
+    const timer = window.setTimeout(() => move(() => setState((s) => ({ ...s, moves: end.slice(0, s.moves.length + 1) }))), state.moves.length ? 1100 : 700)
     return () => window.clearTimeout(timer)
   }, [state, puzzle])
 

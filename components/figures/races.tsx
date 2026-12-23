@@ -36,7 +36,7 @@ export function Races() {
         </defs>
         <g mask="url(#race-mask)">
           <path d={area(0, PROGRAMS, ROWS)} className="fill-out" />
-          <path d={area(0, RACES, ROWS)} className={`fill-ink transition-opacity duration-300 ${off ? "opacity-0" : ""}`} />
+          <path d={area(0, RACES, ROWS)} className={`fill-ink ${off ? "opacity-0" : ""}`} />
         </g>
       </svg>
       <p className="narrow mt-3 text-note" aria-live="polite">

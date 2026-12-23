@@ -5,7 +5,8 @@ import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { ChessStill } from "@/components/figures/chess-still"
 import { Press } from "@/components/figures/controls"
-import { STILL, calm, destroy, fingers, patch } from "@/components/play/patch"
+import { STILL, destroy, fingers, patch } from "@/components/play/patch"
+import { calm } from "@/lib/fade"
 import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
