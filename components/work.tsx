@@ -33,7 +33,8 @@ export function ReadMore({ href, title }: { href: string; title: string }) {
  * One work, always in the same order: its name, its figure, what the figure shows. A lead work has
  * the words at the left and the figure at the right; the others stand three to a row, with their
  * figures and their words level, and on a phone go side by side with one line of words each. Where the
- * figure has nothing to touch, it `opens` the page too.
+ * figure has nothing to touch, it `opens` the page too. A lead work with no figure says its words large, in
+ * the place of the figure.
  */
 export function Work({ work, lead, opens, children }: { work: Item; lead?: boolean; opens?: boolean | "phone"; children?: ReactNode }) {
   const { id, title, meta, brief, summary, href, links, note } = work
@@ -63,8 +64,8 @@ export function Work({ work, lead, opens, children }: { work: Item; lead?: boole
           {opens && href && <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true" className={`absolute inset-0 ${opens === "phone" ? "md:hidden" : ""}`} />}
         </div>
       )}
-      <div className={`mt-5 ${lead ? "lg:col-span-4" : ""}`}>
-        <p className={`max-w-read ${lead ? "" : "max-md:hidden"}`}>{glue(brief)}</p>
+      <div className={`mt-5 ${!lead ? "" : children ? "lg:col-span-4" : "lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:mt-0"}`}>
+        <p className={!lead ? "max-w-read max-md:hidden" : children ? "max-w-read" : "max-w-[34ch] text-work"}>{glue(brief)}</p>
         {!lead && <p className="md:hidden">{glue(summary)}</p>}
         <Links className="mt-1.5" links={links} note={note} first={href && <ReadMore href={href} title={title} />} />
       </div>

@@ -6,11 +6,12 @@ export const experiences: Experience[] = [
     title: "AI systems for clients, at BCG X",
     company: "Forward Deployed AI Engineer, BCG X",
     period: "April 2026 to today",
-    summary: "4 AI systems for enterprise clients, one now a product",
+    summary: "Forward Deployed AI Engineer in Milan since April 2026",
     brief:
-      "I decide with enterprise clients where to use generative AI, and build the systems: four since April 2026. One is now a product used by six global luxury fashion brands. The figure is another, a platform that takes the description of an agent and deploys it.",
+      "I work with enterprise clients on generative AI, from the first conversation until the system is in use. One of the systems is a content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization.",
     description:
-      "I decide with enterprise clients where to use generative AI, and build the systems: four since April 2026. One began with a single client and is now a product used by six global luxury fashion brands. The figure is another, a platform that takes the description of an agent and deploys it. Five parts are shared, so a new agent only brings its task, its tools and its checks.",
+      "I work with enterprise clients on generative AI, from the first conversation until the system is in use. One of the systems is a content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization.",
+    links: [{ label: "Fabriq's 2026 A.I. Award", href: "https://www.cloud-awards.com/ai-awards/2026-winners" }],
     note: "Client names and results are confidential",
   },
   {

@@ -144,8 +144,8 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
             {figure}
           </div>
         )}
-        <div className={figure ? "max-lg:mt-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start" : "lg:col-span-8"}>
-          <p className="max-w-read">{glue(work.text)}</p>
+        <div className={figure ? "max-lg:mt-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start" : "lg:col-span-8 lg:col-start-5"}>
+          <p className={figure ? "max-w-read" : "max-w-[34ch] text-work"}>{glue(work.text)}</p>
           <Links links={work.links} note={work.note} className="mt-2" />
         </div>
       </div>

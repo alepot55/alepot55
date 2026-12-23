@@ -270,26 +270,6 @@ def ttsem(t):
     t.text("ttsem", t.m, h - t.m, size, c["on_g"], BOLD)
 
 
-# ---- client work --------------------------------------------------------------------------------
-
-
-def bcg(t):
-    """four systems, and the one that six brands use"""
-    c, w, h = t.c, t.w, t.h
-    t.ground("f")
-    if t.narrow:
-        t.head("BCG X", 34, c["on_f"], ["4 AI systems, one used", "by 6 global luxury", "fashion brands"], 16)
-    else:
-        t.head("BCG X", 40, c["on_f"], ["4 AI systems, one used by", "6 global luxury fashion brands"], 18)
-    s = w / 4
-    y = h - s
-    for i in range(3):
-        t.rect(i * s - (9 if i == 0 else 0), y, s + (9 if i == 0 else 0) - 2, s + 9, c["on_f"])
-    for i in range(6):
-        a, b = i % 2, i // 2
-        t.rect(3 * s + a * s / 2, y + b * s / 3, s / 2 - (1 if a == 0 else -9), s / 3 - (1 if b < 2 else -9), c["g"])
-
-
 # ---- master's thesis ----------------------------------------------------------------------------
 
 
@@ -486,7 +466,6 @@ TILES = {
     "paper": (paper, f"{SITE}/projects/gpufsm/", "Automata on the GPU, my paper at IEEE HPEC 2026, sole author. The same automaton on an RTX 4070 takes 7.3 milliseconds in Warp, 8.2 in CUDA and 56.3 in Triton."),
     "room": (room, f"{SITE}/projects/slam-gaussian-splatting/", "SplatSLAM: a living room rebuilt from ordinary video as 3D Gaussians."),
     "ttsem": (ttsem, f"{SITE}/projects/ttsem/", "ttsem: 14,235 kernel launches checked against a GPU, one cell each. 173 differ."),
-    "bcg": (bcg, f"{SITE}/experience/bcg-x/", "BCG X: 4 AI systems for clients, one of them used by 6 global luxury fashion brands."),
     "landfills": (landfills, f"{SITE}/projects/perivallon-thesis/", "Landfills, my master's thesis. To scale: a heap of waste of 7.5 metres in a cell of 38 metres."),
     "pvsite": (pvsite, f"{SITE}/projects/pvsite/", "pvsite: a map of the province of Viterbo. In green, where a solar plant may go: 45,728 of 677,534 parcels."),
     "branches": (branches, f"{SITE}/projects/flash-reasoning/", "Flash-Reasoning: 256 branches share one prompt. Green is the memory saved, to scale."),
@@ -506,7 +485,7 @@ PHONE = 360, [
     (194, [("paper", 360)]),
     (225, [("room", 360)]),
     (150, [("ttsem", 360)]),
-    (190, [("bcg", 180), ("landfills", 180)]),
+    (190, [("landfills", 360)]),
     (220, [("pvsite", 360)]),
     (148, [("branches", 180), ("italy-1", 180)]),
     (154, [("agentrial", 180), ("italy-2", 180)]),
@@ -517,7 +496,7 @@ DESKTOP = 840, [
     (306, [("hero", 840)]),
     (54, [("portfolio", 392), ("linkedin", 256), ("email", 192)]),
     (250, [("paper", 480), ("room", 360)]),
-    (210, [("ttsem", 560), ("bcg", 280)]),
+    (210, [("ttsem", 840)]),
     (230, [("landfills", 300), ("pvsite", 540)]),
     (148, [("branches", 560), ("italy-1", 280)]),
     (154, [("agentrial", 560), ("italy-2", 280)]),

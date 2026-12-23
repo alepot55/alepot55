@@ -4,7 +4,7 @@ import landed from "@/data/figures/landed.json"
 
 /** Who, now, and the four facts a reader checks first. Each row goes to its proof further down. */
 const FACTS = [
-  { label: "Work", text: "AI systems for enterprise clients, four since April 2026", href: "#experience" },
+  { label: "Work", text: "AI systems for enterprise clients, since April 2026", href: "#experience" },
   { label: "Open source", text: `${landed.length} patches landed in LLVM, Triton and PyTorch`, href: "#upstream-compilers" },
   { label: "Paper", text: "Automata on the GPU, IEEE HPEC 2026, only author", href: "#gpufsm" },
   { label: "Degree", text: "MSc, Politecnico di Milano, 110/110", href: "#education" },
