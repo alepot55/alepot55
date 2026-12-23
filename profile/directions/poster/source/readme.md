@@ -16,13 +16,13 @@ At [BCG X](https://alepot55.github.io/alepot55/experience/bcg-x/) I work with en
 
 [agentrial](https://alepot55.github.io/alepot55/projects/agentrial/), on PyPI, gives the pass rate of an AI agent with its 95 percent interval. Here, seven tests of one agent, 20 trials each: the green ones passed.
 
-{{landfill room}}
+{{room}}
 
-[My master's thesis](https://alepot55.github.io/alepot55/projects/perivallon-thesis/): at 120 cm per pixel, a classifier points at squares 38 metres wide. The green one is a typical heap of waste. [SplatSLAM](https://alepot55.github.io/alepot55/projects/slam-gaussian-splatting/), my bachelor's thesis: the room is seen from places where the camera never was.
+[SplatSLAM](https://alepot55.github.io/alepot55/projects/slam-gaussian-splatting/), my bachelor's thesis: the room is seen from places where the camera never was.
 
-{{race patches}}
+[My master's thesis](https://alepot55.github.io/alepot55/projects/perivallon-thesis/) finds landfills in satellite images of 120 cm per pixel: objects found go from 28 to 66 percent.<br clear="all">
 
-[My paper at IEEE HPEC 2026](https://alepot55.github.io/alepot55/projects/gpufsm/), as the only author: on an RTX 4070, a full row is the time CUDA takes. [The patches](https://alepot55.github.io/alepot55/projects/upstream-compilers/) are seven in each project.
+[My paper at IEEE HPEC 2026](https://alepot55.github.io/alepot55/projects/gpufsm/), as the only author, times one automaton in four GPU languages. On an RTX 4070, Triton at its defaults takes 6 to 8 times as long as CUDA. [21 patches](https://alepot55.github.io/alepot55/projects/upstream-compilers/) landed, seven each in LLVM, Triton and PyTorch.
 
 Also [ttsem](https://alepot55.github.io/alepot55/projects/ttsem/), [Verify-CBL](https://alepot55.github.io/alepot55/projects/verify-cbl/), [Flash-SAE](https://alepot55.github.io/alepot55/projects/flash-sae/), [atlas-mm](https://alepot55.github.io/alepot55/projects/atlas-mm/), [Chessboard.js](https://alepot55.github.io/alepot55/projects/chessboard-js/), [800+ hours of teaching](https://alepot55.github.io/alepot55/experience/independent-work/) and [a manual of 432 pages](https://alepot55.github.io/alepot55/experience/book-author/). MSc, Politecnico di Milano, 110/110.
 

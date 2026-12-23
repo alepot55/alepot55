@@ -369,7 +369,7 @@ class Game:
 
 
 def board(c):
-    """the screen that opens: the question, the board, and under it a button"""
+    """the question, the board, and under it a button. It comes last, and on a wide screen it is as wide as one drawing of the row over it"""
     g, size = Game, 27
     top, gap, high = 38, 8, 52
     t = Sheet(c, W, top + W + gap + high)
@@ -381,37 +381,7 @@ def board(c):
         t.text(f"{(n + 1) // 2}{'.' if n % 2 else '...'} {g.sans[n - 1]}", 0, 26, size, c["ink"], BOLD, extra=f' id="s{n}" visibility="hidden" data-moves')
         t.css.append(shown(f"s{n}", g.loop, [(g.plays(n), g.plays(n + 1))]))
     g.board(t, 0, top, S)
-    t.button("Tap to play it on the site", 0, top + W + gap, W, high, 22)
-    return t
-
-
-def board_wide(c):
-    """the same, side by side: at the left the question, the score and the button"""
-    g, left, size = Game, HALF - 22, 54
-    top = (TALL - CAP) * size  # an l is taller than a capital, and it is the capital that is level with the board
-    low = top + HALF
-    t = Sheet(c, FULL, low, least=18)
-    a, b = g.title.split(", ")
-    for lines, name, spans, first in (((a + ",", b), "ask", [(0, g.ask), (g.end, g.loop)], True), (("The last", "three moves"), "back", [(g.ask, g.end)], False)):
-        for i, line in enumerate(lines):
-            t.text(line, 0, TALL * size + i * size * 1.04, size, c["ink"], BOLD, extra=f' id="{name}{i}"' + ("" if first else ' visibility="hidden" data-moves'))
-            t.css.append(shown(f"{name}{i}", g.loop, spans, first))
-    # the score of those moves, and the one that is missing
-    y0, row, col = (TALL + 1.04) * size + 62, 34, (0, 50, 160)
-    for n in range(g.first + 1, g.last + 1):
-        i, black = (n - g.first - 1) // 2, (n - g.first - 1) % 2
-        if not black:
-            t.text(f"{(n + 1) // 2}.", col[0], y0 + i * row, 23, c["mute"], extra=f' id="n{n}"')
-            t.css.append(shown(f"n{n}", g.loop, [(0, g.takes_back(n)), (g.plays(n), g.loop)], first=True))
-        t.text(g.sans[n - 1], col[1 + black], y0 + i * row, 23, c["ink"], extra=f' id="s{n}"')
-        t.css.append(shown(f"s{n}", g.loop, [(0, g.takes_back(n)), (g.plays(n), g.loop)], first=True))
-    t.text(f"{g.last // 2 + 1}.", col[0], y0 + 3 * row, 23, c["mute"], extra=' id="n"')
-    t.text("?", col[1], y0 + 3 * row, 23, c["ink"], BOLD, extra=' id="s"')
-    for key in "ns":
-        t.css.append(shown(key, g.loop, [(0, g.ask), (g.end, g.loop)], first=True))
-    t.text("The page plays Black, and answers.", 0, low - 78, 20, c["ink"])
-    t.button("Play it on the site", 0, low - 60, left, 60, 24)
-    g.board(t, HALF, top, HALF / 8)
+    t.button("Play it on the site", 0, top + W + gap, W, high, 22)
     return t
 
 
@@ -510,14 +480,14 @@ DRAWINGS = {
     "pvsite": (pvsite, f"{SITE}/projects/pvsite/", "pvsite, where a solar plant may go. The province of Viterbo on a board whose squares are 12 kilometres wide. Grey is all the land, green the land the law leaves: 45,728 of 677,534 parcels.", "100%", None, "50%"),
     "zones": (zones, f"{SITE}/projects/energy-forecast/", "Italy, and its seven power price zones one by one, each green up to the share of error the model removes: "
               + ", ".join(f"{z['name']} {round((1 - z['rmae']) * 100)} percent" for z in data("zones")["zones"]) + ".", "100%", None, "50%"),
-    "board": (board, SITE_BOARD, f"{Game.title}. A chessboard with the last three moves of the game {GAME['white']} played in {GAME['place']} in {GAME['year']}. It opens the same position on my site, on a board that answers.", "100%", board_wide, "100%"),
+    "board": (board, SITE_BOARD, f"{Game.title}. A chessboard with the last three moves of the game {GAME['white']} played in {GAME['place']} in {GAME['year']}. It opens the same position on my site, on a board that answers.", "100%", None, "33.33%"),
     "agentrial": (trials(4 * S, 170, SMALL, 1), f"{SITE}/projects/agentrial/", "agentrial: 7 tests of an AI agent, 20 runs each, one cell for each run. 132 passed and 8 failed.", "50%", trials(282, 200, 18, 1.3), "33.33%"),
     "landfills": (landfill(4 * S, 170, 104, SMALL, 1, 0), f"{SITE}/projects/perivallon-thesis/", "Landfills, my master's thesis: a heap of waste of 7.5 metres, to scale in a cell of 38 metres.", "50%", landfill(282, 200, 134, 18, 0.7, 0.7), "33.33%"),
     "patches": (patches, f"{SITE}/projects/upstream-compilers/", "21 green squares, one for each patch that landed: 7 in LLVM, 7 in Triton, 7 in PyTorch.", "100%", patches_wide, "33.33%"),
 }
 WIDE = "(min-width: 1012px)"  # from here on GitHub gives the README 578 px or more
 DARK, STILL = "(prefers-color-scheme: dark)", "(prefers-reduced-motion: reduce)"
-RIGHT = {"pvsite", "zones"}  # beside the words, where the column is wide
+RIGHT = {"pvsite", "zones", "board"}  # beside the words, where the column is wide
 
 
 def picture(key, moves, folder):
