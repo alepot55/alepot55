@@ -80,6 +80,7 @@ def check_briefs():
     for name in ("projects", "experiences"):
         src = (ROOT / f"data/{name}.ts").read_text()
         for m in re.finditer(r'brief:\s*(["`])(.*?)\1,\n', src, re.S):
+            check_prose(f"data/{name}.ts", m.group(2))
             words = len(m.group(2).split())
             if words > 58:
                 fail(f"data/{name}.ts", "brief-too-long", f"{words} words: {m.group(2)[:60]}")

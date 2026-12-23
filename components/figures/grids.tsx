@@ -29,8 +29,24 @@ function Grid({ cell }: { cell: number }) {
 
 export function Grids() {
   return (
+    <>
+      <Two />
+      <ul role="list" className="narrow mt-4 flex flex-wrap gap-x-7 gap-y-1 text-note">
+        <li className="flex items-center gap-2">
+          <span className="h-3 w-3 bg-out" aria-hidden="true" />a typical heap of waste, 7.5 m wide
+        </li>
+        <li className="flex items-center gap-2">
+          <span className="h-3 w-3 bg-ink" aria-hidden="true" />the cell the model points at
+        </li>
+      </ul>
+    </>
+  )
+}
+
+function Two() {
+  return (
     <div
-      className="grid grid-cols-2 gap-4 sm:gap-10 xl:gap-14"
+      className="grid grid-cols-2 gap-4 sm:gap-10"
       role="img"
       aria-label="The same 210 metre scene cut in cells of 38.4 metres and in cells of 9.6 metres. A 7.5 metre object fills a small corner of the first cell and most of the second."
     >

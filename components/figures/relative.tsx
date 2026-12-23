@@ -30,8 +30,8 @@ export function Languages() {
         ))}
       </ul>
       <figcaption className="mt-4 text-note text-mute">
-        Time for the same automaton and the same algorithm, relative to CUDA, on an RTX 4070. The grey end of
-        Triton&apos;s bar is the range. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
+        Time for the same automaton and the same algorithm, relative to CUDA, on an RTX 4070. A tile is a block of
+        data that a group of threads works through together. The grey end of Triton&apos;s bar is the range. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
       </figcaption>
     </figure>
   )

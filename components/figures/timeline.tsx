@@ -36,10 +36,17 @@ export function Timeline() {
   const chart = useRef<HTMLDivElement>(null)
   const count = (s: string) => upstream.filter((p) => p.state === s).length
 
+  // the panel at the bottom of a phone covers lines, so the next one comes out from under it
+  const step = (by: number) => {
+    const next = rows[rows.indexOf(at) + by]
+    setAt(next)
+    chart.current?.querySelector(`[data-n="${next.n}"]`)?.scrollIntoView({ block: "nearest" })
+  }
+
   // one stop for the Tab key, then the arrows go up and down the lines
   const walk = (e: KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
-    const next = step && rows[rows.indexOf(at) + step]
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+    const next = by && rows[rows.indexOf(at) + by]
     if (!next) return
     e.preventDefault()
     setAt(next)
@@ -102,7 +109,7 @@ export function Timeline() {
                       tabIndex={on ? 0 : -1}
                       data-n={p.n}
                       aria-label={`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}`}
-                      className={`relative block h-[9px] md:h-[clamp(6px,calc((100svh-24rem)/61),9px)] ${on ? "bg-field" : ""}`}
+                      className={`relative block h-[9px] max-md:scroll-mb-[7.5rem] md:h-[clamp(6px,calc((100svh-24rem)/61),9px)] ${on ? "bg-field" : ""}`}
                       onPointerEnter={() => setAt(p)}
                       onPointerDown={(e) => {
                         touch.current = e.pointerType !== "mouse"
@@ -137,10 +144,10 @@ export function Timeline() {
       {/* taller than a phone, so there the text stays at the bottom of the screen while the chart is in view */}
       <div className="mt-5 min-h-[3rem] bg-paper text-note max-md:sticky max-md:bottom-0 max-md:border-t max-md:border-line max-md:pb-3 max-md:pt-1 sm:pl-24">
         <div className="flex items-center gap-5 md:hidden">
-          <button type="button" className="link h-11 disabled:text-mute" disabled={at === rows[0]} onClick={() => setAt(rows[rows.indexOf(at) - 1])}>
+          <button type="button" className="link h-11 disabled:text-mute" disabled={at === rows[0]} onClick={() => step(-1)}>
             Back
           </button>
-          <button type="button" className="link h-11 disabled:text-mute" disabled={at === rows[rows.length - 1]} onClick={() => setAt(rows[rows.indexOf(at) + 1])}>
+          <button type="button" className="link h-11 disabled:text-mute" disabled={at === rows[rows.length - 1]} onClick={() => step(1)}>
             Next
           </button>
           <span className={`narrow ml-auto ${at.state === "landed" ? "text-out" : "text-mute"}`}>{outcome(at)}</span>

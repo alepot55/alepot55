@@ -61,7 +61,7 @@ export default function Page() {
 
       <Section id={STUDY.id} label={STUDY.label}>
         <Years />
-        <div className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
+        <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10">
           {degrees().map((d) => (
             <article key={d.id} id={d.id} className="border-t border-line pt-5">
               <h3 className="text-work">{d.title}</h3>
@@ -74,7 +74,7 @@ export default function Page() {
       </Section>
 
       <Section id={PRIZES.id} label={PRIZES.label}>
-        <ul role="list" className="grid gap-x-10 gap-y-12 md:grid-cols-2">
+        <ul role="list" className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10">
           {achievements.map((a) => (
             <li key={a.id} className="border-t border-line pt-5">
               <h3 className="text-lead">{a.title}</h3>

@@ -31,7 +31,7 @@ export const experiences: Experience[] = [
     period: "2025 to 2026",
     summary: "432 pages for Italian public-sector exams, 2026",
     brief:
-      "432 pages for people who sit Italian public-sector exams, with commented quizzes. Each block is a chapter, as tall as its pages.",
+      "432 pages for people who sit Italian public-sector exams, with commented quizzes. Each block is a part of the book, and its height is its number of pages.",
     description:
       "432 pages for people who sit Italian public-sector exams: architecture, operating systems, algorithms, networks, databases, security and digital law, with commented quizzes for each.",
     links: [

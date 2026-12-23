@@ -9,7 +9,7 @@ function breakable(code: ReactNode) {
   if (typeof code !== "string" || code.includes("\n")) return code
   return code.split(/(?<=[ _.])/).map((part, i) => (
     <Fragment key={i}>
-      <wbr />
+      {i > 0 && <wbr />}
       <span className="whitespace-nowrap">{part}</span>
     </Fragment>
   ))
@@ -48,7 +48,7 @@ export function MarkdownRenderer({ content, inline }: { content: string; inline?
         thead: ({ children }) => <thead className="border-b border-ink">{children}</thead>,
         tr: ({ children }) => <tr className="border-b border-line last:border-0">{children}</tr>,
         th: ({ children }) => <th className="py-2 pr-6 align-bottom font-semibold last:pr-0">{children}</th>,
-        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0 max-sm:first:w-2/5">{children}</td>,
+        td: ({ children }) => <td className="py-2 pr-6 align-top last:pr-0">{children}</td>,
         // a fenced block arrives as pre > code; the inline rule must not style it twice
         pre: ({ children }) => (
           <pre tabIndex={0} className="mt-6 overflow-x-auto bg-field first:mt-0 p-4 font-mono max-sm:whitespace-pre-wrap text-data leading-relaxed sm:p-5 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em] [&_code]:[white-space:inherit]">

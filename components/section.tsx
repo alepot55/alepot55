@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 export function Section({ id, label, contents, children }: { id: string; label: string; contents?: { id: string; label: string }[]; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-label`} className="mt-24 border-t border-ink pt-4 lg:mt-32 lg:pt-5">
-      <header className="grid-12 items-baseline gap-y-2">
+      <header className="grid-12 items-baseline gap-y-1">
         <h2 id={`${id}-label`} className="text-section lg:col-span-4">
           {label}
         </h2>
@@ -12,7 +12,7 @@ export function Section({ id, label, contents, children }: { id: string; label: 
           <ul role="list" className="narrow flex flex-wrap gap-x-5 text-note lg:col-span-8">
             {contents.map((c) => (
               <li key={c.id}>
-                <a href={`#${c.id}`} className="link inline-block py-1.5">
+                <a href={`#${c.id}`} className="link inline-block py-2.5">
                   {c.label}
                 </a>
               </li>

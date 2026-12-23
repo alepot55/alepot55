@@ -17,6 +17,10 @@ const PAINT = {
   "--choiceSquare": "#ffffff",
   "--coverSquare": "rgb(0 0 0 / 0.55)",
   "--hintColor": "rgb(0 133 74 / 0.75)",
+  // the library measures the board once. In these units it follows its column, and fits under the bar
+  "--dimBoard": "min(100cqw, max(20rem, 100svh - 11rem))",
+  "--square-size": "calc(var(--dimBoard) / 8)",
+  width: "var(--dimBoard)",
 } as CSSProperties
 
 function status(b: ChessboardInstance): string {
@@ -105,8 +109,8 @@ export function Chess() {
   }
 
   return (
-    <div>
-      <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square w-full" />
+    <div className="max-w-[max(20rem,calc(100svh-11rem))]">
+      <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square" />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note">
         <p className="font-semibold" aria-live="polite">
           {line}

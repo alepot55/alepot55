@@ -75,7 +75,7 @@ export const GROUPS: Group[] = [
 
 /** the sections after the works. Their anchors are on CVs too. */
 export const STUDY = { id: "education", label: "Study", short: "Study" }
-export const PRIZES = { id: "achievements", label: "Paper and prizes" }
+export const PRIZES = { id: "achievements", label: "Paper and prizes", short: "Paper" }
 export const TOOLS = { id: "skills", label: "Tools", short: "Tools" }
 
 /** the detail page of an entry, or null when it has no write-up */

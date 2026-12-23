@@ -13,6 +13,7 @@ const INK = [0, 0, 0]
 export function Genres() {
   return (
     <div
+      className="max-w-[max(20rem,calc(100svh-10rem))]"
       role="img"
       aria-label={`Confusion matrix over ten genres, 200 clips each. Correct: ${NAMES.map((l, i) => `${l} ${data.rows[i][i]}`).join(
         ", ",

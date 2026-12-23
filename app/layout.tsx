@@ -4,7 +4,7 @@ import localFont from "next/font/local"
 import { Colophon } from "@/components/colophon"
 import { SiteBar } from "@/components/site-bar"
 import { base, preview, siteUrl } from "@/lib/site"
-import { STUDY, TOOLS, indexGroups } from "@/lib/works"
+import { PRIZES, STUDY, TOOLS, indexGroups } from "@/lib/works"
 import "./globals.css"
 
 // Archivo and Chivo Mono, by Omnibus-Type, OFL. Self-hosted, so a build needs no font server.
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <SiteBar sections={[...groups, STUDY, TOOLS].map(({ id, short }) => ({ id, short }))} groups={groups} />
+        <SiteBar sections={[...groups, STUDY, PRIZES, TOOLS].map(({ id, label, short }) => ({ id, label, short }))} groups={groups} />
         <div className="page">
           <main id="main" tabIndex={-1}>
             {children}

@@ -17,7 +17,7 @@ export function Tools({ works, tools }: { works: ToolWork[]; tools: string[] }) 
   return (
     <>
       <table
-        className="narrow hidden w-full table-fixed border-separate border-spacing-[2px] text-note md:table"
+        className="narrow -mx-[2px] hidden w-[calc(100%+4px)] table-fixed border-separate border-spacing-[2px] text-note md:table"
         onPointerLeave={() => setAt(null)}
       >
         <caption className="sr-only">Tools used in each work</caption>
@@ -40,7 +40,7 @@ export function Tools({ works, tools }: { works: ToolWork[]; tools: string[] }) 
         <tbody>
           {tools.map((t) => (
             <tr key={t}>
-              <th scope="row" className="pr-2 text-left font-normal leading-tight">
+              <th scope="row" className="p-0 pr-2 text-left font-normal leading-tight">
                 {t}
               </th>
               {works.map((w) => {

@@ -9,7 +9,7 @@ const ROW = 5
 
 const TOKENS = [
   { label: "A copy each", n: BRANCHES * (PREFIX + SUFFIX), className: "bg-ink" },
-  { label: "One shared copy", n: PREFIX + BRANCHES * SUFFIX, className: "bg-out" },
+  { label: "One shared copy", n: PREFIX + BRANCHES * SUFFIX, className: "bg-ink" },
 ]
 
 export function Prefix() {

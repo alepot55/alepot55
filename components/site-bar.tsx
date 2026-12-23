@@ -8,6 +8,8 @@ import type { IndexGroup } from "@/lib/works"
 
 export interface Section {
   id: string
+  label: string
+  /** the name in the bar */
   short: string
 }
 
@@ -47,6 +49,30 @@ function useScroll(sections: Section[], home: boolean, pathname: string) {
 }
 
 /**
+ * A click on a link of the page glides to it. The style is set for the click only: in the
+ * stylesheet it would also replay the whole page every time the browser goes back to a place.
+ */
+function useGlide() {
+  useEffect(() => {
+    const root = document.documentElement
+    let timer = 0
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest('a[href^="#"]')) return
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+      root.style.scrollBehavior = "smooth"
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => (root.style.scrollBehavior = ""), 300)
+    }
+    document.addEventListener("click", onClick)
+    return () => {
+      window.clearTimeout(timer)
+      root.style.scrollBehavior = ""
+      document.removeEventListener("click", onClick)
+    }
+  }, [])
+}
+
+/**
  * The bar on top of every page: the sections, and how to write to me. On a phone the sections and
  * every work are behind one button. On the home page the name joins the bar once the large one is
  * gone.
@@ -58,20 +84,34 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
   const here = home ? at : groups.find((g) => g.entries.some((e) => e.href === pathname))?.id ?? (pathname.startsWith("/education/") ? "education" : null)
   const sheet = useRef<HTMLDialogElement>(null)
   const close = () => sheet.current?.close()
+  useGlide()
+
+  // an open index must not outlive its page, nor the width it is made for
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)")
+    wide.addEventListener("change", close)
+    window.addEventListener("popstate", close)
+    return () => {
+      wide.removeEventListener("change", close)
+      window.removeEventListener("popstate", close)
+    }
+  }, [])
+
   const to = (id: string) => (home ? `#${id}` : `/#${id}`)
 
   return (
     <header className={`sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
-      <div className="page flex h-bar items-center gap-x-8 text-note">
+      <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note xl:gap-x-8">
+        {/* its place is kept while the large name is in view, so the sections never move */}
         <Link
           href="/"
           onClick={() => home && window.scrollTo({ top: 0 })}
-          className={`py-3 font-semibold tracking-[-0.012em] hover:text-out lg:w-[10.5rem] ${named ? "" : "invisible lg:hidden"}`}
+          className={`py-3 font-semibold tracking-[-0.012em] hover:text-out xl:w-[10.5rem] ${named ? "" : "invisible"}`}
         >
           Alessandro Potenza
         </Link>
         <nav aria-label="Sections" className="hidden lg:block">
-          <ul role="list" className="flex gap-x-6">
+          <ul role="list" className="flex gap-x-4 xl:gap-x-6">
             {sections.map((s) => {
               const className = `block py-3 hover:text-out ${here === s.id ? "font-semibold text-out" : ""}`
               return (
@@ -91,7 +131,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
           </ul>
         </nav>
         <div className="ml-auto hidden lg:block">
-          <Contact className="gap-x-5" />
+          <Contact className="gap-x-4 xl:gap-x-5" />
         </div>
         {/* without scripts it goes to the same list at the end of the page */}
         <a
@@ -124,8 +164,8 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
               const group = groups.find((g) => g.id === s.id)
               return (
                 <li key={s.id} className="border-b border-line py-4 last:border-0">
-                  <Link href={to(s.id)} onClick={close} className={`block py-1.5 text-lead font-semibold ${here === s.id ? "text-out" : ""}`}>
-                    {group?.label ?? s.short}
+                  <Link href={to(s.id)} onClick={close} aria-current={here === s.id ? "location" : undefined} className={`block py-1.5 text-lead font-semibold ${here === s.id ? "text-out" : ""}`}>
+                    {s.label}
                   </Link>
                   {group && (
                     <ul role="list" className="mt-1 grid grid-cols-2 gap-x-4">
@@ -135,6 +175,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
                             prefetch={false}
                             href={home ? `/#${e.id}` : e.href}
                             onClick={close}
+                            aria-current={e.href === pathname ? "page" : undefined}
                             className={`narrow block py-2.5 leading-tight ${e.href === pathname ? "font-semibold text-out" : ""}`}
                           >
                             {e.label}

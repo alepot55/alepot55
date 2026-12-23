@@ -53,12 +53,14 @@ export const HOME_FIGURES: Record<string, ReactNode> = {
   ),
 }
 
+const open = tileLanes.filter((l) => l.open).length
+
 /** Second figures, for the detail pages. */
 export const MORE_FIGURES: Record<string, { caption: string; figure: ReactNode }[]> = {
   gpufsm: [
     { caption: "Triton's time over CUDA's on the 13 benchmarks of the course project the paper grew from, each side with its best technique. The median is 10.2x.", figure: <Benchmarks /> },
     {
-      caption: "What the pass does. Each lane of a GPU tile reads one line of text, one character per step, and the lines here are 32 of my pull request titles. With one exit, a lane that has finished keeps stepping until the longest is done. Green is the steps that an exit per lane removes. 21 of the 32 landed, and the 11 in grey are open.",
+      caption: `What the pass does. Each lane of a GPU tile reads one line of text, one character per step, and the lines here are ${tileLanes.length} of my pull request titles. With one exit, a lane that has finished keeps stepping until the longest is done. Green is the steps that an exit per lane removes. ${tileLanes.length - open} of the ${tileLanes.length} landed, and the ${open} in grey are open.`,
       figure: <Tile lanes={tileLanes} />,
     },
   ],

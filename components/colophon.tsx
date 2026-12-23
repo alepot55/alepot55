@@ -7,7 +7,7 @@ export function Colophon() {
   const [email, ...rest] = CONTACT
   return (
     <footer className="mt-28 border-t border-ink pb-12 pt-6 lg:mt-40">
-      <p className="text-[clamp(1.25rem,0.6rem+2.6vw,2.75rem)] font-semibold leading-tight tracking-[-0.025em]">
+      <p className="text-[clamp(1.125rem,0.6rem+2.6vw,2.75rem)] font-semibold leading-tight tracking-[-0.025em]">
         <a href={email.href} className="link inline-block py-2 [text-decoration-thickness:2px] hover:text-out">
           {email.href.replace("mailto:", "")}
         </a>
@@ -28,7 +28,7 @@ export function Colophon() {
             <ul role="list" className="narrow mt-2">
               {g.entries.map((e) => (
                 <li key={e.id}>
-                  <Link prefetch={false} href={e.href} className="block py-2 leading-tight hover:text-out md:py-1">
+                  <Link prefetch={false} href={e.href} className="block py-3 leading-tight hover:text-out lg:py-1">
                     {e.label}
                   </Link>
                 </li>

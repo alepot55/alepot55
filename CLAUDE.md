@@ -30,7 +30,8 @@ component.** The short version:
 - One 12-column grid on every page: words in columns 1 to 4, figures in 5 to 12.
 - White, black, three greys and one colour, `out`, which always means "what came out".
 - `.narrow` (Archivo at 82 percent width) for data; the mono for code only.
-- The bar on top (with an index dialog on phones) is the only navigation, on every page.
+- The bar on top (with an index dialog on phones) is the navigation of every page. The footer lists
+  every work.
 - **No invented numbers, in figures either.** If the data is missing the figure is not drawn.
 
 ## Architecture
@@ -65,7 +66,7 @@ sent. Never rename an id.
 ### Data model
 
 - `summary`: one line with a digit, used in link previews and descriptions
-- `brief`: the words beside the figure on the home page, at most 58 words (the linter counts). Without it, `description`
+- `brief`: the words beside the figure on the home page, at most 58 words, checked by the linter
 - `description`: the opening of the detail page
 - `links?`: what a reader can open. If it exists in public, it gets a link.
 - `note?`: shown where the source link would be, when there is none to give ("Private code").
@@ -105,7 +106,7 @@ The first screen lists the landed patches from the same file.
 
 ## Adding a work
 
-1. An entry in the right `data/*.ts` file, with a digit in the summary.
+1. An entry in the right `data/*.ts` file, with a digit in the summary and a `brief`.
 2. Its id in `GROUPS` in `lib/works.ts`, where it belongs by weight.
 3. A figure in `components/figures/`, registered in `index.tsx`.
 4. Optionally the write-up in `content/`, which gives it a page.

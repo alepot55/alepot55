@@ -23,13 +23,6 @@
     scroll-padding-top: 4.5rem;
   }
 
-  /* smooth after a click on a link of the page, and at once when the browser goes back to a place */
-  @media (prefers-reduced-motion: no-preference) {
-    html:focus-within {
-      scroll-behavior: smooth;
-    }
-  }
-
   body {
     @apply bg-paper font-sans text-body text-ink antialiased;
     min-width: 320px;
@@ -69,6 +62,25 @@
       animation: none !important;
       transition: none !important;
     }
+  }
+}
+
+/* on paper the figures keep their colour, and none is cut in two */
+@media print {
+  *,
+  *::before,
+  *::after {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  article,
+  figure {
+    break-inside: avoid;
+  }
+
+  .landed {
+    animation: none !important;
   }
 }
 
