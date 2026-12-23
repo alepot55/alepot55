@@ -2,10 +2,11 @@
 """Draw the figures made of long paths as files, so that no page carries them in its HTML.
 
 Run:    python3 scripts/figures/still.py    after a change to viterbo.json, zones.json or atlas.json
-Writes: public/figures/{viterbo,zones,inventory}.svg, and the same with -night in the name
+Writes: public/figures/{viterbo,zones,inventory}.svg, and the same with -night in the name, and outlines.svg
 
 Their words, labels and keys are HTML, in the component that shows the file. A file cannot read the
-colours of the page, so each is written twice, with the values of .day and of .night in app/globals.css.
+colours of the page, so each is written twice, with the values of .day and of .night in app/globals.css. outlines.svg has the seven
+zones without a colour: components/figures/italy.tsx shows each with <use>, and the page colours it.
 """
 import json, pathlib, re
 
@@ -79,5 +80,12 @@ def inventory():
     write("inventory", f"0 0 {w} {h}", draw, ' preserveAspectRatio="none"')
 
 
+def outlines():
+    m = data("zones")
+    path = OUT / "outlines.svg"
+    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{"".join(f"""<path id="{z["id"]}" d="{z["d"]}"/>""" for z in m["zones"])}</svg>\n')
+    print(path.relative_to(REPO), path.stat().st_size)
+
+
 OUT.mkdir(exist_ok=True)
-viterbo(), zones(), inventory()
+viterbo(), zones(), inventory(), outlines()

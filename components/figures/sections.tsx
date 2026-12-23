@@ -9,6 +9,7 @@ import { Fold } from "@/components/figures/fold"
 import { Forward } from "@/components/figures/forward"
 import { Recall } from "@/components/figures/grids"
 import { Held, Profit } from "@/components/figures/held"
+import { Days } from "@/components/figures/italy"
 import { InPlace } from "@/components/figures/in-place"
 import { Interval } from "@/components/figures/interval"
 import { Latency } from "@/components/figures/latency"
@@ -44,6 +45,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   benchmarks: <Benchmarks />,
   compiled: <Compiled />,
   datasets: <Datasets />,
+  days: <Days />,
   "early-exit": <EarlyExit />,
   errors: <Errors />,
   "five-runs": <FiveRuns />,

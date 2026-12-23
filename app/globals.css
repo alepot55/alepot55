@@ -1811,6 +1811,95 @@
     }
   }
 
+  /* the map of Viterbo that opens the page of pvsite. The province leaves its corner in the north east free, and the words stand there */
+  .land-words {
+    margin-top: 1rem;
+  }
+
+  .land-key {
+    margin-top: 1rem;
+  }
+
+  /* the names of the zones stand in the sea at the right of the map, and need this much of it */
+  .italy-map {
+    width: min(100% - 4rem, 33rem);
+  }
+
+  .italy-words {
+    margin-top: 1.5rem;
+    max-width: 30rem;
+  }
+
+  @media (min-width: 1024px) {
+    .land {
+      position: relative;
+    }
+
+    .land-map {
+      width: min(100%, (var(--room) - 6.5rem) * 147 / 129);
+    }
+
+    .land-words {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    .land-words .control {
+      margin: 0;
+      flex: none;
+    }
+
+    .land-key {
+      margin-top: 0.75rem;
+    }
+
+    .italy {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 5.5rem;
+    }
+
+    .italy-map {
+      width: calc(var(--room) * 0.62);
+    }
+
+    .italy-words {
+      margin: 0;
+      max-width: 18rem;
+      justify-self: end;
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .land-map {
+      width: min(100%, (var(--room) - 2rem) * 147 / 129);
+    }
+
+    .land-words {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: auto;
+      margin: 0;
+    }
+
+    .land-words .control {
+      margin-top: 0.75rem;
+    }
+
+    .italy {
+      column-gap: 7rem;
+    }
+
+    .italy-map {
+      width: min(34rem, var(--room) * 0.846);
+    }
+  }
+
   /* a low window has no room for them beside the figure: they take the row under it */
   @media (min-width: 1024px) and (max-height: 799px) {
     .contents {
