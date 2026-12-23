@@ -2,6 +2,13 @@
 export const PAPER = { light: "#ffffff", dark: "#000000" }
 
 /**
+ * The same two, written another way. When the page changes React looks in <head> for the tags it is about to write, and takes
+ * as its own any with the same name and content. Written like `PAPER`, the tag of the script was one of those: it went away
+ * with the old page, and the bar had the colour of the system under a page of the other one.
+ */
+const BAR: typeof PAPER = { light: "#fff", dark: "#000" }
+
+/**
  * Which of the two themes the page wears. It runs in <head> before the page is painted, as text (`script`
  * below), so it uses nothing from outside itself. The system decides, until the reader presses the control. What is
  * kept is only a choice that differs from the system: choosing what the system has gives the choice back to it.
@@ -46,6 +53,8 @@ function run(paper: typeof PAPER) {
   // Its usual way of working names a scheme on <html>, the older ones put a style over the whole page. By the time this
   // is read it may have left by itself, and then the records say what was there
   let here = false
+  /** it was asked to leave, so the colours are all ours */
+  let asked = false
   const meet = (records: MutationRecord[]) => {
     const said = root.dataset.darkreaderScheme ?? records.find((r) => r.attributeName === "data-darkreader-scheme" && r.oldValue)?.oldValue
     const style = document.getElementById("dark-reader-style")
@@ -60,7 +69,8 @@ function run(paper: typeof PAPER) {
     extension = dark
     // set to dim, it is not wanted on a page that is dark already
     if (dark || now() === "dark") {
-      if (!document.querySelector("meta[name=darkreader-lock]")) {
+      if (!asked) {
+        asked = true
         const lock = document.createElement("meta")
         lock.name = "darkreader-lock"
         document.head.append(lock)
@@ -75,8 +85,8 @@ function run(paper: typeof PAPER) {
   meet([])
   wear()
   new MutationObserver(meet).observe(root, { attributes: true, attributeOldValue: true, attributeFilter: ["data-darkreader-mode", "data-darkreader-scheme"] })
-  // as it leaves it puts back the colour the bar had before
-  new MutationObserver(() => extension && wear()).observe(bar, { attributes: true })
+  // as it leaves it puts back the colour the bar had when it came, and the page may have changed since
+  new MutationObserver(() => asked && wear()).observe(bar, { attributes: true })
 
   // it was here last time. If it does not come it was turned off, and the next page asks the system again.
   // This one stays as it is: nothing turns white under the eyes of a reader
@@ -98,4 +108,4 @@ function run(paper: typeof PAPER) {
   })
 }
 
-export const script = `(${run})(${JSON.stringify(PAPER)})`
+export const script = `(${run})(${JSON.stringify(BAR)})`
