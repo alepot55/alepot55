@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { PAINT } from "@/components/figures/chess"
-import { STILL, calm, destroy, patch } from "@/components/play/patch"
+import { STILL, calm, destroy, fingers, patch } from "@/components/play/patch"
 import { Position } from "@/lib/chess/engine"
 import { base } from "@/lib/site"
 
@@ -17,9 +17,6 @@ const squares = (black: boolean) =>
 
 const square = (id: string) => document.querySelector<HTMLElement>(`#${HOME} #${id}`)
 const picked = () => document.querySelector(`#${HOME} .selectedSquareWhite, #${HOME} .selectedSquareBlack`)?.id ?? null
-
-/** a finger that moves this far drags the piece. Less is a tap. */
-const SLIP = 8
 
 /**
  * My package draws the board and moves the pieces. Around it, what the package does not do: a finger
@@ -54,6 +51,8 @@ export function Board({
   const early = useRef<string | null>(null)
   const report = useRef(onMove)
   report.current = onMove
+  const hand = useRef<ReturnType<typeof fingers> | null>(null)
+  const mine = useRef<(square: string) => boolean>(() => false)
 
   const position = useMemo(() => {
     const p = new Position(start)
@@ -63,10 +62,13 @@ export function Board({
   // only the first picture is drawn here: afterwards the board belongs to the package
   const [still] = useState(position)
   const first = useRef({ fen: position.fen(), black })
+  mine.current = (id) => ready && !locked && position.at(id)?.[1] === (position.side ? "b" : "w")
 
   useEffect(() => {
     let gone = false
-    const unpatch = patch(document.getElementById(HOME)!)
+    const box = document.getElementById(HOME)!
+    const unpatch = patch(box)
+    hand.current = fingers(box, (id) => mine.current(id))
     import("@alepot55/chessboardjs")
       .then((mod) => {
         if (gone) return
@@ -92,6 +94,7 @@ export function Board({
     return () => {
       gone = true
       unpatch()
+      hand.current?.undo()
       destroy(board.current)
       board.current = null
     }
@@ -117,49 +120,20 @@ export function Board({
       const white = (id.charCodeAt(0) - 97 + Number(id[1])) % 2 === 1
       el.classList.remove("movedSquareWhite", "movedSquareBlack")
       if (last && (id === last.slice(0, 2) || id === last.slice(2, 4))) el.classList.add(white ? "movedSquareWhite" : "movedSquareBlack")
-      // a finger on a piece that can move drags it, anywhere else it scrolls the page
-      el.style.touchAction = !locked && position.at(id)?.[1] === (position.side ? "b" : "w") ? "none" : ""
     }
+    hand.current?.mark()
     if (early.current && !locked) square(early.current)?.click()
     early.current = null
   }, [ready, start, moves, black, locked, position])
 
   const order = squares(black)
 
-  // ---- a finger that drags, told to the package as a mouse ----
-
-  const drag = useRef<{ x: number; y: number; piece: Element; on: boolean } | null>(null)
-  const mouse = (type: string, target: EventTarget, x: number, y: number) =>
-    target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }))
+  // the package is still on its way: the tap waits for it
   const onPointerDown = (e: PointerEvent) => {
-    if (!ready) {
-      // the package is still on its way: the tap waits for it
-      const r = e.currentTarget.getBoundingClientRect()
-      const eighth = r.width / 8
-      early.current = order[Math.floor((e.clientY - r.top) / eighth) * 8 + Math.floor((e.clientX - r.left) / eighth)] ?? null
-      return
-    }
-    if (e.pointerType === "mouse" || !e.isPrimary || locked) return
-    const piece = (e.target as Element).closest(".square")?.querySelector("img.piece")
-    const id = piece?.closest(".square")?.id
-    if (piece && id && position.at(id)?.[1] === (position.side ? "b" : "w")) drag.current = { x: e.clientX, y: e.clientY, piece, on: false }
-  }
-  const onPointerMove = (e: PointerEvent) => {
-    const d = drag.current
-    if (!d || !e.isPrimary) return
-    if (!d.on) {
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < SLIP) return
-      d.on = true
-      mouse("mousedown", d.piece, d.x, d.y)
-    }
-    mouse("mousemove", document, e.clientX, e.clientY)
-  }
-  const onPointerEnd = (e: PointerEvent) => {
-    const d = drag.current
-    drag.current = null
-    if (!d?.on) return
-    if (e.type === "pointercancel") mouse("mousemove", document, -1, -1)
-    mouse("mouseup", window, e.clientX, e.clientY)
+    if (ready) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const eighth = r.width / 8
+    early.current = order[Math.floor((e.clientY - r.top) / eighth) * 8 + Math.floor((e.clientX - r.left) / eighth)] ?? null
   }
 
   // ---- the keyboard: arrows go from square to square, Enter picks a piece and puts it down ----
@@ -196,9 +170,6 @@ export function Board({
     <div
       className="figure relative select-none"
       onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
       onClick={() => setChosen(picked())}
     >
       <div id={HOME} aria-hidden="true" style={{ ...PAINT, "--dimBoard": "100cqw", pointerEvents: locked ? "none" : undefined } as CSSProperties} className="empty-board aspect-square" />

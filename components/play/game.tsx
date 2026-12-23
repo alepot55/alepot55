@@ -222,9 +222,9 @@ export function Game() {
   return (
     <article className="play grid-12 pt-2 lg:pt-8">
       <header className="lg:col-span-4">
-        <h1 className="text-section max-lg:text-work">{puzzle ? `White to move, mate in ${COUNT[puzzle.mate]}` : `A full game, you have ${me}`}</h1>
+        <h1 className="text-section max-lg:text-work max-[374px]:text-lead">{puzzle ? `White to move, mate in ${COUNT[puzzle.mate]}` : `A full game, you have ${me}`}</h1>
         <p className="mt-1.5 text-note text-mute lg:mt-3">
-          {puzzle ? `${puzzle.white} had White, in ${puzzle.place} in ${puzzle.year}.` : "The engine thinks for a quarter of a second at most."}
+          {puzzle ? `${puzzle.white} had White, in ${puzzle.place} in ${puzzle.year}.` : "The engine thinks for 0.25 seconds at most."}
         </p>
       </header>
 

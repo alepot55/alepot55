@@ -54,6 +54,17 @@ export function Timeline() {
     chart.current?.querySelector<HTMLElement>(`[data-n="${next.n}"]`)?.focus()
   }
 
+  // which one it is, and how it ended
+  const name = (
+    <>
+      <a href={at.url} target="_blank" rel="noopener noreferrer" className="link">
+        {at.repo} {at.n}
+      </a>
+      <span className="ml-3">{at.title}</span>
+    </>
+  )
+  const end = `narrow ${at.state === "landed" ? "text-out" : "text-mute"}`
+
   return (
     <div>
       <ul role="list" className="narrow mb-5 flex flex-wrap gap-x-7 gap-y-1 text-note">
@@ -78,6 +89,11 @@ export function Timeline() {
           onChange={(v) => setAt(inCut(Number(v)).find((p) => p.state === "landed") ?? inCut(Number(v))[0])}
           options={CUTS.map((c, i) => [String(i), `${c.length > 1 ? "Others" : c[0]} ${inCut(i).length}`] as const)}
         />
+        {/* above the lines: under them it would be off the screen when a finger is on one */}
+        <div className="mt-3 text-note">
+          <p className={end}>{outcome(at)}</p>
+          <p className="line-clamp-2 min-h-[2.9em]">{name}</p>
+        </div>
       </div>
 
       <div
@@ -156,14 +172,9 @@ export function Timeline() {
       </div>
 
       <div className="control reader mt-5 min-h-[3rem] text-note sm:pl-24">
-        <p className={`narrow mb-1 md:hidden ${at.state === "landed" ? "text-out" : "text-mute"}`}>{outcome(at)}</p>
-        <p className="max-md:line-clamp-2 max-md:min-h-[2.9em]">
-          <a href={at.url} target="_blank" rel="noopener noreferrer" className="link">
-            {at.repo} {at.n}
-          </a>
-          <span className="ml-3">{at.title}</span>
-        </p>
-        <div className="mt-3 flex gap-2 md:hidden">
+        <p className="max-md:hidden">{name}</p>
+        <p className={`max-md:hidden ${end}`}>{outcome(at)}</p>
+        <div className="flex gap-2 md:hidden">
           <Press disabled={at === rows[0]} onClick={() => step(-1)} className="flex-1">
             Patch before
           </Press>
@@ -171,7 +182,6 @@ export function Timeline() {
             Patch after
           </Press>
         </div>
-        <p className={`narrow hidden md:block ${at.state === "landed" ? "text-out" : "text-mute"}`}>{outcome(at)}</p>
       </div>
     </div>
   )

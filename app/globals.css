@@ -140,7 +140,6 @@
 
   body {
     @apply bg-paper font-sans text-body text-ink antialiased;
-    min-width: 320px;
     /* the first screen goes to the edges of the window, scroll bar included */
     overflow-x: clip;
     font-synthesis: none;
@@ -325,6 +324,28 @@
 */
 .site-bar {
   view-transition-name: site-bar;
+  padding-top: 1px;
+  pointer-events: none;
+}
+
+/*
+  When a phone turns, the browser keeps in view what it finds at the middle of the top edge. That was this bar, which is
+  everywhere, so the text went away. The bar lets the highest pixel through to the page, and takes the rest.
+*/
+.site-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 0 0;
+  pointer-events: auto;
+}
+
+.site-bar > .page {
+  height: calc(3.5rem - 1px);
+}
+
+.site-bar > * {
+  pointer-events: auto;
 }
 
 ::view-transition-group(*) {
@@ -1489,9 +1510,9 @@
     }
   }
 
-  /* a tall figure fades out where the next page cuts it, and one that fits is whole */
+  /* a tall figure fades out where the next page cuts it. The fade is short, or a line of words in it reads as a page that stopped */
   .peek {
-    mask-image: linear-gradient(#000 27.5rem, transparent 31rem);
+    mask-image: linear-gradient(#000 38rem, transparent 40rem);
   }
 
   /* seen from another page a figure is a picture: nothing to press */

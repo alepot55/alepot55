@@ -5,7 +5,7 @@ import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { ChessStill } from "@/components/figures/chess-still"
 import { Press } from "@/components/figures/controls"
-import { STILL, calm, destroy, patch } from "@/components/play/patch"
+import { STILL, calm, destroy, fingers, patch } from "@/components/play/patch"
 import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
@@ -36,6 +36,16 @@ function status(b: ChessboardInstance): string {
   return b.inCheck() ? `Check, ${side} to move` : `${side} to move`
 }
 
+/** a finger has two ways to try, and one works on every board of the site */
+function Hint() {
+  return (
+    <>
+      <span className="[@media(pointer:coarse)]:hidden">Pick a piece to see where it can go.</span>
+      <span className="hidden [@media(pointer:coarse)]:inline">Tap a piece, then a square.</span>
+    </>
+  )
+}
+
 const said = (v: unknown) => JSON.stringify(v) ?? "undefined"
 
 // methods of the package, and what each one answers
@@ -47,9 +57,13 @@ const CALLS: [string, (b: ChessboardInstance) => string][] = [
   ["fen()", (b) => said(b.fen())],
 ]
 
-/** The published package, running. With `calls`, its methods can be called too. */
-export function Chess({ calls }: { calls?: boolean }) {
+/**
+ * The published package, running. On its own page (`calls`) its methods can be called too, and a finger can drag a piece. On the
+ * home page the board stands in a row that a finger swipes, so there a tap picks a piece and a tap puts it down.
+ */
+export function Chess({ calls = false }: { calls?: boolean }) {
   const board = useRef<ChessboardInstance | null>(null)
+  const hand = useRef<ReturnType<typeof fingers> | null>(null)
   const [moves, setMoves] = useState<string[]>([])
   const [line, setLine] = useState("White to move")
   const [answer, setAnswer] = useState("")
@@ -60,6 +74,7 @@ export function Chess({ calls }: { calls?: boolean }) {
     if (!board.current) return
     setMoves(board.current.getHistory())
     setLine(status(board.current))
+    hand.current?.mark()
   }, [])
 
   useEffect(() => {
@@ -70,6 +85,11 @@ export function Chess({ calls }: { calls?: boolean }) {
     let gone = false
     const container = document.getElementById("chess-board")!
     const unpatch = patch(container)
+    if (calls)
+      hand.current = fingers(container, (square) => {
+        const b = board.current
+        return !!b && !b.isGameOver() && b.getPiece(square)?.[0] === b.turn()
+      })
     let begun = false
     const start = async () => {
       if (begun) return
@@ -125,10 +145,12 @@ export function Chess({ calls }: { calls?: boolean }) {
       container.removeEventListener("pointerdown", go)
       near.disconnect()
       unpatch()
+      hand.current?.undo()
+      hand.current = null
       destroy(board.current)
       board.current = null
     }
-  }, [read])
+  }, [read, calls])
 
   const act = (f: (b: ChessboardInstance) => void) => () => {
     if (!board.current) return
@@ -157,13 +179,13 @@ export function Chess({ calls }: { calls?: boolean }) {
           </div>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note sm:gap-y-2">
         <p className="font-semibold" aria-live="polite">
           {line}
         </p>
         <p ref={list} className="narrow order-last max-h-12 min-h-[1.45em] w-full overflow-y-auto text-mute">
           {moves.length === 0
-            ? "Pick a piece to see where it can go."
+            ? <Hint />
             : moves.map((m, i) => (
                 <span key={i} className={i === moves.length - 1 ? "text-ink" : ""}>
                   {i % 2 === 0 ? `${i / 2 + 1}. ` : ""}

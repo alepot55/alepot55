@@ -4,7 +4,7 @@
 
 The law lists where ground-mounted solar may go: along motorways, around factories, in industrial areas, in closed quarries and landfills, on sites that already have a plant. That test is cheap, so it runs first. In the province of Viterbo it removes 92.7 percent of the land registry.
 
-## It gives the client's own answer on 17 parcels
+## It gives the client's own answer on 2 sites, 17 parcels in all
 
 ::figure known
 

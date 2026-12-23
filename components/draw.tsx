@@ -19,8 +19,8 @@ export function Draw() {
           seen.unobserve(e.target)
         }
       },
-      // under a thumb the page stops anywhere, and a figure in sight must not be missing
-      { rootMargin: window.innerWidth < 768 ? "0px 0px -6% 0px" : "0px 0px -18% 0px" },
+      // the page stops anywhere, and a figure in sight must not be missing
+      { rootMargin: "0px 0px -6% 0px" },
     )
     const armed = [...document.querySelectorAll(".figure")].filter((f) => f.getBoundingClientRect().top > window.innerHeight)
     armed.forEach((f) => {

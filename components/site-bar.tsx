@@ -152,7 +152,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
         <div className="-mr-3 ml-auto flex text-body lg:hidden print:hidden">
           {/* on the home page the sections take its place, and the index has it */}
           {!home && (
-            <a href={CONTACT[0].href} className="link px-3 py-2.5">
+            <a href={CONTACT[0].href} className="link px-3 py-2.5 max-[319px]:hidden">
               {CONTACT[0].label}
             </a>
           )}
@@ -188,7 +188,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
             Close
           </button>
         </div>
-        <div className="page flex justify-between whitespace-nowrap pt-1">
+        <div className="page flex flex-wrap justify-between gap-x-4 whitespace-nowrap pt-1">
           <Contact className="gap-x-4 min-[360px]:gap-x-6" />
           <Theme />
         </div>

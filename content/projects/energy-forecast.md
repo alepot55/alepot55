@@ -1,12 +1,12 @@
 ## 96 hours of prices every day, ahead of yesterday's price from the third day on
 
-For every zone and every hour the forecast is a middle value and a range around it. The simplest alternative is to repeat the price of the day before. On the first day that still does better than the model, and from the third day on the model is ahead in all seven zones. I have not published the errors day by day, so the map and the bars on this page show the next hour only.
+For every zone and every hour the forecast is a middle value and a range around it. The simplest alternative is to repeat the price of the day before. On the first day that still does better than the model, and from the third day on the model is ahead in all seven zones. The map and the bars on this page show the next hour only.
 
 ## Seven zones, each with its own price
 
-Italian buyers used to pay one national price. Now they pay the price of their zone, and a forecast of the national average would miss what each of them is billed.
+The Italian market sets a price for each of seven zones, and a power plant is paid the price of its own. A forecast of the national average would miss it, so each zone has its own models.
 
-## One hour ahead, 34 to 39 percent of the error of last week's price is left
+## One hour ahead, the model removes 61 to 66 percent of the error of last week's price
 
 ::figure errors
 
