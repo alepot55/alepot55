@@ -10,15 +10,14 @@ import { Fold } from "@/components/figures/fold"
 import { Forward } from "@/components/figures/forward"
 import { Recall } from "@/components/figures/grids"
 import { Held, Profit } from "@/components/figures/held"
-import { Days } from "@/components/figures/italy"
 import { InPlace } from "@/components/figures/in-place"
 import { Interval } from "@/components/figures/interval"
 import { Latency } from "@/components/figures/latency"
+import { Launches } from "@/components/figures/launches"
 import { Quotes } from "@/components/figures/market"
 import { OrderBook } from "@/components/figures/order-book"
 import { Parcel } from "@/components/figures/parcel"
 import { Passes } from "@/components/figures/passes"
-import { PastEnd } from "@/components/figures/past-end"
 import { Assistant, Barriers, Compiled, Known, Predictions, Provinces, Settled, Solver } from "@/components/figures/predictions"
 import { Prototype } from "@/components/figures/prototype"
 import { Quadrants } from "@/components/figures/quadrants"
@@ -26,6 +25,7 @@ import { Races } from "@/components/figures/races"
 import { Refcount } from "@/components/figures/refcount"
 import { Benchmarks } from "@/components/figures/relative"
 import { Releases } from "@/components/figures/releases"
+import { Features, Services } from "@/components/figures/services"
 import { Answers } from "@/components/figures/session"
 import { Sizes } from "@/components/figures/sizes"
 import { Splats } from "@/components/figures/splats"
@@ -50,10 +50,10 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   compare: <Compare />,
   compiled: <Compiled />,
   datasets: <Datasets />,
-  days: <Days />,
   "early-exit": <EarlyExit />,
   errors: <Errors />,
   "five-runs": <FiveRuns />,
+  features: <Features />,
   fix: <Fix />,
   fold: <Fold />,
   forward: <Forward />,
@@ -66,11 +66,11 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   kernel: <Kernel />,
   known: <Known />,
   latency: <Latency />,
+  launches: <Launches />,
   networks: <Networks />,
   "order-book": <OrderBook />,
   parcel: <Parcel />,
   passes: <Passes />,
-  "past-end": <PastEnd />,
   predictions: <Predictions />,
   profit: <Profit />,
   prototype: <Prototype />,
@@ -81,6 +81,7 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   recall: <Recall />,
   refcount: <Refcount />,
   releases: <Releases />,
+  services: <Services />,
   settled: <Settled />,
   sizes: <Sizes />,
   solver: <Solver />,

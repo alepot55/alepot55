@@ -13,7 +13,7 @@ export function Inventory() {
         <Drawn
           name="inventory"
           className="h-[clamp(17rem,48cqw,27rem)] w-full lg:h-[calc(var(--room,34rem)-7.5rem)] lg:[.peek_&]:h-[27rem] [.on-home_&]:h-[11rem] lg:[.on-home_&]:h-[12rem]"
-          alt="Inventory over 5,000 steps on the same market, seed 42. The Avellaneda-Stoikov agent falls to minus 41, comes back near zero and ends at minus 51. The PPO agent goes back and forth between 0 and 5 for most of the first 1,500 steps, then falls to minus 30 and stays there."
+          alt="Inventory over 5,000 steps on the same market. The Avellaneda-Stoikov agent falls to minus 41, comes back near zero and ends at minus 51. The PPO agent goes back and forth between 0 and 5 for most of the first 1,500 steps, then falls to minus 30 and stays there."
         />
         {[10, 0, -50].map((v) => (
           <span key={v} className="narrow absolute left-0 w-7 text-right text-data text-mute" style={{ top: `${((TOP - v) / (TOP - LOW)) * 100}%`, transform: "translateY(-50%)" }} aria-hidden="true">

@@ -6,6 +6,15 @@ import { calm, dissolve } from "@/lib/fade"
 /** What a press changes in a figure, in one fade: the marks, the words and the button go to the next state together. */
 export const change = (e: MouseEvent, to: () => void) => dissolve(e.currentTarget.closest(".figure, .play"), to)
 
+/**
+ * What goes along with a hand that has not let go, or with a clock: the marks follow it, or with less motion fade behind it. A
+ * canvas is too much to copy at each step.
+ */
+export function follow(target: EventTarget | null, to: () => void) {
+  if (calm()) dissolve((target as Element | null)?.closest<HTMLElement>(".figure:not(:has(canvas))") ?? null, to, true)
+  else to()
+}
+
 /** black in the same frame as the press, and grey under a pointer. Then it is let go, or it stays, if it is a choice */
 const BUTTON = "narrow select-none leading-tight hover:bg-field active:bg-ink active:text-paper active:duration-0"
 
@@ -92,10 +101,8 @@ export function Slide({
         onPointerDown={() => (before.current = value)}
         onPointerCancel={() => onChange(before.current)}
         onChange={(e) => {
-          const move = () => onChange(Number(e.target.value))
-          // the marks go along with the hand, or with less motion fade behind it. A canvas is too much to copy at each step
-          if (calm()) dissolve(e.target.closest(".figure:not(:has(canvas))"), move, true)
-          else move()
+          const v = Number(e.target.value)
+          follow(e.target, () => onChange(v))
         }}
         style={{ "--at": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         aria-label={label}

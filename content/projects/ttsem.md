@@ -1,12 +1,12 @@
 ## 24 values written past the end, on a test that usually passes
 
-::figure past-end
-
-The kernel adds two vectors of 1,000 numbers in blocks of 256, and nothing stops the last block at the end. In grey is the message ttsem prints, with the length you choose. On a GPU this usually passes, because memory is handed out in rounded sizes. Triton's own interpreter, `TRITON_INTERPRET=1`, runs the Python source with NumPy: on this test it corrupts memory and aborts without naming the cause. ttsem runs what the compiler produced and names the line.
+The kernel above adds two vectors of 1,000 numbers in blocks of 256, and nothing stops the last block at the end. On a GPU this usually passes, because memory is handed out in rounded sizes. Triton's own interpreter, `TRITON_INTERPRET=1`, runs the Python source with NumPy: on this test it corrupts memory and aborts without naming the cause. ttsem runs what the compiler produced and names the line.
 
 ## 14,235 launches compared with an RTX PRO 6000
 
-They are all the launches of Triton's `test_core.py`, counted in the figure above. Most of the 173 that differ come from the order in which threads update the same number. I also used this file while writing ttsem, so the numbers measure how much of it ttsem covers. The recordings from the GPU are not published, and [the tolerance is](https://github.com/alepot55/ttsem/blob/main/docs/SEMANTICS.md).
+::figure launches
+
+They are all the launches of Triton's `test_core.py`, one cell each. Most of the 173 that differ come from the order in which threads update the same number. I also used this file while writing ttsem, so the numbers measure how much of it ttsem covers. The recordings from the GPU are not published, and [the tolerance is](https://github.com/alepot55/ttsem/blob/main/docs/SEMANTICS.md).
 
 ## 88 stages of one compilation, the first 23 correct
 

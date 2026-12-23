@@ -26,11 +26,11 @@ function Time({ ms, children }: { ms: number; children: string }) {
 
 /**
  * What the decoder of a sparse autoencoder reads for one token. As wide as the 65,536 features and as tall as the time it takes: the
- * dense one goes through all of them, and this one through the 64 in use.
+ * dense one goes through all of them, and this one through the 64 in use. `large` is as tall as the opening of a page.
  */
-export function Decoder() {
+export function Decoder({ large }: { large?: boolean }) {
   return (
-    <div className="narrow">
+    <div className={`narrow ${large ? "decoder-large" : ""}`}>
       <div
         role="img"
         aria-label="A dense decoder in PyTorch goes through all 65,536 features in 18.0 milliseconds. This kernel reads the 64 in use, in 1.3 milliseconds."

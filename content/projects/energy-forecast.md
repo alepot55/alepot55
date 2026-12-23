@@ -1,8 +1,6 @@
 ## 96 hours of prices every day, ahead of yesterday's price from the third day on
 
-::figure days
-
-For every zone and every hour the forecast is a middle value and a range around it. The simplest alternative is to repeat the price of the day before. On the first day that still does better than the model, and from the third day on the model is ahead in all seven zones. The map above and the bars below show the next hour only.
+For every zone and every hour the forecast is a middle value and a range around it. The simplest alternative is to repeat the price of the day before. On the first day that still does better than the model, and from the third day on the model is ahead in all seven zones. The map and the bars on this page show the next hour only.
 
 ## Seven zones, each with its own price
 

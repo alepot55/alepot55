@@ -36,7 +36,7 @@ export function Land() {
         >
           <use href={`${FILE}#base`} className="fill-field" />
           {SHADES.map(([fill], i) => (
-            <use key={fill} href={`${FILE}#kept${i + 1}`} className={`${fill} transition-opacity duration-300`} style={{ opacity: i < from ? 0 : 1 }} />
+            <use key={fill} href={`${FILE}#kept${i + 1}`} className={i < from ? "opacity-0" : fill} />
           ))}
         </svg>
         <span className="narrow absolute left-[44.9%] top-[33.6%] hidden -translate-x-1/2 -translate-y-1/2 text-data text-mute lg:block">Lake Bolsena</span>

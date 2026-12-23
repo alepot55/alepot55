@@ -76,8 +76,8 @@ export function Compiled() {
 }
 
 const SITES = [
-  { n: 4, client: "approved", ours: "listed", tone: "bg-out" },
-  { n: 13, client: "rejected", ours: "left out", tone: "border border-mute" },
+  { n: 4, client: { text: "approved", tone: "bg-ink" }, ours: { text: "listed", tone: "bg-out" } },
+  { n: 13, client: { text: "rejected", tone: "border border-mute" }, ours: { text: "left out", tone: "border border-mute" } },
 ]
 
 /** The 17 parcels of two sites the client had already judged: its answer over the one of pvsite. */
@@ -91,10 +91,10 @@ export function Known() {
             {SITES.map((s) => (
               <div key={s.n}>
                 <span className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${s.n}, minmax(0, 1fr))` }}>
-                  {cells(s.n, s.tone)}
+                  {cells(s.n, s[who].tone)}
                 </span>
                 <p className="mt-1.5 text-mute">
-                  {s.n} {s[who]}
+                  {s.n} {s[who].text}
                 </p>
               </div>
             ))}
@@ -106,12 +106,12 @@ export function Known() {
 }
 
 const TOOLS: [number, string, string, string][] = [
-  [13, "read", "a parcel, a town, the manual", "bg-ink"],
-  [14, "change the screen", "the map, the filters, a page", "bg-ink"],
-  [8, "write", "a folder, a note, a saved search", "bg-out"],
+  [13, "read", "a parcel, a town, the manual", "bg-rest"],
+  [14, "change the screen", "the map, the filters, a page", "bg-rest"],
+  [8, "write", "a folder, a note, a saved search", "bg-ink"],
 ]
 
-/** The 35 tools of the assistant, by what each can touch. */
+/** The 35 tools of the assistant, by what each can touch. In ink the ones that write. */
 export function Assistant() {
   return (
     <dl className="grid gap-4">

@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { CASES, wilson } from "@/components/figures/cases"
-import { Choice, Key, Press, Slide } from "@/components/figures/controls"
+import { Choice, Key, Press, Slide, follow } from "@/components/figures/controls"
 import run from "@/data/figures/trials.json"
 
 const TRIALS = 20
@@ -15,16 +15,18 @@ const percent = (v: number) => Math.round(v * 100)
 export function Session() {
   const [n, setN] = useState(3)
   const [running, setRunning] = useState(false)
+  const figure = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!running) return
     if (n >= TRIALS) return setRunning(false)
-    const next = setTimeout(() => setN(n + 1), 180)
+    // the clock of the run: a trial every 180 ms
+    const next = setTimeout(() => follow(figure.current, () => setN(n + 1)), 180)
     return () => clearTimeout(next)
   }, [running, n])
 
   return (
-    <div className="fill-room">
+    <div ref={figure} className="fill-room">
       <ul role="list" className="flex flex-1 flex-col gap-3 lg:gap-2">
         {run.cases.map((c) => {
           const k = c.passed.slice(0, n).split("1").length - 1
@@ -43,11 +45,11 @@ export function Session() {
               <span className="flex flex-col self-stretch max-lg:col-span-2 lg:order-2" aria-hidden="true">
                 <span className="grid min-h-6 flex-1 grid-cols-[repeat(20,minmax(0,1fr))] gap-[2px] lg:gap-[3px]">
                   {Array.from(c.passed, (p, i) => (
-                    <span key={i} className={`transition-colors duration-200 ${i >= n ? "bg-field" : p === "1" ? "bg-out" : "bg-ink"}`} />
+                    <span key={i} className={`transition-colors ${i >= n ? "bg-field" : p === "1" ? "bg-out" : "bg-ink"}`} />
                   ))}
                 </span>
                 <span className="relative mt-[3px] block h-2 lg:h-2.5">
-                  <span className="absolute inset-y-0 bg-rest" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
+                  <span className="absolute inset-y-0 bg-out-4 transition-[left,width]" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
                 </span>
               </span>
             </li>
@@ -83,7 +85,7 @@ export function Session() {
         items={[
           ["bg-out", "passed"],
           ["bg-ink", "failed"],
-          ["bg-rest", "95 percent interval of the true rate, on the same row from 0 to 100"],
+          ["bg-out-4", "95 percent interval of the true rate, on the same row from 0 to 100"],
         ]}
       />
     </div>
@@ -102,7 +104,7 @@ export function Answers() {
     <div>
       <ol role="list" aria-label="What the model wrote for 247 x 18 in 20 trials" className="narrow grid grid-cols-5 gap-[3px] sm:grid-cols-10">
         {ANSWERS.map((a, i) => (
-          <li key={i} className={`flex aspect-[5/4] items-center justify-center text-note font-semibold transition-colors duration-300 sm:aspect-square lg:text-lead ${ok(a) ? "bg-out text-paper" : "bg-ink text-paper"}`}>
+          <li key={i} className={`flex aspect-[5/4] items-center justify-center text-note font-semibold sm:aspect-square lg:text-lead ${ok(a) ? "bg-out text-paper" : "bg-ink text-paper"}`}>
             {a}
           </li>
         ))}

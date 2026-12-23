@@ -35,16 +35,16 @@ export function Stages() {
           {!row && (
             <div className="grid grid-cols-6 gap-x-2 lg:gap-x-4" aria-hidden="true">
               <div className="col-start-4 flex h-14 justify-center">
-                <span className="w-1 bg-out" />
+                <span className="w-1 bg-ink" />
               </div>
-              <p className="col-span-2 flex items-center text-note leading-tight text-out">The student copies this map</p>
+              <p className="col-span-2 flex items-center text-note leading-tight">The student copies this map</p>
             </div>
           )}
         </div>
       ))}
       <ol role="list" className="mt-2 grid grid-cols-6 gap-x-2 text-note lg:gap-x-4">
         {CELLS.map((cell, i) => (
-          <li key={cell} className={i === MATCH ? "font-semibold text-out" : "text-mute"}>
+          <li key={cell} className={i === MATCH ? "font-semibold" : "text-mute"}>
             {cell} m
           </li>
         ))}
@@ -59,7 +59,7 @@ function Cut({ cell, on }: { cell: number; on: boolean }) {
   const lines = Array.from({ length: n - 1 }, (_, i) => (100 / n) * (i + 1))
   return (
     <svg viewBox="0 0 100 100" className="block h-auto w-full" aria-hidden="true">
-      <rect width="100" height="100" className={on ? "fill-out" : "fill-rest"} />
+      <rect width="100" height="100" className={on ? "fill-ink" : "fill-rest"} />
       <path d={lines.map((v) => `M${v} 0V100M0 ${v}H100`).join("")} className="stroke-paper" strokeWidth={n > 16 ? 0.75 : 1.25} vectorEffect="non-scaling-stroke" />
     </svg>
   )

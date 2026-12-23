@@ -27,7 +27,7 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
             <div key={NAMES[r]} className="group relative contents">
               <Name
                 {...(pick ? { type: "button" as const, "aria-pressed": r === at, onClick: () => pick(r) } : { "aria-hidden": true })}
-                className={`flex items-center pr-2 text-left ${r === at ? "font-semibold text-out" : ""}`}
+                className={`flex items-center pr-2 text-left ${pick ? "hover:text-out active:text-out max-sm:min-h-11" : ""} ${r === at ? "font-semibold text-out" : ""}`}
               >
                 <span className="hold" data-label={NAMES[r]}>
                   {NAMES[r]}
@@ -42,7 +42,7 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
                     key={c}
                     onClick={pick && (() => pick(r))}
                     aria-hidden="true"
-                    className={`flex aspect-square items-center justify-center text-[0.75rem] sm:text-data ${strong ? (right ? "text-paper [--on:var(--on-out)]" : "text-paper") : "text-[CanvasText]"} ${pick ? "cursor-pointer" : ""} ${at === undefined || at === r || right ? "" : "opacity-40"}`}
+                    className={`flex items-center justify-center ${pick ? "sm:aspect-square" : "aspect-square"} text-[0.75rem] sm:text-data ${strong ? (right ? "text-paper [--on:var(--on-out)]" : "text-paper") : "text-[CanvasText]"} ${pick ? "cursor-pointer" : ""} ${at === undefined || at === r || right ? "" : "opacity-40"}`}
                     style={{ background: right ? over("--out", 0.25 + (n / 200) * 0.75) : over("--ink-area", n ? 0.12 + (n / 30) * 0.88 : 0) }}
                   >
                     {right || (at === undefined ? n >= WORST : at === r && n > 0) ? n : null}

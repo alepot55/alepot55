@@ -10,28 +10,30 @@ const SERVICES = [
   { name: "Python service, in Docker", where: "Google Cloud" },
 ]
 
-/** ConceptHub: what each feature came from, and where the three services ran. On the home page the features alone, in a square like the figures beside it. */
+/** ConceptHub: what each of its features came from. */
+export function Features() {
+  return (
+    <ul role="list" className="narrow grid grid-cols-2 gap-[3px] text-note">
+      {FEATURES.map((f) => (
+        <li key={f.name} className={`flex min-h-[6.5rem] flex-col justify-between p-3 sm:p-4 ${f.from === "Gemini" ? "bg-ink text-paper" : "bg-field"}`}>
+          <span className="font-semibold">{f.name}</span>
+          <span>{f.from}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** ConceptHub: where each of its services ran. */
 export function Services() {
   return (
-    <div className="narrow text-note">
-      <p>Four features</p>
-      <ul role="list" className="mt-2 grid grid-cols-2 gap-[3px]">
-        {FEATURES.map((f) => (
-          <li key={f.name} className={`flex min-h-[6.5rem] flex-col justify-between p-3 [.on-home_&]:aspect-square sm:p-4 ${f.from === "Gemini" ? "bg-ink text-paper" : "bg-field"}`}>
-            <span className="font-semibold">{f.name}</span>
-            <span>{f.from}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 [.on-home_&]:hidden">Three services</p>
-      <ul role="list" className="mt-2 grid grid-cols-3 gap-[3px] [.on-home_&]:hidden">
-        {SERVICES.map((s) => (
-          <li key={s.name} className="flex min-h-[5.5rem] flex-col justify-between border border-ink p-3 sm:p-4">
-            <span className="font-semibold">{s.name}</span>
-            <span className="text-mute">{s.where}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul role="list" className="narrow grid grid-cols-3 gap-[3px] text-note">
+      {SERVICES.map((s) => (
+        <li key={s.name} className="flex min-h-[6.5rem] flex-col justify-between border border-ink p-3 sm:p-4">
+          <span className="font-semibold">{s.name}</span>
+          <span className="text-mute">{s.where}</span>
+        </li>
+      ))}
+    </ul>
   )
 }

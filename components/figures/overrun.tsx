@@ -1,16 +1,21 @@
 import { commas } from "@/lib/site"
 
-/** The kernel of the write-up of ttsem, components/figures/past-end.tsx: vectors of 1,000 numbers, blocks of 256, no mask on the store. */
+/** One kernel, with no mask on its store: it writes its numbers in blocks of 256, whatever the length of the vector is. */
+export const LINE = "tl.store(out_ptr + offs, x + y)"
 const N = 1000
 const SIDE = 16
-const BLOCK = SIDE * SIDE
-const BLOCKS = Math.ceil(N / BLOCK)
-const PAST = BLOCKS * BLOCK - N
+export const BLOCK = SIDE * SIDE
+export const BLOCKS = 4
 /** the paper between two blocks, in squares */
 const BETWEEN = 1
 
-/** `across` blocks to a row */
-function Blocks({ across, className }: { across: number; className: string }) {
+/** The line that writes, as wide as its figure: 31 characters, 0.6 em each. */
+export function Store() {
+  return <p className="whitespace-pre font-mono text-[length:calc(100cqw/18.7)] leading-none">{LINE}</p>
+}
+
+/** A square for each number the kernel writes, `across` blocks to a row. The first `n` are in the vector, the others past its end. */
+export function Blocks({ n, across, className }: { n: number; across: number; className: string }) {
   // a dashed line for each row of a block, from the first of its squares to the last: a path for each square would be 19 KB, sent twice
   const squares = (from: number, to: number) => {
     let d = ""
@@ -26,27 +31,27 @@ function Blocks({ across, className }: { across: number; className: string }) {
   const size = (blocks: number) => blocks * (SIDE + BETWEEN) - BETWEEN - 0.16
   return (
     <svg viewBox={`0 0 ${size(across)} ${size(BLOCKS / across)}`} className={`h-auto w-full ${className}`} aria-hidden="true">
-      <path d={squares(0, N)} className="stroke-[var(--line-area)]" {...dashes} />
-      <path d={squares(N, BLOCKS * BLOCK)} className="stroke-[var(--out)]" {...dashes} />
+      <path d={squares(0, n)} className="stroke-[var(--line-area)]" {...dashes} />
+      <path d={squares(n, BLOCKS * BLOCK)} className="stroke-[var(--ink-area)]" {...dashes} />
     </svg>
   )
 }
 
-/** What ttsem finds in one kernel: the line, the numbers it writes past the end of the vector, and what the tool says. */
+/** What ttsem finds in that kernel: the line, the numbers it writes past the end of the vector, and what the tool says. */
 export function Overrun() {
+  const past = BLOCKS * BLOCK - N
   return (
     <figure>
-      {/* the 31 characters of the line, 0.6 em each, as wide as the figure */}
-      <p className="whitespace-pre font-mono text-[length:calc(100cqw/18.7)] leading-none">tl.store(out_ptr + offs, x + y)</p>
+      <Store />
       <p className="narrow mb-2 mt-5 text-note sm:mt-7">
         <span className="font-semibold">{commas(N)} numbers</span> <span className="text-mute">written in blocks of {BLOCK}</span>
       </p>
-      <div role="img" aria-label={`${BLOCKS} blocks of ${BLOCK} squares, one for each number. The last ${PAST} fall past the end of the vector.`}>
-        <Blocks across={2} className="overrun-narrow" />
-        <Blocks across={BLOCKS} className="overrun-wide" />
+      <div role="img" aria-label={`${BLOCKS} blocks of ${BLOCK} squares, one for each number. The last ${past} fall past the end of the vector.`}>
+        <Blocks n={N} across={2} className="overrun-narrow" />
+        <Blocks n={N} across={BLOCKS} className="overrun-wide" />
       </div>
       <figcaption className="mt-3 font-mono text-data leading-relaxed text-mute">
-        suite_no_mask.py:15 <span className="text-out">writes {PAST} element(s) past the end of the tensor passed as out_ptr.</span>
+        suite_no_mask.py:15 <span className="text-ink">writes {past} element(s) past the end of the tensor passed as out_ptr.</span>
       </figcaption>
     </figure>
   )

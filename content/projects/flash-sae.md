@@ -6,7 +6,7 @@ The features are read from the internal state of the language model at one token
 
 ::figure forward
 
-The kernel receives the 64 indices and their values, reads those 64 columns, and adds them up. What it reads depends on those 64 and on the width of the model, and stays the same with a longer list of features. The decoder alone is 13.6 times faster than the dense one, before rounding. The totals in the figure, 40.9 and 23.0, are the sum of encoder and decoder, 1.78 times less. The whole pass was not measured.
+The kernel receives the 64 indices and their values, reads those 64 columns, and adds them up. What it reads depends on those 64 and on the width of the model, and stays the same with a longer list of features. The decoder alone is 13.6 times faster than the dense one, before rounding. With the encoder the total goes from 40.9 to 23.0 milliseconds, 1.78 times less. It is the sum of the two: the whole pass was not measured.
 
 These are forward passes on one RTX 4070, in 16-bit numbers (bfloat16), with 1,024 tokens at a time and a model 4,096 numbers wide. PyTorch can also skip the zeros, with `embedding_bag`, and I did not measure against that.
 

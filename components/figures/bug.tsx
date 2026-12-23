@@ -127,7 +127,7 @@ export function Kernel() {
             <span className="self-center">{name}</span>
             <span className="grid h-9 grid-cols-3 bg-field sm:h-11">
               {[0, 1, 2].map((r) => (
-                <span key={r} className={r === 1 ? "bg-ink" : r === 2 * k ? "bg-out" : ""} />
+                <span key={r} className={r === 1 ? "bg-ink" : r === 2 * k ? "bg-rest" : ""} />
               ))}
             </span>
           </Fragment>
@@ -137,7 +137,7 @@ export function Kernel() {
         className="mt-4"
         items={[
           ["bg-ink", "256 numbers read and written by the same launch"],
-          ["bg-out", "only read, or only written"],
+          ["bg-rest", "only read, or only written"],
         ]}
       />
     </div>
