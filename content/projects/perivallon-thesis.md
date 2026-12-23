@@ -1,8 +1,12 @@
 ## At 120 cm the classifier points at squares of 38.4 m, and the median object is 7.5 m
 
+::figure where
+
 The labels only say whether a patch of 210 m contains waste. Where the waste is has to come from the classifier's activation map, which shows how much each part of the image counted for its answer. At 120 cm the classifier recognises 80 percent of the annotated patches, against 89 at 30 cm, but the objects in the tenth of the map with the highest values fall from 75 to 28 percent.
 
 ## An added layer of 577 parameters learns the map of a model that sees 30 cm
+
+::figure stages
 
 The coarse model, the student, trains next to a teacher that sees the same patch at 30 cm and finds 82 percent of the objects, against the plain classifier's 75. Halfway through its network the 120 cm student has the teacher's last grid, 22 squares by 22, so a small layer added there, the head, learns to copy the teacher's map. Only training uses the teacher, so an agency would buy 30 cm images once, for the training area.
 

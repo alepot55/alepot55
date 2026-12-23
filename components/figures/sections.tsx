@@ -29,6 +29,7 @@ import { Answers } from "@/components/figures/session"
 import { Sizes } from "@/components/figures/sizes"
 import { Splats } from "@/components/figures/splats"
 import { Split } from "@/components/figures/split"
+import { Stages, Where } from "@/components/figures/stages"
 import { Throughput } from "@/components/figures/throughput"
 import { Tile } from "@/components/figures/tile"
 import { Uniformity } from "@/components/figures/uniformity"
@@ -83,9 +84,11 @@ export const SECTION_FIGURES: Record<string, ReactNode> = {
   solver: <Solver />,
   splats: <Splats />,
   split: <Split />,
+  stages: <Stages />,
   steps: <Steps />,
   teams: <Teams />,
   throughput: <Throughput />,
   tile: <Tile lanes={tileLanes} />,
   uniformity: <Uniformity />,
+  where: <Where />,
 }
