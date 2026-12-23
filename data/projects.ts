@@ -187,7 +187,6 @@ export const projects: Project[] = [
     links: [
       { label: "Source", href: "https://github.com/alepot55/Chessboard.js" },
       { label: "npm", href: "https://www.npmjs.com/package/@alepot55/chessboardjs" },
-      { label: "Docs", href: "https://sites.google.com/view/chessboard-js/home" },
     ],
   },
   {

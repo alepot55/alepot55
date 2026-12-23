@@ -8,13 +8,14 @@ import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
 // Declaring them on the container shadows that for this board only.
+// The package calls a1 white, so the light colour goes to its black squares and the dark one to its white.
 const PAINT = {
-  "--whiteSquare": "#f4f4f4",
-  "--blackSquare": "#c4c4c4",
-  "--selectedSquareWhite": "#8ecbae",
-  "--selectedSquareBlack": "#6db894",
-  "--movedSquareWhite": "#d6ebe0",
-  "--movedSquareBlack": "#a5cdb9",
+  "--whiteSquare": "#c4c4c4",
+  "--blackSquare": "#f4f4f4",
+  "--selectedSquareWhite": "#6db894",
+  "--selectedSquareBlack": "#8ecbae",
+  "--movedSquareWhite": "#a5cdb9",
+  "--movedSquareBlack": "#d6ebe0",
   "--choiceSquare": "#ffffff",
   "--coverSquare": "rgb(0 0 0 / 0.55)",
   "--hintColor": "rgb(0 133 74 / 0.75)",

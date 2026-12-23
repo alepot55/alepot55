@@ -2,13 +2,13 @@
 
 ::figure automaton
 
-The workload is a nondeterministic automaton, with one algorithm in every language. Each version has to agree with a CPU reference before it is timed on an RTX 4070. On an A100 the ratio is 3.2x for Triton and 0.80 to 0.83 for Warp. Triton gives each program 4 warps by default, and here all four repeat the work of one string. Only the worklist below is timed with one. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
+The workload is a nondeterministic automaton, with one algorithm in every language. Each version has to agree with a CPU reference before it is timed on an RTX 4070. On an A100 the ratio is 3.2x for Triton and 0.80 to 0.83 for Warp. Triton gives each program 4 warps by default, and here all four repeat the work of one string. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
 
-## Going lower inside the tile recovers 2.6x and leaves 2.7x
+## Gluon on 1 warp takes 2.7x, Triton on its default 4 takes 6 to 8x
 
 ::figure quadrants
 
-Gluon sits on Triton's compiler stack and adds control over memory and layout. Here both languages that program a tile are slower than CUDA, and Warp is not.
+Gluon sits on Triton's compiler stack and adds control over memory and layout. Here both languages that program a tile are slower than CUDA, and Warp is not. The two were launched with different numbers of warps, so the distance between them is not all due to the language.
 
 ## A deterministic automaton costs both Python languages 1.2 to 1.5x
 
@@ -20,13 +20,13 @@ The paper reports a much larger gap here. A later control run showed that the Tr
 
 ::figure throughput
 
-A worklist visits only the active states. On automata of up to 64 states CUDA reaches 164 to 170 gigabits per second, Gluon 51 and Triton 24 to 25. With one warp instead of the default four, the Triton kernel runs 2.8 to 3.7 times faster. Profiled later at equal occupancy, the Triton kernel issues an instruction in 9.9 percent of the cycles and CUDA in 41.
+A worklist visits only the active states. On automata of up to 64 states CUDA reaches 164 to 170 gigabits per second, Gluon on one warp 51 and Triton on four 24 to 25. On one warp the Triton kernel runs 2.8 to 3.7 times faster. Profiled later at equal occupancy, the Triton kernel issues an instruction in 9.9 percent of the cycles and CUDA in 41.
 
 ## The pass gives each of the 32 lanes its own way out of a loop
 
 ::figure tile
 
-Triton's loop condition is one bit for the whole tile, and every iteration pays a reduction across the warp to compute it. [The pass](https://github.com/alepot55/triton-perlane-retire) runs during the lowering to LLVM and deletes that reduction. First a verifier has to show that the result cannot change: the body has no barriers or atomics, a lane that is done stops updating its values, and its condition, once false, cannot turn true again.
+Triton's loop condition is one bit for the whole tile, and every iteration pays a reduction across the warp to compute it. [The pass](https://github.com/alepot55/triton-perlane-retire) runs during the lowering to LLVM and deletes that reduction. It leaves a loop alone unless the body has no barriers or atomics, a lane that is done stops updating its values, and its condition, once false, cannot turn true again.
 
 ## The pass is a plugin for Triton 3.8, outside the tree
 

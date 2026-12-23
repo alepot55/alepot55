@@ -4,12 +4,12 @@ export const siteUrl = "https://alepot55.github.io/alepot55"
 /** the path the site is served under, for assets that do not go through Next */
 export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
 
-/** The picture a chat or a feed shows next to a link. Drawn by scripts/profile/build.py. */
+/** The picture a chat or a feed shows next to a link. Drawn by scripts/profile/site.py. */
 export const preview = {
   url: `${siteUrl}/preview.png`,
   width: 1200,
   height: 630,
-  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan, under a picture of 32 pull requests",
+  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan, with 21 green squares, one for each patch landed in LLVM, Triton and PyTorch",
 }
 
 /** Keep a number on the same line as its unit, and a name in one piece. */

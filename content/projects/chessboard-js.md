@@ -14,7 +14,7 @@ const board = new Chessboard({
   position: "start",
   piecesPath: "/pieces",
 })
-board.movePiece("e2e4")
+board.movePiece("e2e4", { animate: false })
 board.getLegalMoves("g8")
 board.isCheckmate()
 ```
