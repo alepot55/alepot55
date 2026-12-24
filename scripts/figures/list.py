@@ -71,7 +71,7 @@ def italy():
     on, off = [], []
     for z in m["zones"]:
         cells = sorted((c for c, i in land.items() if i == z["id"] and not meets(c)), key=lambda c: (-c[1], c[0]))
-        n = round((1 - z["rmae"]) * len(cells))
+        n = round((1 - z["model"] / z["day"]) * len(cells))
         on += cells[:n]
         off += cells[n:]
         print(z["name"], len(cells), "cells,", n, "green")

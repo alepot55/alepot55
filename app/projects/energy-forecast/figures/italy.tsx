@@ -9,7 +9,7 @@ const FILE = `${base}/figures/outlines.svg`
 const [x0, y0, x1, y1] = MAP
 const BOX = `${x0} ${y0} ${x1 - x0} ${y1 - y0}`
 
-const WIDEST = Math.max(...ZONES.map((z) => z.naive))
+const WIDEST = Math.max(...ZONES.map((z) => z.day))
 
 // top left corner of each label, in percent of the map
 const LABEL: Record<string, [number, number]> = {
@@ -23,8 +23,8 @@ const LABEL: Record<string, [number, number]> = {
 }
 
 /**
- * The seven zones of the market, large, each one its own gauge: the green part of its area is the share of the weekly
- * naive's error that the model removes, one hour ahead. The zone the reader picks says its error in euros beside the map.
+ * The seven zones of the market, large, each one its own gauge: the green part of its area is the share of the error of the
+ * day before's price that the model removes. The zone the reader picks says its error in euros beside the map.
  */
 export function Italy() {
   const [at, setAt] = useState("NORD")
@@ -37,7 +37,7 @@ export function Italy() {
   return (
     <div className="italy">
       <div className="italy-map relative">
-        <svg viewBox={BOX} className="block h-auto w-full overflow-visible" role="img" aria-label={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${ZONES.map((z) => `${z.name} ${z.removed}%`).join(", ")}.`}>
+        <svg viewBox={BOX} className="block h-auto w-full overflow-visible" role="img" aria-label={`Map of Italy in seven power bidding zones. Error removed, compared with the price of the day before: ${ZONES.map((z) => `${z.name} ${z.removed}%`).join(", ")}.`}>
           {ZONES.map((z) => (
             <g key={z.id} {...pick(z.id)} className="cursor-pointer">
               <clipPath id={`gauge-${z.id}`}>
@@ -74,15 +74,15 @@ export function Italy() {
       <div className="italy-words narrow">
         <p className="mb-2 text-note text-mute print:hidden">Pick a zone on the map.</p>
         <p className="text-work font-semibold">{zone.name}</p>
-        <p className="mt-3 text-note">Average error one hour ahead</p>
+        <p className="mt-3 text-note">Average error over a year</p>
         <div className="mt-2 flex h-12 lg:h-14" aria-hidden="true">
-          <span className="flex" style={{ width: `${(100 * zone.naive) / WIDEST}%` }}>
-            <span className="bg-ink" style={{ width: `${(100 * zone.model) / zone.naive}%` }} />
+          <span className="flex" style={{ width: `${(100 * zone.day) / WIDEST}%` }}>
+            <span className="bg-ink" style={{ width: `${(100 * zone.model) / zone.day}%` }} />
             <span className="flex-1 bg-out" />
           </span>
         </div>
         <p className="mt-3 text-note" aria-live="polite" aria-atomic="true">
-          The forecast is off by <b className="font-semibold">{zone.model.toFixed(1)} euros</b> per megawatt hour, the price of a week before by <b className="font-semibold">{zone.naive.toFixed(1)}</b>.
+          The forecast is off by <b className="font-semibold">{zone.model.toFixed(1)} euros</b> per megawatt hour, the price of the day before by <b className="font-semibold">{zone.day.toFixed(1)}</b>, the price of a week before by <b className="font-semibold">{zone.week.toFixed(1)}</b>.
         </p>
         <Key
           className="mt-3 text-mute"
@@ -91,7 +91,7 @@ export function Italy() {
             ["bg-out", "the part the model removes"],
           ]}
         />
-        <p className="mt-3 text-note text-mute">Tested on 60 days of real prices kept out of the training.</p>
+        <p className="mt-3 text-note text-mute">A year rebuilt day by day, not forecasts recorded live.</p>
       </div>
     </div>
   )

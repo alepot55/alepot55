@@ -2,13 +2,16 @@
 """Draw the figures made of long paths as files, so that no page carries them in its HTML.
 
 Run:    python3 scripts/figures/still.py    after a change to viterbo.json, zones.json or zone-outlines.json
-Writes: public/figures/{viterbo,zones}.svg, and the same with -night in the name, and outlines.svg
+Writes: public/figures/{viterbo,zones}.svg, and the same with -night in the name, and outlines.svg.
+        The `level` of each zone in zones.json, too. Needs Pillow.
 
 Their words, labels and keys are HTML, in the component that shows the file. A file cannot read the
 colours of the page, so each is written twice, with the values of .day and of .night in app/styles/theme.css. outlines.svg has the seven
 zones without a colour: app/projects/energy-forecast/figures/italy.tsx shows each with <use>, and the page colours it.
 """
 import json, pathlib, re
+
+from PIL import Image, ImageDraw
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 OUT = REPO / "public/figures"
@@ -44,9 +47,28 @@ def viterbo():
     write("viterbo", f"-1 -1 {m['w'] + 2} {m['h'] + 2}", draw)
 
 
+def level(outline, share, fine=8):
+    """the height up to which a zone is green, for that to be `share` of its area. It counts dots, `fine` to a unit"""
+    rings = [[tuple(float(v) * fine for v in p.split()) for p in ring.split("L")] for ring in re.findall(r"M([^Z]+)Z", outline)]
+    left, top = (min(p[i] for ring in rings for p in ring) for i in (0, 1))
+    wide, high = (int(max(p[i] for ring in rings for p in ring) - low) + 2 for i, low in ((0, left), (1, top)))
+    zone = Image.new("L", (wide, high))
+    for ring in rings:
+        ImageDraw.Draw(zone).polygon([(x - left, y - top) for x, y in ring], fill=1)
+    rows = [zone.crop((0, y, wide, y + 1)).histogram()[1] for y in range(high)]
+    green, y = 0, high
+    while green < share * sum(rows):
+        y -= 1
+        green += rows[y]
+    return round((top + y) / fine, 1)
+
+
 def zones():
     """each zone is its own gauge: green up to the share of the error removed"""
     m, shape = data("zones"), data("zone-outlines")["zones"]
+    for z in m["zones"]:
+        z["level"] = level(shape[z["id"]]["d"], 1 - z["model"] / z["day"])
+    (REPO / "data/figures/zones.json").write_text(json.dumps(m) + "\n")
     x0, y0, x1, y1 = m["box"]
 
     def draw(c):

@@ -6,11 +6,11 @@ const facts: Facts = {
   label: "Energy Forecast IT",
   title: "Energy Forecast IT",
   meta: "Independent work, for a renewable energy developer",
-  summary: "Power prices for the 7 Italian zones, 96 hours ahead, every day",
+  summary: "The next day's power prices in Italy's 7 zones, before the auction",
   brief:
-    "Built for the same developer, who reads it in a dashboard. Every day it forecasts 96 hours of power prices in Italy's seven zones, with a range around each, and computes the risk of a set of contracts. From the third day on it is closer than the last known price, in all seven zones.",
+    "Built for the same developer, who reads it in a dashboard. Every morning it forecasts the next day's power prices in Italy's seven zones, hour by hour, before the auction sets them. Over a year rebuilt day by day, its error is 39 percent smaller than that of the price of the day before.",
   description:
-    "I built it for a renewable energy developer. Every day it forecasts the next 96 hours of power prices in Italy's seven zones, each with its own models. From the third day on it is closer than the last known price, in all seven zones. The map shows the easiest test, the next hour, whose price the auction of the day before has already fixed. Green is the share of the error the model removes, compared with the price of a week before.",
+    "I built it for a renewable energy developer. Every morning it forecasts the next day's power prices in Italy's seven zones, hour by hour, before the auction sets them. Over a year its average error is 12.7 euros per megawatt hour, against 20.9 for the price of the day before and 26.5 for the price of a week before. Green is the share of the error the model removes, compared with the price of the day before.",
   tools: ["Python", "LightGBM", "TimescaleDB", "SQL", "FastAPI", "Celery", "React", "Docker"],
   note: "Private code, delivered to the client",
 }
