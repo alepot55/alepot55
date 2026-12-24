@@ -1,0 +1,65 @@
+@layer components {
+  /* ---- the tile: 32 lanes, one character per step ---- */
+
+  .tile-figure {
+    width: 100%;
+  }
+
+  /* bars in place of the words, where 32 lines cannot be read: a phone, held either way */
+  .tile-lanes {
+    display: none;
+    width: 79ch;
+    font-family: var(--font-mono);
+    /* 79 characters are 47.42em wide, 32 lines are 39.7em tall */
+    font-size: min(calc(100cqw / 47.42), calc((100svh - 13rem) / 39.7));
+    line-height: 1.24;
+    white-space: pre;
+    font-variant-ligatures: none;
+    /* or a screen that rounds a letter to a whole pixel makes the 79 of them wider than the page */
+    text-rendering: geometricPrecision;
+  }
+
+  .tile-lanes a {
+    display: inline-block;
+    height: 100%;
+  }
+
+  .tile-lanes a:hover {
+    background: var(--ink-area);
+    color: var(--paper);
+  }
+
+  .tile-bars {
+    display: block;
+  }
+
+  @media (min-width: 768px) and (min-height: 500px) {
+    .tile-figure {
+      width: fit-content;
+    }
+
+    .tile-lanes {
+      display: block;
+    }
+
+    .tile-bars {
+      display: none;
+    }
+  }
+
+  .tile-wait {
+    clip-path: inset(0);
+    transition: clip-path 1200ms linear;
+    animation: tile-wait 1200ms 400ms linear backwards;
+  }
+
+  .tile[data-mode="tile"] .tile-wait {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  @keyframes tile-wait {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+}

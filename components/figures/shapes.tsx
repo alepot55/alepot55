@@ -1,8 +1,20 @@
-import type { Shape, Tone } from "@/lib/list-figures"
+/** what a cell is painted with: a colour of the page, or for the map a step of `out` */
+export type Tone = "field" | "line" | "ink" | "out" | "out1" | "out2" | "out4"
+export type Cell = [x: number, y: number, w: number, h: number]
+
+/** a figure as flat cells, in units of its box. `gap` is the paper between two cells, in pixels. */
+export interface Shape {
+  box: [w: number, h: number]
+  gap: number
+  /** it fills its place, and a mark is never shorter than this many pixels: a line of one day can still be seen */
+  stretch?: number
+  /** `still` stays in place while the other cells move. `last` lands last, on top of the others. */
+  layers: { tone: Tone; cells: Cell[]; still?: boolean; last?: boolean }[]
+}
 
 const FILL: Record<Tone, string> = { field: "fill-field", line: "fill-line", ink: "fill-ink", out: "fill-out", out1: "fill-out-1", out2: "fill-out-2", out4: "fill-out-4" }
 
-/** A figure of the list as a drawing that does not move. */
+/** A figure made of cells as a drawing that does not move. */
 export function Shapes({ shape: { box, stretch, layers }, className = "" }: { shape: Shape; className?: string }) {
   const gap = stretch ? 0 : box[0] * 0.006
   return (

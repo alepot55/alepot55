@@ -1,6 +1,6 @@
 /**
  * A small chess engine, for the board of /play/. It knows the rules, looks as many moves ahead as
- * the clock allows, and answers with one move. No dependency, no page: scripts/check-play.mjs runs
+ * the clock allows, and answers with one move. No dependency, no page: tests/chess.test.ts runs
  * it in Node, components/play/worker.ts in the browser.
  *
  * Search: iterative deepening, alpha-beta, a table of positions already seen, captures to the end,

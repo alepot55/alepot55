@@ -94,7 +94,7 @@ def pack(p) -> bytes:
 
 
 def picture(data: bytes, w=960, h=543) -> Image.Image:
-    """what components/figures/splats.tsx paints with the slider at the end"""
+    """what app/projects/slam-gaussian-splatting/figures/splats.tsx paints with the slider at the end"""
     out = np.tile(np.frombuffer(data[:3], np.uint8).astype(float), (h, w, 1))
     for x, y, lx, ly, th, r, g, b, a in struct.iter_unpack(">HH7B", data[3:]):
         x, y = (x / 65535 * 3 - 0.6) * h, (y / 65535 * 2.2 - 0.6) * h

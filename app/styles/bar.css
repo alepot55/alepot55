@@ -1,0 +1,137 @@
+/*
+  From one state of the screen to the next, all of it in lib/fade.ts and components/site/transitions.tsx, which give the names. The
+  bar stays, over everything. The figure that two pages share goes from its old place to the new one, and the rest fades
+  where it is: words never travel.
+*/
+.site-bar {
+  view-transition-name: site-bar;
+  padding-top: 1px;
+  pointer-events: none;
+}
+/* the other theme, or the index open over it: then the screen fades in one piece */
+:root[data-whole] .site-bar {
+  view-transition-name: none;
+}
+/*
+  When a phone turns, the browser keeps in view what it finds at the middle of the top edge. That was this bar, which is
+  everywhere, so the text went away. The bar lets the highest pixel through to the page, and takes the rest.
+*/
+.site-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 0 0;
+  pointer-events: auto;
+}
+.site-bar > .page {
+  height: calc(3.5rem - 1px);
+}
+.site-bar > * {
+  pointer-events: auto;
+}
+@layer components {
+  /* ---- a phone ---- */
+
+  .tabs {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  /* the current section: a line on the edge of the bar, that fades from one name to the other */
+  .tabs li {
+    position: relative;
+  }
+
+  .tabs li::after,
+  .tabs ul::after {
+    content: "";
+    position: absolute;
+    /* over the line that says how much is read */
+    z-index: 1;
+    inset: auto 0 -0.3rem;
+    height: 2px;
+    background: var(--out-text);
+    opacity: 0;
+    transition: opacity var(--turn);
+    pointer-events: none;
+  }
+
+  .tabs li:has([aria-current])::after {
+    opacity: 1;
+  }
+
+  /* where the browser can tie it to a name, and motion is welcome, one line goes along the bar */
+  @supports (anchor-name: --here) and (left: anchor(left)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tabs li::after {
+        content: none;
+      }
+
+      .tabs li:has([aria-current]) {
+        anchor-name: --here;
+      }
+
+      .tabs ul::after {
+        position-anchor: --here;
+        right: auto;
+        left: anchor(left);
+        width: anchor-size(width);
+        transition: opacity var(--turn), left var(--go) var(--ease), width var(--go) var(--ease);
+      }
+
+      .tabs ul:has([aria-current])::after {
+        opacity: 1;
+      }
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .tabs {
+      mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+    }
+  }
+
+  /* how much of the page of a work is read */
+  @supports (animation-timeline: scroll()) {
+    .reading::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--ink);
+      transform-origin: 0 50%;
+      /* it follows the hand as a scroll bar does, and it moves for nobody else: less motion keeps it */
+      animation: read linear both !important;
+      animation-timeline: scroll(root) !important;
+    }
+  }
+
+  @keyframes read {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* the index is there from the first frame, on paper that covers the page: only its words come in. It closes at once */
+  .sheet[open] > :not(.sheet-bar) {
+    transition: opacity var(--turn);
+  }
+
+  /* it covers the page, and the grey that the browser puts behind it would come before it */
+  .sheet::backdrop {
+    background: none;
+  }
+
+  @starting-style {
+    .sheet[open] > :not(.sheet-bar) {
+      opacity: 0;
+    }
+  }
+
+  /* the first screen of a tall phone, and of a tablet, has the contacts */
+  @media (min-height: 820px), (min-width: 640px) and (min-height: 600px) {
+    .bar-email {
+      display: none;
+    }
+  }
+}

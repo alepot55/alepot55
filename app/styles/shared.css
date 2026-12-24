@@ -1,0 +1,135 @@
+@layer components {
+  .page {
+    margin-inline: auto;
+    max-width: 92rem;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* words in columns 1 to 4, figures in 5 to 12: the home page and every other page */
+  .grid-12 {
+    display: grid;
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      padding-inline: 2.5rem;
+    }
+
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+
+  /* a figure fits its column, which is a third of the page or two */
+  .figure {
+    container-type: inline-size;
+  }
+
+  /* the narrow cut of the same family: anything that is data, an axis, or a list to scan */
+  .narrow {
+    font-stretch: 82%;
+    letter-spacing: 0.004em;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--rest);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  /*
+    A work that opens is one thing: its name, its figure and "Read more" are three ways to the same page, so a hand on
+    one of them is on all three. The links that leave the site have no part in it.
+  */
+  @media (hover: hover) {
+    .link:hover,
+    :is(section, article) article[data-work]:has(a[href^="/"]:hover) :is(h3 a, .link[href^="/"]) {
+      color: var(--out-text);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  h3,
+  .figure {
+    transition: opacity var(--hand);
+  }
+
+  :is(section, article) article[data-work] a[href^="/"] {
+    opacity: 1;
+  }
+
+  :is(section, article) article[data-work]:is(:has(a[href^="/"]:active), [data-going]) :is(h3, .figure, .link[href^="/"]) {
+    opacity: 0.55;
+    transition-duration: 0s;
+  }
+
+  /* a name of one line is as tall as a finger too. More of it below: a row cuts what is above its cards */
+  article[data-work] h3 > a {
+    position: relative;
+  }
+
+  article[data-work] h3 > a::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0 -1rem;
+  }
+
+  /* here in the bar, or somewhere else: what leaves the page comes here */
+  .shown {
+    transition: color var(--hand), text-decoration-color var(--hand), opacity var(--turn), visibility var(--turn);
+  }
+
+  .away {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* a word as wide as its bold form, so nothing moves when it becomes the current one */
+  .hold {
+    display: inline-grid;
+  }
+
+  .hold::after {
+    content: attr(data-label);
+    font-weight: 600;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  /* every word stands on a strip of paper as long as itself, and cuts the figure behind it. Two spans:
+     the paper of a row must not cover the letters of the row above */
+  .strip {
+    background: var(--paper);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    margin-left: calc(var(--gutter) * -1);
+    padding: 0 0.16em 0 var(--gutter);
+  }
+
+  .strip > span {
+    position: relative;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.75rem 1rem;
+  }
+
+  .skip-link:focus {
+    left: 0;
+  }
+}

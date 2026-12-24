@@ -34,7 +34,7 @@ REPO = HERE.parents[1]
 OUT = REPO / "profile"
 SITE = "https://alepot55.github.io/alepot55"
 
-# The names of app/globals.css, on GitHub's two pages. `wall` is what went in, over a large part of the
+# The names of app/styles/theme.css, on GitHub's two pages. `wall` is what went in, over a large part of the
 # frame, `area` a few squares that differ, `field` what took no part, `rest` what is left, `out` what came
 # out, `lit` the same in words. At night the weight of a mark is the light it gives, so the wall is a grey.
 THEMES = {
@@ -57,9 +57,9 @@ LANDED = data("landed")  # in the order they landed
 REPOS = ("LLVM", "Triton", "PyTorch")
 assert [sum(p["repo"] == r for p in LANDED) for r in REPOS] == [7, 7, 7]
 ZONES = data("zones")
-# pvsite, content/projects/pvsite.md
+# pvsite, app/projects/pvsite/text.md
 READ, LEFT = 677534, 45728
-# components/figures/grids.tsx, in metres: the cell of a classifier of 120 cm images, the median object and where it lies
+# app/projects/perivallon-thesis/figures/grids.tsx, in metres: the cell of a classifier of 120 cm images, the median object and where it lies
 CELL, HEAP, AT = 38.4, 7.5, (126, 77.8)
 
 N, CREWS = 1260, len(LANDED)

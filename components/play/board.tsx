@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react"
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
-import { PAINT } from "@/components/figures/chess"
+import { PAINT } from "@/app/projects/chessboard-js/figures/chess"
 import { STILL, destroy, fingers, patch } from "@/components/play/patch"
 import { Position } from "@/lib/chess/engine"
 import { calm } from "@/lib/fade"

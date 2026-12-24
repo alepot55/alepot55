@@ -1,0 +1,195 @@
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* the bar, and some air */
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    @apply bg-paper font-sans text-body text-ink antialiased;
+    /* the first screen goes to the edges of the window, scroll bar included */
+    overflow-x: clip;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* a tap is for the page, so two of them are two presses and not a zoom */
+  a,
+  button,
+  input,
+  label {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /*
+    What answers to a hand, everywhere the same. Under the pointer a link takes the green, in `hand`. Pressed, it dims in
+    the same frame, with a mouse, a finger or a key, and stays so while its page is on its way (`data-going`: components/site/transitions.tsx). A
+    button of a figure fills instead (components/figures/controls.tsx).
+  */
+  a,
+  button {
+    transition: color var(--hand), background-color var(--hand), border-color var(--hand), text-decoration-color var(--hand), opacity var(--hand);
+  }
+
+  a:active,
+  button:not(.control *, .control, [aria-disabled="true"]):active,
+  a[data-going] {
+    opacity: 0.55;
+    transition-duration: 0s;
+  }
+
+  ::selection {
+    background: var(--out);
+    color: var(--on-out);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--out-text);
+    outline-offset: 3px;
+  }
+
+  /* a page or a section that took the focus, so that the keyboard goes on from there */
+  :is(main, section, article):focus {
+    outline: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  /* one slider for every figure: a rule that fills, and a square to hold */
+  input[type="range"] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 3rem;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+    --rule: linear-gradient(var(--ink-area), var(--ink-area)) 0 / var(--at, 50%) 100% no-repeat, var(--line);
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--rule);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    background: var(--rule);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: calc(2px - 0.875rem);
+    background: var(--ink-area);
+    transition: background-color var(--hand);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink-area);
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb,
+  input[type="range"]:active::-webkit-slider-thumb {
+    background: var(--out);
+  }
+
+  input[type="range"]:hover::-moz-range-thumb,
+  input[type="range"]:active::-moz-range-thumb {
+    background: var(--out);
+  }
+
+  /*
+    Less motion is not a page with everything off. Nothing travels, grows or slides, and what changes still fades: a
+    transition keeps the properties that are light and colour, and loses the others. An animation is `appear`, or it is not there.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-name: none !important;
+      transition-property: opacity, color, background-color, border-color, text-decoration-color, fill, stroke, visibility, display, overlay !important;
+      transition-behavior: allow-discrete !important;
+    }
+  }
+}
+
+/* on paper the figures keep their colour, and none is cut in two */
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    /* a sheet is taken in one instant: nothing may be on its way */
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* not the article that is a whole page: it would leave the first sheet empty */
+  article[id],
+  .figure {
+    break-inside: avoid;
+  }
+
+  /* a heading goes with what it names */
+  h2,
+  h3,
+  div:has(> h2),
+  section > header,
+  .smaller-name {
+    break-after: avoid;
+  }
+
+  .site-bar {
+    position: static;
+  }
+
+  [data-armed],
+  [data-armed] :is(.grow-x, .grow-y, .grow-xy, .wipe, .drop) {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .parcels-in > p {
+    position: static !important;
+  }
+}
+
+/*
+  A reader who has the system choose the colours loses every background, and here the backgrounds are the figures. They
+  keep the colours of the page, on a ground of their own: the one around them belongs to the system.
+*/
+
+@layer components {
+  @media (forced-colors: active) {
+    .figure,
+    .stage,
+    .control,
+    .play-board {
+      forced-color-adjust: none;
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+  }
+}

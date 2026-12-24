@@ -1,13 +1,14 @@
 import type React from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
-import { Colophon } from "@/components/colophon"
-import { Draw } from "@/components/draw"
-import { SiteBar } from "@/components/site-bar"
-import { Transitions } from "@/components/transitions"
+import { Colophon } from "@/components/site/colophon"
+import { Draw } from "@/components/site/draw"
+import { SiteBar } from "@/components/site/bar"
+import { Transitions } from "@/components/site/transitions"
+import { Visits } from "@/components/site/visits"
 import { base, preview, siteUrl } from "@/lib/site"
 import { PAPER, script } from "@/lib/theme"
-import { PRIZES, STUDY, TOOLS, indexGroups } from "@/lib/works"
+import { INDEX, PRIZES, STUDY, TOOLS } from "@/lib/works"
 import "./globals.css"
 
 // Archivo and Chivo Mono, by Omnibus-Type, OFL. Self-hosted, so a build needs no font server.
@@ -61,7 +62,6 @@ export const viewport = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const groups = indexGroups()
   return (
     <html lang="en" className={`${archivo.variable} ${chivoMono.variable}`} suppressHydrationWarning>
       <head>
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <SiteBar sections={[...groups, STUDY, PRIZES, TOOLS].map(({ id, label, short }) => ({ id, label, short }))} groups={groups} />
+        <SiteBar sections={[...INDEX, STUDY, PRIZES, TOOLS].map(({ id, label, short }) => ({ id, label, short }))} groups={INDEX} />
         <div className="page">
           <main id="main" tabIndex={-1}>
             {children}
@@ -80,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <Transitions />
         <Draw />
+        <Visits />
       </body>
     </html>
   )

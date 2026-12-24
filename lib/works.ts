@@ -1,21 +1,44 @@
-import { hasContent, type Kind } from "@/lib/content-utils"
+import bsc from "@/app/education/bsc-computer-engineering/facts"
+import msc from "@/app/education/msc-computer-engineering/facts"
+import bcgX from "@/app/experience/bcg-x/facts"
+import textbook from "@/app/experience/book-author/facts"
+import teaching from "@/app/experience/independent-work/facts"
+import agentrial from "@/app/projects/agentrial/facts"
+import atlasMm from "@/app/projects/atlas-mm/facts"
+import chessboardJs from "@/app/projects/chessboard-js/facts"
+import concepthub from "@/app/projects/concepthub-ai/facts"
+import energyForecast from "@/app/projects/energy-forecast/facts"
+import flashReasoning from "@/app/projects/flash-reasoning/facts"
+import flashSae from "@/app/projects/flash-sae/facts"
+import foodwise from "@/app/projects/foodwise/facts"
+import gpufsm from "@/app/projects/gpufsm/facts"
+import genres from "@/app/projects/music-genre-classification/facts"
+import landfills from "@/app/projects/perivallon-thesis/facts"
+import pvsite from "@/app/projects/pvsite/facts"
+import splatslam from "@/app/projects/slam-gaussian-splatting/facts"
+import torchCompileBug from "@/app/projects/torch-compile-bug/facts"
+import ttsem from "@/app/projects/ttsem/facts"
+import upstreamCompilers from "@/app/projects/upstream-compilers/facts"
+import verifyCbl from "@/app/projects/verify-cbl/facts"
+import type { Facts, Work } from "@/lib/types"
 
-/**
- * The order of the site: systems for clients first, then models and agents, then compilers. The home
- * page, the bar, the index and the previous and next links read this list. In a section the works that
- * take a whole row come first.
- */
-export interface Entry {
-  /** id in the data file, and the anchor on the home page */
-  id: string
-  /** the name in the index */
-  label: string
-  kind: Kind
-  /** takes the whole row, words at the left and figure at the right. The others go two to four to a row. */
-  lead?: boolean
+/** A work in its place on the home page. */
+interface Entry {
+  of: Facts
+  /** takes the whole row, words at the left and figure at the right. The others go two to four to a row */
+  lead?: true
+  /** its figure goes to the edge of the screen */
+  edge?: true
+  /** its figure has something to touch, on every screen or on a wide one alone. A press on any other figure opens the work */
+  touch?: true | "wide"
+  /**
+   * how much of the row it takes on a wide screen, in columns of the grid. Two to a row they are never equal: the wider
+   * figure is the one with more to show in its width
+   */
+  span?: string
 }
 
-export interface Group {
+interface Group {
   /** also the anchor of the section: these are printed on CVs, do not rename */
   id: string
   label: string
@@ -24,15 +47,20 @@ export interface Group {
   entries: Entry[]
 }
 
-export const GROUPS: Group[] = [
+/**
+ * The order of the site: systems for clients first, then models and agents, then compilers. The home
+ * page, the bar, the index and the previous and next links read this list. In a section the works that
+ * take a whole row come first.
+ */
+const LIST: Group[] = [
   {
     id: "experience",
     label: "Client work",
     short: "Client work",
     entries: [
-      { id: "bcg-x", label: "BCG X", kind: "experience", lead: true },
-      { id: "pvsite", label: "pvsite", kind: "projects", lead: true },
-      { id: "energy-forecast", label: "Energy Forecast IT", kind: "projects", lead: true },
+      { of: bcgX, lead: true },
+      { of: pvsite, lead: true },
+      { of: energyForecast, lead: true },
     ],
   },
   {
@@ -40,13 +68,13 @@ export const GROUPS: Group[] = [
     label: "Models and agents",
     short: "Models",
     entries: [
-      { id: "perivallon-thesis", label: "Landfills from a satellite", kind: "projects", lead: true },
-      { id: "slam-gaussian-splatting", label: "SplatSLAM", kind: "projects", lead: true },
-      { id: "verify-cbl", label: "Verify-CBL", kind: "projects" },
-      { id: "agentrial", label: "agentrial", kind: "projects" },
-      { id: "atlas-mm", label: "atlas-mm", kind: "projects" },
-      { id: "flash-sae", label: "Flash-SAE", kind: "projects" },
-      { id: "flash-reasoning", label: "Flash-Reasoning", kind: "projects" },
+      { of: landfills, lead: true, edge: true },
+      { of: splatslam, lead: true, edge: true, touch: true },
+      { of: verifyCbl, span: "lg:col-span-4" },
+      { of: agentrial, span: "lg:col-span-4" },
+      { of: atlasMm, span: "lg:col-span-4" },
+      { of: flashSae, span: "lg:col-span-5" },
+      { of: flashReasoning, span: "md:col-span-12 lg:col-span-7" },
     ],
   },
   {
@@ -54,10 +82,10 @@ export const GROUPS: Group[] = [
     label: "GPU compilers",
     short: "Compilers",
     entries: [
-      { id: "gpufsm", label: "Automata on the GPU", kind: "projects", lead: true },
-      { id: "upstream-compilers", label: "Compiler patches", kind: "projects", lead: true },
-      { id: "torch-compile-bug", label: "One bug in PyTorch", kind: "projects" },
-      { id: "ttsem", label: "ttsem", kind: "projects" },
+      { of: gpufsm, lead: true, edge: true },
+      { of: upstreamCompilers, lead: true, edge: true, touch: "wide" },
+      { of: torchCompileBug, span: "lg:col-span-7 xl:col-span-8" },
+      { of: ttsem, span: "lg:col-span-5 xl:col-span-4" },
     ],
   },
   {
@@ -65,8 +93,8 @@ export const GROUPS: Group[] = [
     label: "Teaching",
     short: "Teaching",
     entries: [
-      { id: "independent-work", label: "Teaching", kind: "experience" },
-      { id: "book-author", label: "Computer science textbook", kind: "experience" },
+      { of: teaching, span: "lg:col-span-7 xl:col-span-8" },
+      { of: textbook, span: "lg:col-span-5 xl:col-span-4" },
     ],
   },
   {
@@ -74,22 +102,33 @@ export const GROUPS: Group[] = [
     label: "Earlier work",
     short: "Earlier",
     entries: [
-      { id: "chessboard-js", label: "Chessboard.js", kind: "projects" },
-      { id: "foodwise", label: "Foodwise", kind: "projects" },
-      { id: "concepthub-ai", label: "ConceptHub", kind: "projects" },
-      { id: "music-genre-classification", label: "Music genres", kind: "projects" },
+      { of: chessboardJs, touch: true },
+      { of: foodwise },
+      { of: concepthub },
+      { of: genres },
     ],
   },
 ]
+
+const work = (facts: Facts): Work => ({ ...facts, href: `/${facts.kind}/${facts.id}/` })
+
+export const GROUPS = LIST.map((g) => ({ ...g, entries: g.entries.map((e) => ({ ...e, work: work(e.of) })) }))
 
 /** the sections after the works. Their anchors are on CVs too. */
 export const STUDY = { id: "education", label: "Study", short: "Study" }
 export const PRIZES = { id: "achievements", label: "Paper and prizes", short: "Paper" }
 export const TOOLS = { id: "skills", label: "Tools", short: "Tools" }
 
-/** the detail page of an entry, or null when it has no write-up */
-export function detailHref(entry: Entry): string | null {
-  return hasContent(entry.kind, entry.id) ? `/${entry.kind}/${entry.id}/` : null
+export const DEGREES = [msc, bsc].map(work)
+
+/** every work, in the order of the site */
+export const WORKS: Work[] = [...GROUPS.flatMap((g) => g.entries.map((e) => e.work)), ...DEGREES]
+
+/** the work with this id. A wrong one stops the build */
+export function workOf(id: string): Work {
+  const found = WORKS.find((w) => w.id === id)
+  if (!found) throw new Error(`lib/works.ts has no ${id}`)
+  return found
 }
 
 export interface IndexGroup {
@@ -99,11 +138,10 @@ export interface IndexGroup {
   entries: { id: string; label: string; href: string }[]
 }
 
-export function indexGroups(): IndexGroup[] {
-  return GROUPS.map((g) => ({
-    id: g.id,
-    label: g.label,
-    short: g.short,
-    entries: g.entries.map((e) => ({ id: e.id, label: e.label, href: detailHref(e) ?? `/#${e.id}` })),
-  }))
-}
+/** the works by name, for the bar and the footer: nothing in it that they do not print, because the bar sends it to the browser */
+export const INDEX: IndexGroup[] = GROUPS.map(({ id, label, short, entries }) => ({
+  id,
+  label,
+  short,
+  entries: entries.map(({ work }) => ({ id: work.id, label: work.label, href: work.href })),
+}))

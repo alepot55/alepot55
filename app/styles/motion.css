@@ -1,0 +1,126 @@
+/* while it lasts the page under it can already be pressed */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--go);
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--turn);
+}
+/* the old page goes, and then the new one comes: two texts are never read together, and between them there is paper */
+::view-transition {
+  background: var(--paper);
+}
+::view-transition-old(root) {
+  animation-duration: var(--hand);
+}
+::view-transition-new(root) {
+  animation-delay: calc(var(--hand) * 0.6);
+  animation-duration: calc(var(--turn) * 0.8);
+  animation-fill-mode: both;
+}
+/* the same page in the other theme: one becomes the other, with no paper in between */
+:root[data-whole="theme"]::view-transition-old(root),
+:root[data-whole="theme"]::view-transition-new(root) {
+  animation-delay: 0s;
+  animation-duration: var(--turn);
+}
+/* on a phone the bar of the home page has other words than the one of a work */
+@media (max-width: 1023px) {
+  :root[data-bar]::view-transition-old(site-bar) {
+    animation-duration: var(--hand);
+  }
+
+  :root[data-bar]::view-transition-new(site-bar) {
+    animation-delay: calc(var(--hand) * 0.6);
+    animation-duration: calc(var(--turn) * 0.8);
+    animation-fill-mode: both;
+  }
+}
+/* the figure goes in one piece: cut by its frame, never pulled by it */
+::view-transition-group(figure) {
+  overflow: clip;
+}
+::view-transition-old(figure),
+::view-transition-new(figure) {
+  width: 100%;
+  height: auto;
+}
+/* two sizes of one picture: only the larger is seen, or the small one would come up blurred */
+:root[data-figure="old"]::view-transition-old(figure),
+:root[data-figure="new"]::view-transition-new(figure) {
+  animation: none;
+}
+:root[data-figure="old"]::view-transition-new(figure),
+:root[data-figure="new"]::view-transition-old(figure) {
+  display: none;
+}
+/* the name alone: with the whole of it the fades inside would lose their end too, and the old picture came back */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-name: none;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+/* how a part of the page was, over how it is: `dissolve` in lib/fade.ts */
+@layer base {
+  .figure,
+  .play,
+  .play-board {
+    position: relative;
+  }
+}
+[data-was] {
+  position: absolute !important;
+  z-index: 10;
+  inset: 0;
+  margin: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  background: var(--paper);
+  pointer-events: none;
+  animation: leave var(--turn) var(--ease) forwards !important;
+}
+[data-was="held"] {
+  background: none;
+  animation-duration: var(--hand) !important;
+}
+[data-was="held"] .control {
+  visibility: hidden;
+}
+[data-was] :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+}
+/* a picture that came late */
+[data-late] {
+  animation: appear var(--turn) linear !important;
+}
+/* a page that is on its way: the line breathes under the bar, if the wait is long enough to be felt */
+@media screen {
+  :root[data-wait] :is(.site-bar, .sheet-bar)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--ink);
+    transform: none;
+    animation: appear 600ms 200ms ease-in-out infinite alternate both !important;
+    animation-timeline: auto !important;
+  }
+}
+:root[data-wait] * {
+  cursor: progress;
+}

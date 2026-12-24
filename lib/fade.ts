@@ -8,7 +8,7 @@ let clean: (() => void) | null = null
 
 /**
  * A change of the whole page, and the screen that goes from how it was to how it is (View Transitions). How long it takes and
- * what each name does is in app/globals.css. Where the browser has none there is the change alone.
+ * what each name does is in app/styles/motion.css and app/styles/bar.css. Where the browser has none there is the change alone.
  */
 export function turn(change: () => void | Promise<void>, after: () => void = () => {}) {
   const root = document.documentElement

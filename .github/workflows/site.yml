@@ -1,0 +1,84 @@
+# On a pull request: the tests, the build and what only a browser can tell. On main the same, and then GitHub Pages.
+# alessandropotenza.com is Vercel, which builds on its own from main.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  # a deployment that has started is left to finish
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE: 24
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ env.NODE }}", cache: npm }
+      - run: npm ci
+      - run: npm run types
+      - run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ env.NODE }}", cache: npm }
+      # static_site_generator is not set, on purpose: it rewrites next.config.mjs to put in a basePath, and that file works out its own
+      - uses: actions/configure-pages@v6
+        if: github.ref == 'refs/heads/main'
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.css', '!node_modules/**') }}
+          restore-keys: next-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with: { name: out, path: out, retention-days: 3 }
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with: { path: out }
+
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, navigation, play]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ env.NODE }}", cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v8
+        with: { name: out, path: out }
+      - run: npm run browser -- ${{ matrix.part }}
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [test, build, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
