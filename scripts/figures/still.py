@@ -5,14 +5,14 @@ Run:    python3 scripts/figures/still.py    after a change to viterbo.json, zone
 Writes: public/figures/{viterbo,zones,inventory}.svg, and the same with -night in the name, and outlines.svg
 
 Their words, labels and keys are HTML, in the component that shows the file. A file cannot read the
-colours of the page, so each is written twice, with the values of .day and of .night in app/globals.css. outlines.svg has the seven
-zones without a colour: components/figures/italy.tsx shows each with <use>, and the page colours it.
+colours of the page, so each is written twice, with the values of .day and of .night in app/styles/theme.css. outlines.svg has the seven
+zones without a colour: app/projects/energy-forecast/figures/italy.tsx shows each with <use>, and the page colours it.
 """
 import json, pathlib, re
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 OUT = REPO / "public/figures"
-CSS = (REPO / "app/globals.css").read_text()
+CSS = (REPO / "app/styles/theme.css").read_text()
 THEMES = {end: dict(re.findall(r"--([\w-]+): (#\w+);", re.search(rf"\.{name} {{(.*?)}}", CSS, re.S)[1])) for name, end in (("day", ""), ("night", "-night"))}
 
 

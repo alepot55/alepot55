@@ -1,0 +1,195 @@
+@layer components {
+  .drop {
+    transition: transform var(--draw) var(--ease);
+  }
+
+  [data-armed] .drop {
+    transform: translateY(-80%);
+  }
+
+  @media (max-width: 767px) {
+    /* one project at a time where the lines can be tapped, all of them where it is a picture */
+    .line {
+      height: min(1.5rem, calc(25rem / var(--rows)));
+    }
+
+    [data-off] {
+      display: none;
+    }
+
+    .on-home [data-off],
+    .peek [data-off] {
+      display: block;
+    }
+
+    .on-home .line,
+    .peek .line {
+      height: 5px;
+    }
+
+    .screens {
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 1.25rem;
+      scrollbar-width: none;
+    }
+
+    .screens > img {
+      flex: 0 0 min(62vw, 16rem);
+      width: min(62vw, 16rem);
+      scroll-snap-align: start;
+    }
+  }
+
+  /* ---- a figure draws once, when it comes into view: components/site/draw.tsx arms it ---- */
+
+  .grow-x {
+    transform-origin: 0 50%;
+    transition: transform var(--draw) var(--ease), width var(--go) var(--ease);
+  }
+
+  .grow-y {
+    transform-origin: 50% 100%;
+    transition: transform var(--draw) var(--ease);
+  }
+
+  .grow-xy {
+    transform-origin: 0 100%;
+    transition: transform var(--draw) var(--ease);
+  }
+
+  .wipe {
+    clip-path: inset(0);
+    transition: clip-path var(--draw) var(--ease);
+  }
+
+  [data-armed] .grow-x {
+    transform: scaleX(0);
+  }
+
+  [data-armed] .grow-y {
+    transform: scaleY(0);
+  }
+
+  [data-armed] .grow-xy {
+    transform: scale(0);
+  }
+
+  [data-armed] .wipe {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* with less motion it is there in one piece, and comes to light */
+  @media (prefers-reduced-motion: reduce) {
+    .figure {
+      transition-duration: calc(var(--draw) / 2);
+    }
+
+    .figure[data-armed] {
+      opacity: 0;
+    }
+  }
+
+  /* the finished picture, where the numbers did not arrive or nothing can paint them */
+  .splats {
+    background: var(--field) center / cover;
+  }
+
+  .splats[data-failed] {
+    background-image: var(--still);
+  }
+
+  @media print {
+    .splats {
+      background-image: var(--still);
+    }
+  }
+
+  /* figures that show a time or a stack stand beside each other, so they share a height: one millisecond of app/projects/flash-sae/figures/decoder.tsx */
+  .figure {
+    --ms: 0.6rem;
+  }
+
+  @media (min-width: 1024px) {
+    .figure {
+      --ms: 0.62rem;
+    }
+  }
+
+  /* the same figure where it opens a page: 19.3 milliseconds and its words, in what is left of the screen */
+  .decoder-large {
+    --ms: 0.95rem;
+  }
+
+  @media (min-width: 1024px) {
+    .decoder-large {
+      --ms: calc((var(--room) - 8rem) / 19.3);
+    }
+  }
+
+  /* the timeline with its readout is in sight as a whole under the bar */
+  @media (min-width: 768px) {
+    .on-home .line {
+      height: 6px;
+    }
+
+    /* four blocks in a row, as tall as the figure beside them */
+    .on-home .overrun-wide {
+      display: block;
+    }
+
+    .on-home .overrun-narrow {
+      display: none;
+    }
+  }
+
+  /* a figure of blocks lays them out twice, for a card and for a wide column: app/experience/independent-work/figures/weeks.tsx and overrun.tsx */
+  .weeks-wide,
+  .overrun-wide {
+    display: none;
+  }
+
+  @container (min-width: 30rem) {
+    .weeks-wide {
+      display: block;
+    }
+
+    .weeks-narrow {
+      display: none;
+    }
+  }
+
+  @container (min-width: 38rem) {
+    .overrun-wide {
+      display: block;
+    }
+
+    .overrun-narrow {
+      display: none;
+    }
+  }
+}
+
+/* ---- figures that say which part is which on themselves ---- */
+
+@layer components {
+  /* the digit that is wrong, by day and at night */
+  .lost {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.1em;
+    text-decoration-skip-ink: none;
+  }
+
+  /* the bars start at the edge of the screen, and the number after the longest one ends on the margin of the page */
+  .removed {
+    --number: 2.625rem;
+    --after: calc(var(--number) + var(--gutter));
+  }
+
+  @media (min-width: 1024px) {
+    .removed {
+      --number: 3.75rem;
+    }
+  }
+}

@@ -12,7 +12,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-OUT = "#00854a"  # --out, the same by day and at night in app/globals.css
+OUT = "#00854a"  # --out, the same by day and at night in app/styles/theme.css
 PAPER, INK, AREA = "#000000", "#e0e0e0", "#d0d0d0"  # --paper, --ink and --ink-area of the night
 
 
@@ -62,7 +62,7 @@ def icon_svg():
     g = row * 0.14
     bars = lambda x0, x1: "".join(f"M{num(x0(e))} {num(i * row + g / 2)}H{num(x1(e))}v{num(row - g)}H{num(x0(e))}z" for i, e in enumerate(LANES))
     ran, waits = bars(lambda e: 0, lambda e: e * 60 - g / 2), bars(lambda e: e * 60 + g / 2, lambda e: 60)
-    # a dark tab strip gets --paper and --ink-area of the night in app/globals.css
+    # a dark tab strip gets --paper and --ink-area of the night in app/styles/theme.css
     night = "<style>@media(prefers-color-scheme:dark){.p{fill:#000}.i{fill:#d0d0d0}}</style>"
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">{night}<path class="p" fill="#fff" d="M0 0h60v60H0z"/><path class="i" d="{ran}"/><path fill="{OUT}" d="{waits}"/></svg>\n'
 

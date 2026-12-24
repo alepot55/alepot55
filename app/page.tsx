@@ -1,25 +1,22 @@
 import type { ReactNode } from "react"
-import { Client } from "@/components/client"
-import { HOME_FIGURES, PLAYABLE } from "@/components/figures"
-import { Teams } from "@/components/figures/counts"
-import { Parcels } from "@/components/figures/parcels"
-import { Removed } from "@/components/figures/removed"
-import { Tools } from "@/components/figures/tools"
-import { Years } from "@/components/figures/years"
-import { Hero } from "@/components/hero"
-import { Row } from "@/components/row"
-import { Section } from "@/components/section"
-import { Links, ReadMore, Work } from "@/components/work"
+import { Removed } from "@/app/projects/energy-forecast/figures/removed"
+import { Parcels } from "@/app/projects/pvsite/figures/parcels"
+import { Client } from "@/components/home/client"
+import { FIGURES } from "@/components/home/figures"
+import { Hero } from "@/components/home/hero"
+import { Row } from "@/components/home/row"
+import { Section } from "@/components/home/section"
+import { Teams } from "@/components/home/teams"
+import { Tools } from "@/components/home/tools"
+import { Links, ReadMore, Work } from "@/components/home/work"
+import { Years } from "@/components/home/years"
 import { achievements } from "@/data/achievements"
 import { skills } from "@/data/skills"
 import type { Achievement } from "@/lib/types"
-import { degrees, item } from "@/lib/entries"
-import { GROUPS, PRIZES, STUDY, TOOLS } from "@/lib/works"
+import { DEGREES, GROUPS, PRIZES, STUDY, TOOLS } from "@/lib/works"
 
 /** the works that name their tools, in the order of the site */
-const WORKS = GROUPS.flatMap((g) => g.entries.map((e) => ({ ...item(e), client: g.id === "experience" })))
-  .filter((w) => w.tools)
-  .map((w) => ({ id: w.id, label: w.label, href: w.href!, tools: w.tools!, client: w.client }))
+const WORKS = GROUPS.flatMap((g) => g.entries.flatMap(({ work: { id, label, href, tools } }) => (tools ? { id, label, href, tools, client: g.id === "experience" } : [])))
 const uses = (tool: string) => WORKS.filter((w) => w.tools.includes(tool)).length
 
 /** the tools of more than one work, those of the works for clients first, and the most used first in each work */
@@ -38,26 +35,6 @@ const CLIENTS: Record<string, ReactNode> = {
   "bcg-x": null,
   pvsite: <Parcels />,
   "energy-forecast": <Removed />,
-}
-
-/** the figures that go to the edge of the screen: the pictures, the longest bar, and the patches still open, which run on to today */
-const EDGE = new Set(["perivallon-thesis", "slam-gaussian-splatting", "gpufsm", "upstream-compilers"])
-
-/**
- * How much of the row a work that is not a lead takes on a wide screen, in columns of the grid. Two to a row they are never
- * equal: the wider figure is the one with more to show in its width.
- */
-const SPAN: Record<string, string> = {
-  "verify-cbl": "lg:col-span-4",
-  agentrial: "lg:col-span-4",
-  "atlas-mm": "lg:col-span-4",
-  "flash-sae": "lg:col-span-5",
-  // the last of five, two to a row on a tablet
-  "flash-reasoning": "md:col-span-12 lg:col-span-7",
-  "torch-compile-bug": "lg:col-span-7 xl:col-span-8",
-  ttsem: "lg:col-span-5 xl:col-span-4",
-  "independent-work": "lg:col-span-7 xl:col-span-8",
-  "book-author": "lg:col-span-5 xl:col-span-4",
 }
 
 /** the paper is told by its title, "headline: subject", and then by the rest of its description */
@@ -88,16 +65,16 @@ export default function Page() {
         const small = under || rest.length > 2
         const clients = g.id === "experience"
         return (
-          <Section key={g.id} id={g.id} label={g.label} contents={clients ? undefined : g.entries} follows={clients}>
+          <Section key={g.id} id={g.id} label={g.label} contents={clients ? undefined : g.entries.map((e) => e.work)} follows={clients}>
             <div className={`space-y-14 md:space-y-20 ${leads.length ? "[&>:first-child]:border-t-0 [&>:first-child]:pt-0" : ""}`}>
-              {leads.map((e) =>
-                e.id in CLIENTS ? (
-                  <Client key={e.id} work={item(e)} over={e.id === "pvsite"}>
-                    {CLIENTS[e.id]}
+              {leads.map(({ work, edge, touch }) =>
+                work.id in CLIENTS ? (
+                  <Client key={work.id} work={work} over={work.id === "pvsite"}>
+                    {CLIENTS[work.id]}
                   </Client>
                 ) : (
-                  <Work key={e.id} work={item(e)} lead edge={EDGE.has(e.id)} opens={!PLAYABLE.has(e.id) || (e.id === "upstream-compilers" && "phone")}>
-                    {HOME_FIGURES[e.id]}
+                  <Work key={work.id} work={work} lead edge={edge} opens={!touch || (touch === "wide" && "phone")}>
+                    {FIGURES[work.id]}
                   </Work>
                 ),
               )}
@@ -108,9 +85,9 @@ export default function Page() {
                     id={g.id}
                     className="md:grid md:grid-cols-12 md:gap-x-8 md:gap-y-12 lg:gap-x-10 lg:gap-y-14"
                   >
-                    {rest.map((e) => (
-                      <Work key={e.id} work={item(e)} small={small} span={`${SPAN[e.id]?.startsWith("md:") ? "" : "md:col-span-6"} ${SPAN[e.id] ?? "xl:col-span-3"}`} opens={!PLAYABLE.has(e.id)}>
-                        {HOME_FIGURES[e.id]}
+                    {rest.map(({ work, touch, span = "xl:col-span-3" }) => (
+                      <Work key={work.id} work={work} small={small} span={`${span.startsWith("md:") ? "" : "md:col-span-6"} ${span}`} opens={!touch}>
+                        {FIGURES[work.id]}
                       </Work>
                     ))}
                   </Row>
@@ -124,12 +101,12 @@ export default function Page() {
       <Section id={STUDY.id} label={STUDY.label}>
         <Years />
         <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10">
-          {degrees().map((d) => (
+          {DEGREES.map((d) => (
             <article key={d.id} id={d.id} className="border-t border-line pt-5">
               <h3 className="text-work">{d.title}</h3>
               <p className="narrow mt-1.5 text-note text-mute">{d.meta}</p>
-              <p className="mt-4 max-w-read">{d.text}</p>
-              <Links className="mt-1.5" first={<ReadMore href={d.href!} title={d.title} />} />
+              <p className="mt-4 max-w-read">{d.description}</p>
+              <Links className="mt-1.5" first={<ReadMore href={d.href} title={d.title} />} />
             </article>
           ))}
         </div>

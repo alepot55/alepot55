@@ -1,0 +1,109 @@
+@layer components {
+  .client {
+    --gutter: 1.25rem;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  /* a work for a client: the name in the type of the list, cut into a figure as wide as the screen */
+  .client {
+    --name: clamp(3.75rem, 17.5vw, 9rem);
+  }
+
+  .client-name {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter);
+    font-stretch: 82%;
+    font-size: var(--name);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: wrap;
+  }
+
+  /* the stem of a letter this large starts after its box: it is taken back to the margin of the page */
+  .client-name .strip {
+    margin-left: calc(var(--gutter) * -1 - 0.05em);
+    padding-right: 0.12em;
+  }
+
+  .client-name:not(.client-over) {
+    margin-bottom: 0.16em;
+  }
+
+  /* half of the name is over the figure, and what it is follows on the figure */
+  .client-over {
+    margin-bottom: -0.47em;
+  }
+
+  .client-what {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--name) * 0.47);
+    padding-left: var(--gutter);
+    font-size: 1.3125rem;
+    line-height: 2rem;
+    font-weight: 600;
+  }
+
+  .client-what .strip {
+    padding-block: 0.35rem;
+  }
+
+  /* no figure to show: the first sentence takes its place, as large as the screen lets it be */
+  .client-says {
+    max-width: 20em;
+    text-wrap: balance;
+    font-stretch: 82%;
+    font-size: clamp(1.875rem, 4.4vw, 4rem);
+    line-height: 1.06;
+    letter-spacing: -0.024em;
+  }
+
+  @media (min-width: 640px) {
+    .client {
+      --gutter: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .client {
+      --gutter: max(2.5rem, 50vw - 43.5rem);
+    }
+
+    .client {
+      --name: min(11vw, 10rem);
+    }
+
+    .client-what {
+      font-size: 1.625rem;
+    }
+  }
+}
+
+/* ---- the home page under the first screen ---- */
+
+@layer components {
+  /* a work for a client that has words and no figure: they start level with the name */
+  .client-said {
+    padding-inline: var(--gutter);
+  }
+
+  .client-said .client-name {
+    padding-inline: 0;
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .client-said .client-says {
+      margin-top: 0.14em;
+    }
+  }
+
+  /* on the page of a work with no figure the whole description is in that type, and it is longer than one sentence */
+  .page-says {
+    max-width: 24em;
+    font-size: clamp(1.625rem, 2.9vw, 2.875rem);
+    line-height: 1.12;
+    text-wrap: pretty;
+  }
+}

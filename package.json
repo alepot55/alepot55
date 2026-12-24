@@ -3,8 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "dev": "next dev",
     "build": "next build",
-    "dev": "next dev"
+    "types": "tsc --noEmit",
+    "test": "node --no-warnings --import ./tests/alias.mjs --test --test-reporter=spec \"tests/*.test.ts\"",
+    "browser": "node --no-warnings tests/browser/run.mjs",
+    "check": "npm test && npm run build && npm run browser",
+    "new-work": "node scripts/new-work.mjs"
   },
   "dependencies": {
     "@alepot55/chessboardjs": "^2.3.0",
@@ -18,7 +23,10 @@
     "@types/node": "^22",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.63.0",
     "postcss": "^8.5",
+    "postcss-import": "^15.1.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5"
   }

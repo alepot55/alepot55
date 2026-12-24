@@ -1,0 +1,81 @@
+@layer components {
+  /* the land registry as a wall of squares: app/projects/pvsite/figures/parcels.tsx */
+  .parcels {
+    --cols: 24;
+    --gap: 1.5px;
+    --unit: calc(100cqw / var(--cols));
+  }
+
+  .parcels-out {
+    position: absolute;
+    right: 0;
+    width: calc(var(--unit) * 10);
+    margin-top: calc(var(--unit) * -1);
+  }
+
+  .parcels-in {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto calc(var(--unit) * 5) 0;
+    padding: calc(var(--name) * 0.47 + 2.5rem + var(--unit) * 2) 0 0 var(--gutter);
+    pointer-events: none;
+  }
+
+  .parcels-in > p {
+    position: sticky;
+    top: 3.5rem;
+  }
+
+  /* no hair of the wall between the two */
+  .parcels-in .strip {
+    display: block;
+    width: fit-content;
+    padding-block: 0.25rem;
+  }
+
+  .parcels-in .strip + .strip {
+    margin-top: -1px;
+    padding-top: 0;
+  }
+
+  .parcels-foot {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-height: calc(var(--unit) * 4);
+    padding: 0.75rem calc(var(--unit) * 10 + 0.75rem) 0 var(--gutter);
+  }
+
+  @media (min-width: 640px) {
+    .parcels {
+      --cols: 32;
+      --gap: 2px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .parcels {
+      --cols: 44;
+    }
+
+    /* the number stands beside its squares */
+    .parcels-foot {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 2.5rem;
+      padding-right: calc(var(--unit) * 10 + 1.25rem);
+    }
+  }
+
+  /* the wall and what comes out of it are in sight together, and the words stand beside what comes out */
+  @media (min-width: 1280px) {
+    .parcels {
+      --cols: 54;
+    }
+
+    .parcels-foot {
+      min-height: 0;
+    }
+  }
+}

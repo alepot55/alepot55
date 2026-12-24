@@ -1,0 +1,159 @@
+/*
+  White, black, a few greys and one colour, and the same at night. By day ink takes light away from
+  the paper. By night the page is off and a mark gives light: thin marks more, large ones less, or a black
+  area would come back as a white one that glares. The green of a figure is the same in both, because it
+  stands halfway: 4.7:1 on white, 4.5:1 on black. .design-system.md has the role of each name.
+  scripts/figures/still.py reads these two blocks for the figures that are files.
+*/
+@layer base {
+  .day {
+    color-scheme: only light;
+    --paper: #ffffff;
+    --ink: #000000;
+    --ink-area: #000000;
+    --wall: #000000;
+    --mute: #666666;
+    --rest: #949494;
+    --rest-area: #949494;
+    --line: #cfcfcf;
+    --line-area: #cfcfcf;
+    --field: #ededed;
+    --out: #00854a;
+    --out-text: #00854a;
+    --on-out: #ffffff;
+    /* less to more, away from the page. The third is --out */
+    --out-1: #9fd0b3;
+    --out-2: #5fb084;
+    --out-4: #00542e;
+    --square-light: #f4f4f4;
+    --square-dark: #c4c4c4;
+    --square-mark: #5fb084;
+    --square-hint: #00854a;
+    --shade: none;
+    --by-day: initial;
+    --by-night: none;
+  }
+
+  .night {
+    color-scheme: dark;
+    --paper: #000000;
+    --ink: #e0e0e0;
+    --ink-area: #d0d0d0;
+    --wall: #3a3a3a;
+    --mute: #a3a3a3;
+    --rest: #8c8c8c;
+    --rest-area: #5e5e5e;
+    --line: #383838;
+    --line-area: #484848;
+    --field: #202020;
+    --out: #00854a;
+    --out-text: #40bd84;
+    --on-out: #ffffff;
+    --out-1: #00472a;
+    --out-2: #005f36;
+    --out-4: #63cf9d;
+    --square-light: #808080;
+    --square-dark: #5a5a5a;
+    --square-mark: #00854a;
+    --square-hint: #63cf9d;
+    --shade: brightness(0.816);
+    --by-day: none;
+    --by-night: initial;
+  }
+
+  :root {
+    @apply day;
+  }
+
+  /*
+    Time, once for the whole site. `hand` is the answer to a hand: a colour under the pointer, a press let go. `turn` is one
+    state that becomes another, in place: a page, a choice, the current section. `go` is something that goes from a place
+    to another, and `draw` a figure that draws. One curve: it leaves at once, and lands softly.
+  */
+  :root {
+    --hand: 120ms;
+    --turn: 240ms;
+    --go: 340ms;
+    --draw: 700ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* less way to go on a small screen */
+  @media (max-width: 767px) {
+    :root {
+      --turn: 200ms;
+      --go: 260ms;
+      --draw: 450ms;
+    }
+  }
+
+  /* the system decides, until the reader does: components/site/theme.tsx. A sheet of paper is always white */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      @apply night;
+    }
+  }
+
+  @media screen {
+    :root[data-theme="dark"] {
+      @apply night;
+    }
+  }
+}
+@layer components {
+  /* a word or a picture that belongs to one of the two */
+  .by-day {
+    display: var(--by-day, inline);
+  }
+
+  .by-night {
+    display: var(--by-night, inline);
+  }
+
+  img.by-day {
+    display: var(--by-day, block);
+  }
+
+  img.by-night {
+    display: var(--by-night, block);
+  }
+
+  /* a white screen or a printed page in a picture: as light as a sheet of paper is at night, --ink-area */
+  .shade {
+    filter: var(--shade);
+  }
+
+  /* a button on such a picture, which is light in both */
+  .on-shade {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* no scripts, nothing to press: the page follows the system */
+  :root:not([data-theme]) [data-press="theme"] {
+    display: none;
+  }
+}
+/* what text-paper is on each of the two areas */
+@layer utilities {
+  .bg-out,
+  .bg-wall {
+    --on: var(--on-out);
+  }
+
+  .bg-ink {
+    --on: var(--paper);
+  }
+}
+/* the other theme is put on in one go: lib/theme.ts */
+:root[data-still] :is(*, *::before, *::after) {
+  transition: none !important;
+}
+@layer components {
+  @media (max-width: 767px) {
+    /* read outdoors, at arm's length. The grey of the night is light enough, and its rule wins over this one */
+    :root {
+      --mute: #595959;
+    }
+  }
+}

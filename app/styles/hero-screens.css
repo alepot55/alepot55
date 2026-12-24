@@ -1,0 +1,583 @@
+@layer components {
+  /* on a phone the plate takes the height my name leaves, down to the names under it, and the rest comes after it */
+  @media (max-width: 1023px) {
+    .hero {
+      display: grid;
+      grid-template: auto 1fr minmax(var(--facts), auto) / minmax(0, 1fr);
+      min-height: calc(100svh - 3.5rem - var(--next) + var(--facts));
+    }
+
+    .facts {
+      grid-row: 3;
+    }
+  }
+
+  /* and with the contacts in sight, where there is the height for them */
+  @media (max-width: 639px) and (min-height: 820px) {
+    .hero {
+      --next: 3.25rem;
+    }
+  }
+
+  /* what is said in fewer words on a phone */
+  @media (max-width: 639px), (max-height: 499px) {
+    .if-wide {
+      display: none;
+    }
+
+    .if-narrow {
+      display: inline;
+    }
+  }
+
+  /* no height for two rows of names: they are one, and it slides. The one in force is always in sight */
+  @media (max-width: 639px) and (max-height: 699px), (max-width: 1023px) and (max-height: 599px), (max-height: 599px) {
+    .names-row {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+      margin-inline: calc(var(--margin) * -1);
+      padding-inline: var(--margin);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+    }
+
+    .names-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .names-row > button {
+      flex: none;
+      min-width: 4.5rem;
+    }
+  }
+
+  /* a tablet: the names are one row, and the figure has the rest */
+  @media (min-width: 640px) and (max-width: 1023px) and (min-height: 600px) {
+    .hero {
+      --name: min(100cqw / 4.95, 8.8svh);
+      --facts: 9.25rem;
+    }
+
+    .person {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 2.5rem;
+      align-items: end;
+    }
+
+    .person > h1 {
+      grid-column: 1 / -1;
+    }
+
+    .person > .person-contact {
+      display: flex;
+      /* on the last line of the sentence */
+      margin-bottom: -0.625rem;
+      font-size: 1.0625rem;
+    }
+
+    .fact-contact {
+      display: none;
+    }
+
+    .role {
+      font-size: 1.5rem;
+    }
+
+    .job {
+      font-size: 1.5rem;
+    }
+
+    .plate-whose,
+    .plate-foot {
+      font-size: 1.0625rem;
+    }
+
+    .names-row {
+      flex-wrap: nowrap;
+    }
+
+    .facts {
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* the smallest phones leave no place beside my surname, upright or held sideways: my role goes under it */
+  @media (max-width: 339px), (min-width: 560px) and (max-width: 719px) and (max-height: 599px) {
+    .role {
+      grid-area: 3 / 1 / auto / -1;
+      margin-top: 0.375rem;
+      padding: 0;
+      text-wrap: balance;
+    }
+
+    .role > span {
+      display: inline;
+    }
+  }
+
+  /* a phone held sideways: my name in the left half, the plate in the right one */
+  @media (min-width: 560px) and (max-height: 599px) {
+    .hero {
+      --next: 0.25rem;
+      --name: min((42vw - 2 * var(--margin)) / 4.42, 19svh);
+      display: grid;
+      grid-template: minmax(17.5rem, 1fr) minmax(var(--facts), auto) / 42vw minmax(0, 1fr);
+      min-height: calc(100svh - 3.5rem - var(--next) + var(--facts));
+    }
+
+    .person {
+      grid-area: 1 / 1;
+      padding-right: 1.25rem;
+    }
+
+    .role {
+      font-size: clamp(0.9375rem, 1.9vw, 1.125rem);
+    }
+
+
+    .job {
+      font-size: clamp(0.9375rem, 2.2vw, 1.3125rem);
+    }
+
+    .plate {
+      grid-area: 1 / 2;
+      margin: 0.5rem calc(var(--margin) * -1) 0 0;
+      padding-left: 1rem;
+      border: 1px solid var(--ink);
+      border-right: 0;
+    }
+
+    .plate > article > header {
+      padding-block: 0.5rem 0.25rem;
+    }
+
+    .plate-title {
+      font-size: clamp(1.25rem, 2.9vw, 1.5rem);
+    }
+
+    .plate-foot {
+      padding-block: 0.375rem 0.5rem;
+      font-size: clamp(0.9375rem, 1.8vw, 1.0625rem);
+    }
+
+    .stage {
+      margin-left: -1rem;
+    }
+
+      [data-slot="upstream-compilers"] {
+      left: 1rem;
+    }
+
+    /* the height goes to the figure: the names stand under mine */
+    .names {
+      position: absolute;
+      right: calc(100% + 2.25rem);
+      bottom: 0;
+      width: calc(42vw - 1.25rem);
+      padding: 0;
+    }
+
+    .names-row {
+      margin-right: 0;
+      padding-right: 0;
+    }
+
+    .facts {
+      grid-area: 2 / 1 / 3 / 3;
+    }
+  }
+
+  @media (min-width: 1024px) and (min-height: 600px) {
+    .hero {
+      --next: clamp(3rem, 6.6svh, 4rem);
+      /* a column of the page and the space after it */
+      --column: calc((100cqw + 2.5rem) / 12);
+      --name: min(100cqw * 0.096, 14.2svh);
+      --title: min(2.6vw, 5svh, 2.75rem);
+      /* the words over the figure end where the paper of my surname starts, and the figure stands beside it */
+      --head: calc(0.938 * var(--name) - 9px);
+      position: relative;
+      display: grid;
+      grid-template: auto auto minmax(0, 1fr) / calc(5 * var(--column)) minmax(0, 1fr);
+      height: min(100svh - 3.5rem - var(--next), 62rem);
+    }
+
+    /* one line under all of it, from the left margin to the edge of the window. The next part has none of its own */
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 var(--margin);
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .hero-box + section {
+      border-color: transparent;
+    }
+
+    .person {
+      grid-area: 1 / 1;
+      padding-top: 0.5rem;
+    }
+
+    /* my surname goes on into the plate, up to the column of its words, whatever the size of the window is */
+    .hero h1 {
+      padding-top: 0.625rem;
+      width: calc(6 * var(--column) - var(--edge));
+      z-index: 2;
+    }
+
+    .role {
+      font-size: min(1.95vw, 3.2svh, 1.75rem);
+      line-height: 1.12;
+    }
+
+    .job {
+      margin-top: 2.2svh;
+      padding-right: 2.5rem;
+      font-size: min(1.85vw, 3.3svh, 1.75rem);
+      line-height: 1.26;
+      /* two rows, also in the moment before its own letters arrive */
+      height: 2.52em;
+    }
+
+    .facts {
+      grid-area: 2 / 1;
+      margin-top: 1.6svh;
+      font-size: clamp(0.9375rem, 1.9svh, 1.0625rem);
+    }
+
+    .fact {
+      grid-template-columns: var(--column) 1fr;
+    }
+
+    .fact > dt,
+    .fact > dd > a {
+      padding-block: clamp(0.0625rem, 0.4svh, 0.25rem);
+    }
+
+    /* ---- the index: its rows end on the frame of the plate, and the one in force is joined to it ---- */
+
+    .index {
+      grid-area: 3 / 1;
+      display: block;
+      align-self: end;
+      z-index: 1;
+      line-height: 1.3;
+      font-size: clamp(0.9375rem, 1.9svh, 1.0625rem);
+    }
+
+    .index-head {
+      display: flex;
+      align-items: baseline;
+      gap: 1em;
+      padding: 0 1.25rem 0.4em 0;
+    }
+
+    .index-head > h2 {
+      font-size: inherit;
+    }
+
+    .index-head > p {
+      color: var(--mute);
+    }
+
+    /* its target is taller than the row */
+    .index [data-press="play"] {
+      margin-left: auto;
+      margin-block: -1rem;
+    }
+
+    /* the second column starts where the longest line ends */
+    .index > ol {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 1.5rem;
+    }
+
+    .index li,
+    .index a {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .index li {
+      border-top: 1px solid var(--line);
+      transition: border-color var(--turn) var(--ease);
+    }
+
+    /* the area takes the place of the two lines at its edges */
+    .index li:has([aria-current]),
+    .index li:has([aria-current]) + li {
+      border-color: transparent;
+    }
+
+    /* as large as five rows can be in what my name and the facts leave: a laptop has 16px, a tall window 25 */
+    .index a {
+      position: relative;
+      align-items: center;
+      height: clamp(2.25rem, 8.76svh - 1.5rem, 4rem);
+      margin-left: -0.75rem;
+      padding-left: 0.75rem;
+      white-space: nowrap;
+      transition: color var(--turn) var(--ease), opacity var(--hand);
+    }
+
+    .index-line {
+      display: inline-grid;
+      font-size: clamp(1rem, min(1.48vw, 4svh - 0.8rem), 1.5625rem);
+      letter-spacing: -0.004em;
+    }
+
+    .index-kind {
+      color: var(--mute);
+      transition: color var(--turn) var(--ease);
+    }
+
+    /* an area of ink, as the walls of the site: it reaches the frame, and there is no line between the two */
+    .index a::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -1px;
+      left: 0;
+      background: var(--wall);
+      opacity: 0;
+      transition: opacity var(--turn) var(--ease);
+    }
+
+    .index a:active,
+    .index a[data-going] {
+      transition-duration: 0s;
+    }
+
+    .index a[aria-current] {
+      color: var(--on-out);
+    }
+
+    /* two rows in force at once would be two answers: the old one goes first */
+    .index a:not([aria-current]),
+    .index a:not([aria-current])::before,
+    .index a:not([aria-current]) .index-kind {
+      transition-duration: var(--hand);
+    }
+
+    .index a[aria-current]::before {
+      opacity: 1;
+    }
+
+    .index a[aria-current] .index-line {
+      font-weight: 600;
+    }
+
+    .index a[aria-current] .index-kind {
+      color: color-mix(in srgb, var(--on-out) 75%, var(--wall));
+    }
+
+    .index a:hover .index-line {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+
+    .index a:focus-visible {
+      z-index: 1;
+      outline-offset: 2px;
+    }
+
+    .index .run,
+    .index a[aria-current]::after {
+      content: "";
+      position: absolute;
+      inset: auto 1.25rem 0.25rem 0.75rem;
+      height: 2px;
+      background: var(--on-out);
+    }
+
+    /* the way the line still has to go */
+    .index a[aria-current]::after {
+      opacity: 0.25;
+      z-index: -1;
+    }
+
+    .hero[data-stopped] .index .run,
+    .hero[data-stopped] .index a::after {
+      visibility: hidden;
+    }
+
+    /* under a pointer the round waits, and the line is the one of a link */
+    .index a:hover::after,
+    .index a:hover > .run {
+      opacity: 0;
+    }
+
+    .names {
+      display: none;
+    }
+
+    /* ---- the plate ---- */
+
+    .plate {
+      grid-area: 1 / 2 / 4 / 3;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      margin: 1rem calc(var(--margin) * -1) 0 0;
+      padding: 0 var(--margin) 1px calc(var(--column) - 1px);
+      border: 1px solid var(--ink);
+      border-width: 1px 0 0 1px;
+    }
+
+    .plate-title {
+      font-size: var(--title);
+    }
+
+    .plate-whose {
+      font-size: clamp(0.9375rem, 1.9svh, 1.0625rem);
+    }
+
+    .plate > article > header {
+      height: var(--head);
+      padding-block: 1rem 0;
+    }
+
+    .plate > article > .plate-open {
+      margin-inline: calc(var(--column) * -1) calc(var(--margin) * -1);
+    }
+
+    /* so many rows, whatever the words are: the figure over them has one size, before the letters arrive too */
+    .plate-foot {
+      --rows: 2;
+      height: calc(var(--rows) * 1.32em + 2.1rem);
+      padding-top: 0.75rem;
+      font-size: clamp(0.9375rem, min(1.9svh, 1.25vw), 1.0625rem);
+    }
+
+    /* always in one place, whatever the words are */
+    .plate-more {
+      position: absolute;
+      top: 0.75rem;
+      right: 0;
+    }
+
+    .plate-shows:first-child {
+      padding-right: 6rem;
+      text-wrap: balance;
+    }
+
+    .stage {
+      margin-inline: calc(1px - var(--column)) calc(var(--margin) * -1);
+    }
+
+    /* the figures end on the margin of the page, and the pictures at the edge of the window */
+    .first,
+    [data-slot="energy-forecast"] {
+      width: min(100cqw - var(--column) + 1px - var(--margin), 100cqh * var(--ratio));
+      top: auto;
+      bottom: 0;
+      left: auto;
+      right: var(--margin);
+      transform: none;
+      --anchor: 1;
+    }
+
+    .slot > .tag {
+      font-size: clamp(0.8125rem, 1.7svh, 1rem);
+    }
+
+    /* what came out is read before the name of the place */
+    [data-zone] {
+      --tag: 2.9em;
+    }
+
+    [data-zone] > b {
+      display: block;
+      font-size: clamp(1.125rem, 2.6svh, 1.5rem);
+      line-height: 1;
+    }
+
+    [data-slot="perivallon-thesis"] {
+      --words: 8rem;
+      right: var(--margin);
+    }
+
+    .slot > .level {
+      right: calc(100% * var(--fit, 1) + 1rem);
+    }
+
+    .slot > .repo {
+      font-size: clamp(0.9375rem, 2.1svh, 1.25rem);
+    }
+
+      [data-slot="upstream-compilers"] {
+      inset: 0 var(--margin) 0 calc(var(--column) - 1px);
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 600px) {
+    .plate-foot {
+      --rows: 3;
+    }
+  }
+
+  /* a tablet on its side, under a finger */
+  @media (min-width: 1024px) and (min-height: 760px) and (pointer: coarse) {
+    .index a {
+      height: max(2.75rem, min(8.76svh - 1.5rem, 4rem));
+    }
+  }
+
+  /* here the second column has room for the names alone */
+  @media (min-width: 1024px) and (max-width: 1079px) {
+    .index-kind {
+      display: none;
+    }
+  }
+
+  /* a laptop with the bars of the browser on it: the same, closer */
+  @media (min-width: 1024px) and (min-height: 600px) and (max-height: 689px) {
+    .hero {
+      --name: min(100cqw * 0.096, 12.8svh);
+    }
+
+    .plate > article > header {
+      padding-top: 0.625rem;
+    }
+
+    .role {
+      font-size: min(1.95vw, 2.9svh);
+    }
+
+    .facts {
+      line-height: 1.32;
+    }
+
+    .fact > dt,
+    .fact > dd > a {
+      padding-block: 0;
+    }
+
+    .index a {
+      height: 1.75rem;
+    }
+  }
+
+  /* the next part looks in from below */
+  .hero-box + section {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 1024px) and (min-height: 600px) {
+    .hero-box + section {
+      margin-top: -1px;
+    }
+  }
+
+  /* what a key can do without on a phone */
+  @media (max-width: 639px), (max-height: 499px), (min-width: 1024px) and (max-width: 1199px) {
+    .plate-key i {
+      display: none;
+    }
+  }
+}

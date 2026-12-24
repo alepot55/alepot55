@@ -1,0 +1,533 @@
+/* the space beside the first screen, and a column of its grid. Lengths and not expressions: worked out once, the same in every box inside */
+@property --margin {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+@property --column {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 100px;
+}
+@layer components {
+  /*
+   * ---- the first screen: a person at the left, a plate at the right ----
+   *
+   * The plate is a frame that goes on past the edge of the window. My surname goes into it and ends where the words of the plate
+   * start, and the row of the index that is on the plate is joined to its frame. On a phone the plate comes under my name, and the
+   * names of the five works under it. components/home/hero.tsx, components/home/stage.tsx
+   */
+  .hero-box {
+    container-type: inline-size;
+  }
+
+  .hero {
+    /* from the edge of the window to the page, with or without a scroll bar in between */
+    --margin: calc(50vw - 50cqw);
+    /* a thousand squares need the same time on a phone to be followed */
+    --draw: 700ms;
+    /* what is seen of the part after the first screen */
+    --next: 0.5rem;
+    /* the paper around my surname */
+    --edge: 10px;
+    /* two lines of my name, nearly as wide as the screen on a phone, with my role in the place that is left */
+    --name: min(100cqw / 4.95, 9.9svh);
+    --facts: 12.25rem;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: var(--margin);
+  }
+
+  /* paper as long as the words, which cuts what is behind them. Two spans: the paper of a row must not cover the row above */
+  .cut {
+    background: var(--paper);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    margin-left: -0.16em;
+    padding: 0 0.16em;
+  }
+
+  .cut > span {
+    position: relative;
+  }
+
+  .hero h1 {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-top: 0.5rem;
+    font-stretch: 82%;
+    text-wrap: nowrap;
+  }
+
+  .name-first,
+  .name-last {
+    font-size: var(--name);
+    line-height: 0.86;
+    letter-spacing: -0.028em;
+  }
+
+  .name-first {
+    grid-column: 1 / -1;
+  }
+
+  /* its last letter ends on the edge: it stands out of its box by as much as the tracking is more than its side */
+  .name-last {
+    grid-area: 2 / 2;
+    position: relative;
+    margin-right: 0.024em;
+  }
+
+  /* as tall as its capital and as long as its ink, and the same space on all sides */
+  .name-last::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(0.078em - var(--edge)) calc(-0.024em - var(--edge)) calc(0.084em - var(--edge)) calc(0.065em - var(--edge));
+    background: var(--paper);
+  }
+
+  .role {
+    grid-area: 2 / 1;
+    align-self: end;
+    /* on the line of my surname, and never what makes its row taller */
+    margin-top: -2em;
+    padding-bottom: calc(var(--name) * 0.09);
+    font-size: clamp(0.9375rem, 4.45vw, 1.1rem);
+    line-height: 1.06;
+    letter-spacing: 0;
+  }
+
+  .role > span {
+    display: block;
+  }
+
+  .job {
+    margin-top: 0.625rem;
+    font-size: clamp(1rem, 4.6vw, 1.3125rem);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* ---- the plate ---- */
+
+  .plate {
+    position: relative;
+    display: grid;
+    grid-template: auto minmax(8rem, 1fr) auto auto / minmax(0, 1fr);
+    margin: 0.75rem calc(var(--margin) * -1) 0;
+    padding-inline: var(--margin);
+    border-top: 1px solid var(--ink);
+    touch-action: pan-y;
+  }
+
+  /* all of them in one place, so that a change moves nothing. The old words are gone when the new ones come */
+  .plate > article {
+    grid-area: 1 / 1 / 4 / 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--hand), visibility 0s var(--hand);
+  }
+
+  .plate > article[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--turn) var(--ease) var(--hand), visibility 0s var(--hand);
+  }
+
+  /* under a finger they go along with it */
+  .hero[data-drag] .plate > article {
+    transition: none !important;
+  }
+
+  .plate > article > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .plate > article[data-on] a {
+    pointer-events: auto;
+  }
+
+  .plate > article > header {
+    grid-row: 1;
+    padding-block: 0.625rem 0.5rem;
+  }
+
+  .plate-title {
+    font-stretch: 82%;
+    font-size: clamp(1.5rem, 7.2vw, 2.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.022em;
+  }
+
+  /* one row */
+  .plate-whose {
+    margin-top: 0.125rem;
+    height: 1.3em;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    color: var(--mute);
+  }
+
+  .if-narrow {
+    display: none;
+  }
+
+  .plate > article > .plate-open {
+    grid-row: 2;
+    z-index: 0;
+    margin-inline: calc(var(--margin) * -1);
+  }
+
+  .plate > article > .still {
+    display: none;
+    grid-row: 2;
+  }
+
+  .plate-foot {
+    grid-row: 3;
+    padding-top: 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.32;
+  }
+
+  .plate-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .plate-key i {
+    font-style: normal;
+  }
+
+  .plate-key > li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .swatch {
+    display: flex;
+    gap: 1px;
+  }
+
+  .swatch > span {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .plate-shows {
+    text-wrap: pretty;
+  }
+
+  .plate-more {
+    display: inline-block;
+    font-weight: 600;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
+    white-space: nowrap;
+  }
+
+  /* title, figure and "Read more" are one link, for a pointer and for a press */
+  .plate-title a,
+  .stage {
+    transition: color var(--hand), opacity var(--hand);
+  }
+
+  @media (hover: hover) {
+    .fact > dd > a:hover,
+    .plate > article:has(> a:hover, .plate-more:hover) .plate-title a,
+    .plate-title a:hover {
+      color: var(--out-text);
+    }
+  }
+
+  .plate > article:is(:has(a:active), [data-going]) .plate-title,
+  .plate:has(> article a:active, > article[data-going]) > .stage {
+    opacity: 0.55;
+    transition-duration: 0s;
+  }
+
+  /* ---- the names under the figure: the first look at what there is, and the way to each ---- */
+
+  .names {
+    grid-area: 4 / 1;
+    padding-top: 0.5rem;
+    color: var(--mute);
+  }
+
+  .names-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 1.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .names-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.5rem;
+  }
+
+  /* three to a row, then two that share the next one */
+  .names-row > button {
+    position: relative;
+    flex: 1 1 28%;
+    min-width: max-content;
+    height: 2.75rem;
+    padding-top: 0.625rem;
+    display: flex;
+    align-items: flex-start;
+    font-size: 1rem;
+    font-stretch: inherit;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  .names-row > button::before,
+  .run {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--line);
+  }
+
+  .names-row > [aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .names-name {
+    display: inline-grid;
+  }
+
+  /* how long the work in force still has: it fills. When nothing goes around it is full */
+  .run {
+    background: var(--ink);
+    transform-origin: left;
+    transform: scaleX(0);
+    visibility: hidden;
+  }
+
+  .hero[data-stopped] .run {
+    transform: none;
+  }
+
+  [aria-pressed="true"] > .run,
+  [aria-current] > .run {
+    visibility: visible;
+  }
+
+  /* as wide as its bold form, so that nothing moves when it is the current one */
+  .names-name::after,
+  .index-line::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+  }
+
+  [data-press="play"] {
+    min-width: 3.25rem;
+    min-height: 2.75rem;
+    text-align: right;
+    font-size: 0.9375rem;
+    color: var(--ink);
+  }
+
+  .hero:not([data-playing]) .if-playing,
+  .hero[data-playing] .if-still {
+    display: none;
+  }
+
+  .index {
+    display: none;
+  }
+
+  /* where a figure stands: components/home/flight.ts reads these boxes. The stage has the size its row gives it, and they are measured on it */
+  .stage {
+    grid-area: 2 / 1;
+    position: relative;
+    margin-inline: calc(var(--margin) * -1);
+    overflow: clip;
+    pointer-events: none;
+    container-type: size;
+  }
+
+  .stage > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+
+  .slot {
+    position: absolute;
+  }
+
+  .slot > .tag {
+    position: absolute;
+    padding: 0.1em 0.4em 0.15em 0.35em;
+    background: var(--paper);
+    font-size: 0.9375rem;
+    font-stretch: 82%;
+    line-height: 1.15;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--hand);
+  }
+
+  .slot[data-rest] > .tag {
+    opacity: 1;
+    transition: opacity var(--turn) var(--ease);
+  }
+
+  .slot > .bare {
+    padding: 0;
+    background: none;
+  }
+
+  .slot > .tag b {
+    font-weight: 600;
+    color: var(--out-text);
+  }
+
+  /* on a phone and in a low window the map has a lake smaller than its name, and in the lowest the zones are closer than theirs */
+  @media (max-width: 639px), (max-height: 599px) {
+    .first > .tag {
+      display: none;
+    }
+  }
+
+  /* on a small map this name is as wide as the sea before its zone: it goes to the other side. A smaller one has no room for seven */
+  @container (max-height: 13.5rem) {
+    [data-zone="CALA"] {
+      left: calc(90% * var(--fit, 1)) !important;
+    }
+  }
+
+  @container (max-height: 10.5rem) {
+    [data-zone] {
+      display: none;
+    }
+  }
+
+  /* as tall as its place, or as wide as the page */
+  .first,
+  [data-slot="energy-forecast"] {
+    top: 50%;
+    left: 50%;
+    width: min(100cqw - 2 * var(--margin), 100cqh * var(--ratio));
+    aspect-ratio: var(--ratio);
+    transform: translate(-50%, -50%);
+  }
+
+  .first {
+    --ratio: 147 / 129;
+  }
+
+  /* its cells are whole pixels, so it can be smaller than its place: `--anchor` says where in it, from the left and the top */
+  [data-slot="energy-forecast"] {
+    --ratio: 71 / 84;
+    --anchor: 0.5;
+  }
+
+  [data-slot="upstream-compilers"] {
+    inset: 0 var(--margin);
+  }
+
+  /* a gauge, with its two numbers at the left. The three of them stand in the middle of a phone */
+  [data-slot="perivallon-thesis"] {
+    --anchor: 1;
+    --words: 4.75rem;
+    --side: min(100cqw - 2 * var(--margin) - var(--words), 100cqh);
+    width: var(--side);
+    aspect-ratio: 1;
+    bottom: 0;
+    right: calc((100cqw - var(--side) - var(--words)) / 2);
+  }
+
+  /* on the row of squares where its level is */
+  .slot > .level {
+    right: calc(100% * var(--fit, 1) + 0.625rem);
+    padding: 0;
+    text-align: right;
+    line-height: 1.1;
+  }
+
+  .level > b,
+  .level > strong {
+    display: block;
+    font-size: clamp(1.625rem, 12cqh, 3.5rem);
+    font-weight: 600;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+  }
+
+  /* the names of the months stand in the row the lines leave for them, and the projects before their first line */
+  .slot > .month,
+  .slot > .repo {
+    padding-left: 0.4em;
+  }
+
+  .slot > .month {
+    color: var(--mute);
+  }
+
+  .slot > .repo {
+    left: 0;
+    font-weight: 600;
+  }
+
+  [data-slot="slam-gaussian-splatting"] {
+    width: max(100cqw, 100cqh * 1400 / 792);
+    aspect-ratio: 1400 / 792;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .room {
+    width: 100%;
+    visibility: hidden;
+  }
+
+  .person > .person-contact {
+    display: none;
+  }
+
+  /* ---- how to write to me, and three facts ---- */
+
+  .facts {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .fact {
+    display: grid;
+    grid-template-columns: clamp(4rem, 19vw, 5.125rem) 1fr;
+  }
+
+  .fact > dt {
+    padding-block: 0.6875rem;
+    color: var(--mute);
+  }
+
+  .fact > dd > a {
+    display: block;
+    padding-block: 0.6875rem;
+    text-wrap: balance;
+  }
+}

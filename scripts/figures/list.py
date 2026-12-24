@@ -4,8 +4,8 @@
 Run:    python3 scripts/figures/list.py    after a change to viterbo.json or zones.json
 Writes: public/figures/{province,italy}.svg
 
-The page shows a file with <use>, so the colours are the ones of app/globals.css, and
-lib/flight.ts reads the same cells to move them. Needs Pillow.
+The page shows a file with <use>, so the colours are the ones of app/styles/theme.css, and
+components/home/flight.ts reads the same cells to move them. Needs Pillow.
 """
 import json, pathlib, re
 

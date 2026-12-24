@@ -4,7 +4,7 @@ const WIDTHS =
     .split(" ")
     .map(Number)
 
-/** the tracking of a large name: .work-name in app/globals.css */
+/** the tracking of a large name: .work-name in app/styles/work-page.css */
 const TRACKING = -2.8
 
 /** How wide a name is on one line, in em. The stylesheet makes it as large as its row lets it be. */

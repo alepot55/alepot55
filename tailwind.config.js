@@ -9,7 +9,7 @@ const AREAS = {
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
+  content: ["./{app,components}/**/*.tsx", "./lib/works.ts"],
   // after a tap a finger leaves no hover behind
   future: { hoverOnlyWhenSupported: true },
   theme: {

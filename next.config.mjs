@@ -1,8 +1,6 @@
 /**
- * The live site is served from https://alepot55.github.io/alepot55, so the
- * production build needs that prefix. Anywhere else, including Vercel preview
- * deployments and local dev, the site sits at the root and the prefix would
- * break every asset URL.
+ * The site is at two addresses. alessandropotenza.com is Vercel, at the root. alepot55.github.io/alepot55 is GitHub Pages, and
+ * a build for it needs the prefix. Previews and local dev are at the root too.
  */
 const isGitHubPages = process.env.NODE_ENV === "production" && !process.env.VERCEL
 const basePath = isGitHubPages ? "/alepot55" : ""

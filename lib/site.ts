@@ -1,5 +1,8 @@
-/** The address the site is published at. Canonical links and link previews need it whole. */
-export const siteUrl = "https://alepot55.github.io/alepot55"
+/**
+ * The address of the site, whole, for canonical links and link previews. The same pages are also at alepot55.github.io/alepot55,
+ * which is the address printed on the CVs.
+ */
+export const siteUrl = "https://alessandropotenza.com"
 
 /** the path the site is served under, for assets that do not go through Next */
 export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
@@ -9,7 +12,7 @@ export const preview = {
   url: `${siteUrl}/preview.png`,
   width: 1200,
   height: 630,
-  alt: "The icon of the site and its address, alepot55.github.io/alepot55",
+  alt: "The icon of the site and its address, alessandropotenza.com",
 }
 
 /** Keep a number on the same line as its unit, and a name in one piece. */

@@ -1,0 +1,80 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { test } from "node:test"
+import { achievements } from "@/data/achievements"
+import { GROUPS, WORKS } from "@/lib/works"
+
+/**
+ * The part of .claude/rules/site-writing.md a program can check. A failure names the text and the rule.
+ */
+const text = (href: string) => readFileSync(`app${href}text.md`, "utf8")
+const count = (s: string) => s.split(/\s+/).filter(Boolean).length
+/** the words a reader sees: the rules and pipes of a table, the marks of a heading and the names of the figures are not words */
+const seen = (markdown: string) => markdown.replace(/^::.*$/gm, " ").replace(/[|#]|-{3,}/g, " ")
+
+/** every piece of prose, with where it is */
+const prose: [where: string, said: string][] = [
+  ...WORKS.flatMap((w): [string, string][] => [
+    [`${w.id} title`, w.title],
+    [`${w.id} summary`, w.summary],
+    [`${w.id} brief`, w.brief ?? ""],
+    [`${w.id} description`, w.description],
+    [`${w.id} text`, text(w.href)],
+  ]),
+  ...achievements.map((a): [string, string] => [a.id, a.description]),
+]
+
+const words = (list: string) => new RegExp(`\\b(?:${list.replace(/\s*,\s*/g, "|")})\\b`, "gi")
+
+const BANNED: [rule: string, pattern: RegExp][] = [
+  ["an adjective that promotes", words("promising, powerful, robust, seamless, cutting-edge, state-of-the-art, comprehensive, critical, actually, genuinely, truly, simply, significantly, substantially, dramatically, considerably, essential")],
+  ["a quantity with no number", words("a fraction of, several, many, a good deal, a lot of")],
+  ["a hidden verb", words("performs?, conducts?, carr(?:y|ies) out, makes? use of, gives? rise to, has the effect of, serves? to, is responsible for")],
+  ["a clause that grades the argument", /, rather than [^.]*\.|, not a [^.]*\.|which is exactly [^.]*\.|and that is the point|, and that matters|is what makes .* defensible|which is the strongest evidence/gi],
+  ["a sentence about the sentence before", /This is what makes|That is precisely why|This unifies|The insight (?:it )?is|This answers|What comes out the other side|That last line matters/g],
+  ["not X, but Y", /\bis not [^.,]{3,40}, it is\b|\bnot [^.,]{3,40}, but\b/gi],
+  ["a dash, an emoji, or a letter the fonts do not have", /[^\n\u0020-\u00ff]/g],
+]
+
+for (const [rule, pattern] of BANNED)
+  test(`no text has ${rule}`, () => {
+    const found = prose.flatMap(([where, said]) => [...said.matchAll(pattern)].map((m) => `${where}: ...${said.slice(Math.max(0, m.index - 40), m.index + 50).replace(/\n/g, " ")}...`))
+    assert.deepEqual(found, [])
+  })
+
+test("a summary is one line: 13 words, 70 characters", () => {
+  const long = WORKS.filter((w) => count(w.summary) > 13 || w.summary.length > 70)
+  assert.deepEqual(long.map((w) => w.summary), [])
+})
+
+test("the words beside a figure of the home page are at most 58", () => {
+  const long = GROUPS.flatMap((g) => g.entries).map((e) => e.work.brief ?? e.work.description).filter((b) => count(b) > 58)
+  assert.deepEqual(long, [])
+})
+
+test("a write-up is at most 500 words", () => {
+  const long = WORKS.map((w) => `${w.id}: ${count(seen(text(w.href)))}`).filter((l) => Number(l.split(": ")[1]) > 500)
+  assert.deepEqual(long, [])
+})
+
+test("a heading has 3 to 10 words", () => {
+  const headings = WORKS.flatMap((w) => [...text(w.href).matchAll(/^## (.+)$/gm)].map((m) => `${w.id}: ${m[1]}`))
+  assert.deepEqual(headings.filter((h) => count(h) - 1 > 10 || count(h) - 1 < 3), [])
+})
+
+test("a section that promises a measure has a number", () => {
+  const empty = WORKS.flatMap((w) =>
+    text(w.href)
+      .split(/^(?=## )/m)
+      .filter((s) => /^## .*(?:result|measure|benchmark|performance)/i.test(s) && !/\d/.test(s.replace(/^## .*/, "")))
+      .map((s) => `${w.id}: ${s.split("\n")[0]}`),
+  )
+  assert.deepEqual(empty, [])
+})
+
+test("no paragraph is there twice", () => {
+  for (const w of WORKS) {
+    const paragraphs = text(w.href).split("\n\n").map((p) => p.toLowerCase().split(/\s+/).join(" ").slice(0, 80)).filter((p) => count(p) > 8)
+    assert.deepEqual(paragraphs, [...new Set(paragraphs)], w.id)
+  }
+})

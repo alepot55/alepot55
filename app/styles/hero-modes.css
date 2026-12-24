@@ -1,0 +1,103 @@
+@layer components {
+  @media print {
+    .stage,
+    .names,
+    .run,
+    .index-head > p,
+    [data-press="play"] {
+      display: none !important;
+    }
+
+    .hero,
+    .plate {
+      display: block;
+      height: auto;
+      min-height: 0;
+    }
+
+    .plate > article {
+      display: block;
+      visibility: visible;
+      opacity: 1;
+      break-inside: avoid;
+      margin-bottom: 2rem;
+    }
+
+    .plate > article > .still {
+      display: block;
+      max-width: 24rem;
+    }
+  }
+
+  /* a reader who has the system choose the colours keeps the key, and the row in force */
+  @media (forced-colors: active) {
+    .swatch,
+    .index a[aria-current],
+    .names-row > button {
+      forced-color-adjust: none;
+    }
+  }
+
+  /* with less motion the figure and its words still change where they are: the global rule would make them jump */
+  @media (prefers-reduced-motion: reduce) {
+    .plate > article,
+    .slot > .tag {
+      transition: opacity var(--hand), visibility 0s var(--hand) !important;
+    }
+
+    .plate > article[data-on],
+    .slot[data-rest] > .tag {
+      transition: opacity var(--turn) var(--ease) var(--hand), visibility 0s var(--hand) !important;
+    }
+  }
+
+  .kept {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /*
+   * A line reads the land once from west to east, and leaves green behind it. The line is the edge of the green
+   * sheet, which slides in while its drawing stays where it is: transforms alone, so that a busy phone keeps the
+   * two together.
+   */
+  .first .kept {
+    animation: read-land 1500ms 300ms linear backwards;
+  }
+
+  .first .kept > svg {
+    --from: 100%;
+    animation: read-land 1500ms 300ms linear backwards;
+  }
+
+  .first .kept::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 2px;
+    background: var(--ink);
+    opacity: 0;
+    animation: land-line 1500ms 300ms linear;
+  }
+
+  .hero[data-read] .first .kept,
+  .hero[data-read] .first .kept > svg,
+  .hero[data-read] .first .kept::after {
+    animation: none;
+  }
+
+  @keyframes read-land {
+    from {
+      transform: translateX(var(--from, -100%));
+    }
+  }
+
+  @keyframes land-line {
+    from,
+    97% {
+      opacity: 1;
+    }
+  }
+}
