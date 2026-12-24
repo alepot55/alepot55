@@ -2,7 +2,7 @@
 
 ::figure answers
 
-This is one recorded session of a small agent on Claude 3 Haiku, with seven tests of 20 trials each. The model gets 247 x 18 right every time. In 6 trials of 20 it writes 4,446, and the test accepts only 4446. A single trial would most likely have passed and hidden the fault in the test.
+This is one recorded session of a small agent on Claude 3 Haiku, with seven tests of 20 trials each. A single trial would most likely have passed and hidden the fault in the test.
 
 ## A test that always passed can still fail
 

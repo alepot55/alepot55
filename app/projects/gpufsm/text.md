@@ -1,39 +1,39 @@
-## Triton takes 6 to 8 times as long as CUDA
+## An automaton can be in more than one state
 
 ::figure automaton
 
-This automaton is nondeterministic: it can be in more than one state at a time. Each language runs the same algorithm on an RTX 4070, and the results are checked against a CPU. By default Triton gives each program four warps (groups of 32 lanes, no relation to NVIDIA Warp), and here all four repeat the same work. On an A100 Triton takes 3.2 times as long as CUDA, and NVIDIA Warp 0.80 to 0.83. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
+An automaton reads a text one character at a time, and its state says how much of a pattern it has seen. This one is nondeterministic: it can be in two or more states at the same time. The paper runs the same algorithm in each language, and checks every result against a CPU.
 
-## Gluon, a lower-level language, takes 2.7 times as long
+## By default Triton does the same work four times
 
-::figure quadrants
+::figure warps
 
-Gluon uses Triton's compiler, and lets the programmer control where numbers are stored. It ran on one warp and Triton on four, so not all of its lead over Triton is due to the language.
+Threads run in groups of 32, called warps (no relation to NVIDIA Warp). By default Triton gives each program four, and here all four repeat the same work. Gluon uses Triton's compiler and ran on one, so not all of its lead is due to the language. On an A100 Triton takes 3.2 times as long as CUDA, and NVIDIA Warp 0.80 to 0.83. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
 
 ## With a deterministic automaton Triton is closer to CUDA
 
 ::figure early-exit
 
-This automaton is in a single state at a time. When all three read the same bytes, on an A100, Warp and Triton are level: both take 1.2 to 1.5 times as long as CUDA. The paper reports a much larger gap. A later control run showed why: Triton read the whole input, while CUDA and Warp stopped at the first match.
+This automaton is in a single state at a time. The paper has Triton at 5 to 13 times the time of CUDA, on an RTX 4070. A later control run showed the main reason: Triton read the whole text, while CUDA and Warp stopped at the first match. When all three read the same bytes, on an A100, Warp and Triton both take 1.2 to 1.5 times as long as CUDA.
 
 ## With a faster algorithm the gap stays near 7 times
 
 ::figure throughput
 
-The faster algorithm visits only the states the automaton is in. On automata of up to 64 states CUDA reads 164 to 170 gigabits per second, and Triton on four warps 24 to 25. On one warp Triton runs 2.8 to 3.7 times faster than on four. Profiled with the GPU equally full, Triton issues an instruction in 9.9 percent of the cycles and CUDA in 41.
+The faster algorithm visits only the states the automaton is in. CUDA and Triton both gain from it, so the distance between them stays. On one warp Triton runs 2.8 to 3.7 times faster than on four, which would leave it at about twice the time of CUDA. That run is not in the artifact.
 
-## My compiler pass gives each lane its own exit
+## My compiler pass gives each thread its own exit
 
 ::figure tile
 
-In Triton a loop goes on until every lane is done, and at each turn it checks all 32. [The pass](https://github.com/alepot55/triton-perlane-retire) removes that check while Triton hands the program to LLVM, the compiler under it. It changes only loops with no barriers or atomic operations, in which a lane that is done stays done.
+In Triton the threads of a warp go around a loop together until the last one is done, and at each turn all 32 are checked. [The pass](https://github.com/alepot55/triton-perlane-retire) removes that check, and each thread leaves when it is done. It changes only loops with no barriers or atomic operations, in which a thread that is done stays done.
 
 ## At best the pass makes a kernel 3.7 times faster
 
-A kernel is a program for the GPU. The pass's benchmark kernel, timed alone and without its launch, goes from 76.3 to 20.6 microseconds. It is faster because LLVM can then replace the whole loop with a formula. I proposed the pass in [issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A reviewer preferred an extension, so it is a plugin.
+::figure pass
+
+A kernel is a program for the GPU, and this one is a best case: LLVM, the compiler under Triton, can then replace its whole loop with a formula. Counting the time to launch it, it is 2.3 to 2.9 times faster. I proposed the pass in [issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A reviewer preferred an extension, so it is a plugin.
 
 ## It began as a course project in 2025
 
-::figure benchmarks
-
-I worked on it with Francesco Poloni for the Advanced Computer Architectures course. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. The bars are from that phase, and show Triton's time divided by CUDA's: 10.2 in the median. Each side runs its best technique, so they also compare algorithms. I am the paper's only author.
+I worked on it with Francesco Poloni for the Advanced Computer Architectures course at Politecnico di Milano. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. I am the paper's only author.

@@ -1,14 +1,8 @@
 @layer components {
   .page {
     margin-inline: auto;
-    max-width: 92rem;
-    padding-inline: 1.25rem;
-  }
-
-  @media (min-width: 640px) {
-    .page {
-      padding-inline: 2rem;
-    }
+    max-width: var(--page-max);
+    padding-inline: var(--page-side);
   }
 
   /* words in columns 1 to 4, figures in 5 to 12: the home page and every other page */
@@ -17,10 +11,6 @@
   }
 
   @media (min-width: 1024px) {
-    .page {
-      padding-inline: 2.5rem;
-    }
-
     .grid-12 {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: 2.5rem;
@@ -80,6 +70,15 @@
     content: "";
     position: absolute;
     inset: -0.5rem 0 -1rem;
+  }
+
+  /* the area of the name of a peek is the whole of it, figure too: components/work/peek.tsx */
+  article[data-work]:has(> .peek) h3 > a {
+    position: static;
+  }
+
+  article[data-work]:has(> .peek) h3 > a::before {
+    content: none;
   }
 
   /* here in the bar, or somewhere else: what leaves the page comes here */

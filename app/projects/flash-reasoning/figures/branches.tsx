@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { commas } from "@/lib/site"
 import { Slide } from "@/components/figures/controls"
 
@@ -17,7 +17,6 @@ export function Branches() {
   const [n, setN] = useState(MOST)
   const copies = n * (PREFIX + SUFFIX)
   const shared = PREFIX + n * SUFFIX
-  const bar = (v: number) => ({ width: `calc((100% - 11rem) * ${v / (MOST * (PREFIX + SUFFIX))})` })
   return (
     <div>
       <div className="relative">
@@ -33,7 +32,7 @@ export function Branches() {
           <rect width={PREFIX} height={ROW} className="fill-ink" />
           <rect x={PREFIX} width={SUFFIX} height={n * ROW} className="fill-ink" />
         </svg>
-        {n >= 40 && (
+        {n >= 64 && (
           <span className="narrow absolute left-3 top-3 bg-out px-1.5 py-1 text-note text-paper" aria-hidden="true">
             {n - 1} copies of the prompt, saved
           </span>
@@ -46,19 +45,24 @@ export function Branches() {
       <div className="mt-4">
         <Slide label="Branches" text={n} min={1} max={MOST} value={n} onChange={setN} />
       </div>
-      <ul role="list" className="narrow mt-1 space-y-1 text-data sm:text-note" aria-label="Size of the cache, per layer">
-        {[
-          { name: "A copy each", v: copies, tone: "bg-ink" },
-          { name: "One shared copy", v: shared, tone: "bg-ink" },
-        ].map((r) => (
-          <li key={r.name} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 sm:grid-cols-[8.75rem_1fr]">
-            <span>{r.name}</span>
-            <span className="flex items-center gap-2">
-              <span className={`h-3 min-w-px ${r.tone}`} style={bar(r.v)} aria-hidden="true" />
-              <span className="whitespace-nowrap">
-                {commas(r.v)} tokens, {commas(r.v / MB < 100 ? Math.round((r.v / MB) * 10) / 10 : Math.round(r.v / MB))} MB
-              </span>
+      <ul role="list" className="narrow mt-1 space-y-2 text-note sm:space-y-1" aria-label="Size of the cache, per layer">
+        {(
+          [
+            ["A copy each", copies],
+            ["One shared copy", shared],
+          ] as const
+        ).map(([name, v]) => (
+          // on a phone the bar has a row of its own, or the shared copy would be a pixel
+          <li key={name} className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 sm:flex">
+            <span className="sm:w-[8.75rem]">{name}</span>
+            <span className="whitespace-nowrap sm:order-1">
+              {commas(v)} tokens, {commas(v / MB < 100 ? Math.round((v / MB) * 10) / 10 : Math.round(v / MB))} MB
             </span>
+            <span
+              className="col-span-2 h-3 w-[calc(100%*var(--part))] min-w-px bg-ink sm:w-[calc((100%-20.5rem)*var(--part))]"
+              style={{ "--part": v / (MOST * (PREFIX + SUFFIX)) } as CSSProperties}
+              aria-hidden="true"
+            />
           </li>
         ))}
       </ul>

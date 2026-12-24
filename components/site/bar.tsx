@@ -64,6 +64,8 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
   const home = pathname === "/"
   const { at, gone } = useScroll(sections, home, pathname)
   const named = gone || !home
+  /** the page of a work, which can be read to its end: the board and a wrong address cannot */
+  const reading = /^\/(projects|experience|education)\//.test(pathname)
   const here = home ? at : groups.find((g) => g.entries.some((e) => e.href === pathname))?.id ?? (pathname.startsWith("/education/") ? "education" : null)
   /** the section of the work in sight, at the work */
   const from = !home && sections.find((s) => s.id === here)
@@ -95,7 +97,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
   const to = (id: string) => (home ? `#${id}` : `/#${id === here ? pathname.split("/")[2] : id}`)
 
   return (
-    <header className={`site-bar ${home ? "" : "reading"} sticky top-0 z-40 border-b bg-paper transition-[border-color] duration-turn ${named ? "border-line" : "border-transparent"}`}>
+    <header className={`site-bar ${reading ? "reading" : ""} sticky top-0 z-40 border-b bg-paper transition-[border-color] duration-turn ${named ? "border-line" : "border-transparent"}`}>
       <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note lg:max-[1080px]:gap-x-4 xl:gap-x-8">
         {/* its place is kept while the large name is in view, so the sections never move */}
         <div className={`grid shrink-0 xl:w-[10.5rem] [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:justify-self-start ${home ? "max-lg:hidden" : ""}`}>
@@ -108,7 +110,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
             </Link>
           )}
         </div>
-        <nav ref={tabs} aria-label="Sections" className={`tabs relative -my-2 min-w-0 overflow-x-auto py-2 lg:-mx-2 lg:px-2 ${home ? "max-lg:-ml-5 max-lg:flex-1 max-lg:pl-5 sm:max-lg:-ml-8 sm:max-lg:pl-8" : "max-lg:hidden"}`}>
+        <nav ref={tabs} aria-label="Sections" className={`tabs relative -my-2 min-w-0 overflow-x-auto py-2 lg:-mx-2 lg:px-2 ${home ? "max-lg:-ml-side max-lg:flex-1 max-lg:pl-side" : "max-lg:hidden"}`}>
           <ul role="list" className="relative flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 lg:max-[1080px]:gap-x-3 xl:gap-x-6">
             {sections.map((s) => {
               const className = `block py-3 hover:text-out ${here === s.id ? "text-out" : ""}`
@@ -174,11 +176,11 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
           <Theme />
         </div>
         <nav aria-label="All works" className="page pb-12">
-          <ul role="list" className="mt-1 grid grid-cols-3 border-t border-line">
+          <ul role="list" className="mt-1 grid grid-cols-2 gap-x-4 border-t border-line">
             {sections.map((s) => {
               const group = groups.find((g) => g.id === s.id)
               return (
-                <li key={s.id} className={group ? "col-span-3 border-b border-line py-1" : "py-1"}>
+                <li key={s.id} className={group ? "col-span-2 border-b border-line py-1" : "py-1"}>
                   <Link href={to(s.id)} aria-current={here === s.id ? "location" : undefined} className={`block py-3 text-body font-semibold leading-tight ${here === s.id ? "text-out" : ""}`}>
                     {s.label}
                   </Link>

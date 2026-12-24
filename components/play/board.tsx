@@ -4,10 +4,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { PAINT } from "@/app/projects/chessboard-js/figures/chess"
-import { STILL, destroy, fingers, patch } from "@/components/play/patch"
+import { STILL, destroy, fingers, moved, patch } from "@/components/play/patch"
 import { Position } from "@/lib/chess/engine"
 import { calm } from "@/lib/fade"
 import { base } from "@/lib/site"
+import { part, within } from "@/lib/pointer"
 
 const NAMES: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" }
 const HOME = "game-board"
@@ -115,13 +116,7 @@ export function Board({
       shown.current = { start, line }
     }
     setChosen(null)
-    for (const id of squares(false)) {
-      const el = square(id)
-      if (!el) continue
-      const white = (id.charCodeAt(0) - 97 + Number(id[1])) % 2 === 1
-      el.classList.remove("movedSquareWhite", "movedSquareBlack")
-      if (last && (id === last.slice(0, 2) || id === last.slice(2, 4))) el.classList.add(white ? "movedSquareWhite" : "movedSquareBlack")
-    }
+    moved(document.getElementById(HOME)!, last)
     hand.current?.mark()
     if (early.current && !locked) square(early.current)?.click()
     early.current = null
@@ -132,9 +127,8 @@ export function Board({
   // the package is still on its way: the tap waits for it
   const onPointerDown = (e: PointerEvent) => {
     if (ready) return
-    const r = e.currentTarget.getBoundingClientRect()
-    const eighth = r.width / 8
-    early.current = order[Math.floor((e.clientY - r.top) / eighth) * 8 + Math.floor((e.clientX - r.left) / eighth)] ?? null
+    const { x, y } = within(e)
+    early.current = order[part(y, 8) * 8 + part(x, 8)]
   }
 
   // ---- the keyboard: arrows go from square to square, Enter picks a piece and puts it down ----

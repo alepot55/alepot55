@@ -141,6 +141,18 @@ export async function navigation({ browser, B, check: say }) {
     check(mode, "and after another press", await pair(), "light #fff")
   }
 
+  // a file of the next page is lost on the way: the reader still gets the page
+  const weak = async (page, mode) => {
+    let lost = 0
+    await page.route("**/_next/static/chunks/app/projects/**", (r) => (lost++ ? r.continue() : r.abort()))
+    await page.goto(`${B}/`)
+    await page.locator("#pvsite").scrollIntoViewIfNeeded()
+    await wait(1500)
+    await page.locator('#pvsite a[href$="/projects/pvsite/"]').last().click()
+    await page.waitForURL("**/projects/pvsite/", { timeout: 8000 })
+    check(mode, "a page comes also when a file of it was lost", [lost > 0, (await page.locator("h1").innerText()).startsWith("pvsite")], [true, true])
+  }
+
   const run = async (steps, mode, phone, name = mode) => {
     const page = await screen(mode, phone)
     // a page that did not come is a failure, and the others are still worth a look
@@ -156,6 +168,7 @@ export async function navigation({ browser, B, check: say }) {
     () => run((page, name) => changes(page, name, "travels"), "transitions", true),
     () => run((page, name) => changes(page, name, "fades"), "reduced motion", true),
     () => run(colour, "transitions", true, "phone,"),
+    () => run(weak, "transitions", true, "weak signal,"),
   )
   // three at a time, each in a window of its own: more would slow the transitions that are measured
   await Promise.all([0, 1, 2].map(async () => {

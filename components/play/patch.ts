@@ -21,6 +21,17 @@ export function patch(box: HTMLElement) {
   }
 }
 
+/** The two squares of the last move, "e2e4", and no others: the package marks only what a hand plays, and keeps the mark when it is taken back. */
+export function moved(box: HTMLElement, move = "") {
+  box.querySelectorAll(".square").forEach(({ id, classList }) => {
+    const last = id === move.slice(0, 2) || id === move.slice(2, 4)
+    // the package calls a1 white
+    const white = (id.charCodeAt(0) - 97 + Number(id[1])) % 2 === 1
+    classList.toggle("movedSquareWhite", last && white)
+    classList.toggle("movedSquareBlack", last && !white)
+  })
+}
+
 /** a finger that moves this far drags the piece. Less is a tap. */
 const SLIP = 8
 

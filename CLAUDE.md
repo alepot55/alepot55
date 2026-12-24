@@ -10,13 +10,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `npm test` | words, numbers, public addresses, rules and engine of the chess page. 17 seconds, no browser |
 | `npm run types` | TypeScript |
 | `VERCEL=1 npm run build` | static export to `out/`, at the root. Without `VERCEL` it is the build for GitHub Pages, under `/alepot55` |
-| `npm run browser` | what only a browser can tell, on the build in `out/`. A part of it: `npm run browser -- pages`, `navigation`, `play` |
+| `npm run browser` | what only a browser can tell, on the build in `out/`. A part of it: `npm run browser -- pages`, `navigation`, `play`, `tools`, `weight` |
 | `npm run check` | test, build and browser: the gate before a push. `.github/workflows/site.yml` runs the same on a pull request |
 | `npm run new-work -- <id> "<name>" --in models` | starts a work: its folder, its place in the order, its figure |
 
 - `pages`: every page at five widths. Nothing fails to load, nothing sticks out at the side, every link and anchor leads somewhere, axe finds nothing.
 - `navigation`: "back" returns to the exact place. Run it after a change to `components/site/transitions.tsx` or to the height of a page.
 - `play`: the chess page, played as a visitor with a phone does.
+- `tools`: the search by tool on the home page: the works that use a tool stay, and nothing moves.
+- `weight`: what a phone downloads on each page before any scroll. `ALL=1` before it prints every page.
 
 ## Tech Stack
 
@@ -79,10 +81,16 @@ the previous and next links and the sitemap read that list. `components/home/fig
 | page of a work, and how its text is read | `components/work/` |
 | bar, footer, transitions, theme, count of the visits | `components/site/` |
 | styles, one file for each part of the site | `app/styles/`, in the order given by `app/globals.css`. Colours, times and lengths are in `theme.css` |
-| prizes and tools | `data/achievements.ts`, `data/skills.ts` |
+| prizes | `data/achievements.ts` |
+| which work uses which tool | `tools` in each `facts.ts`, and `data/skills.ts` for the ones of no work. `lib/tools.ts` joins them, `components/home/tools.tsx` is the search |
 | data the figures draw | `data/figures/*.json` |
+| the pull requests: counts, dates, the months of an axis | `lib/patches.ts` |
 | maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py`, once for each theme |
 | which theme a page wears, and Dark Reader | `lib/theme.ts` |
+| the few things read from inside Next, to look at when it is updated | `lib/next-internals.ts` |
+| `/one-page/`, the site on one printed sheet, linked from the footer. Every word but the caption of its map comes from the files the other pages read | `app/one-page/`, `app/styles/one-page.css` |
+| every page on paper | `app/styles/print.css` |
+| who I am in one line, and how to reach me | `lib/contact.ts` |
 | `/play/`, a board to play on, linked from the page of Chessboard.js | `app/play/`, `components/play/`, rules and engine in `lib/chess/engine.ts`, positions in `data/figures/chess.json` |
 | GitHub profile | `README.md` and `profile/`, both written by `scripts/profile/build.py` from the words in `scripts/profile/words.md` |
 | link preview (the icon and the address, one for every page) and tab icon | `public/`, drawn by `scripts/profile/site.py` |
@@ -92,15 +100,19 @@ the previous and next links and the sitemap read that list. `components/home/fig
 `#projects`, `#experience`, `#education`, `#achievements`, `#skills` are printed on CVs already
 sent. Never rename an id. `tests/addresses.txt` lists them, and a test fails if one is gone.
 
-### Refreshing the pull requests
+### The pull requests refresh themselves
 
-`scripts/figures/upstream.py` turns a GitHub search response into `data/figures/upstream.json`.
-PyTorch lands through a bot, so its landed numbers are a list in that script, each checked by hand.
-The counts written in words ("21 patches", "three of the seven") are in `facts.ts` and
-`text.md` of `app/projects/upstream-compilers/`, and "7 each" in `ALT` in `scripts/profile/build.py`. The
-11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
-The calendar of the patches on the first screen draws `data/figures/landed.json`, which the same script writes: the
-project, the number, the day opened and the day landed of each.
+`.github/workflows/patches.yml` runs every Monday, and by hand from the Actions tab. `scripts/figures/upstream.py` asks GitHub and writes
+`data/figures/upstream.json`, `landed.json` (the calendar of the first screen, the film of the profile) and `asked.json` (the day). If something changed,
+the film and the README are drawn again, the tests and the build run, and one commit goes on `main`. If the answer is not whole, or a sentence would
+become wrong, the run fails and nothing changes. After 60 days without a commit GitHub turns the schedule off: Actions, Patches, Enable workflow.
+
+- **Never type a count or a date of the patches in a text.** `lib/patches.ts` works them out. A write-up calls a value by its name,
+  `{{asOf}}`, and the value is in `values` of its `facts.ts`. The build stops on a name that is not there.
+- **A sentence that says how a patch ended** ("closed without landing") is in `SAID` in `tests/patches.test.ts`. When GitHub says
+  otherwise that test fails: write the sentence again, then the line of `SAID`.
+- The docstring of the script says when a patch to PyTorch has landed, which GitHub does not show. `tests/patches.test.ts` runs it on a saved answer.
+- By hand: `python3 scripts/figures/upstream.py`, then `python3 scripts/profile/build.py`, then `npm test`.
 
 ## Writing style
 

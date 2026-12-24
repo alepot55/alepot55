@@ -7,6 +7,9 @@ export const siteUrl = "https://alessandropotenza.com"
 /** the path the site is served under, for assets that do not go through Next */
 export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
 
+/** where the browser keeps the page that was asked for, in case a part of it does not arrive: app/global-error.tsx */
+export const GOING = "alepot55:going"
+
 /** The picture a chat or a feed shows next to a link. Drawn by scripts/profile/site.py. */
 export const preview = {
   url: `${siteUrl}/preview.png`,
@@ -15,9 +18,16 @@ export const preview = {
   alt: "The icon of the site and its address, alessandropotenza.com",
 }
 
-/** Keep a number on the same line as its unit, and a name in one piece. */
+/** names of two words or more: the second half alone at the start of a line is not a name */
+const NAMES = /\b(?:BCG X|RTX (?:PRO )?\d+|Claude 3 Haiku|Computer Science|and Engineering)/g
+
+/** Keep a number on the same line as its unit, a name in one piece, and "I" with its verb. */
 export function glue(text: string) {
-  return text.replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|percent|times|x \d+)\b)/g, "$1\u00a0").replace(/\bx (?=\d)/g, "x\u00a0").replace(/BCG X/g, "BCG\u00a0X")
+  return text
+    .replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|hours|days|steps|seconds|milliseconds|percent|times|x \d+)\b)/g, "$1\u00a0")
+    .replace(/\bx (?=\d)/g, "x\u00a0")
+    .replace(/\bI (?=[a-z])/g, "I\u00a0")
+    .replace(NAMES, (name) => name.replace(/ /g, "\u00a0"))
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -31,6 +41,6 @@ export function day(iso: string, short?: boolean) {
 /** 14235 as "14,235" */
 export const commas = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",")
 
-/** the picture that opens a page is asked for at once, any other when it comes near. React 18 wants the attribute in lowercase. */
-export const FIRST = { fetchpriority: "high" } as Record<string, string>
+/** the picture that opens a page is asked for at once, any other when it comes near */
+export const FIRST = { fetchPriority: "high" } as const
 export const LAZY = { loading: "lazy", decoding: "async" } as const

@@ -6,19 +6,19 @@ Run:    python3 scripts/profile/build.py          the film, its calm version and
 Needs:  pip install fonttools brotli numpy
 
 The film is the first screen of the site, moving: four of its works in the same order, the words cut into the
-figure, one crowd of 1,260 squares that leaves a figure and builds the next: 60 for each of the 21 patches.
+figure, one crowd of 1,260 squares that leaves a figure and builds the next: as many for each patch that landed.
 
 - A figure that stands is drawn exactly, from the same data as the site (`stand`). The crowd is there only
   while it flies: it takes over the shape and the colour of what it leaves, and gives way when the last
   square has landed.
-- The crowd flies in 21 crews, one for each patch. A crew is a <path> for each colour, and a square in it
+- The crowd flies in crews, one for each patch. A crew is a <path> for each colour, and a square in it
   is a stroke of almost no length with square ends: a place and nothing else to write, so the film weighs a third
   of what it did with outlines.
 - A reader who asked the system for less motion gets the calm version (`calm`): the same four works, and nothing
   travels. A figure fades in as it was before, then what came out of it fades in, then the next work.
 - No script. SMIL runs inside an <img>, and a reader that ignores it sees the first frame.
 
-Every number comes from data/ and content/ in the repo. The words are in SCENES, the pace in SCRIPT, the
+Every number comes from data/ and app/ in the repo. The words are in SCENES, the pace in SCRIPT, the
 text around the film in words.md. Never edit the SVG files or README.md.
 """
 import copy, functools, html, itertools, json, math, pathlib, re, subprocess, sys
@@ -55,11 +55,11 @@ def data(name):
 
 LANDED = data("landed")  # in the order they landed
 REPOS = ("LLVM", "Triton", "PyTorch")
-assert [sum(p["repo"] == r for p in LANDED) for r in REPOS] == [7, 7, 7]
+EACH = [sum(p["repo"] == r for p in LANDED) for r in REPOS]
 ZONES = data("zones")
 # pvsite, app/projects/pvsite/text.md
 READ, LEFT = 677534, 45728
-# app/projects/perivallon-thesis/figures/grids.tsx, in metres: the cell of a classifier of 120 cm images, the median object and where it lies
+# app/projects/perivallon-thesis/figures/grids.tsx, in metres: the cell of a classifier of 120 cm images and the median object. Where it lies is of this film
 CELL, HEAP, AT = 38.4, 7.5, (126, 77.8)
 
 N, CREWS = 1260, len(LANDED)
@@ -195,7 +195,7 @@ class Cut:
             # where the name of each zone goes: left, base line, does the line end there
             self.tags = dict(NORD=(172, 196, 0), CNOR=(206, 240, 0), CSUD=(130, 288, 1), SUD=(244, 290, 0), CALA=(214, 384, 1), SICI=(218, 436, 0), SARD=(0, 398, 0))
             self.scene = -127, -17, 122  # left, top, side of a cell
-            self.shelf = 0, 217, 51.9, 92  # left, top, pitch, from a row to the next
+            self.shelf = 0, 217, 51.9 * (7 / max(EACH)), 92  # left, top, pitch (this one if the longest row has 7), from a row to the next
         else:
             self.w, self.h = 846, 440
             self.title, self.lead, self.note, self.tag = 33, 37, 19.5, 18.5
@@ -204,7 +204,7 @@ class Cut:
             self.italy = 426, 0, 440, 1
             self.tags = dict(NORD=(652, 84, 0), CNOR=(694, 150, 0), CSUD=(586, 232, 1), SUD=(750, 216, 0), CALA=(706, 350, 1), SICI=(724, 422, 0), SARD=(462, 366, 0))
             self.scene = 32, -146, 176
-            self.shelf = 307, 210, 77.4, 77.4
+            self.shelf = 307, 210, 77.4 * (7 / max(EACH)), 77.4
         # his name as wide as the frame on a phone. His role is the line of text over the film, which is there at every second
         self.size = self.w / TITLE.ink("Alessandro Potenza") * TITLE.upm if narrow else 104
 
@@ -268,13 +268,13 @@ def home(cells):
 @functools.cache
 def zones():
     """the 949 squares of Italy, and the zone of each"""
-    z = data("zones")
+    z, shapes = ZONES, data("zone-outlines")["zones"]
     left, top, right, bottom = z["box"]
     masks = []
     for a in z["zones"]:
         mask = np.zeros((math.ceil(bottom - top), math.ceil(right - left)))
         edges = []
-        for ring in a["d"].split("M"):
+        for ring in shapes[a["id"]]["d"].split("M"):
             p = [tuple(map(float, q.split())) for q in ring.replace("Z", "").split("L") if q.strip()]
             edges += [(q, r) if q[1] < r[1] else (r, q) for q, r in zip(p, p[1:] + p[:1]) if q[1] != r[1]]
         for row in range(len(mask)):
@@ -877,7 +877,7 @@ ALT = (
     "The seven zones of the Italian power market, and the share of last week's error that the model removes one hour ahead, the easiest test: "
     + ", ".join(f"{z['name']} {round((1 - z['rmae']) * 100)} percent" for z in ZONES["zones"])
     + ". A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. "
-    "And the patches that landed, 7 each in LLVM, Triton and PyTorch."
+    f"And the patches that landed: {EACH[0]} in LLVM, {EACH[1]} in Triton and {EACH[2]} in PyTorch."
 )
 # GitHub gives the README 580 px or more from a window of 1012, and again below 768, where the column of his photo goes on top
 WIDE_AT = ("(min-width: 1012px)", "(min-width: 680px) and (max-width: 767px)")

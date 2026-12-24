@@ -10,11 +10,11 @@ const LABEL: Record<string, string> = { "2024-07": "July 2024", "2025-02": "Febr
 export function Releases() {
   return (
     <div role="img" aria-label="22 versions on npm: 5 in July 2024, 8 in February 2025, 8 in July 2025 and one in February 2026.">
-      <div className="wipe grid h-44 grid-cols-[repeat(30,minmax(0,1fr))] items-end gap-[2px] border-b border-ink pb-[2px]" aria-hidden="true">
+      <div className="wipe grid grid-cols-[repeat(30,minmax(0,1fr))] items-end gap-[2px] border-b border-ink pb-[2px]" aria-hidden="true">
         {MONTHS.map((m) => (
           <span key={m} className="space-y-[2px]">
             {Array.from({ length: COUNT[m] ?? 0 }, (_, i) => (
-              <span key={i} className="block h-[1.15rem] bg-ink" />
+              <span key={i} className="block aspect-square w-full bg-ink" />
             ))}
           </span>
         ))}

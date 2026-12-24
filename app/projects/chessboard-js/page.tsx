@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <WorkPage
       of={facts}
-      opening={<Chess calls />}
+      opening={<Chess code />}
       figures={{
         releases: <Releases />,
       }}

@@ -16,7 +16,7 @@ export function follow(target: EventTarget | null, to: () => void) {
 }
 
 /** black in the same frame as the press, and grey under a pointer. Then it is let go, or it stays, if it is a choice */
-const BUTTON = "narrow select-none leading-tight hover:bg-field active:bg-ink active:text-paper active:duration-0"
+export const BUTTON = "narrow select-none leading-tight hover:bg-field active:bg-ink active:text-paper active:duration-0"
 
 /** Two or more states of a figure, one at a time: equal cells, the chosen one black. */
 export function Choice<T extends string>({
@@ -74,6 +74,7 @@ export function Slide({
   min,
   max,
   step = 1,
+  say,
   onChange,
 }: {
   label: string
@@ -82,6 +83,8 @@ export function Slide({
   min: number
   max: number
   step?: number
+  /** the value in words, for who hears it, where `text` is not the value */
+  say?: string
   onChange: (v: number) => void
 }) {
   // a finger that scrolls the page may start here: when the page takes the gesture, the number goes back
@@ -106,6 +109,7 @@ export function Slide({
         }}
         style={{ "--at": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         aria-label={label}
+        aria-valuetext={say ?? String(text)}
       />
     </label>
   )

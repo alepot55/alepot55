@@ -84,8 +84,8 @@ const LIST: Group[] = [
     entries: [
       { of: gpufsm, lead: true, edge: true },
       { of: upstreamCompilers, lead: true, edge: true, touch: "wide" },
-      { of: torchCompileBug, span: "lg:col-span-7 xl:col-span-8" },
-      { of: ttsem, span: "lg:col-span-5 xl:col-span-4" },
+      { of: torchCompileBug, span: "md:col-span-12 lg:col-span-7 xl:col-span-8" },
+      { of: ttsem, span: "md:col-span-12 lg:col-span-5 xl:col-span-4" },
     ],
   },
   {

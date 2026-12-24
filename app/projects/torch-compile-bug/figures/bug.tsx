@@ -1,5 +1,5 @@
 import { By } from "@/components/figures/by"
-import { Fragment, type CSSProperties, type ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
 import { Key } from "@/components/figures/controls"
 import programs from "@/data/figures/shift-programs.json"
 import { commas } from "@/lib/site"
@@ -11,14 +11,14 @@ type Line = (string | [string] | { fix: string })[]
 
 /** Real code, with what matters marked. A long line goes on under itself, a little further in. */
 function Code({ lines, tone = () => "", bleed, third }: { lines: Line[]; tone?: (i: number) => string; bleed?: boolean; third?: boolean }) {
-  // three side by side keep the small type and margins until there is room for a whole line
+  // on a phone a block that goes to the edge starts its code where the words of the page do. Three side by side keep the small type and margins until there is room for a whole line
   const [box, row] = third
     ? ["xl:py-4 xl:text-data xl:leading-[1.75]", "xl:pl-12 xl:pr-5"]
     : ["sm:py-4 sm:text-data sm:leading-[1.75]", "sm:pl-12 sm:pr-5"]
   return (
     <pre className={`${bleed ? "bleed" : ""} bg-field py-3 font-mono text-[0.75rem] leading-[1.75] ${box}`}>
       {lines.map((line, i) => (
-        <span key={i} className={`block whitespace-pre-wrap break-words pl-10 pr-3 -indent-7 ${row} ${tone(i)}`}>
+        <span key={i} className={`block whitespace-pre-wrap break-words -indent-7 ${bleed ? "pl-12 pr-5" : "pl-10 pr-3"} ${row} ${tone(i)}`}>
           {line.map((part, k) =>
             typeof part === "string" ? (
               <Fragment key={k}>{part}</Fragment>
@@ -220,7 +220,7 @@ export function Fix() {
       <p className="mb-2 font-mono text-[0.75rem] text-mute sm:text-data">reinplace.py, in should_reinplace_scatter</p>
       <Code
         bleed
-        tone={(i) => (i === 0 ? "border-l-4 border-ink" : "border-l-4 border-out")}
+        tone={(i) => `border-l-4 max-sm:pl-11 ${i === 0 ? "border-ink" : "border-out"}`}
         lines={[
           ["- inp, ", ["_src"], ", _view_ops = node.args"],
           ["+ inp, ", { fix: "src" }, ", _view_ops = node.args"],
@@ -253,50 +253,6 @@ export function Fix() {
   )
 }
 
-const at = (iso: string) => (Date.parse(iso) - Date.parse("2026-09-20T18:06:23Z")) / 3_600_000
-/** public times of the issue and of the pull request */
-const CAUSE = at("2026-09-20T19:06:24Z")
-const PATCH = at("2026-09-21T18:42:13Z")
-const APPROVED = at("2026-09-21T19:52:39Z")
-const MERGED = at("2026-09-22T00:22:07Z")
-const hour = (h: number) => `${(100 * h) / MERGED}%`
-
-/** From the report to the merge on one track, each step from where the one before it ended. The long one has its name inside, the others at their end. */
-export function Hours() {
-  const step = "relative block h-full border-r-[3px] border-paper last:border-0"
-  return (
-    <ol role="list" className="narrow relative pb-12 pt-12 text-note leading-tight" aria-label="From the report to the merge">
-      <li>
-        <Step className="left-0 top-[8.75rem] lg:top-[10.75rem]" what="Cause posted" took="1 hour" />
-      </li>
-      <li>
-        <Step className="left-[6%] top-[4.25rem] text-paper" what="Patch opened, with a test" took="23 h 36 min" />
-      </li>
-      <li>
-        <Step className="top-[8.75rem] text-right lg:top-[10.75rem]" style={{ right: `calc(100% - ${hour(APPROVED)})` }} what="Approved by a maintainer" took="1 h 10 min" />
-      </li>
-      <li>
-        <Step className="right-0 top-0 text-right" what="PyTorch's own tests, then merged" took="4 h 29 min" />
-      </li>
-      <li aria-hidden="true" className="flex h-20 lg:h-28">
-        <span className={`${step} bg-ink`} style={{ width: hour(CAUSE) }} />
-        <span className={`${step} bg-ink`} style={{ width: hour(PATCH - CAUSE) }} />
-        <span className={`${step} bg-ink`} style={{ width: hour(APPROVED - PATCH) }} />
-        <span className={`${step} bg-out`} style={{ width: hour(MERGED - APPROVED) }} />
-      </li>
-    </ol>
-  )
-}
-
-function Step({ what, took, className, style }: { what: string; took: string; className: string; style?: CSSProperties }) {
-  return (
-    <p className={`absolute z-[1] ${className}`} style={style}>
-      <span className="block font-semibold">{took}</span>
-      {what}
-    </p>
-  )
-}
-
 const PULL = "https://github.com/pytorch/pytorch/pull/"
 const ISSUE = "https://github.com/pytorch/pytorch/issues/"
 const go = (href: string, text: string) => (
@@ -304,40 +260,3 @@ const go = (href: string, text: string) => (
     {text}
   </a>
 )
-
-/** What the search for the same fault found next, and what became of each. */
-const AFTER: { line: string; what: ReactNode }[] = [
-  {
-    line: "x[i] = x.clone()",
-    what: (
-      <>
-        Same cause, {go(ISSUE + "156786", "reported in 2025")} for CPUs and still open. I showed that GPUs get it wrong too. {go(PULL + "198637", "Another contributor's patch")}, for a related report, added the same check there.
-      </>
-    ),
-  },
-  {
-    line: "y = x.clone(); op(y, x)",
-    what: (
-      <>
-        Same cause, {go(ISSUE + "198031", "my report")}. My patch was closed, because the maintainers had not agreed on the issue yet. {go(PULL + "198132", "Another contributor's patch")} fixed it on 30 September.
-      </>
-    ),
-  },
-  { line: "torch._foreach_add_([x], [x.flip(0)])", what: <>Another cause. My patch {go(PULL + "198549", "landed on 1 October")}.</> },
-  { line: "x.index_put_((i,), v); x.add_(x.flip(0))", what: <>Another cause. My patch {go(PULL + "198325", "landed on 29 September")}.</> },
-  { line: "x.copy_((x.t() + 1.0).reshape(x.shape))", what: <>Another cause. My patch {go(PULL + "198242", "is open")}.</> },
-]
-
-/** Five more lines that read a tensor while they write it. */
-export function After() {
-  return (
-    <ul role="list">
-      {AFTER.map((a) => (
-        <li key={a.line} className="grid gap-x-8 gap-y-1.5 border-t border-line py-3.5 sm:grid-cols-[21rem_1fr] sm:py-3">
-          <code className="font-mono text-data leading-[1.7]">{a.line}</code>
-          <span className="text-note">{a.what}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}

@@ -6,7 +6,7 @@ const facts: Facts = {
   label: "Flash-SAE",
   title: "Flash-SAE",
   meta: "2026",
-  summary: "A sparse autoencoder's decoder that reads only the features in use",
+  summary: "A faster step in a tool for studying what language models compute",
   brief:
     "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study it. This Triton kernel reads only those 64: on an RTX 4070 the decoder takes 1.3 milliseconds, against 18.0 for a dense one in PyTorch. The sum with the encoder, still PyTorch, goes from 40.9 to 23.0.",
   description:

@@ -13,9 +13,10 @@ const SPREAD = 0.3
 /** a figure waits this long for its map before the one in sight leaves without it */
 const PATIENCE = 250
 
-const FIRST = "pvsite"
-const ITALY = "energy-forecast"
-const ROOM = "slam-gaussian-splatting"
+/** the figures that are not a shape of components/home/shapes.ts: the drawing that is in the page before any script, a map that comes as a file, and a picture */
+export const FIRST = "pvsite"
+export const ITALY = "energy-forecast"
+export const ROOM = "slam-gaussian-splatting"
 
 type Curve = (t: number) => number
 /** under a finger the squares go along with it: they leave slowly, and half of the way is half of the drag */
@@ -315,6 +316,8 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
           return [left, top, Math.max(least, Math.round(s.x + (x + w) * across) - left), Math.max(1, Math.round(h * down))]
         }
       } else {
+        // the map stands in the middle of its box also where its squares are too small to have paper between them
+        const centred = gap > 0
         if (gap && cols < 90) {
           unit = Math.max(1, Math.floor(unit))
           // small cells have less paper between them, or the figure would fade
@@ -324,7 +327,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
         slots[i].style.setProperty("--fit", String((unit * cols) / s.w))
         const anchor = Number(getComputedStyle(slots[i]).getPropertyValue("--anchor"))
         const [w, h] = [unit * cols, unit * rows]
-        if (gap) s = { x: s.x + (s.w - w) * anchor, y: s.y + (s.h - h) * anchor, w, h }
+        if (centred) s = { x: s.x + (s.w - w) * anchor, y: s.y + (s.h - h) * anchor, w, h }
       }
       const layers = shape.layers.map((l) => ({ ...l, tone: colours[l.tone], cells: l.cells.map((cell) => fit(cell, l.still && !shape.gap ? 0 : gap)) }))
       const moving = layers.filter((l) => !l.still)

@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties, type MouseEvent } from "react"
 import { Slide, follow } from "@/components/figures/controls"
 import { LAZY, base } from "@/lib/site"
+import { within } from "@/lib/pointer"
 
 /** a finger has moved sideways, and not up or down */
 const SIDEWAYS = 9
@@ -15,8 +16,7 @@ export function Compare() {
   const finger = useRef<{ x: number; y: number; at: number; holds: boolean } | null>(null)
   /** the line goes where the picture is held, and the slider says the same to a key */
   const to = (e: MouseEvent<HTMLDivElement>) => {
-    const { left, width } = e.currentTarget.getBoundingClientRect()
-    const x = Math.round(Math.min(100, Math.max(0, ((e.clientX - left) / width) * 100)))
+    const x = Math.round(within(e).x * 100)
     if (x !== at) follow(e.currentTarget, () => setAt(x))
   }
   return (
@@ -65,7 +65,7 @@ export function Compare() {
         </div>
       </div>
       <div className="mt-3">
-        <Slide label="Points, up to the line" text="Gaussians, after it" min={0} max={100} value={at} onChange={setAt} />
+        <Slide label="Points, up to the line" text="Gaussians, after it" say={`${at} percent points, the rest Gaussians`} min={0} max={100} value={at} onChange={setAt} />
       </div>
       <p className="narrow mt-1 text-note text-mute">One frame of the clip, rebuilt in two dimensions for this page: 1,200 Gaussians, and the same 1,200 with only a centre and a colour.</p>
     </div>

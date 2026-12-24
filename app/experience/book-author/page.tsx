@@ -5,5 +5,5 @@ import { Book } from "./figures/book"
 export const metadata = metadataOf(facts)
 
 export default function Page() {
-  return <WorkPage of={facts} opening={<Book />} />
+  return <WorkPage of={facts} opening={<Book first />} />
 }

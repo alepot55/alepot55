@@ -43,8 +43,14 @@ export function Overrun() {
   return (
     <figure>
       <Store />
-      <p className="narrow mb-2 mt-5 text-note sm:mt-7">
-        <span className="font-semibold">{commas(N)} numbers</span> <span className="text-mute">written in blocks of {BLOCK}</span>
+      <p className="narrow mb-2 mt-5 flex flex-wrap items-baseline gap-x-5 text-note sm:mt-7">
+        <span>
+          <span className="font-semibold">{commas(N)} numbers</span> <span className="text-mute">written in blocks of {BLOCK}</span>
+        </span>
+        <span>
+          <span className="mr-2 inline-block size-3 bg-ink" aria-hidden="true" />
+          <span className="font-semibold">{past}</span> past the end
+        </span>
       </p>
       <div role="img" aria-label={`${BLOCKS} blocks of ${BLOCK} squares, one for each number. The last ${past} fall past the end of the vector.`}>
         <Blocks n={N} across={2} className="overrun-narrow" />

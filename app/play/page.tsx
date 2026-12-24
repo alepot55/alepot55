@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   title: "Play chess",
   description,
   alternates: { canonical: `${siteUrl}/play/` },
-  openGraph: { title: "Play chess", description, url: `${siteUrl}/play/`, images: [] },
+  openGraph: { type: "website", title: "Play chess", description, url: `${siteUrl}/play/`, images: [] },
+  twitter: { card: "summary", title: "Play chess", description, images: [] },
   robots: { index: false, follow: true },
 }
 

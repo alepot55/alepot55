@@ -82,7 +82,9 @@ export function Stage({ children }: { children: ReactNode }) {
     const wind = () => {
       clear()
       // it says how long, and nothing goes anywhere: with reduced motion too it fills
-      clock = lines.map((l) => l[at].animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: STAY, fill: "both" }))
+      // one of the two is hidden. A line that moves where nobody sees it would still keep the browser busy at every frame
+      const seen = lines.filter((l) => l[at].getClientRects().length)
+      clock = (seen.length ? seen : lines.slice(0, 1)).map((l) => l[at].animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: STAY, fill: "both" }))
       tick()
       clock[0].onfinish = () => {
         turned = { time: performance.now(), was: at }

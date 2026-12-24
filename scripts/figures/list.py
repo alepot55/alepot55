@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the two maps of the list on the first screen as cells, one file each, without colours.
 
-Run:    python3 scripts/figures/list.py    after a change to viterbo.json or zones.json
+Run:    python3 scripts/figures/list.py    after a change to viterbo.json, zones.json or zone-outlines.json
 Writes: public/figures/{province,italy}.svg
 
 The page shows a file with <use>, so the colours are the ones of app/styles/theme.css, and
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 OUT = REPO / "public/figures"
-# one cell of Italy, in units of zones.json (a hundredth of a degree of latitude, 1.11 km): 13.9 km
+# one cell of Italy, in units of zone-outlines.json (a hundredth of a degree of latitude, 1.11 km): 13.9 km
 CELL = 12.5
 
 
@@ -49,14 +49,14 @@ def province():
 
 def italy():
     """each zone is a gauge: from the bottom up, the share of its cells in sight equal to the error removed"""
-    m, scale = data("zones"), 8
+    m, shapes, scale = data("zones"), data("zone-outlines")["zones"], 8
     x0, y0, x1, y1 = m["box"]
     cols, rows = int((x1 - x0) / CELL) + 1, int((y1 - y0) / CELL) + 1
     owner = {}
     for z in m["zones"]:
         big = Image.new("L", (int(cols * scale), int(rows * scale)))
         draw = ImageDraw.Draw(big)
-        for ring in re.findall(r"M([^Z]+)Z", z["d"]):
+        for ring in re.findall(r"M([^Z]+)Z", shapes[z["id"]]["d"]):
             points = [tuple(float(v) for v in p.split()) for p in ring.split("L")]
             draw.polygon([((x - x0) / CELL * scale, (y - y0) / CELL * scale) for x, y in points], fill=255)
         small = big.resize((cols, rows), Image.BOX)

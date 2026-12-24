@@ -1,14 +1,18 @@
 @layer components {
-  @media print {
+  /* without scripts and on paper there is no plate to turn: the five works stand one under the other, each with its still figure */
+  @media print, (scripting: none) {
     .stage,
     .names,
     .run,
-    .index-head > p,
     [data-press="play"] {
       display: none !important;
     }
 
-    .hero,
+    .hero {
+      height: auto;
+      min-height: 0;
+    }
+
     .plate {
       display: block;
       height: auto;
@@ -20,11 +24,53 @@
       visibility: visible;
       opacity: 1;
       break-inside: avoid;
-      margin-bottom: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .plate > article a {
+      pointer-events: auto;
     }
 
     .plate > article > .still {
       display: block;
+      max-width: 36rem;
+    }
+  }
+
+  @media (scripting: none) {
+    .index {
+      align-self: start;
+      margin-top: 1rem;
+    }
+
+    /* no row is in force */
+    .index a::before {
+      display: none;
+    }
+
+    .index a[aria-current] {
+      color: inherit;
+    }
+
+    .index-kind {
+      color: var(--mute);
+    }
+  }
+
+  @media print {
+    .index-head > p {
+      display: none;
+    }
+
+    .hero {
+      display: block;
+    }
+
+    .plate > article {
+      margin-bottom: 2rem;
+    }
+
+    .plate > article > .still {
       max-width: 24rem;
     }
   }

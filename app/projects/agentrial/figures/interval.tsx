@@ -3,9 +3,8 @@
 import { useState } from "react"
 import { By } from "@/components/figures/by"
 import { wilson } from "./cases"
+import { Rate } from "./trials"
 import { Slide } from "@/components/figures/controls"
-
-const percent = (v: number) => Math.round(v * 100)
 
 /** The interval agentrial would report for any count. */
 export function Interval() {
@@ -24,9 +23,7 @@ export function Interval() {
         <span>50</span>
         <span>100</span>
       </p>
-      <p className="mt-4 text-lead" aria-live="polite">
-        {passed} of {n} passed: the true rate is between {percent(lo)} and {percent(hi)} percent.
-      </p>
+      <Rate passed={passed} of={n} />
       <div className="mt-3">
         <Slide label="Trials" text={n} min={1} max={200} value={n} onChange={setN} />
         <Slide label="Of which failed" text={Math.min(failed, n)} min={0} max={20} value={failed} onChange={setFailed} />

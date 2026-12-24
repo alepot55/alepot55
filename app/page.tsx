@@ -1,31 +1,25 @@
+import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import { Removed } from "@/app/projects/energy-forecast/figures/removed"
 import { Parcels } from "@/app/projects/pvsite/figures/parcels"
 import { Client } from "@/components/home/client"
 import { FIGURES } from "@/components/home/figures"
 import { Hero } from "@/components/home/hero"
+import { Person } from "@/components/home/person"
 import { Row } from "@/components/home/row"
 import { Section } from "@/components/home/section"
 import { Teams } from "@/components/home/teams"
 import { Tools } from "@/components/home/tools"
 import { Links, ReadMore, Work } from "@/components/home/work"
 import { Years } from "@/components/home/years"
+import { Whole } from "@/components/site/whole"
 import { achievements } from "@/data/achievements"
-import { skills } from "@/data/skills"
+import { glue, siteUrl } from "@/lib/site"
 import type { Achievement } from "@/lib/types"
+import { COURSES, ONCE, ONLY, SHARED, USERS } from "@/lib/tools"
 import { DEGREES, GROUPS, PRIZES, STUDY, TOOLS } from "@/lib/works"
 
-/** the works that name their tools, in the order of the site */
-const WORKS = GROUPS.flatMap((g) => g.entries.flatMap(({ work: { id, label, href, tools } }) => (tools ? { id, label, href, tools, client: g.id === "experience" } : [])))
-const uses = (tool: string) => WORKS.filter((w) => w.tools.includes(tool)).length
-
-/** the tools of more than one work, those of the works for clients first, and the most used first in each work */
-const SHARED = [...new Set(WORKS.flatMap((w) => [...w.tools].sort((a, b) => uses(b) - uses(a))))].filter((t) => uses(t) > 1)
-/** what only one work for a client uses, and the skills that are in no list above */
-const ONLY = WORKS.filter((w) => w.client).map((w) => ({ label: w.label, tools: w.tools.filter((t) => uses(t) === 1) }))
-const OTHER = Object.values(skills)
-  .flat()
-  .filter((s) => !SHARED.includes(s) && !ONLY.some((o) => o.tools.includes(s)))
+export const metadata: Metadata = { alternates: { canonical: `${siteUrl}/` } }
 
 /**
  * The works for clients, edge to edge. The list above has used their maps, so each has another figure here. The
@@ -55,6 +49,7 @@ function Prize({ title, organization, date }: Achievement) {
 export default function Page() {
   return (
     <>
+      <Person />
       <Hero />
 
       {GROUPS.map((g) => {
@@ -103,9 +98,9 @@ export default function Page() {
         <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10">
           {DEGREES.map((d) => (
             <article key={d.id} id={d.id} className="border-t border-line pt-5">
-              <h3 className="text-work">{d.title}</h3>
+              <h3 className="text-work">{glue(d.title)}</h3>
               <p className="narrow mt-1.5 text-note text-mute">{d.meta}</p>
-              <p className="mt-4 max-w-read">{d.description}</p>
+              <p className="mt-4 max-w-read">{glue(d.description)}</p>
               <Links className="mt-1.5" first={<ReadMore href={d.href} title={d.title} />} />
             </article>
           ))}
@@ -120,9 +115,12 @@ export default function Page() {
           </header>
           <div className="lg:col-span-8">
             <p className="client-says">
-              {headline} <span className="text-mute">{subject}</span>
+              {headline}{" "}
+              <span className="text-mute">
+                <Whole>{subject}</Whole>
+              </span>
             </p>
-            <p className="mt-5 max-w-[40rem]">{about}</p>
+            <p className="mt-5 max-w-[40rem]">{glue(about)}</p>
             <Links links={paper.links} />
           </div>
         </article>
@@ -131,22 +129,14 @@ export default function Page() {
             <article key={a.id} className={`border-t border-line pt-5 ${a.id === "airlab-competition" ? "lg:col-span-8 lg:row-span-2" : "lg:col-span-4"}`}>
               <Prize {...a} />
               {a.id === "airlab-competition" && <Teams />}
-              <p className="mt-3 max-w-read">{a.description}</p>
+              <p className="mt-3 max-w-read">{glue(a.description)}</p>
             </article>
           ))}
         </div>
       </Section>
 
       <Section id={TOOLS.id} label={TOOLS.label}>
-        <Tools works={WORKS} tools={SHARED} />
-        <dl className="grid-12 mt-8 gap-y-5">
-          {[...ONLY.map((o) => ({ where: `Only in ${o.label}`, tools: o.tools })), { where: "In courses, or in one other work", tools: OTHER }].map((o) => (
-            <div key={o.where} className="lg:col-span-4">
-              <dt className="narrow text-note text-mute">{o.where}</dt>
-              <dd className="mt-1">{o.tools.join(", ")}</dd>
-            </div>
-          ))}
-        </dl>
+        <Tools works={USERS} shared={SHARED} single={[...ONLY.map((o) => ({ where: `Only in ${o.label}`, tools: o.tools })), { where: "In one other work", tools: ONCE, mixed: true }]} courses={COURSES} />
       </Section>
     </>
   )

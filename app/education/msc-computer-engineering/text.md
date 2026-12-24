@@ -2,7 +2,7 @@
 
 ::figure recall
 
-In the [thesis](/projects/perivallon-thesis/) a second model, the teacher, sees finer images and shows a classifier where the landfills are. At 120 cm per pixel the classifier finds 66 percent of the waste objects, up from 28.
+In the [thesis](/projects/perivallon-thesis/) a second model, the teacher, sees finer images and shows a classifier where the landfills are. At 120 cm per pixel, the tenth of the image it marks most holds 66 percent of the waste objects, up from 28.
 
 ## Third of 193 teams in the neural networks challenge
 

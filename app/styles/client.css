@@ -1,11 +1,8 @@
 @layer components {
   .client {
-    --gutter: 1.25rem;
-    margin-inline: calc(50% - 50vw);
-  }
-
-  /* a work for a client: the name in the type of the list, cut into a figure as wide as the screen */
-  .client {
+    --gutter: var(--page-edge);
+    margin-inline: calc(var(--page-edge) * -1);
+    /* a work for a client: the name in the type of the list, cut into a figure as wide as the screen */
     --name: clamp(3.75rem, 17.5vw, 9rem);
   }
 
@@ -59,17 +56,7 @@
     letter-spacing: -0.024em;
   }
 
-  @media (min-width: 640px) {
-    .client {
-      --gutter: 2rem;
-    }
-  }
-
   @media (min-width: 1024px) {
-    .client {
-      --gutter: max(2.5rem, 50vw - 43.5rem);
-    }
-
     .client {
       --name: min(11vw, 10rem);
     }
@@ -104,6 +91,5 @@
     max-width: 24em;
     font-size: clamp(1.625rem, 2.9vw, 2.875rem);
     line-height: 1.12;
-    text-wrap: pretty;
   }
 }

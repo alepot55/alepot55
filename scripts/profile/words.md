@@ -28,7 +28,7 @@ I build AI agents and machine learning systems for clients.
 
 ### GPU compilers
 
-[Patches](https://alepot55.github.io/alepot55/projects/upstream-compilers/) in LLVM, Triton and PyTorch, mostly bug fixes. [ttsem](https://github.com/alepot55/ttsem) runs Triton kernels on a CPU, to test them. [A paper at IEEE HPEC 2026](https://doi.org/10.1109/HPEC72120.2026.11802060) compares one automaton in four GPU languages.
+[Patches](https://alepot55.github.io/alepot55/projects/upstream-compilers/) in LLVM, Triton and PyTorch, mostly bug fixes. [ttsem](https://github.com/alepot55/ttsem) runs Triton kernels on a CPU, to test them. [A paper at IEEE HPEC 2026](https://doi.org/10.1109/HPEC72120.2026.11802060) times the same automata in four GPU languages.
 
 ### Teaching and study
 

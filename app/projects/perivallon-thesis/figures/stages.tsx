@@ -1,3 +1,5 @@
+import { FOUND } from "./numbers"
+
 /** the ground every square of this figure shows, in metres: one cell of the plain 120 cm classifier */
 const GROUND = 38.4
 // the four stages of the network halve the grid each time, from 4 pixels to 32: Swin Transformer
@@ -67,33 +69,37 @@ function Cut({ cell, on }: { cell: number; on: boolean }) {
 
 const QUESTIONS = [
   { q: "Is there waste in this patch?", what: "patches recognised", fine: 89, coarse: 80 },
-  { q: "Where is it?", what: "objects found", fine: 75, coarse: 28 },
+  { q: "Where is it?", what: "objects found", fine: 75, coarse: FOUND.coarse.before },
 ]
 
 /** The same classifier at 30 and at 120 cm: it still says whether there is waste, and no longer where. */
 export function Where() {
   return (
-    <div className="narrow grid gap-x-10 gap-y-8 text-note sm:grid-cols-2">
-      {QUESTIONS.map((d) => (
-        <div key={d.q}>
-          <p className="text-lead font-semibold">{d.q}</p>
-          <dl className="mt-3 grid gap-3">
-            {[
-              { name: "30 cm images", v: d.fine, tone: "bg-rest" },
-              { name: "120 cm images", v: d.coarse, tone: "bg-ink" },
-            ].map((r) => (
-              <div key={r.name}>
-                <dt>{r.name}</dt>
-                <dd className="mt-1.5 flex h-14 items-center bg-field">
-                  <span className={`h-full ${r.tone}`} style={{ width: `${r.v}%` }} aria-hidden="true" />
-                  <span className="pl-3 text-lead font-semibold">{r.v}%</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-2 text-mute">{d.what}</p>
-        </div>
-      ))}
+    <div className="narrow text-note">
+      <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        {QUESTIONS.map((d) => (
+          <div key={d.q}>
+            <p className="text-lead font-semibold">{d.q}</p>
+            <dl className="mt-3 grid gap-3">
+              {[
+                { name: "30 cm images", v: d.fine, tone: "bg-rest" },
+                { name: "120 cm images", v: d.coarse, tone: "bg-ink text-paper" },
+              ].map((r) => (
+                <div key={r.name}>
+                  <dt>{r.name}</dt>
+                  <dd className="mt-1.5 h-14 bg-field">
+                    <span className={`grow-x flex h-full items-center justify-end pr-3 text-lead font-semibold ${r.tone}`} style={{ width: `${r.v}%` }}>
+                      {r.v}%
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-mute">{d.what}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-mute">The same plain classifier at both resolutions. The teacher, another model on 30 cm images, finds {FOUND.teacher} percent of the objects.</p>
     </div>
   )
 }

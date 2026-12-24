@@ -25,7 +25,7 @@ export function PastEnd() {
       <div className="mt-3 lg:mt-5">
         <Slide label="Length of the vectors" text={commas(n)} min={MOST - BLOCK + 1} max={MOST} value={n} onChange={setN} />
       </div>
-      <div className="mt-2 min-h-[10rem] bg-field p-4 font-mono text-data leading-relaxed sm:min-h-[7rem] sm:p-5 xl:min-h-[7.25rem] xl:text-note xl:leading-relaxed" aria-live="polite">
+      <div className="mt-2 min-h-[10rem] bg-field p-4 font-mono text-data leading-relaxed sm:min-h-[7rem] sm:p-5 xl:min-h-[7.25rem] xl:text-note xl:leading-relaxed" aria-live="polite" aria-atomic="true">
         {past > 0 ? (
           <>
             KernelFault: kernel `add_kernel`, launch 1:

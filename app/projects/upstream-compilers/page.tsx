@@ -3,7 +3,6 @@ import facts from "./facts"
 import { Barriers } from "./figures/barriers"
 import { Fold } from "./figures/fold"
 import { Timeline } from "./figures/timeline"
-import { Uniformity } from "./figures/uniformity"
 
 export const metadata = metadataOf(facts)
 
@@ -15,7 +14,6 @@ export default function Page() {
       figures={{
         barriers: <Barriers />,
         fold: <Fold />,
-        uniformity: <Uniformity />,
       }}
     />
   )

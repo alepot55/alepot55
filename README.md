@@ -13,7 +13,7 @@
 ><source media="(min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: light)" srcset="profile/film-wide-light.svg"
 ><source media="(prefers-color-scheme: dark)" srcset="profile/film-phone-dark.svg"
 ><source media="(prefers-color-scheme: light)" srcset="profile/film-phone-light.svg"
-><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, left for a solar plant by the law and its constraints. The seven zones of the Italian power market, and the share of last week&#x27;s error that the model removes one hour ahead, the easiest test: North 65 percent, Centre-North 65 percent, Centre-South 61 percent, South 66 percent, Calabria 66 percent, Sicily 66 percent, Sardinia 64 percent. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And the patches that landed, 7 each in LLVM, Triton and PyTorch."></picture></a></p>
+><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, left for a solar plant by the law and its constraints. The seven zones of the Italian power market, and the share of last week&#x27;s error that the model removes one hour ahead, the easiest test: North 65 percent, Centre-North 65 percent, Centre-South 61 percent, South 66 percent, Calabria 66 percent, Sicily 66 percent, Sardinia 64 percent. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And the patches that landed: 7 in LLVM, 7 in Triton and 7 in PyTorch."></picture></a></p>
 
 I build AI agents and machine learning systems for clients.
 
@@ -49,7 +49,7 @@ I build AI agents and machine learning systems for clients.
 
 ### GPU compilers
 
-[Patches](https://alepot55.github.io/alepot55/projects/upstream-compilers/) in LLVM, Triton and PyTorch, mostly bug fixes. [ttsem](https://github.com/alepot55/ttsem) runs Triton kernels on a CPU, to test them. [A paper at IEEE HPEC 2026](https://doi.org/10.1109/HPEC72120.2026.11802060) compares one automaton in four GPU languages.
+[Patches](https://alepot55.github.io/alepot55/projects/upstream-compilers/) in LLVM, Triton and PyTorch, mostly bug fixes. [ttsem](https://github.com/alepot55/ttsem) runs Triton kernels on a CPU, to test them. [A paper at IEEE HPEC 2026](https://doi.org/10.1109/HPEC72120.2026.11802060) times the same automata in four GPU languages.
 
 ### Teaching and study
 

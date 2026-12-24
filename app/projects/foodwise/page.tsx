@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <WorkPage
       of={facts}
-      opening={<Foodwise first />}
+      opening={<Foodwise />}
       figures={{
         prototype: <Prototype />,
       }}

@@ -33,6 +33,7 @@ const BANNED: [rule: string, pattern: RegExp][] = [
   ["a clause that grades the argument", /, rather than [^.]*\.|, not a [^.]*\.|which is exactly [^.]*\.|and that is the point|, and that matters|is what makes .* defensible|which is the strongest evidence/gi],
   ["a sentence about the sentence before", /This is what makes|That is precisely why|This unifies|The insight (?:it )?is|This answers|What comes out the other side|That last line matters/g],
   ["not X, but Y", /\bis not [^.,]{3,40}, it is\b|\bnot [^.,]{3,40}, but\b/gi],
+  ["words of the template of new-work", /\bat most \d+ words|What the section shows|The same with one more detail/g],
   ["a dash, an emoji, or a letter the fonts do not have", /[^\n\u0020-\u00ff]/g],
 ]
 

@@ -234,7 +234,7 @@ export function Game() {
         </p>
       </header>
 
-      <div className="play-board max-lg:mt-3 max-sm:-mx-5 lg:col-span-8 lg:col-start-5 lg:row-span-3 lg:row-start-1">
+      <div className="play-board max-lg:mt-3 max-sm:-mx-side lg:col-span-8 lg:col-start-5 lg:row-span-3 lg:row-start-1">
         <Board
           start={start}
           moves={state.moves}
@@ -246,7 +246,7 @@ export function Game() {
       </div>
 
       <div className="play-controls lg:col-span-4 print:hidden">
-        <p className="mt-3 min-h-[2.8em] font-semibold leading-snug lg:mt-6 lg:text-lead lg:leading-snug" aria-live="polite">
+        <p className="mt-3 min-h-[2.8em] font-semibold leading-snug lg:mt-6 lg:text-lead lg:leading-snug" aria-live="polite" aria-atomic="true">
           {line()}
         </p>
         <div className="mt-1 flex gap-2 lg:mt-4">

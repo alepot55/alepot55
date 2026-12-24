@@ -10,7 +10,12 @@
   @media (max-width: 767px) {
     /* one project at a time where the lines can be tapped, all of them where it is a picture */
     .line {
-      height: min(1.5rem, calc(25rem / var(--rows)));
+      height: min(1.8rem, calc(25rem / var(--rows)));
+    }
+
+    /* as tall for a project with four patches as for one with thirty: what is under it stays where it is */
+    .opening .lines {
+      min-height: 28rem;
     }
 
     [data-off] {
@@ -30,11 +35,11 @@
     .screens {
       overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
-      scroll-padding-inline: 1.25rem;
+      scroll-padding-inline: var(--page-side);
       scrollbar-width: none;
     }
 
-    .screens > img {
+    .screens > figure {
       flex: 0 0 min(62vw, 16rem);
       width: min(62vw, 16rem);
       scroll-snap-align: start;
@@ -53,11 +58,6 @@
     transition: transform var(--draw) var(--ease);
   }
 
-  .grow-xy {
-    transform-origin: 0 100%;
-    transition: transform var(--draw) var(--ease);
-  }
-
   .wipe {
     clip-path: inset(0);
     transition: clip-path var(--draw) var(--ease);
@@ -69,10 +69,6 @@
 
   [data-armed] .grow-y {
     transform: scaleY(0);
-  }
-
-  [data-armed] .grow-xy {
-    transform: scale(0);
   }
 
   [data-armed] .wipe {
@@ -131,6 +127,11 @@
   @media (min-width: 768px) {
     .on-home .line {
       height: 6px;
+    }
+
+    /* the one that is chosen, where no words say which */
+    .peek .line {
+      background: none;
     }
 
     /* four blocks in a row, as tall as the figure beside them */

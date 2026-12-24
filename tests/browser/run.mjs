@@ -10,8 +10,10 @@ import { navigation } from "./navigation.mjs"
 import { pages } from "./pages.mjs"
 import { play } from "./play.mjs"
 import { serve } from "./serve.mjs"
+import { tools } from "./tools.mjs"
+import { weight } from "./weight.mjs"
 
-const SUITES = { pages, navigation, play }
+const SUITES = { pages, navigation, play, tools, weight }
 const given = process.argv.slice(2)
 const at = given.indexOf("--base")
 const [, base] = at < 0 ? [] : given.splice(at, 2)

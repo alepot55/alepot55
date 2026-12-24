@@ -24,7 +24,7 @@
   pointer-events: auto;
 }
 .site-bar > .page {
-  height: calc(3.5rem - 1px);
+  height: calc(var(--bar) - 1px);
 }
 .site-bar > * {
   pointer-events: auto;

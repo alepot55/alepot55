@@ -1,100 +1,4 @@
 @layer components {
-  /* where each tool was used: components/home/tools.tsx. Rows on the grid of the page */
-  .tools tbody {
-    display: block;
-  }
-
-  .tools tr {
-    display: grid;
-    grid-template-columns: 6.75rem 1fr;
-    padding-block: 0.4375rem;
-  }
-
-  .tools th {
-    text-align: left;
-  }
-
-  .tools td {
-    padding: 0;
-  }
-
-  @media (min-width: 768px) {
-    .tools tr {
-      grid-template-columns: 9rem 1fr;
-    }
-
-    .tools td {
-      display: grid;
-      grid-template-columns: 13.5rem 1fr;
-      align-items: center;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .tools tr {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: 2.5rem;
-    }
-
-    .tools th {
-      grid-column: span 2;
-    }
-
-    .tools td {
-      grid-column: span 10;
-      grid-template-columns: subgrid;
-    }
-
-    .tools td > :first-child {
-      grid-column: span 2;
-    }
-
-    .tools td > :last-child {
-      grid-column: span 8;
-    }
-  }
-
-  /* where each tool was used, as a field of cells: components/home/tools.tsx */
-  .matrix {
-    border-collapse: separate;
-    border-spacing: 2px;
-    overflow: hidden;
-  }
-
-  .matrix tbody td {
-    height: 1.75rem;
-    background: var(--field);
-  }
-
-  .matrix tbody td[data-used] {
-    background: var(--ink-area);
-  }
-
-  /* under the pointer a cell shows its tool and its work: two lines along the row and two along the column, in the gaps */
-  .matrix td {
-    position: relative;
-  }
-
-  @media (hover: hover) {
-    .matrix tbody td:hover::before,
-    .matrix tbody td:hover::after {
-      content: "";
-      position: absolute;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .matrix tbody td:hover::before {
-      inset: -60rem -2px;
-      border-inline: 2px solid var(--ink);
-    }
-
-    .matrix tbody td:hover::after {
-      inset: -2px -120rem;
-      border-block: 2px solid var(--ink);
-    }
-  }
-
   /* the tests of an agent. On a phone the name and the count stand over the squares and the interval */
   .tests-rows > li,
   .tests-scale {
@@ -214,21 +118,30 @@
     }
   }
 
-  /* study and work: the words in the columns of the words, the years in those of the figures */
+  /* study and work: a row for each, and its years as cells with a gap between them */
   .years {
+    --gap: 3px;
     display: grid;
-    gap: 3px;
+    gap: var(--gap);
+  }
+
+  .years-names {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--gap);
+    padding-bottom: 0.125rem;
   }
 
   .years-row {
-    display: grid;
-    grid-template-columns: minmax(0, 0.62fr) repeat(6, minmax(0, 0.18fr));
-    gap: 3px;
+    --year: calc((100% + var(--gap)) / 6);
+    position: relative;
+    height: 2.75rem;
+    background: repeating-linear-gradient(90deg, var(--field) 0 calc(var(--year) - var(--gap)), transparent 0 var(--year));
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 640px) {
     .years-row {
-      grid-template-columns: calc((100% + 2.5rem) / 3 - 3px) repeat(6, minmax(0, 1fr));
+      height: 3rem;
     }
   }
 }

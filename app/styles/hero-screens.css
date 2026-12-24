@@ -4,7 +4,7 @@
     .hero {
       display: grid;
       grid-template: auto 1fr minmax(var(--facts), auto) / minmax(0, 1fr);
-      min-height: calc(100svh - 3.5rem - var(--next) + var(--facts));
+      min-height: calc(100svh - var(--bar) - var(--next) + var(--facts));
     }
 
     .facts {
@@ -19,8 +19,8 @@
     }
   }
 
-  /* what is said in fewer words on a phone */
-  @media (max-width: 639px), (max-height: 499px) {
+  /* what is said in fewer words on a phone, and on a low window that is not much wider */
+  @media (max-width: 639px), (max-height: 499px), (max-width: 899px) and (max-height: 599px) {
     .if-wide {
       display: none;
     }
@@ -31,7 +31,7 @@
   }
 
   /* no height for two rows of names: they are one, and it slides. The one in force is always in sight */
-  @media (max-width: 639px) and (max-height: 699px), (max-width: 1023px) and (max-height: 599px), (max-height: 599px) {
+  @media (max-width: 639px) and (max-height: 699px), (max-height: 599px) {
     .names-row {
       flex-wrap: nowrap;
       gap: 0.75rem;
@@ -125,7 +125,7 @@
       --name: min((42vw - 2 * var(--margin)) / 4.42, 19svh);
       display: grid;
       grid-template: minmax(17.5rem, 1fr) minmax(var(--facts), auto) / 42vw minmax(0, 1fr);
-      min-height: calc(100svh - 3.5rem - var(--next) + var(--facts));
+      min-height: calc(100svh - var(--bar) - var(--next) + var(--facts));
     }
 
     .person {
@@ -167,7 +167,7 @@
       margin-left: -1rem;
     }
 
-      [data-slot="upstream-compilers"] {
+    [data-slot="upstream-compilers"] {
       left: 1rem;
     }
 
@@ -202,7 +202,7 @@
       position: relative;
       display: grid;
       grid-template: auto auto minmax(0, 1fr) / calc(5 * var(--column)) minmax(0, 1fr);
-      height: min(100svh - 3.5rem - var(--next), 62rem);
+      height: min(100svh - var(--bar) - var(--next), 62rem);
     }
 
     /* one line under all of it, from the left margin to the edge of the window. The next part has none of its own */
@@ -274,10 +274,6 @@
       align-items: baseline;
       gap: 1em;
       padding: 0 1.25rem 0.4em 0;
-    }
-
-    .index-head > h2 {
-      font-size: inherit;
     }
 
     .index-head > p {
@@ -434,7 +430,7 @@
     }
 
     .plate-whose {
-      font-size: clamp(0.9375rem, 1.9svh, 1.0625rem);
+      font-size: clamp(0.9375rem, min(1.9svh, 1.5vw), 1.0625rem);
     }
 
     .plate > article > header {
@@ -451,7 +447,7 @@
       --rows: 2;
       height: calc(var(--rows) * 1.32em + 2.1rem);
       padding-top: 0.75rem;
-      font-size: clamp(0.9375rem, min(1.9svh, 1.25vw), 1.0625rem);
+      font-size: clamp(0.9375rem, min(1.9svh, 1.17vw), 1.0625rem);
     }
 
     /* always in one place, whatever the words are */
@@ -510,12 +506,12 @@
       font-size: clamp(0.9375rem, 2.1svh, 1.25rem);
     }
 
-      [data-slot="upstream-compilers"] {
+    [data-slot="upstream-compilers"] {
       inset: 0 var(--margin) 0 calc(var(--column) - 1px);
     }
   }
 
-  @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 600px) {
+  @media (min-width: 1024px) and (max-width: 1279px) and (min-height: 600px) {
     .plate-foot {
       --rows: 3;
     }

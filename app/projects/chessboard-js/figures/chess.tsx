@@ -5,7 +5,7 @@ import type { ChessboardInstance } from "@alepot55/chessboardjs"
 import "@alepot55/chessboardjs/dist/chessboard.css"
 import { ChessStill } from "./chess-still"
 import { Press } from "@/components/figures/controls"
-import { STILL, destroy, fingers, patch } from "@/components/play/patch"
+import { STILL, destroy, fingers, moved, patch } from "@/components/play/patch"
 import { calm } from "@/lib/fade"
 import { base } from "@/lib/site"
 
@@ -24,7 +24,7 @@ export const PAINT = {
   "--coverSquare": "rgb(0 0 0 / 0.55)",
   "--hintColor": "var(--square-hint)",
   // the library measures the board once. In these units it follows its column, and fits under the bar
-  "--dimBoard": "min(100cqw, max(20rem, var(--room, 100svh - 6rem) - 5rem))",
+  "--dimBoard": "var(--board)",
   "--square-size": "calc(var(--dimBoard) / 8)",
   width: "var(--dimBoard)",
 } as CSSProperties
@@ -47,34 +47,55 @@ function Hint() {
   )
 }
 
-const said = (v: unknown) => JSON.stringify(v) ?? "undefined"
+type Move = { san: string; from: string; to: string }
+const isMove = (v: unknown): v is Move => typeof v === "object" && v !== null && "san" in v
 
-// methods of the package, and what each one answers
-const CALLS: [string, (b: ChessboardInstance) => string][] = [
-  ['movePiece("e2e4")', (b) => said(b.movePiece("e2e4"))],
-  ['getLegalMoves("g8")', (b) => `[${b.getLegalMoves("g8").map((m) => `{ san: "${m.san}", ... }`).join(", ")}]`],
-  ["turn()", (b) => said(b.turn())],
-  ["isCheckmate()", (b) => said(b.isCheckmate())],
-  ["fen()", (b) => said(b.fen())],
-]
+/** what a method answers, as the console would print it. A move has more in it, and the dots say so */
+function said(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map((m: Move) => `{ san: "${m.san}", ... }`).join(", ")}]`
+  return isMove(v) ? `{ san: "${v.san}", from: "${v.from}", to: "${v.to}", ... }` : JSON.stringify(v)
+}
+
+/** methods of the package, for the side that moves */
+const calls = (white: boolean): [string, (b: ChessboardInstance) => unknown][] => {
+  const [pawn, knight] = white ? ["e2e4", "g1"] : ["e7e5", "g8"]
+  return [
+    [`movePiece("${pawn}")`, (b) => b.movePiece(pawn)],
+    [`getLegalMoves("${knight}")`, (b) => b.getLegalMoves(knight)],
+    ["turn()", (b) => b.turn()],
+    ["isCheckmate()", (b) => b.isCheckmate()],
+    ["fen()", (b) => b.fen()],
+  ]
+}
 
 /**
- * The published package, running. On its own page (`calls`) its methods can be called too, and a finger can drag a piece. On the
+ * The published package, running. On its own page (`code`) its methods can be called too, and a finger can drag a piece. On the
  * home page the board stands in a row that a finger swipes, so there a tap picks a piece and a tap puts it down.
  */
-export function Chess({ calls = false }: { calls?: boolean }) {
+export function Chess({ code = false }: { code?: boolean }) {
   const board = useRef<ChessboardInstance | null>(null)
   const hand = useRef<ReturnType<typeof fingers> | null>(null)
   const [moves, setMoves] = useState<string[]>([])
   const [line, setLine] = useState("White to move")
-  const [answer, setAnswer] = useState("")
+  // what was called, what it said, and the position it said it of: on another one it is no longer true
+  const [answer, setAnswer] = useState({ call: "", said: "", fen: "" })
+  const [fen, setFen] = useState("")
   const [ready, setReady] = useState(false)
   const list = useRef<HTMLParagraphElement>(null)
+  /** the squares of each move, "e2e4": the history of the package has only their names */
+  const squares = useRef<string[]>([])
 
-  const read = useCallback(() => {
-    if (!board.current) return
-    setMoves(board.current.getHistory())
-    setLine(status(board.current))
+  /** the board after something happened to it. `move` is the one just played, if it was that */
+  const read = useCallback((move?: unknown) => {
+    const b = board.current
+    if (!b) return
+    const history = b.getHistory()
+    squares.current.length = history.length
+    if (isMove(move)) squares.current[history.length - 1] = move.from + move.to
+    moved(document.getElementById("chess-board")!, squares.current[history.length - 1])
+    setMoves(history)
+    setFen(b.fen())
+    setLine(status(b))
     hand.current?.mark()
   }, [])
 
@@ -86,7 +107,7 @@ export function Chess({ calls = false }: { calls?: boolean }) {
     let gone = false
     const container = document.getElementById("chess-board")!
     const unpatch = patch(container)
-    if (calls)
+    if (code)
       hand.current = fingers(container, (square) => {
         const b = board.current
         return !!b && !b.isGameOver() && b.getPiece(square)?.[0] === b.turn()
@@ -108,8 +129,8 @@ export function Chess({ calls = false }: { calls?: boolean }) {
         moveHighlight: true,
         piecesPath: `${base}/pieces`,
         ...(calm() ? STILL : {}),
-        onMoveEnd: () => {
-          read()
+        onMoveEnd: (move) => {
+          read(move)
           return true
         },
       })
@@ -151,7 +172,7 @@ export function Chess({ calls = false }: { calls?: boolean }) {
       destroy(board.current)
       board.current = null
     }
-  }, [read, calls])
+  }, [read, code])
 
   const act = (f: (b: ChessboardInstance) => void) => () => {
     if (!board.current) return
@@ -159,19 +180,25 @@ export function Chess({ calls = false }: { calls?: boolean }) {
     read()
   }
 
-  const call = (f: (b: ChessboardInstance) => string) => () => {
-    if (!board.current) return
+  const call = (name: string, f: (b: ChessboardInstance) => unknown) => () => {
+    const b = board.current
+    if (!b) return
+    let value: unknown
+    let text: string
     try {
-      setAnswer(f(board.current))
+      value = f(b)
+      text = said(value)
     } catch (e) {
       // an illegal move throws, and that is the answer
-      setAnswer(e instanceof Error ? e.message : String(e))
+      text = e instanceof Error ? e.message : String(e)
     }
-    read()
+    setAnswer({ call: name, said: text, fen: b.fen() })
+    read(value)
   }
+  const answered = answer.said && answer.fen === fen
 
-  return (
-    <div className="max-w-[max(20rem,calc(var(--room,100svh-6rem)-5rem))]">
+  const figure = (
+    <>
       <div className="relative">
         <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square [overflow-anchor:none]" />
         {!ready && (
@@ -181,7 +208,7 @@ export function Chess({ calls = false }: { calls?: boolean }) {
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 text-note sm:gap-y-2">
-        <p className="font-semibold" aria-live="polite">
+        <p className="font-semibold" aria-live="polite" aria-atomic="true">
           {line}
         </p>
         <p ref={list} className="narrow order-last max-h-12 min-h-[1.45em] w-full overflow-y-auto text-mute">
@@ -208,21 +235,34 @@ export function Chess({ calls = false }: { calls?: boolean }) {
           ))}
         </div>
       </div>
-      {calls && (
-        <div className="mt-4 bg-field p-4 font-mono text-data">
-          <p className="font-sans text-note">Or play it from code:</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {CALLS.map(([code, run]) => (
-              <Press key={code} onClick={call(run)} className="bg-paper font-mono text-data [font-stretch:100%] max-sm:!flex-auto max-sm:px-2.5">
-                {code}
-              </Press>
-            ))}
-          </div>
-          <p className="mt-3 line-clamp-3 h-[4.05em] text-mute [overflow-wrap:anywhere]" aria-live="polite">
-            {answer || "The answer of the library comes here."}
-          </p>
+    </>
+  )
+  if (!code) return <div className="w-[--board] [--board:min(100cqw,max(20rem,100svh-11rem))]">{figure}</div>
+  return (
+    // from 1280px the code stands beside the board, which leaves it room
+    <div className="[--side:0rem] [--board:min(100cqw-var(--side),max(20rem,var(--room,100svh-6rem)-5rem))] xl:grid xl:grid-cols-[var(--board)_1fr] xl:gap-x-8 xl:[--side:18rem]">
+      <div className="w-[--board]">{figure}</div>
+      <div className="bg-field p-4 font-mono text-data max-xl:mt-4 max-xl:w-[--board] xl:self-start xl:p-5">
+        <p className="font-sans text-note print:hidden">Or play it from code</p>
+        <div className="mt-3 flex flex-wrap gap-2 xl:flex-col">
+          {calls(moves.length % 2 === 0).map(([name, run], i) => (
+            // the same button for the next move, so the focus stays on it
+            <Press key={i} onClick={call(name, run)} className="bg-paper font-mono text-data [font-stretch:100%] max-sm:!flex-auto max-sm:px-2.5 xl:text-left">
+              {name}
+            </Press>
+          ))}
         </div>
-      )}
+        <p className="mt-3 h-[5.4em] overflow-y-auto text-mute [overflow-wrap:anywhere] xl:h-[8.1em]" aria-live="polite" aria-atomic="true">
+          {answered ? (
+            <>
+              {answer.call}
+              <span className="block text-ink">{answer.said}</span>
+            </>
+          ) : (
+            "The answer of the library comes here."
+          )}
+        </p>
+      </div>
     </div>
   )
 }
