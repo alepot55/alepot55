@@ -15,7 +15,7 @@
 ><source media="(prefers-color-scheme: light)" srcset="profile/film-phone-light.svg"
 ><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, left for a solar plant by the law and its constraints. The seven zones of the Italian power market, and the share of last week&#x27;s error that the model removes one hour ahead, the easiest test: North 65 percent, Centre-North 65 percent, Centre-South 61 percent, South 66 percent, Calabria 66 percent, Sicily 66 percent, Sardinia 64 percent. Seven tests of an AI agent, 20 runs each: 8 runs fail, 6 of them in one test. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And 21 patches landed, 7 each in LLVM, Triton and PyTorch."></picture></a></p>
 
-I work with enterprise clients on generative AI, from the first conversation until the system is in use.
+I build AI agents and machine learning systems for clients.
 
 **[Portfolio](https://alepot55.github.io/alepot55/)** &nbsp;&nbsp; [LinkedIn](https://linkedin.com/in/alepot55) &nbsp;&nbsp; [Email](mailto:ap.alessandro.potenza@gmail.com)
 

@@ -320,7 +320,7 @@ export function Hero() {
               <span>Forward Deployed</span> <span>AI Engineer,</span> <span>BCG&nbsp;X, Milan</span>
             </span>
           </h1>
-          <p className="job narrow">I work with enterprise clients on generative AI, from the first conversation until the system is in use.</p>
+          <p className="job narrow">I build AI agents and machine learning systems for clients.</p>
           {/* a tablet has room for it here. A phone has it among the facts, and a wide screen in the bar */}
           <Contact className="person-contact narrow gap-x-5" />
         </div>
