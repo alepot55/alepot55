@@ -20,7 +20,7 @@ let chosen = false
 let read = false
 
 /**
- * Which work is on the plate. By itself it goes once around the six, and a line in the index says how long each still has. A
+ * Which work is on the plate. By itself it goes once around the works, and a line in the index says how long each still has. A
  * pointer or the focus that passes over the index shows the works it passes and holds the round, which goes on from there
  * when it leaves. "Pause", a click, a key or a finger stop it for good. It waits while it is out of sight, and while
  * somebody reads the plate. lib/flight.ts draws the figures.

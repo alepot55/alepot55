@@ -1,7 +1,7 @@
 import { hasContent, type Kind } from "@/lib/content-utils"
 
 /**
- * The order of the site: systems for clients first, then agents and models, then compilers. The home
+ * The order of the site: systems for clients first, then models and agents, then compilers. The home
  * page, the bar, the index and the previous and next links read this list. In a section the works that
  * take a whole row come first.
  */
@@ -37,16 +37,16 @@ export const GROUPS: Group[] = [
   },
   {
     id: "models",
-    label: "Agents and models",
-    short: "Agents",
+    label: "Models and agents",
+    short: "Models",
     entries: [
-      { id: "agentrial", label: "agentrial", kind: "projects", lead: true },
       { id: "perivallon-thesis", label: "Landfills from a satellite", kind: "projects", lead: true },
       { id: "slam-gaussian-splatting", label: "SplatSLAM", kind: "projects", lead: true },
       { id: "verify-cbl", label: "Verify-CBL", kind: "projects" },
+      { id: "agentrial", label: "agentrial", kind: "projects" },
+      { id: "atlas-mm", label: "atlas-mm", kind: "projects" },
       { id: "flash-sae", label: "Flash-SAE", kind: "projects" },
       { id: "flash-reasoning", label: "Flash-Reasoning", kind: "projects" },
-      { id: "atlas-mm", label: "atlas-mm", kind: "projects" },
     ],
   },
   {
@@ -66,7 +66,7 @@ export const GROUPS: Group[] = [
     short: "Teaching",
     entries: [
       { id: "independent-work", label: "Teaching", kind: "experience" },
-      { id: "book-author", label: "Computer science manual", kind: "experience" },
+      { id: "book-author", label: "Computer science textbook", kind: "experience" },
     ],
   },
   {

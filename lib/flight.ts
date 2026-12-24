@@ -11,8 +11,6 @@ const FLIGHT_DPR = 1.25
 const SPREAD = 0.3
 /** a figure waits this long for its map before the one in sight leaves without it */
 const PATIENCE = 250
-/** a mark in a row that has a name is at most this much taller than it is wide */
-const TALL = 1.5
 
 const FIRST = "pvsite"
 const ITALY = "energy-forecast"
@@ -315,28 +313,6 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
           const [left, top] = [Math.round(s.x + x * across), Math.round(s.y + y * down)]
           return [left, top, Math.max(least, Math.round(s.x + (x + w) * across) - left), Math.max(1, Math.round(h * down))]
         }
-      } else if (shape.names) {
-        // the first mark stands on one edge of the box and the last ends on the other, whatever the width is. The height is
-        // free: a mark takes what its row leaves, and the last row stands on the bottom
-        const [over, side, least] = [shape.names.over, shape.names.side, 6].map((v) => Math.round(v * dpr))
-        const right = Math.round(s.x + s.w)
-        const top = Math.round(s.y)
-        let left = Math.round(s.x)
-        const row = (s.h + least) / rows - least
-        const aside = row - over < (0.9 * s.w) / cols
-        if (aside) left += side
-        const head = aside ? 0 : over
-        const wide = (right - left + gap) / cols
-        const tall = Math.floor(Math.min(wide * TALL, row - head))
-        const pitch = Math.floor((s.h - head - tall) / (rows - 1))
-        fit = ([x, y], gap) => {
-          const from = Math.round(left + x * wide)
-          return [from, top + y * pitch + head, Math.round(left + (x + 1) * wide) - from - gap, tall]
-        }
-        s = { ...s, x: left, w: right - left }
-        slots[i].dataset.names = aside ? "side" : "over"
-        slots[i].style.setProperty("--pitch", `${pitch / dpr}px`)
-        slots[i].style.setProperty("--middle", `${tall / 2 / dpr}px`)
       } else {
         if (gap && cols < 90) {
           unit = Math.max(1, Math.floor(unit))

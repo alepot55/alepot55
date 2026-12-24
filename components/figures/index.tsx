@@ -18,7 +18,7 @@ import { Rounding } from "@/components/figures/rounding"
 import { Shift } from "@/components/figures/shift"
 import { Book, Foodwise, FoodwiseTwo } from "@/components/figures/screens"
 import { Timeline } from "@/components/figures/timeline"
-import { Trials } from "@/components/figures/trials"
+import { Runs } from "@/components/figures/trials"
 import { Viterbo } from "@/components/figures/viterbo"
 import { Weeks } from "@/components/figures/weeks"
 import { Zones } from "@/components/figures/zones"
@@ -48,7 +48,7 @@ export const HOME_FIGURES: Record<string, ReactNode> = {
   ...FIGURES,
   "slam-gaussian-splatting": <Clip />,
   "bsc-computer-engineering": <Clip />,
-  agentrial: <Trials />,
+  agentrial: <Runs />,
   ttsem: <Overrun />,
   "flash-sae": <Decoder />,
   "flash-reasoning": <Prefix />,
@@ -67,4 +67,4 @@ export const HOME_FIGURES: Record<string, ReactNode> = {
 }
 
 /** the figures of the home page with something to touch. A click on any other opens the work. */
-export const PLAYABLE = new Set(["upstream-compilers", "slam-gaussian-splatting", "agentrial", "chessboard-js"])
+export const PLAYABLE = new Set(["upstream-compilers", "slam-gaussian-splatting", "chessboard-js"])

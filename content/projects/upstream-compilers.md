@@ -1,4 +1,4 @@
-## Three of the seven LLVM patches: a crash, an unchecked read, a buffer overrun
+## Three of the bugs I fixed in LLVM
 
 | Patch | What was wrong |
 | --- | --- |
@@ -6,31 +6,31 @@
 | [`scf` loop unroller](https://github.com/llvm/llvm-project/pull/217392) | It read loop bounds without checking that they were constant. |
 | [`vector.multi_reduction` verifier](https://github.com/llvm/llvm-project/pull/216854) | Dimensions out of range reached a function that wrote past the end of a small vector. |
 
-## One Triton patch removes 60 of 2,016 barriers and saves no time
+## One Triton patch removes barriers and saves no time
 
 ::figure barriers
 
-At a barrier, threads wait for each other. Triton already puts one at the end of a `warp_specialize`, but the step that places barriers did not count it, and could add a second one next to it. [The patch](https://github.com/triton-lang/triton/pull/11324) removes 60 from the generated code of 75 kernels. On a matrix product the running time moves by less than 0.4 percent either way, which is noise.
+At a barrier, threads wait for each other. Triton already puts one at the end of a `warp_specialize`, where groups of threads do different jobs. The step that places barriers did not count it, and could add a second one next to it. [The patch](https://github.com/triton-lang/triton/pull/11324) removes the ones that were not needed. On a matrix product the running time moves by less than 0.4 percent either way, which is noise.
 
-## One simplification takes a kernel from 16,384 bytes of shared memory to 0
+## Another removes a matrix product that is never used
 
 ::figure fold
 
-When a kernel splits a tensor it had just joined, Triton kept both halves even if one was dropped. If that one is a matrix product, [the patch](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory, and 224 machine instructions become 72.
+A kernel is a program for the GPU. When a kernel splits a tensor it had just joined, Triton kept both halves even if one was dropped. If the dropped half is a matrix product, [the patch](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory.
 
-## Six of the seven PyTorch patches fix silent wrong answers from `torch.compile`
+## Six PyTorch patches fix silent wrong answers from `torch.compile`
 
 ::work torch-compile-bug
 
-`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, one returns a changed input in the right place, and two are about dividing or negating the smallest integer. The first has [a page of its own](/projects/torch-compile-bug/).
+`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, and the first of them has [a page of its own](/projects/torch-compile-bug/). One returns a changed input in the right place. Two are about dividing or negating the smallest integer.
 
-## Three open patches tell MLIR which threads see the same value
+## A proposed analysis of which threads see the same value
 
 ::figure uniformity
 
-MLIR is the part of LLVM that Triton is built on. For every value, the analysis computes the widest group of threads that all see the same one. [220825](https://github.com/llvm/llvm-project/pull/220825) is the interface, [220740](https://github.com/llvm/llvm-project/pull/220740) the analysis, [220722](https://github.com/llvm/llvm-project/pull/220722) the hook it needs. In review since September.
+MLIR is the part of LLVM that Triton is built on. For every value, the analysis finds the widest group of threads that all see the same one. It is three open patches: [220825](https://github.com/llvm/llvm-project/pull/220825) is the interface, [220740](https://github.com/llvm/llvm-project/pull/220740) the analysis, [220722](https://github.com/llvm/llvm-project/pull/220722) the hook it needs. They have been in review since September.
 
-## Nine bugs that other people fixed from my reports, eight in Triton
+## Bugs that other people fixed from my reports
 
 | Report | What went wrong | Fix |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ MLIR is the part of LLVM that Triton is built on. For every value, the analysis 
 | [11860](https://github.com/triton-lang/triton/issues/11860) | A layout conversion crashed the partitioner | [11878](https://github.com/triton-lang/triton/pull/11878) |
 | [PyTorch 198613](https://github.com/pytorch/pytorch/issues/198613) | C++ for a masked bool did not compile | [199560](https://github.com/pytorch/pytorch/pull/199560) |
 
-## Why three of the eleven closed patches did not land
+## Why three of the closed patches did not land
 
 | Change | Why |
 | --- | --- |
@@ -52,4 +52,4 @@ MLIR is the part of LLVM that Triton is built on. For every value, the analysis 
 | Error path in `global_scratch_alloc` | Generated code cannot reach the check. |
 | A separate exit per lane | [An extension](https://github.com/alepot55/triton-perlane-retire) now, as a maintainer asked. |
 
-States as of 22 December 2026. PyTorch lands through a bot that closes the pull request, so there a landed patch looks closed; its commits are linked above.
+States as of 22 December 2026. PyTorch lands patches through a bot that closes the pull request, so there a landed patch looks closed. The PyTorch commits are linked above.

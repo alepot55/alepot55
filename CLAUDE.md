@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 No test framework and no ESLint are configured. Use `npx tsc --noEmit`, `python3 scripts/lint-copy.py` and
 `npm run build` as the gate. After a change to `components/transitions.tsx` or to the height of a page, also
-`scripts/check-navigation.js`: it needs Playwright and four minutes, and checks that "back" returns to the exact place.
+`scripts/check-navigation.js`: it needs Playwright and two minutes, and checks that "back" returns to the exact place.
 After a change to `lib/chess/`, `components/play/` or `data/figures/chess.json`, also `scripts/check-play.mjs`: alone it
 checks the rules and the engine, and with the address of a build it plays there like a visitor with a phone.
 
@@ -81,7 +81,7 @@ sent. Never rename an id.
 
 ### Data model
 
-- `summary`: one line with a digit, used in link previews and descriptions
+- `summary`: one line that says what it is, used in link previews and descriptions
 - `brief`: the words beside the figure on the home page, at most 58 words, checked by the linter
 - `description`: the opening of the detail page
 - `links?`: what a reader can open. If it exists in public, it gets a link.
@@ -91,8 +91,8 @@ sent. Never rename an id.
 
 `scripts/figures/upstream.py` turns a GitHub search response into `data/figures/upstream.json`.
 PyTorch lands through a bot, so its landed numbers are a list in that script, each checked by hand.
-The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
-`content/projects/upstream-compilers.md`, `scripts/profile/words.md` and `SCENES` in `scripts/profile/build.py`. The
+The counts written in words ("21 patches", "three of the seven") are in `data/projects.ts` and
+`content/projects/upstream-compilers.md`, and "7 each" in `ALT` in `scripts/profile/build.py`. The
 11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
 The calendar of the patches on the first screen draws `data/figures/landed.json`, which the same script writes: the
 project, the number, the day opened and the day landed of each.
@@ -105,7 +105,7 @@ only, not papers, emails or CVs.
 
 ## Adding a work
 
-1. An entry in the right `data/*.ts` file, with a digit in the summary and a `brief`.
+1. An entry in the right `data/*.ts` file, with a `summary` and a `brief`.
 2. Its id in `GROUPS` in `lib/works.ts`, where it belongs by weight.
 3. A figure in `components/figures/`, registered in `index.tsx`.
 4. Optionally the write-up in `content/`, which gives it a page.

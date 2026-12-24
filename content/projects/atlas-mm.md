@@ -1,20 +1,20 @@
-## More than 100,000 orders per second, in plain Python
+## The best price trades first
 
 ::figure order-book
 
-The order book is the list of open offers to buy and to sell. The best price trades first, and at the same price the oldest order. The price moves by a standard model (GARCH), and other traders arrive at random. On a shared server the benchmark gives between 114,000 and 196,000 orders per second. Of the 90 tests, 23 are on the book and the matching.
+The order book is the list of open offers to buy and to sell. At the same price, the oldest order trades first. The price moves by a standard model (GARCH), and other traders arrive at random.
 
-## Holding 10 units, the formula lowers both of its prices by 8 cents
+## When it holds too much, the formula lowers both prices
 
 ::figure quotes
 
-A market maker always offers to buy and to sell, and risks being left with goods whose price falls. The formula of Avellaneda and Stoikov, from 2008, lowers both prices when you hold too much, so the next trade is more likely a sale.
+A market maker always offers to buy and to sell, and risks being left with goods whose price falls. The formula of Avellaneda and Stoikov, from 2008, lowers both prices when you hold too much. The next trade is then more likely a sale. Holding 10 units, it lowers them by 8 cents.
 
-## The formula holds 5 units or fewer for 86 percent of the run, PPO for 39
+## The formula stays near zero units for longer
 
 ::figure inventory
 
-PPO learned its own rule in 500,000 steps on the same simulator. For most of its first 1,500 steps it buys 5 units and sells them at the next one, the grey block. After step 2,477 it holds -30 and trades no more. The formula corrects less and less as the end comes near, and ends at -51.
+PPO learned its own rule in 500,000 steps on the same simulator. For most of its first 1,500 steps it buys 5 units and sells them at the next one, the grey block. After step 2,477 it holds -30 (30 more sold than bought) and trades no more. The formula corrects less and less towards the end, and finishes at -51.
 
 | Over 5,000 steps | Formula | PPO | Random quotes |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ PPO learned its own rule in 500,000 steps on the same simulator. For most of its
 
 It is one run of each, on the same market. The first published run counted only part of the trades, and there PPO ended at -19.23: [what I corrected](https://github.com/alepot55/atlas-mm/pull/3).
 
-## PPO ends between -0.02 and -65.40, depending on the seed of its training
+## PPO's loss depends on the seed of its training
 
 ::figure profit
 
@@ -35,8 +35,12 @@ It is one run of each, on the same market. The first published run counted only 
 | 200 | -0.55 | 186 | 11 of 11 |
 | 300 | -0.02 | 59 | 10 of 11 |
 
-The settings are the same. Profit and trades are on the market of the figure, and the last column adds ten more markets. PPO is trained to earn a profit and to pay a penalty for what it holds. In the figure the penalty averages about 5 per step and the profit moves by 0.02, so what it holds weighs more than what it loses.
+The seed is the number that starts the random choices, and the other settings are the same. Profit and trades are on the market of the figure. The last column adds ten more markets.
+
+PPO is trained to earn a profit, and it pays a penalty for what it holds. In the figure the penalty averages about 5 per step and the profit moves by 0.02, so what it holds weighs more than what it loses.
 
 ## Z3 checks four properties of a simplified model
 
-Z3 is a solver that can prove a statement for every input. Two properties concern the book: the best offer to buy stays below the best offer to sell, and the better price trades first. Two concern the formula: it sells above the price at which it buys, and it lowers its prices when it holds too much. The rule on the better price and the book after a trade are written into the model, so there the check only rules out contradictions. The engine is larger, and has tests.
+Z3 is a solver that can prove a statement for every input. Two properties are about the book: the best offer to buy stays below the best offer to sell, and the better price trades first. Two are about the formula: it sells above its buying price, and lowers both prices when it holds too much.
+
+The rule on the better price and the book after a trade are written into the model, so there the check only rules out contradictions. The engine itself is larger, and has tests.

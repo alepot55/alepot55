@@ -1,20 +1,17 @@
-"use client"
-
-import { useState } from "react"
 import { By } from "@/components/figures/by"
 import { CASES, wilson } from "@/components/figures/cases"
-import { Slide } from "@/components/figures/controls"
-import { TESTS } from "@/lib/list-figures"
+import { Shapes } from "@/components/figures/shapes"
+import { TESTS, trials } from "@/lib/list-figures"
 
 const percent = (v: number) => Math.round(v * 100)
 
 /**
  * The recorded run after `n` trials: a square for each trial, and at the right what they say of the true rate, on a scale of its
- * own from 0 to 100. The test that fails most is the first. `tall` is the figure of its page, which says the interval in numbers.
+ * own from 0 to 100. The test that fails most is the first.
  */
-export function Tests({ n, tall }: { n: number; tall?: boolean }) {
+export function Tests({ n }: { n: number }) {
   return (
-    <div className={`tests narrow text-note ${tall ? "tests-tall" : ""}`}>
+    <div className="tests tests-tall narrow text-note">
       <ul role="list" className="tests-rows">
         {TESTS.map((c) => {
           const k = c.passed.slice(0, n).split("1").length - 1
@@ -32,12 +29,10 @@ export function Tests({ n, tall }: { n: number; tall?: boolean }) {
                 <span className="absolute inset-y-0 w-[2px] -translate-x-full bg-ink transition-[left]" style={{ left: `${(k / n) * 100}%` }} />
               </span>
               <span className="tests-said leading-tight">
-                {tall && (
-                  <b className="font-semibold">
-                    {percent(lo)} to {percent(hi)}%{" "}
-                  </b>
-                )}
-                <span className={tall ? "text-mute" : ""}>
+                <b className="font-semibold">
+                  {percent(lo)} to {percent(hi)}%{" "}
+                </b>
+                <span className="text-mute">
                   {k} of {n}
                 </span>
               </span>
@@ -60,16 +55,25 @@ export const Meaning = () => (
   </p>
 )
 
-/** The recorded run whole, and as it was after any number of trials. */
-export function Trials() {
-  const [n, setN] = useState(20)
+/** The recorded run from further away: a row for each test, a square for each trial. */
+export function Runs() {
+  const shape = trials()
+  const [cols, rows] = shape.box
+  const passed = TESTS.reduce((n, c) => n + c.passed.split("1").length - 1, 0)
   return (
-    <div>
-      <Tests n={n} />
-      <div className="control mt-3">
-        <Slide label="Trials of each test" text={n} min={1} max={20} value={n} onChange={setN} />
-        <Meaning />
+    <div className="narrow">
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span className="text-work font-semibold">
+          {passed} of {cols * rows}
+        </span>
+        <span className="text-note">trials of one agent pass</span>
+      </p>
+      <div className="mt-2" role="img" aria-label={`Seven tests of 20 trials each. ${TESTS.map((c) => `${CASES[c.name] ?? c.name}: ${c.passed.split("1").length - 1} pass`).join(". ")}.`}>
+        <Shapes shape={shape} />
       </div>
+      <p className="mt-2 text-data text-mute">
+        A row is one test, repeated 20 times. <By day="Black" night="White" /> is a trial that failed: six of the eight are in the first test, 247 x 18.
+      </p>
     </div>
   )
 }

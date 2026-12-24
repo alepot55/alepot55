@@ -1,15 +1,15 @@
-## Two features call Gemini
+## Gemini wrote the summaries and the maps
 
 ::figure features
 
-Gemini wrote the summaries and the maps, and the rest came from the database. The map came back in a consistent shape only after I put worked examples in the prompt.
+The other features came from the database. The map came back in a consistent shape only after I put worked examples in the prompt.
 
-## Three services on two clouds
+## It ran on Google Cloud and Vercel
 
 ::figure services
 
-The Python service ran in Docker on Google Cloud, the site and the database on Vercel. I ran all three alone.
+The Python service ran in Docker, separate from the site and the database.
 
-## Only the first page is up in 2026
+## Signing in no longer works
 
-The service behind it no longer runs, so signing in fails.
+In 2026 only the first page is up. The service behind it no longer runs.

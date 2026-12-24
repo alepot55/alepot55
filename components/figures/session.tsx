@@ -27,7 +27,7 @@ export function Session() {
 
   return (
     <div ref={figure} className="fill-room">
-      <Tests n={n} tall />
+      <Tests n={n} />
       <div className="control mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
         <Press
           onClick={() => {
