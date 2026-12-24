@@ -64,7 +64,7 @@ Fully static export (`output: "export"` in next.config.mjs):
 | which theme a page wears, and Dark Reader | `lib/theme.ts` |
 | `/play/`, a board to play on, linked from the page of Chessboard.js | `app/play/`, `components/play/`, rules and engine in `lib/chess/engine.ts`, positions in `data/figures/chess.json` |
 | GitHub profile | `README.md` and `profile/`, both written by `scripts/profile/build.py` from the words in `scripts/profile/words.md` |
-| link previews (one with words only, for BCG X) and tab icon | `public/`, drawn by `scripts/profile/site.py` |
+| link preview (the icon and the address, one for every page) and tab icon | `public/`, drawn by `scripts/profile/site.py` |
 
 `lib/entries.ts` joins the data files into one `Item` per work. `pages()` lists the works that have
 a write-up, in site order; a work without a markdown file has no page and no "Read more".

@@ -12,7 +12,8 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-OUT = "#00854a"  # --out by day, in app/globals.css
+OUT = "#00854a"  # --out, the same by day and at night in app/globals.css
+PAPER, INK, AREA = "#000000", "#e0e0e0", "#d0d0d0"  # --paper, --ink and --ink-area of the night
 
 
 def num(v):
@@ -25,9 +26,6 @@ class Face:
     def __init__(self, **axes):
         self.font = font = instantiateVariableFont(TTFont(REPO / "app/fonts/Archivo-Variable.woff2"), axes)
         self.cmap, self.glyphs, self.upm = font.getBestCmap(), font.getGlyphSet(), font["head"].unitsPerEm
-
-    def width(self, s, size):
-        return sum(self.glyphs[self.cmap[ord(c)]].width for c in s) * size / self.upm
 
     def bearing(self, c, size):
         pen = BoundsPen(self.glyphs)
@@ -43,19 +41,18 @@ def pil(face, size):
     return ImageFont.truetype(buf, round(size))
 
 
-BOLD, SANS, LINE = Face(wght=600, wdth=88), Face(wght=500, wdth=88), Face(wght=600, wdth=82)
 LANES = (0.62, 0.38, 0.80, 0.50, 0.30, 0.68)  # six lanes of a tile, and where each one ends
 
 
-def icon(side):
-    """black while a lane runs, green while it waits"""
-    im = Image.new("RGB", (side * 4, side * 4), "#ffffff")
+def icon(side, paper="#ffffff", ink="#000000"):
+    """one ink while a lane runs, green while it waits"""
+    im = Image.new("RGB", (side * 4, side * 4), paper)
     d = ImageDraw.Draw(im)
     row = side * 4 / len(LANES)
     gap = row * 0.14
     for i, end in enumerate(LANES):
         y0, y1, x = i * row + gap / 2, (i + 1) * row - gap / 2, end * side * 4
-        d.rectangle([0, y0, x - gap / 2, y1], fill="#000000")
+        d.rectangle([0, y0, x - gap / 2, y1], fill=ink)
         d.rectangle([x + gap / 2, y0, side * 4, y1], fill=OUT)
     return im.resize((side, side), Image.LANCZOS)
 
@@ -70,41 +67,17 @@ def icon_svg():
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">{night}<path class="p" fill="#fff" d="M0 0h60v60H0z"/><path class="i" d="{ran}"/><path fill="{OUT}" d="{waits}"/></svg>\n'
 
 
-def preview(work=True):
-    """the first screen of the site in one picture: who, the first line of the list with whose it is, and its figure. Without
-    the `work` it is who alone, for the page of BCG X, which that work is not of.
-    Their words for a screen reader are `preview` and `person` in lib/site.ts: change them together."""
-    k, w, h, m = 2, 1200, 630, 56
-    im = Image.new("RGB", (w * k, h * k), "#ffffff")
-    d = ImageDraw.Draw(im)
-    # the province of Viterbo, larger than the picture on the right
-    svg = (REPO / "public/figures/province.svg").read_text()
-    unit, left, top = 5.6, 470, -46
-    for part, fill in () if not work else (("base", "#ededed"), ("kept1", "#9fd0b3"), ("kept2", "#5fb084"), ("kept3", OUT), ("kept4", "#00542e")):
-        path = re.search(rf'id="{part}" d="([^"]+)"', svg)[1]
-        for x, y, a, b in re.findall(r"M(\d+) (\d+)h(\d+)v(\d+)", path):
-            x, y, a, b = map(int, (x, y, a, b))
-            d.rectangle([round(k * (left + x * unit)), round(k * (top + y * unit)), round(k * (left + (x + a) * unit)) - 1, round(k * (top + (y + b) * unit)) - 1], fill=fill)
-
-    words = [
-        ("Alessandro Potenza", BOLD, 92, 122, 0.9, 0.28),
-        ("Forward Deployed AI Engineer, BCG X, Milan", SANS, 34, 182, 1.0, 0.5),
-        ("Where a", LINE, 92, 346, 0.84, 0.26),
-        ("solar plant", LINE, 92, 434, 0.84, 0.26),
-        ("may go", LINE, 92, 522, 0.84, 0.26),
-        ("pvsite, independent work", SANS, 34, 574, 1.0, 0.5),
-    ]
-    if not work:
-        words = [
-            ("Alessandro", LINE, 216, 226, 0.84, 0.26),
-            ("Potenza", LINE, 216, 412, 0.84, 0.26),
-            ("Forward Deployed AI Engineer, BCG X, Milan", SANS, 50, 540, 1.0, 0.5),
-        ]
-    # a line of words has its own paper, which cuts the figure and not the line above
-    for line, face, size, y, up, down in words:
-        d.rectangle([0, k * (y - up * size), k * (m + face.width(line, size) + 0.16 * size), k * (y + down * size)], fill="#ffffff")
-    for line, face, size, y, *_ in words:
-        d.text((k * (m - face.bearing(line[0], size)), k * y), line, font=pil(face, size * k), fill="#000000", anchor="ls")
+def preview():
+    """the icon and the address, on the page at night. No work and no client is in it, so every page has the same one. LinkedIn
+    has it too, beside the link to the site. Its words for a screen reader are `preview` in lib/site.ts: change them together."""
+    k, w, h, left, side = 2, 1200, 630, 72, 128
+    im = Image.new("RGB", (w * k, h * k), PAPER)
+    im.paste(icon(side * k, PAPER, AREA), (left * k, (h - side) // 2 * k))
+    face, size, x = Face(wght=400, wdth=82), 66, left + side + 36
+    address = re.search(r'siteUrl = "https://([^"]+)"', (REPO / "lib/site.ts").read_text())[1]
+    # the middle of its small letters is the middle of the icon
+    middle = h / 2 + face.font["OS/2"].sxHeight * size / face.upm / 2
+    ImageDraw.Draw(im).text((k * (x - face.bearing(address[0], size)), k * middle), address, font=pil(face, size * k), fill=INK, anchor="ls")
     return im.resize((w, h), Image.LANCZOS)
 
 
@@ -112,4 +85,3 @@ if __name__ == "__main__":
     (REPO / "public/icon.svg").write_text(icon_svg())
     icon(180).save(REPO / "public/apple-icon.png", optimize=True)
     preview().quantize(64).save(REPO / "public/preview.png", optimize=True)
-    preview(work=False).quantize(64).save(REPO / "public/preview-person.png", optimize=True)
