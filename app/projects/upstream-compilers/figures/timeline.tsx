@@ -3,27 +3,22 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { Choice, Press } from "@/components/figures/controls"
 import upstream from "@/data/figures/upstream.json"
+import { AS_OF, SINCE, months, type Pull } from "@/lib/patches"
 import { day } from "@/lib/site"
 
 const DAY = 86_400_000
-const START = Date.parse("2026-06-28")
-const END = Date.parse("2026-12-22")
+const [START, END] = [SINCE, AS_OF].map((d) => Date.parse(d))
 const pct = (t: number) => ((t - START) / (END - START)) * 100
-const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((label, i) => ({
-  label,
-  at: pct(Date.UTC(2026, 6 + i, 1)),
-}))
-
-const ORDER = ["LLVM", "Triton", "PyTorch", "sparsify", "FlagGems"]
-const groups = ORDER.map((repo) => ({ repo, prs: upstream.filter((p) => p.repo === repo) }))
-const rows = groups.flatMap((g) => g.prs)
+const MONTHS = months(SINCE, AS_OF).map((m) => ({ ...m, left: `${pct(START + m.at * DAY)}%` }))
+const last = MONTHS[MONTHS.length - 1].name
 
 // a phone shows one of these at a time
 const CUTS = [["LLVM"], ["Triton"], ["PyTorch"], ["sparsify", "FlagGems"]]
 const cutOf = (repo: string) => CUTS.findIndex((c) => c.includes(repo))
+for (const { repo } of upstream) if (cutOf(repo) < 0) throw new Error(`timeline.tsx: ${repo} is in upstream.json and has no place in CUTS`)
+const groups = CUTS.flat().map((repo) => ({ repo, prs: upstream.filter((p) => p.repo === repo) }))
+const rows = groups.flatMap((g) => g.prs)
 const inCut = (i: number) => rows.filter((p) => cutOf(p.repo) === i)
-
-type Pull = (typeof upstream)[number]
 
 const days = (p: Pull) => Math.round(((p.to ? Date.parse(p.to) : END) - Date.parse(p.from)) / DAY)
 const span = (n: number) => (n === 1 ? "1 day" : `${n} days`)
@@ -36,7 +31,7 @@ function outcome(p: Pull) {
 
 /** Every pull request in upstream.json, one line each, from the day it opened. */
 export function Timeline() {
-  const [at, setAt] = useState<Pull>(() => upstream.find((p) => p.n === 10766)!)
+  const [at, setAt] = useState<Pull>(() => upstream.find((p) => p.state === "landed")!)
   const touch = useRef(false)
   const chart = useRef<HTMLDivElement>(null)
   const count = (s: string) => upstream.filter((p) => p.state === s).length
@@ -56,12 +51,12 @@ export function Timeline() {
 
   // which one it is, and how it ended
   const name = (
-    <>
-      <a href={at.url} target="_blank" rel="noopener noreferrer" className="link">
+    <a href={at.url} target="_blank" rel="noopener noreferrer">
+      <span className="link">
         {at.repo} {at.n}
-      </a>
+      </span>
       <span className="ml-3">{at.title}</span>
-    </>
+    </a>
   )
   const end = `narrow ${at.state === "landed" ? "text-out" : "text-mute"}`
 
@@ -73,11 +68,11 @@ export function Timeline() {
           {count("landed")} landed
         </li>
         <li className="flex items-center gap-2 text-mute">
-          <span className="h-[7px] w-6 bg-line" aria-hidden="true" />
+          <span className="h-[7px] w-6 bg-rest" aria-hidden="true" />
           {count("open")} open
         </li>
         <li className="flex items-center gap-2 text-mute">
-          <span className="h-[7px] w-6 border border-rest" aria-hidden="true" />
+          <span className="h-[7px] w-6 border border-[var(--line-area)]" aria-hidden="true" />
           {count("closed")} closed without landing
         </li>
       </ul>
@@ -90,7 +85,7 @@ export function Timeline() {
           options={CUTS.map((c, i) => [String(i), `${c.length > 1 ? "Others" : c[0]} ${inCut(i).length}`] as const)}
         />
         {/* above the lines: under them it would be off the screen when a finger is on one */}
-        <div className="mt-3 text-note">
+        <div className="mt-3 text-note" aria-live="polite" aria-atomic="true">
           <p className={end}>{outcome(at)}</p>
           <p className="line-clamp-2 h-[2.9em]">{name}</p>
         </div>
@@ -110,23 +105,23 @@ export function Timeline() {
         onKeyDown={walk}
         className="relative select-none sm:pl-24"
         role="group"
-        aria-label={`${upstream.length} pull requests to LLVM, Triton, PyTorch, sparsify and FlagGems from June to December 2026. ${count("landed")} landed, ${count("open")} are open, ${count("closed")} were closed.`}
+        aria-label={`${upstream.length} pull requests to LLVM, Triton, PyTorch, sparsify and FlagGems from June 2026 to ${last} ${AS_OF.slice(0, 4)}. ${count("landed")} landed, ${count("open")} are open, ${count("closed")} were closed.`}
       >
         <div className="relative">
           <div className="narrow relative h-6 text-data text-mute" aria-hidden="true">
-            {MONTHS.map((m) => (
-              <span key={m.label} className="absolute top-0" style={{ left: `${m.at}%` }}>
-                {m.label}
+            {MONTHS.filter((m) => m.named).map((m) => (
+              <span key={m.at} className="absolute top-0" style={{ left: m.left }}>
+                {m.name.slice(0, 3)}
               </span>
             ))}
           </div>
           <div className="absolute inset-x-0 bottom-0 top-6" aria-hidden="true">
             {MONTHS.map((m) => (
-              <span key={m.label} className="absolute inset-y-0 w-px bg-field" style={{ left: `${m.at}%` }} />
+              <span key={m.at} className="absolute inset-y-0 w-px bg-field" style={{ left: m.left }} />
             ))}
           </div>
 
-          <div className="relative space-y-4 pt-1">
+          <div className="lines relative space-y-4 pt-1" style={{ "--all": rows.length } as CSSProperties}>
             {groups.map((g) => (
               <div
                 key={g.repo}
@@ -148,7 +143,7 @@ export function Timeline() {
                       tabIndex={on ? 0 : -1}
                       data-n={p.n}
                       aria-label={`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}`}
-                      className={`line relative block md:h-[clamp(6px,calc((var(--room,100svh-12rem)-12rem)/61),9px)] ${on ? "bg-field" : ""}`}
+                      className={`line relative block md:h-[clamp(6px,calc((var(--room,100svh-12rem)-12rem)/var(--all)),9px)] ${on ? "bg-field" : ""}`}
                       onPointerEnter={(e) => e.pointerType === "mouse" && setAt(p)}
                       onPointerDown={(e) => {
                         touch.current = e.pointerType !== "mouse"
@@ -166,12 +161,11 @@ export function Timeline() {
                           p.state === "landed"
                             ? "min-w-[8px] bg-out"
                             : p.state === "open"
-                              ? on
-                                ? "bg-rest"
-                                : "bg-line"
-                              : "min-w-[6px] border border-rest"
+                              ? `min-w-[6px] ${on ? "bg-ink" : "bg-rest"}`
+                              : "min-w-[6px] border border-[var(--line-area)]"
                         }`}
-                        style={{ left: `${left}%`, width: `${right - left}%` }}
+                        // one that opened on the last day stays inside
+                        style={{ left: `min(${left}%, 100% - 8px)`, width: `${right - left}%` }}
                       />
                     </a>
                   )
@@ -182,7 +176,7 @@ export function Timeline() {
         </div>
       </div>
 
-      <div className="control reader mt-5 min-h-[3rem] text-note max-md:hidden sm:pl-24">
+      <div className="control reader mt-5 min-h-[4.1rem] text-note max-md:hidden sm:pl-24">
         <p>{name}</p>
         <p className={end}>{outcome(at)}</p>
       </div>

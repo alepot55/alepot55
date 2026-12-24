@@ -1,12 +1,12 @@
 ## All branches share one copy of the prompt
 
-A language model keeps a cache of what it has read. A model that explores alternatives keeps one for each branch. With 256 branches of 64 tokens after a prompt of 2,048, that is 2,112 MB per layer, and 72 with one shared copy. The sizes are calculated, at 4,096 bytes per token and layer.
+A language model keeps a cache of what it has read. A model that explores alternatives keeps one for each branch, and each starts with the same prompt. Here the prompt is stored once, and a branch adds only its own tokens. The sizes in the figure are calculated, at 4,096 bytes per token and layer.
 
-## With 256 branches the shared copy is 2.54 times faster
+## The same kernel, with and without sharing
 
 ::figure latency
 
-Both bars are the same Triton kernel. With one branch the two are level. I did not record which GPU ran this. The bandwidths noted with the times match them only at 256 branches. Serving engines such as vLLM share prompts too, and I did not measure against them.
+With one branch the two are level, and with 256 the shared copy is 2.54 times faster. I did not record which GPU ran this, and there is no log. The times below 256 branches are less certain, because the memory speeds I noted beside them do not agree with them. Serving engines such as vLLM share prompts too, and I did not measure against them.
 
 ## A count tells when memory is free again
 

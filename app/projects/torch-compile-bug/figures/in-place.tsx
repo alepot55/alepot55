@@ -89,7 +89,7 @@ export function InPlace() {
           <Press onClick={() => setTurn(turn + 1)}>Run it again</Press>
         )}
       </div>
-      <p className="narrow mt-2 min-h-[4.4em] text-note text-mute sm:min-h-[2.9em]" aria-live="polite">
+      <p className="narrow mt-2 min-h-[4.4em] text-note text-mute sm:min-h-[2.9em]" aria-live="polite" aria-atomic="true">
         {cpu ? (
           lost === 0 ? (
             "Nothing is wrong so far: green is right."

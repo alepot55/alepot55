@@ -27,7 +27,7 @@ export function Automaton() {
   return (
     <div>
       <label className="block scroll-mt-20 text-note">
-        <span className="narrow text-mute">Type a text</span>
+        <span className="narrow text-mute print:hidden">Type a text</span>
         <input
           type="text"
           value={input}
@@ -45,12 +45,12 @@ export function Automaton() {
       </label>
       <div className="mt-2 flex gap-2">
         {TRY.map((t) => (
-          <Press key={t} onClick={() => setInput(t)} className="flex-1 font-mono sm:flex-none">
+          <Press key={t} onClick={() => setInput(t)} className="flex-1 whitespace-nowrap font-mono max-sm:px-1 sm:flex-none">
             {t}
           </Press>
         ))}
       </div>
-      <p className="narrow mt-3 min-h-[2.9em] text-note sm:min-h-0 sm:truncate" aria-live="polite">
+      <p className="narrow mt-3 min-h-[2.9em] text-note sm:min-h-0 sm:truncate" aria-live="polite" aria-atomic="true">
         {found.length ? `Found ${found.map((f) => `${f.word} at ${f.t - f.word.length + 2}`).join(", ")}.` : "None of the three words so far."}
       </p>
       <div className="mt-3 space-y-3" aria-hidden="true">

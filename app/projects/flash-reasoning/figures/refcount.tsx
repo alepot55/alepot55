@@ -37,7 +37,7 @@ export function Refcount() {
           Drop a branch
         </Press>
       </div>
-      <p className="mt-3 min-h-[2.9em]" aria-live="polite">
+      <p className="mt-3 min-h-[2.9em]" aria-live="polite" aria-atomic="true">
         {n === 0
           ? "No branch is left, so every count is 0 and all the blocks are free again."
           : `${n} ${n === 1 ? "branch" : "branches"}, ${used} blocks in memory. With a copy each they would be ${n * (PROMPT + 1)}.`}

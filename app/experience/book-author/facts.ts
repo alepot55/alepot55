@@ -8,7 +8,7 @@ const facts: Facts = {
   meta: "Author, for NLD Concorsi, Neldiritto Editore, 2025 to 2026",
   summary: "A textbook for Italian civil service exams",
   brief:
-    "For people who sit Italian civil service exams, with commented quizzes. Each block is a part of the book, and its height is its number of pages.",
+    "For people who sit Italian civil service exams. Every chapter closes with a quiz, and the last part is commented questions only.",
   description:
     "For people who sit Italian civil service exams: architecture, operating systems, algorithms, networks, databases, security and digital law, with commented quizzes for each.",
   links: [

@@ -23,7 +23,7 @@
 
   .parcels-in > p {
     position: sticky;
-    top: 3.5rem;
+    top: var(--bar);
   }
 
   /* no hair of the wall between the two */

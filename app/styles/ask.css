@@ -1,0 +1,122 @@
+/* the assistant of pvsite, to try on the map: app/projects/pvsite/figures/ask.tsx */
+@layer components {
+  .ask {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  /* on a phone the map takes the height that the rows and the questions leave, so a hand on a question has all of it in sight */
+  .ask-map {
+    container-type: size;
+    position: relative;
+    height: clamp(12rem, 100svh - 31rem, 88cqw + 1.75rem);
+  }
+
+  /* one cell of the map, in pixels, when the province is whole */
+  .ask-map > * {
+    --u: calc(min(100cqw, (100cqh - 1.75rem) * 147 / 129) / 147);
+  }
+
+  .ask-frame {
+    position: absolute;
+    inset: 0 0 1.75rem;
+    overflow: clip;
+  }
+
+  .ask-land {
+    position: absolute;
+    left: calc(50% - var(--u) * 73.5);
+    top: calc(50% - var(--u) * 64.5);
+    width: calc(var(--u) * 147);
+    height: calc(var(--u) * 129);
+  }
+
+  .ask-moves {
+    transition: transform var(--draw) var(--ease), opacity var(--turn);
+  }
+
+  /* a name stands on a strip of paper, beside the square that says where */
+  .ask-place {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* above the square, where there is no green beside these towns */
+    --lift: 1.1rem;
+    margin: calc(var(--lift) * -1) 0 0 0.45rem;
+    padding: 0 0.25rem;
+    background: var(--paper);
+    line-height: 1.1rem;
+    white-space: nowrap;
+    transform: translate(calc(var(--u) * var(--x)), calc(var(--u) * var(--y)));
+  }
+
+  .ask-place[data-low] {
+    --lift: 0rem;
+  }
+
+  .ask-place::before {
+    content: "";
+    position: absolute;
+    left: -0.7rem;
+    top: calc(var(--lift) - 0.25rem);
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--ink-area);
+    outline: 1.5px solid var(--paper);
+  }
+
+  .ask-key {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  /* 10 km are 16.67 cells */
+  .ask-scale {
+    width: calc(var(--u) * 16.67 * var(--x));
+    min-width: fit-content;
+    border-bottom: 1px solid var(--ink);
+    text-align: right;
+    transition: width var(--draw) var(--ease);
+  }
+
+  .ask-side {
+    display: grid;
+    align-content: space-between;
+    gap: 0.875rem;
+  }
+
+  .ask-row {
+    display: grid;
+    grid-template-columns: 9.25rem minmax(0, 1fr);
+    column-gap: 0.875rem;
+    min-height: 2.6em;
+  }
+
+  /* three lines, or one and the two buttons */
+  .ask-says {
+    min-height: 5.125rem;
+  }
+
+  .ask-new {
+    animation: appear var(--turn) var(--ease);
+  }
+
+  @container (min-width: 44rem) {
+    .ask {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      column-gap: 2.5rem;
+    }
+
+    /* as tall as the province in this width, and no less than the rows beside it */
+    .ask-map {
+      height: max(26.5rem, min((100cqw - 23.5rem) * 129 / 147 + 1.75rem, 100svh - 9rem));
+    }
+
+    .ask-side {
+      row-gap: 1.5rem;
+    }
+  }
+}

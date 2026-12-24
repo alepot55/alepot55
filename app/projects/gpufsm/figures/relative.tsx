@@ -2,8 +2,8 @@
 const LANGUAGES = [
   { name: "NVIDIA Warp", unit: "a thread", from: 0.85, to: 0.9 },
   { name: "CUDA", unit: "a thread", from: 1, to: 1 },
-  { name: "Gluon", unit: "a tile", from: 2.7, to: 2.7 },
-  { name: "Triton", unit: "a tile", from: 6, to: 8 },
+  { name: "Gluon", unit: "a tile, 1 group of threads", from: 2.7, to: 2.7 },
+  { name: "Triton", unit: "a tile, 4 groups of threads", from: 6, to: 8 },
 ]
 
 const WIDEST = 8
@@ -12,6 +12,7 @@ const WIDEST = 8
 export function Languages() {
   return (
     <figure className="fill-room">
+      <p className="narrow mb-4 text-note">Time for the same automaton. One block is the time of CUDA.</p>
       <ul
         role="list"
         className="flex flex-1 flex-col gap-4"
@@ -46,42 +47,8 @@ export function Languages() {
         })}
       </ul>
       <figcaption className="mt-4 max-w-[46rem] text-note text-mute">
-        Time for the same automaton and algorithm, on an RTX 4070: one block is the time of CUDA, and the grey end is the range. A tile is a block of data that a group of threads
-        works through together. Gluon ran with one group of 32 threads, Triton with its default four. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
+        The same algorithm in each language, on an RTX 4070. The grey end is the range, and a group is 32 threads. From The Two Faces of Abstraction Regret, IEEE HPEC 2026.
       </figcaption>
     </figure>
-  )
-}
-
-const BENCHMARKS: [string, number][] = [
-  ["Hamming 93", 32.8],
-  ["SPM Bible", 19.4],
-  ["Protomata", 18.4],
-  ["Bro217", 14.9],
-  ["Entity Resolution", 11.3],
-  ["Brill, 1 MB", 10.8],
-  ["Ranges05", 10.2],
-  ["ClamAV", 10.1],
-  ["YARA", 10.1],
-  ["Brill, 10 MB", 9.6],
-  ["Fermi", 7.4],
-  ["File Carving", 7.0],
-  ["APPRNG", 6.2],
-]
-
-/** The 13 benchmarks of the course project, each side with its best technique. */
-export function Benchmarks() {
-  return (
-    <ul role="list" className="narrow space-y-[5px] text-note" aria-label="Triton time over CUDA time on 13 benchmarks">
-      {BENCHMARKS.map(([name, x]) => (
-        <li key={name} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 sm:grid-cols-[10rem_1fr]">
-          <span>{name}</span>
-          <span className="flex items-center gap-2">
-            <span className="h-5 bg-ink" style={{ width: `calc((100% - 3rem) * ${x / 32.8})` }} aria-hidden="true" />
-            <span className={x === 10.2 ? "font-semibold" : "text-mute"}>{x}x</span>
-          </span>
-        </li>
-      ))}
-    </ul>
   )
 }

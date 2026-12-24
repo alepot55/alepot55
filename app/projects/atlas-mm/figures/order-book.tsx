@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { By } from "@/components/figures/by"
 import { Press } from "@/components/figures/controls"
 
 interface Level {
@@ -28,6 +27,10 @@ const START: Book = {
   ],
 }
 const QUANTITY = 5
+/** what the last press traded, in units at each price, and in words */
+const NOTHING = { traded: [] as number[], said: "Best price first, then the order that came first." }
+/** as wide as the longest row of the book, in units */
+const WIDE = 14
 const money = (cents: number) => (cents / 100).toFixed(2)
 
 /** best price first, and at one price the oldest order first */
@@ -52,14 +55,15 @@ function match(levels: Level[]): { left: Level[]; fills: { price: number; n: num
 /** A small book with the matching rule of the simulator. */
 export function OrderBook() {
   const [book, setBook] = useState(START)
-  const [said, setSaid] = useState("Best price first, then the order that came first.")
+  const [{ traded, said }, setLast] = useState(NOTHING)
 
   const trade = (side: "asks" | "bids") => {
     const { left, fills } = match(book[side])
     const n = fills.reduce((s, f) => s + f.n, 0)
     setBook({ ...book, [side]: left })
     const verb = side === "asks" ? "Bought" : "Sold"
-    setSaid(n ? `${verb} ${fills.map((f) => `${f.n} at ${money(f.price)}`).join(" and ")}${n < QUANTITY ? side === "asks" ? ", and nobody is left selling" : ", and nobody is left buying" : ""}.` : "Nobody is left on that side.")
+    const said = n ? `${verb} ${fills.map((f) => `${f.n} at ${money(f.price)}`).join(" and ")}${n < QUANTITY ? side === "asks" ? ", and nobody is left selling" : ", and nobody is left buying" : ""}.` : "Nobody is left on that side."
+    setLast({ traded: fills.map((f) => f.n), said })
   }
 
   const row = (l: Level, tone: string) => (
@@ -71,7 +75,7 @@ export function OrderBook() {
           <span
             key={l.orders.length - i}
             className={`flex items-center justify-center overflow-hidden transition-[width] duration-go ${tone}`}
-            style={{ width: `${(q / 14) * 100}%` }}
+            style={{ width: `${(q / WIDE) * 100}%` }}
           >
             {q}
           </span>
@@ -82,13 +86,25 @@ export function OrderBook() {
 
   return (
     <div className="narrow text-note">
-      <ul role="list" className="space-y-[3px]" aria-label="Sell orders, by price">
+      <p className="mb-1.5 text-mute">Offers to sell</p>
+      <ul role="list" className="space-y-[3px]" aria-label="Offers to sell, by price">
         {[...book.asks].reverse().map((l) => row(l, "bg-line"))}
       </ul>
       <p className="my-2 border-t border-ink" aria-hidden="true" />
-      <ul role="list" className="space-y-[3px]" aria-label="Buy orders, by price">
+      <ul role="list" className="space-y-[3px]" aria-label="Offers to buy, by price">
         {book.bids.map((l) => row(l, "bg-ink text-paper"))}
       </ul>
+      <p className="mt-1.5 text-mute">Offers to buy</p>
+      <div className="mt-5 grid grid-cols-[3.75rem_1fr] items-center gap-3" aria-hidden="true">
+        <span className={traded.length ? "text-out" : "text-mute"}>Traded</span>
+        <span className="flex h-9 gap-[3px] bg-field sm:h-11">
+          {traded.map((n, i) => (
+            <span key={i} className="flex items-center justify-center bg-out text-paper" style={{ width: `${(n / WIDE) * 100}%` }}>
+              {n}
+            </span>
+          ))}
+        </span>
+      </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Press onClick={() => trade("asks")}>
           Buy {QUANTITY}
@@ -99,16 +115,16 @@ export function OrderBook() {
         <Press
           onClick={() => {
             setBook(START)
-            setSaid("Best price first, then the order that came first.")
+            setLast(NOTHING)
           }}
         >
           Start over
         </Press>
       </div>
-      <p className="mt-3 min-h-[1.45em] font-semibold" aria-live="polite">
+      <p className="mt-3 min-h-[1.45em] font-semibold" aria-live="polite" aria-atomic="true">
         {said}
       </p>
-      <p className="mt-1 text-mute">A toy book to try the rule on. Grey sells, <By day="black" night="white" /> buys. In a row the oldest order is on the left.</p>
+      <p className="mt-1 text-mute">A toy book to try the rule on. A block is one order, and in a row the oldest is on the left.</p>
     </div>
   )
 }

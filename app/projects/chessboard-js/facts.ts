@@ -8,7 +8,7 @@ const facts: Facts = {
   meta: "2024 to 2026",
   summary: "A chess board for web pages, on npm",
   description:
-    "A chess board for web pages: it refuses an illegal move and recognises checkmate. This is the published package, and you can play a move.",
+    "It refuses an illegal move and recognises checkmate. This is the published package: play a move on it, or call one of its methods.",
   tools: ["JavaScript", "npm", "Rollup", "Jest"],
   links: [
     { label: "Source", href: "https://github.com/alepot55/Chessboard.js" },

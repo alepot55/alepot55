@@ -1,6 +1,7 @@
 /**
  * Every page, at five widths: nothing fails to arrive, nothing is written in the console, nothing sticks out at the side, every link
- * and every anchor leads somewhere, and axe finds nothing. `npm run browser -- pages`.
+ * and every anchor leads somewhere, no figure covers the list of the sections, and axe finds nothing. The page to print is one sheet.
+ * `npm run browser -- pages`.
  */
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
@@ -17,7 +18,7 @@ const SCREENS = [
 export async function pages({ browser, B, check }) {
   const map = await (await fetch(`${B}/sitemap.xml`)).text()
   const root = map.match(/<loc>([^<]+?)\/<\/loc>/)[1]
-  const addresses = [...map.matchAll(/<loc>([^<]+)</g)].map((m) => m[1].slice(root.length)).concat("/play/", "/no-such-page/")
+  const addresses = [...map.matchAll(/<loc>([^<]+)</g)].map((m) => m[1].slice(root.length)).concat("/one-page/", "/play/", "/no-such-page/")
   const links = new Map()
   const anchors = new Map()
 
@@ -39,6 +40,19 @@ export async function pages({ browser, B, check }) {
       }
     })
     await page.waitForLoadState("networkidle")
+    // the opening figure must not come down over the list of the sections, which in a low window is under it
+    const over = await page.evaluate(async () => {
+      const [figure, list] = [".opening-figure", ".contents"].map((s) => document.querySelector(s))
+      let most = 0
+      for (let y = 0; figure && list && y < 1200; y += 60) {
+        scrollTo({ top: y, behavior: "instant" })
+        await new Promise(requestAnimationFrame)
+        const [f, l] = [figure, list].map((e) => e.getBoundingClientRect())
+        if (f.left < l.right && l.left < f.right) most = Math.max(most, Math.min(f.bottom, l.bottom) - Math.max(f.top, l.top))
+      }
+      return Math.round(most)
+    })
+    if (over > 0) wrong.push(`the figure covers ${over}px of the list of the sections`)
     const out = await page.evaluate(() => {
       const { scrollWidth, clientWidth } = document.documentElement
       if (scrollWidth <= clientWidth) return ""
@@ -74,4 +88,29 @@ export async function pages({ browser, B, check }) {
   const dead = []
   for (const link of links) if (!(await answers(link[0]))) dead.push(link)
   check(`${links.size} links between the pages`, dead.map(([href, from]) => `${href} on ${from}`).join("\n     "), "")
+
+  // the work at the end of a page opens from its figure too: its name covers the whole of it
+  for (const { width, height } of [SCREENS[1], SCREENS[4]]) {
+    const page = await browser.newPage({ viewport: { width, height } })
+    await page.goto(`${B}/projects/pvsite/`, { waitUntil: "networkidle" })
+    const figure = page.locator("article > .peek").last()
+    await figure.scrollIntoViewIfNeeded()
+    const under = await figure.evaluate((f) => {
+      const { left, top, width, height } = f.getBoundingClientRect()
+      return document.elementFromPoint(left + width / 2, Math.min(top + height / 2, innerHeight - 9))?.closest("a")?.pathname
+    })
+    check(`${width}: the figure of the next work opens it`, under, new URL(await page.locator("article:has(> .peek) h3 a").last().evaluate((a) => a.href)).pathname)
+    await page.close()
+  }
+
+  // printed from a phone or a wide screen, by day or at night, it is one sheet.
+  for (const { width, height, scheme } of [SCREENS[0], SCREENS[4]]) {
+    const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme })
+    await page.goto(`${B}/one-page/`, { waitUntil: "networkidle" })
+    for (const format of ["A4", "Letter"]) check(`sheets of ${format} from a screen of ${width}`, sheets(await page.pdf({ format })), 1)
+    await page.close()
+  }
 }
+
+/** the sheets of a PDF: each is an object of its own, in plain letters */
+const sheets = (pdf) => pdf.toString("latin1").match(/\/Type\s*\/Page\b/g).length

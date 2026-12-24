@@ -12,9 +12,7 @@ A market maker always offers to buy and to sell, and risks being left with goods
 
 ## The formula stays near zero units for longer
 
-::figure inventory
-
-PPO learned its own rule in 500,000 steps on the same simulator. For most of its first 1,500 steps it buys 5 units and sells them at the next one, the grey block. After step 2,477 it holds -30 (30 more sold than bought) and trades no more. The formula corrects less and less towards the end, and finishes at -51.
+PPO learned its own rule in 500,000 steps on the same simulator. For most of its first 1,500 steps it buys 5 units and sells them at the next one. After step 2,477 it holds -30 (30 more sold than bought) and trades no more. The formula corrects less and less towards the end, and finishes at -51.
 
 | Over 5,000 steps | Formula | PPO | Random quotes |
 | --- | --- | --- | --- |
@@ -22,7 +20,7 @@ PPO learned its own rule in 500,000 steps on the same simulator. For most of its
 | Standard deviation of the units held | 7.27 | 15.17 | 42.49 |
 | Final profit | -1.51 | -37.67 | -5.70 |
 
-It is one run of each, on the same market. The first published run counted only part of the trades, and there PPO ended at -19.23: [what I corrected](https://github.com/alepot55/atlas-mm/pull/3).
+It is one run of each, on the same market. The first published run counted only part of the trades: [what I corrected](https://github.com/alepot55/atlas-mm/pull/3).
 
 ## PPO's loss depends on the seed of its training
 
@@ -37,10 +35,8 @@ It is one run of each, on the same market. The first published run counted only 
 
 The seed is the number that starts the random choices, and the other settings are the same. Profit and trades are on the market of the figure. The last column adds ten more markets.
 
-PPO is trained to earn a profit, and it pays a penalty for what it holds. In the figure the penalty averages about 5 per step and the profit moves by 0.02, so what it holds weighs more than what it loses.
+With seeds 200 and 300 PPO loses less than the formula, and trades less.
 
 ## Z3 checks four properties of a simplified model
 
-Z3 is a solver that can prove a statement for every input. Two properties are about the book: the best offer to buy stays below the best offer to sell, and the better price trades first. Two are about the formula: it sells above its buying price, and lowers both prices when it holds too much.
-
-The rule on the better price and the book after a trade are written into the model, so there the check only rules out contradictions. The engine itself is larger, and has tests.
+Z3 is a solver that can prove a statement for every input. In the book, the best offer to buy stays below the best offer to sell, and the better price trades first. The formula sells above its buying price, and lowers both prices when it holds too much. The two rules on the book are partly written into the model, and the engine itself, which is larger, has tests.

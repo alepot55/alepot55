@@ -4,12 +4,6 @@
 
 The other features came from the database. The map came back in a consistent shape only after I put worked examples in the prompt.
 
-## It ran on Google Cloud and Vercel
+## Only the first page is still online
 
-::figure services
-
-The Python service ran in Docker, separate from the site and the database.
-
-## Signing in no longer works
-
-In 2026 only the first page is up. The service behind it no longer runs.
+The site and the database were on Vercel, and the Python service ran in Docker on Google Cloud. In 2026 that service no longer runs, so signing in does not work.

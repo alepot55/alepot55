@@ -1,28 +1,15 @@
-import { cells } from "@/components/figures/cells"
+import { Ask } from "./ask"
+import { QUESTIONS, TOOLS, TOWNS } from "./questions"
 
-const TOOLS: [number, string, string, string][] = [
-  [13, "read", "a parcel, a town, the manual", "bg-rest"],
-  [14, "change the screen", "the map, the filters, a page", "bg-rest"],
-  [8, "write", "a folder, a note, a saved search", "bg-ink"],
-]
-
-/** The 35 tools of the assistant, by what each can touch. In ink the ones that write. */
+/**
+ * The assistant, to try on the public map of Viterbo: what its 35 tools touch, and which of them a question takes. It is a
+ * reconstruction. The steps are in questions.ts, and nothing is asked to a model.
+ */
 export function Assistant() {
   return (
-    <dl className="grid gap-4">
-      {TOOLS.map(([n, does, what, tone]) => (
-        <div key={does}>
-          <dt className="narrow text-note">
-            <span className="font-semibold">
-              {n} {does}
-            </span>{" "}
-            <span className="text-mute">{what}</span>
-          </dt>
-          <dd className="wipe mt-1.5 grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px]" aria-hidden="true">
-            {cells(n, tone)}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <Ask tools={TOOLS} questions={QUESTIONS} towns={TOWNS} />
+      <p className="narrow mt-3 text-note text-mute">A reconstruction on the public map: no model runs here. The client asks in its own words, about single parcels.</p>
+    </>
   )
 }

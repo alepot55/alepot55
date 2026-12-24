@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, navigation, play]
+        part: [pages, navigation, play, tools, weight]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

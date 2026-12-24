@@ -1,0 +1,178 @@
+@layer components {
+  /* where each tool was used: components/home/tools.tsx. With scripts, on a screen, the tools can be pressed: a field of cells and
+     the works under it, or from 1280px a column for each work. Without them, and on paper, a row for each tool */
+  .tools-field,
+  .tools-wide {
+    display: none;
+  }
+
+  @media screen and (max-width: 1279px) {
+    :root[data-theme] .tools {
+      display: none;
+    }
+
+    :root[data-theme] .tools-field {
+      display: block;
+    }
+  }
+
+  @media screen and (min-width: 1280px) {
+    .tools {
+      display: none;
+    }
+
+    .tools-wide {
+      display: block;
+    }
+
+    /* nothing answers a press */
+    :root:not([data-theme]) .tools-wide > p,
+    :root:not([data-theme]) .tools-all {
+      visibility: hidden;
+    }
+  }
+
+  /* the one in force is black, as in any choice of a figure */
+  .tool:hover {
+    background: var(--field);
+  }
+
+  .tool:is(:active, [aria-pressed="true"]) {
+    background: var(--ink-area);
+    color: var(--paper);
+    transition-duration: 0s;
+  }
+
+  .tool:is(:active, [aria-pressed="true"]) > .text-mute {
+    color: inherit;
+  }
+
+  /* the cells are too close for a ring around one of them */
+  .tool:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* as tall as with every work in it, so nothing under it moves */
+  .tools-left {
+    min-height: calc(9 * 2.75rem);
+  }
+
+  @media (min-width: 768px) {
+    .tools-left {
+      min-height: calc(5 * 2.75rem);
+    }
+  }
+
+  .matrix .tool,
+  .tools-lists .tool {
+    height: 1.75rem;
+    padding-inline: 0.375rem;
+    white-space: nowrap;
+  }
+
+  .matrix .tool {
+    width: 100%;
+    text-align: left;
+  }
+
+  /* without scripts and on paper. Rows on the grid of the page */
+  .tools tbody {
+    display: block;
+  }
+
+  .tools tr {
+    display: grid;
+    grid-template-columns: 6.75rem 1fr;
+    padding-block: 0.4375rem;
+  }
+
+  .tools th {
+    text-align: left;
+  }
+
+  .tools td {
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .tools tr {
+      grid-template-columns: 9rem 1fr;
+    }
+
+    .tools td {
+      display: grid;
+      grid-template-columns: 13.5rem 1fr;
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tools tr {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .tools th {
+      grid-column: span 2;
+    }
+
+    .tools td {
+      grid-column: span 10;
+      grid-template-columns: subgrid;
+    }
+
+    .tools td > :first-child {
+      grid-column: span 2;
+    }
+
+    .tools td > :last-child {
+      grid-column: span 8;
+    }
+  }
+
+  /* a field of cells */
+  .matrix {
+    border-collapse: separate;
+    border-spacing: 2px;
+    overflow: hidden;
+  }
+
+  .matrix tbody td {
+    height: 1.75rem;
+    background: var(--field);
+  }
+
+  .matrix tbody td[data-used] {
+    background: var(--ink-area);
+  }
+
+  /* what else the works that are left were made with */
+  .matrix tr[data-aside] td[data-used] {
+    background: var(--line-area);
+  }
+
+  /* under the pointer a cell shows its tool and its work: two lines along the row and two along the column, in the gaps */
+  .matrix td {
+    position: relative;
+  }
+
+  @media (hover: hover) {
+    .matrix tbody td:hover::before,
+    .matrix tbody td:hover::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .matrix tbody td:hover::before {
+      inset: -60rem -2px;
+      border-inline: 2px solid var(--ink);
+    }
+
+    .matrix tbody td:hover::after {
+      inset: -2px -120rem;
+      border-block: 2px solid var(--ink);
+    }
+  }
+}

@@ -21,9 +21,9 @@ const RIGHT = ones(data.right)
 const WRONG = ones(data.wrong)
 const box = "block h-auto w-full bg-field"
 // a wide screen shows fewer rows of each, so that both are in sight together
-const crop = "relative overflow-hidden lg:min-h-0 lg:flex-1 lg:[.on-home_&]:aspect-[96/27] lg:[.on-home_&]:flex-none"
+const crop = "relative overflow-hidden lg:min-h-0 lg:flex-1 md:[.on-home_&]:aspect-[96/27] lg:[.on-home_&]:flex-none"
 // on the home page the two stand side by side, or it would be the largest figure of a small work
-const pane = "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+const pane = "md:[.on-home_&]:flex-1 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
 
 function Name({ children, what }: { children: string; what: string }) {
   return (
@@ -41,10 +41,10 @@ function Name({ children, what }: { children: string; what: string }) {
  */
 export function Shift() {
   return (
-    <figure className="fill-room lg:h-[max(var(--room),30rem)] lg:[.on-home_&]:h-auto">
+    <figure className="fill-room lg:h-[max(var(--room),30rem)] lg:[.on-home_&]:h-auto [.on-home_&]:min-h-0">
       {/* the 22 characters of the program, 0.6 em each, as wide as the figure */}
-      <p className="whitespace-pre font-mono text-[length:calc(100cqw/13.2)] leading-none lg:[.on-home_&]:text-[length:min(100cqw/13.2,2.25rem)]">x[1:] = x[:-1].clone()</p>
-      <div className="mt-5 flex flex-col gap-4 sm:mt-7 sm:gap-5 lg:min-h-0 lg:flex-1 lg:[.on-home_&]:flex-row">
+      <p className="whitespace-pre font-mono text-[length:calc(100cqw/13.2)] leading-none md:[.on-home_&]:text-[length:min(100cqw/13.2,2.25rem)]">x[1:] = x[:-1].clone()</p>
+      <div className="mt-5 flex flex-col gap-4 sm:mt-7 sm:gap-5 md:[.on-home_&]:flex-row lg:min-h-0 lg:flex-1">
         <div className={pane}>
           <Name what="every row moves down by one">Python</Name>
           <div className={crop}>

@@ -5,7 +5,7 @@
  *   npm run new-work -- some-company "Some company" --kind experience --in experience
  *
  * --kind is the first part of the address (projects, experience, education), --in the section of the home page.
- * What it writes compiles: a figure that draws an empty frame, and the words to fill. `npm run check` says what is left.
+ * What it writes compiles: a figure that draws an empty frame, and the words to fill. `npm run check` fails until they are filled.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { existsSync } from "node:fs"

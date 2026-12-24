@@ -4,8 +4,8 @@ export const NAMES = data.labels.map((l) => (l === "hiphop" ? "Hip hop" : l[0].t
 export const ROWS = data.rows
 const WORST = 20
 
-/** a colour of the palette over the grey of an empty cell, as one opaque colour */
-const over = (token: string, a: number) => `color-mix(in srgb, var(${token}) ${(a * 100).toFixed(1)}%, var(--field))`
+/** `n` clips given to a wrong genre, as ink over the grey of an empty cell: 30 of them, the most there are, are all ink */
+const wrong = (n: number) => `color-mix(in srgb, var(--ink-area) ${(n ? 12 + (n / 30) * 88 : 0).toFixed(1)}%, var(--field))`
 
 /** The confusion matrix of the U-Net on 2,000 held-out clips, 200 per genre. Green is right. */
 export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => void }) {
@@ -35,15 +35,14 @@ export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => vo
               </Name>
               {row.map((n, c) => {
                 const right = r === c
-                // on the strongest cells the paper reads, on the others full black, or white at night
-                const strong = right ? n > 190 : n >= 14
                 return (
                   <span
                     key={c}
                     onClick={pick && (() => pick(r))}
                     aria-hidden="true"
-                    className={`flex items-center justify-center ${pick ? "sm:aspect-square" : "aspect-square"} text-[0.75rem] sm:text-data ${strong ? (right ? "text-paper [--on:var(--on-out)]" : "text-paper") : "text-[CanvasText]"} ${pick ? "cursor-pointer" : ""} ${at === undefined || at === r || right ? "" : "opacity-40"}`}
-                    style={{ background: right ? over("--out", 0.25 + (n / 200) * 0.75) : over("--ink-area", n ? 0.12 + (n / 30) * 0.88 : 0) }}
+                    className={`flex items-center justify-center ${pick ? "sm:aspect-square" : "aspect-square"} text-[0.75rem] sm:text-data ${right ? "bg-out text-paper" : n >= 14 ? "text-paper" : "text-[CanvasText]"} ${pick ? "cursor-pointer" : ""} ${at === undefined || at === r || right ? "" : "opacity-40"}`}
+                    // on the darkest cells the paper reads, on the others full black, or white at night
+                    style={right ? undefined : { background: wrong(n) }}
                   >
                     {right || (at === undefined ? n >= WORST : at === r && n > 0) ? n : null}
                   </span>

@@ -8,8 +8,8 @@ const facts: Facts = {
   meta: "2024",
   summary: "Turned a book into a summary and a map of its ideas",
   description:
-    "It turned the text of a book into a summary and a map of its ideas, with a language model. Only the first page is still online.",
-  tools: ["React", "TypeScript", "PostgreSQL", "Python", "FastAPI", "GCP", "Docker", "LLM APIs"],
+    "It turned the text of a book into a summary and a map of its ideas, with a language model. It also had a library with search, and quotes with notes to share.",
+  tools: ["React", "TypeScript", "PostgreSQL", "Python", "FastAPI", "GCP", "Docker", "LLM APIs", "Gemini"],
   links: [{ label: "Site", href: "https://concepthub-chi.vercel.app/" }],
 }
 

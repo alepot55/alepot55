@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { Links, ReadMore } from "@/components/home/work"
+import { Whole } from "@/components/site/whole"
 import { glue } from "@/lib/site"
 import type { Work } from "@/lib/types"
 
@@ -29,7 +30,7 @@ export function Client({ work, over, children }: { work: Work; over?: boolean; c
       <p className="narrow text-note text-mute">{meta}</p>
     </>
   )
-  const more = <Links className="mt-1.5" links={links} note={note} first={<ReadMore href={href} title={title} />} />
+  const more = <Links className="mt-1.5" links={links} of={title} note={note} first={<ReadMore href={href} title={title} />} />
   if (first)
     return (
       <article id={id} data-work={href} aria-labelledby={`${id}-title`} className="client client-said grid-12 gap-y-5">
@@ -38,7 +39,9 @@ export function Client({ work, over, children }: { work: Work; over?: boolean; c
           <div className="mt-5">{whose}</div>
         </div>
         <div className="lg:col-span-8">
-          <p className="client-says">{glue(first)}</p>
+          <p className="client-says">
+            <Whole>{glue(first)}</Whole>
+          </p>
           <p className="mt-5 max-w-[40rem] lg:mt-6">{glue(rest.join(" "))}</p>
           {more}
         </div>

@@ -21,6 +21,11 @@ export function Colophon() {
               </a>
             </li>
           ))}
+          <li>
+            <Link prefetch={false} href="/one-page/" className="link inline-block py-2.5 print:hidden">
+              One page to print
+            </Link>
+          </li>
         </ul>
       </div>
       <a href="#index" className="link mt-5 inline-block py-2.5 md:hidden print:hidden">

@@ -1,8 +1,9 @@
 import type { Cell, Shape } from "@/components/figures/shapes"
+import { FOUND } from "@/app/projects/perivallon-thesis/figures/numbers"
 import patches from "@/data/figures/landed.json"
+import { SINCE, months } from "@/lib/patches"
 
-/** Of a hundred objects of waste, how many are in the tenth of the image the model marks most: the two figures of the thesis */
-export const FOUND = { before: 28, after: 66 } as const
+const { before, after } = FOUND.coarse
 
 /** A gauge of a hundred squares, filled from the bottom: one square is one percent of the objects. */
 export function found(): Shape {
@@ -11,9 +12,9 @@ export function found(): Shape {
     box: [10, 10],
     gap: 3,
     layers: [
-      { tone: "field", cells: cells.slice(FOUND.after) },
-      { tone: "ink", cells: cells.slice(0, FOUND.before) },
-      { tone: "out", cells: cells.slice(FOUND.before, FOUND.after) },
+      { tone: "field", cells: cells.slice(after) },
+      { tone: "ink", cells: cells.slice(0, before) },
+      { tone: "out", cells: cells.slice(before, after) },
     ],
   }
 }
@@ -21,7 +22,7 @@ export function found(): Shape {
 const REPOS = ["LLVM", "Triton", "PyTorch"]
 const DAY = 86_400_000
 /** the calendar of the patches: from the days the first was opened to the day the last landed */
-const [START, END] = ["2026-06-28", patches[patches.length - 1].to].map((d) => Date.parse(d) / DAY)
+const [START, END] = [SINCE, patches[patches.length - 1].to].map((d) => Date.parse(d) / DAY)
 const DAYS = END - START
 /** in rows: the names of the months over the lines, and the space between two projects */
 const [HEAD, APART] = [1.9, 1.1]
@@ -33,11 +34,11 @@ const LANDED = REPOS.flatMap((repo, i) =>
     .sort((a, b) => (a.from < b.from ? -1 : 1))
     .map((p) => ({ from: Date.parse(p.from) / DAY - START, to: Date.parse(p.to) / DAY - START, repo, i })),
 ).map((p, n) => ({ ...p, y: HEAD + n + p.i * APART }))
-const MONTHS = ["July", "August", "September", "October", "November", "December"].map((name, i) => ({ name, at: Date.UTC(2026, 6 + i) / DAY - START, end: Math.min(DAYS, Date.UTC(2026, 7 + i) / DAY - START) }))
+const MONTHS = months(SINCE, patches[patches.length - 1].to)
 
 /** the names on it, in percent of the figure. A project has its own on its second line, where no line of its has started */
 export const CALENDAR = {
-  months: MONTHS.map((m) => ({ name: m.name, x: (m.at / DAYS) * 100 })),
+  months: MONTHS.filter((m) => m.named).map((m) => ({ name: m.name, x: (m.at / DAYS) * 100 })),
   repos: REPOS.map((name) => ({ name, y: ((LANDED.find((p) => p.repo === name)!.y + 1) / ROWS) * 100 })),
 }
 

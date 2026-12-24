@@ -6,31 +6,60 @@ import { Draw } from "@/components/site/draw"
 import { SiteBar } from "@/components/site/bar"
 import { Transitions } from "@/components/site/transitions"
 import { Visits } from "@/components/site/visits"
+import { EMPLOYER, TITLE } from "@/lib/contact"
 import { base, preview, siteUrl } from "@/lib/site"
 import { PAPER, script } from "@/lib/theme"
 import { INDEX, PRIZES, STUDY, TOOLS } from "@/lib/works"
 import "./globals.css"
 
 // Archivo and Chivo Mono, by Omnibus-Type, OFL. Self-hosted, so a build needs no font server.
-// The width axis of Archivo is used by .narrow. Cut to the weights and widths in use by scripts/fonts.py.
+// The width axis of Archivo is used by .narrow. Cut to the weights and widths in use by scripts/fonts.py, in two parts: the
+// characters of English come with the page, and the others only where there is one. The ranges here are the ones of that script.
 const archivo = localFont({
-  src: [{ path: "./fonts/Archivo-Variable.woff2", weight: "400 600", style: "normal" }],
+  src: [{ path: "./fonts/Archivo-Basic.woff2", weight: "400 600", style: "normal" }],
   variable: "--font-sans",
   display: "swap",
-  declarations: [{ prop: "font-stretch", value: "82% 100%" }],
+  declarations: [
+    { prop: "font-stretch", value: "82% 100%" },
+    { prop: "unicode-range", value: "U+20-7E, U+A0, U+AD" },
+  ],
+})
+
+const archivoLatin = localFont({
+  src: [{ path: "./fonts/Archivo-Latin.woff2", weight: "400 600", style: "normal" }],
+  variable: "--font-sans-latin",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "font-stretch", value: "82% 100%" },
+    { prop: "unicode-range", value: "U+A1-AC, U+AE-FF, U+2013, U+2018-2019, U+201C-201D, U+2026" },
+  ],
 })
 
 const chivoMono = localFont({
-  src: [{ path: "./fonts/ChivoMono-Variable.woff2", weight: "400 500", style: "normal" }],
+  src: [{ path: "./fonts/ChivoMono-Basic.woff2", weight: "400 500", style: "normal" }],
   variable: "--font-mono",
   display: "swap",
   // code only, and never on the first screen
   preload: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+  declarations: [{ prop: "unicode-range", value: "U+20-7E, U+A0, U+AD" }],
 })
 
+const chivoMonoLatin = localFont({
+  src: [{ path: "./fonts/ChivoMono-Latin.woff2", weight: "400 500", style: "normal" }],
+  variable: "--font-mono-latin",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+A1-AC, U+AE-FF, U+2013, U+2018-2019, U+201C-201D, U+2026" }],
+})
+
+const faces = [archivo, archivoLatin, chivoMono, chivoMonoLatin].map((f) => f.variable).join(" ")
+
 const description =
-  "Forward Deployed AI Engineer at BCG X, MSc at Politecnico di Milano. AI systems for clients, and compiler patches in LLVM, Triton and PyTorch."
+  `${TITLE} at ${EMPLOYER}, MSc at Politecnico di Milano. AI systems for clients, and compiler patches in LLVM, Triton and PyTorch.`
 
 export const metadata: Metadata = {
   title: { default: "Alessandro Potenza", template: "%s | Alessandro Potenza" },
@@ -63,7 +92,7 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${chivoMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={faces} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: script }} />
       </head>

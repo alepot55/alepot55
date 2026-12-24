@@ -1,0 +1,85 @@
+# Every Monday, and by hand: asks GitHub for the pull requests to other projects. If something changed, the data, the film of the
+# profile and what the site says of them go on main in one commit, once the tests and the build are green with it.
+#
+# If the answer is not whole, or a sentence of the site would become wrong, it fails and changes nothing. The run says why, and
+# GitHub sends a mail about a run that failed, to whoever last changed the line of the schedule.
+#
+# After 60 days without a commit GitHub turns the schedule off: Actions, Patches, Enable workflow.
+name: Patches
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: patches
+
+env:
+  NODE: 24
+
+jobs:
+  # everything that runs code of others is here, where nothing can be written
+  ask:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      news: ${{ steps.ask.outputs.news }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - id: ask
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir "$RUNNER_TEMP/found"
+          python3 scripts/figures/upstream.py > "$RUNNER_TEMP/found/message.txt"
+          cat "$RUNNER_TEMP/found/message.txt"
+          echo "news=$(head -1 "$RUNNER_TEMP/found/message.txt")" >> "$GITHUB_OUTPUT"
+      - name: Draw the film of the profile again
+        if: steps.ask.outputs.news
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install --quiet fonttools==4.69.1 numpy==2.5.3 brotli==1.2.1
+          "$RUNNER_TEMP/python/bin/python" scripts/profile/build.py
+          git diff --binary > "$RUNNER_TEMP/found/change.patch"
+      - uses: actions/upload-artifact@v7
+        if: steps.ask.outputs.news
+        with: { name: found, path: "${{ runner.temp }}/found", retention-days: 7 }
+      - uses: actions/setup-node@v7
+        if: steps.ask.outputs.news
+        with: { node-version: "${{ env.NODE }}", cache: npm }
+      - name: Test and build the site with it
+        if: steps.ask.outputs.news
+        run: |
+          npm ci
+          npm run types
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run browser -- pages
+
+  # and what can write runs nothing but git and gh, and takes only the files that the script and the film are made of
+  publish:
+    needs: ask
+    if: needs.ask.outputs.news
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: found, path: found }
+      - name: Put it on main
+        run: |
+          git apply --index --include='data/figures/*.json' --include='profile/*.svg' --include=README.md found/change.patch
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -F found/message.txt
+          git push origin HEAD:main
+      # a push made with this token starts no workflow, so GitHub Pages is asked for. Vercel sees the push by itself
+      - name: Deploy
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run site.yml --ref main

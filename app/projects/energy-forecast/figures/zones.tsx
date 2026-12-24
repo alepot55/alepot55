@@ -1,7 +1,7 @@
-import data from "@/data/figures/zones.json"
 import { Drawn } from "@/components/figures/by"
+import { MAP, ZONES } from "./numbers"
 
-const [x0, y0, x1, y1] = data.box
+const [x0, y0, x1, y1] = MAP
 // top left corner of each label, in percent of the map
 const label: Record<string, [number, number]> = {
   NORD: [61, 6],
@@ -13,13 +13,11 @@ const label: Record<string, [number, number]> = {
   SARD: [13, 80.5],
 }
 
-const removed = (rmae: number) => `${Math.round((1 - rmae) * 100)}%`
-
 /**
  * The seven bidding zones, each one its own gauge: the green part of its area is the share of the
- * weekly naive's error that the model removes, predicting the next hour.
+ * weekly naive's error that the model removes, predicting the next hour. It is `said` where nothing beside the map says so.
  */
-export function Zones() {
+export function Zones({ said }: { said?: boolean }) {
   return (
     <div className="relative max-w-[36rem] pr-[8%]">
       <div className="relative">
@@ -28,19 +26,18 @@ export function Zones() {
           width={Math.round(x1 - x0)}
           height={Math.round(y1 - y0)}
           className="h-auto w-full"
-          alt={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${data.zones
-            .map((z) => `${z.name} ${removed(z.rmae)}`)
-            .join(", ")}.`}
+          alt={`Map of Italy in seven power bidding zones. Error removed, compared with the price of a week before: ${ZONES.map((z) => `${z.name} ${z.removed}%`).join(", ")}.`}
         />
         <ul role="list" className="narrow text-data leading-[1.2] sm:text-note sm:leading-[1.2]" aria-hidden="true">
-          {data.zones.map((z) => (
+          {ZONES.map((z) => (
             <li key={z.id} className="absolute whitespace-nowrap" style={{ left: `${label[z.id][0]}%`, top: `${label[z.id][1]}%` }}>
               {z.name}
-              <span className="block font-semibold text-out">{removed(z.rmae)}</span>
+              <span className="block font-semibold text-out">{z.removed}%</span>
             </li>
           ))}
         </ul>
       </div>
+      {said && <p className="narrow mt-4 text-balance text-note text-mute">Green is the share of the error the model removes, one hour ahead.</p>}
     </div>
   )
 }

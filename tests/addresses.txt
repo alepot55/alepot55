@@ -1,5 +1,6 @@
 # What is printed on CVs already sent, and on LinkedIn. Never take a line away: tests/works.test.ts
 /
+/one-page/
 /play/
 /projects/agentrial/
 /projects/atlas-mm/

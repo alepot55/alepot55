@@ -2,13 +2,13 @@
 
 ::figure assistant
 
-The client uses an assistant inside the portal, built on a language model. It acts through 35 tools, which read the data, change what is on the screen, or write in the client's folders. Every write can be undone, or waits for a confirmation. No tool sends or buys anything.
+The client uses an assistant inside the portal, built on a language model. It acts through 35 tools, which read the data, change what is on the screen, or write in the client's folders. Every write can be undone, or waits for a confirmation. The client has no software team, so the assistant can also open the manual.
 
 ## The law rules out most parcels
 
 ::figure funnel
 
-The law lists where ground-mounted solar may go: along motorways, around factories, in industrial areas, in closed quarries and landfills, on sites that already have a plant. This test is cheap to run, so it comes first. In the province of Viterbo it removes 92.7 percent of the parcels. Before each delivery, a check compared the current text of the law with the version the rules were written from.
+The law lists where ground-mounted solar may go: along motorways, around factories, in industrial areas, in closed quarries and landfills, on sites that already have a plant. In the province of Viterbo this test removes 92.7 percent of the parcels. Before each delivery, a check compared the current text of the law with the version the rules were written from.
 
 ## pvsite agrees with the client on two sites
 

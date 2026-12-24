@@ -23,6 +23,9 @@ function judge(place: Place, cover: Cover, slide: Slide): { step: 0 | 1 | 2; sta
     : { step: 2, state: "Ranked", why: score }
 }
 
+/** what lets a parcel through is said where it goes through */
+const passed = (step: number, place: Place) => (step === 0 ? `Passed: ${PLACE[place].toLowerCase()}` : "Passed")
+
 const STEPS = ["The law", "The constraints", "The list"]
 const TONE = ["bg-ink text-paper", "bg-ink text-paper", "bg-out text-paper"]
 
@@ -38,11 +41,11 @@ export function Parcel() {
         {STEPS.map((name, i) => (
           <li key={name} className={`flex h-32 flex-col justify-between p-2.5 lg:h-40 lg:p-4 ${i === step ? TONE[i] : i < step ? "bg-field" : "border border-line text-mute"}`}>
             <span className="text-note leading-tight">{name}</span>
-            <span className={`leading-none ${i === step ? "text-lead font-semibold lg:text-section" : "text-note"}`}>{i === step ? state : i < step ? "Passed" : ""}</span>
+            <span className={i === step ? "text-lead font-semibold leading-none lg:text-section" : "text-note leading-tight"}>{i === step ? state : i < step ? passed(i, place) : ""}</span>
           </li>
         ))}
       </ol>
-      <p className="narrow mt-3 min-h-[3em] text-note lg:min-h-0" aria-live="polite">
+      <p className="narrow mt-3 min-h-[3em] text-note lg:min-h-0" aria-live="polite" aria-atomic="true">
         {why}
       </p>
       <div className="mt-4 grid gap-4 lg:mt-6">

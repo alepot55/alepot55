@@ -1,5 +1,5 @@
 import { By } from "@/components/figures/by"
-import { CASES, wilson } from "./cases"
+import { CASES, percent, wilson } from "./cases"
 import { Shapes, type Cell, type Shape } from "@/components/figures/shapes"
 import run from "@/data/figures/trials.json"
 
@@ -19,8 +19,6 @@ function trials(): Shape {
     ],
   }
 }
-
-const percent = (v: number) => Math.round(v * 100)
 
 /**
  * The recorded run after `n` trials: a square for each trial, and at the right what they say of the true rate, on a scale of its
@@ -72,6 +70,24 @@ export const Meaning = () => (
   </p>
 )
 
+/** What a count of passes says of the true rate, in two lines at any count. */
+export function Rate({ passed, of }: { passed: number; of: number }) {
+  const [lo, hi] = wilson(passed, of)
+  return (
+    <p className="mt-4 text-lead leading-tight" aria-live="polite" aria-atomic="true">
+      <span className="block font-semibold">
+        {passed} of {of} passed
+      </span>
+      <span className="mt-1 block">
+        95 percent interval of the true rate:{" "}
+        <span className="whitespace-nowrap">
+          {percent(lo)} to {percent(hi)} percent
+        </span>
+      </span>
+    </p>
+  )
+}
+
 /** The recorded run from further away: a row for each test, a square for each trial. */
 export function Runs() {
   const shape = trials()
@@ -89,7 +105,7 @@ export function Runs() {
         <Shapes shape={shape} />
       </div>
       <p className="mt-2 text-data text-mute">
-        A row is one test, repeated 20 times. <By day="Black" night="White" /> is a trial that failed: six of the eight are in the first test, 247 x 18.
+        A row is one test, repeated 20 times. <By day="Black" night="White" /> is a trial that failed: six of the eight are the right answer to 247 x 18, written 4,446, which the test did not accept.
       </p>
     </div>
   )

@@ -6,30 +6,50 @@ import genres from "@/data/figures/genres.json"
 import landed from "@/data/figures/landed.json"
 import trials from "@/data/figures/trials.json"
 import upstream from "@/data/figures/upstream.json"
+import zones from "@/data/figures/zones.json"
 import { tileLanes } from "@/app/projects/gpufsm/figures/lanes"
+import { FOUND } from "@/app/projects/perivallon-thesis/figures/numbers"
+import { PARCELS } from "@/app/projects/pvsite/figures/numbers"
+import { LAND, QUESTIONS, TOOLS, TOWNS } from "@/app/projects/pvsite/figures/questions"
 import { commas } from "@/lib/site"
-import { workOf } from "@/lib/works"
+import { textOf } from "@/lib/text"
+import { WORKS, workOf } from "@/lib/works"
 
 /** The numbers that a text says and a file of data/figures/ knows: when the data is refreshed, a text left behind fails here. */
 const said = (id: string) => {
   const w = workOf(id)
-  return [w.title, w.summary, w.brief, w.description, readFileSync(`app${w.href}text.md`, "utf8")].join("\n")
+  return [w.title, w.summary, w.brief, w.description, textOf(w)].join("\n")
 }
 const says = (id: string, words: string) => assert.ok(said(id).includes(words), `app/projects/${id} does not say "${words}"`)
 const many = (state: string, repo?: string) => upstream.filter((p) => p.state === state && (!repo || p.repo === repo)).length
 
-test("the patches: landed and open", () => {
-  says("upstream-compilers", `${many("landed")} patches have landed and ${many("open")} are open`)
-  assert.equal(landed.length, many("landed"))
+// the figure counts them. A count typed in a text would be wrong a week later, when .github/workflows/patches.yml finds a new one
+test("the patches: no text has a count of them typed by hand", () => {
+  const typed = ["facts.ts", "text.md"].flatMap((f) => readFileSync(`app/projects/upstream-compilers/${f}`, "utf8").match(/\d+ (?:\w+ )?(?:patch|pull request|landed|open\b|are open|closed)\w*/g) ?? [])
+  assert.deepEqual(typed, [])
 })
 
-test("the patches of each project, on the GitHub profile", () => {
-  const [each, ...others] = ["LLVM", "Triton", "PyTorch"].map((r) => many("landed", r))
-  assert.deepEqual(others, [each, each], "they are not the same number any more: write them one by one in ALT of scripts/profile/build.py")
-  assert.ok(readFileSync("README.md", "utf8").includes(`${each} each in LLVM, Triton and PyTorch`))
+test("the patches: how many landed in each compiler, on the first screen and on the GitHub profile", () => {
+  const [llvm, triton, pytorch] = ["LLVM", "Triton", "PyTorch"].map((r) => many("landed", r))
+  assert.equal(landed.length, llvm + triton + pytorch)
+  assert.ok(readFileSync("README.md", "utf8").includes(`${llvm} in LLVM, ${triton} in Triton and ${pytorch} in PyTorch`), "run scripts/profile/build.py")
+})
+
+test("what a write-up names in braces has a value", () => {
+  for (const w of WORKS) assert.doesNotMatch(textOf(w), /{{|}}/)
 })
 
 test("the tile of the automata page has 32 lanes", () => assert.equal(tileLanes.length, 32))
+
+test("the assistant of pvsite: its tools, and the places it knows", () => {
+  says("pvsite", `${TOOLS.reduce((sum, t) => sum + t.n, 0)} tools`)
+  // a question is played with tools that are there, and what it writes comes last
+  for (const { steps, folder } of QUESTIONS) {
+    assert.ok(steps.every((s) => s.uses <= TOOLS[s.tool].n))
+    assert.equal(steps.findIndex((s) => TOOLS[s.tool].does === "write"), folder ? steps.length - 1 : -1)
+  }
+  for (const [name, [x, y]] of Object.entries(TOWNS)) assert.ok(LAND.some((c) => c[0] === Math.floor(x) && c[1] === Math.floor(y)), `${name} is not on the map of the province`)
+})
 
 test("agentrial: what 3 trials and 20 trials say", () => {
   const run = trials.cases.map((c) => c.passed)
@@ -53,4 +73,17 @@ test("the genres: right answers over all the clips", () => {
   const right = genres.rows.reduce((sum, row, i) => sum + row[i], 0)
   says("music-genre-classification", `${(right / all * 100).toFixed(1)} percent of ${commas(all)} clips`)
   says("music-genre-classification", `only ${genres.rows[genres.labels.indexOf("rock")][genres.labels.indexOf("rock")]} of the 200 rock clips`)
+})
+
+test("pvsite: the parcels that go in and the ones that are left", () => {
+  says("pvsite", commas(PARCELS.all))
+  says("pvsite", commas(PARCELS.left))
+  assert.match(readFileSync("scripts/profile/build.py", "utf8"), new RegExp(`^READ, LEFT = ${PARCELS.all}, ${PARCELS.left}$`, "m"))
+})
+
+test("the thesis: the objects found, before and after", () => {
+  const { coarse, fine, teacher } = FOUND
+  says("perivallon-thesis", `from ${coarse.before} to ${coarse.after} percent`)
+  for (const [name, a, b] of [["Plain classifier", coarse.before, fine.before], ["Map copied by the added layer", coarse.after, fine.after]]) says("perivallon-thesis", `| ${name} | ${a} | ${b} |`)
+  says("perivallon-thesis", String(teacher))
 })

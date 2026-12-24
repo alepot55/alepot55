@@ -2,33 +2,32 @@
 
 | Patch | What was wrong |
 | --- | --- |
-| [`mem2reg` on an empty `alloca`](https://github.com/llvm/llvm-project/pull/216851) | The step that moves variables from memory to registers did not check the size of the buffer, and crashed on legal input. |
-| [`scf` loop unroller](https://github.com/llvm/llvm-project/pull/217392) | It read loop bounds without checking that they were constant. |
-| [`vector.multi_reduction` verifier](https://github.com/llvm/llvm-project/pull/216854) | Dimensions out of range reached a function that wrote past the end of a small vector. |
+| [`mem2reg` on an empty `alloca`](https://github.com/llvm/llvm-project/pull/216851) | The step that moves variables from memory to registers crashed on a buffer of size zero. |
+| [`scf` loop unroller](https://github.com/llvm/llvm-project/pull/217392) | It assumed that loop bounds were constant. |
+| [`vector.multi_reduction` verifier](https://github.com/llvm/llvm-project/pull/216854) | Dimensions out of range led to a write past the end of a vector. |
 
 ## One Triton patch removes barriers and saves no time
 
 ::figure barriers
 
-At a barrier, threads wait for each other. Triton already puts one at the end of a `warp_specialize`, where groups of threads do different jobs. The step that places barriers did not count it, and could add a second one next to it. [The patch](https://github.com/triton-lang/triton/pull/11324) removes the ones that were not needed. On a matrix product the running time moves by less than 0.4 percent either way, which is noise.
+At a barrier, threads wait for each other. Triton already puts one at the end of a `warp_specialize`, where groups of threads do different jobs. The step that places barriers did not count it, and could add a second one, until [this patch](https://github.com/triton-lang/triton/pull/11324). On a matrix product the time moves by less than 0.4 percent, which is noise.
 
 ## Another removes a matrix product that is never used
 
 ::figure fold
 
-A kernel is a program for the GPU. When a kernel splits a tensor it had just joined, Triton kept both halves even if one was dropped. If the dropped half is a matrix product, [the patch](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory.
+A kernel is a program for the GPU. When a kernel splits a tensor it had just joined, Triton kept a half that nothing used. If that is a matrix product, [the patch](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory.
 
-## Six PyTorch patches fix silent wrong answers from `torch.compile`
+## Six silent wrong answers I fixed in `torch.compile`
 
-::work torch-compile-bug
-
-`torch.compile` turns some copies into writes over the original. Three patches fix cases where the old values were still needed, and the first of them has [a page of its own](/projects/torch-compile-bug/). One returns a changed input in the right place. Two are about dividing or negating the smallest integer.
-
-## A proposed analysis of which threads see the same value
-
-::figure uniformity
-
-MLIR is the part of LLVM that Triton is built on. For every value, the analysis finds the widest group of threads that all see the same one. It is three open patches: [220825](https://github.com/llvm/llvm-project/pull/220825) is the interface, [220740](https://github.com/llvm/llvm-project/pull/220740) the analysis, [220722](https://github.com/llvm/llvm-project/pull/220722) the hook it needs. They have been in review since September.
+| Patch | What was wrong |
+| --- | --- |
+| [Shifting rows](https://github.com/pytorch/pytorch/pull/198010) | Rows were written over rows still to be read: [the whole story](/projects/torch-compile-bug/). |
+| [Two writes in a row](https://github.com/pytorch/pytorch/pull/198325) | The second read the tensor while changing it. |
+| [`index_put_` with a mask](https://github.com/pytorch/pytorch/pull/198549) | Steps that needed the old values got the new ones. |
+| [An input that is also a result](https://github.com/pytorch/pytorch/pull/198622) | Its values went into another input. |
+| [Integer division on the GPU](https://github.com/pytorch/pytorch/pull/198598) | The smallest integer divided by a negative number had the wrong sign. |
+| [`neg` and `abs` on the CPU](https://github.com/pytorch/pytorch/pull/198601) | The smallest integer overflowed, and a later `argmax` was wrong. |
 
 ## Bugs that other people fixed from my reports
 
@@ -52,4 +51,4 @@ MLIR is the part of LLVM that Triton is built on. For every value, the analysis 
 | Error path in `global_scratch_alloc` | Generated code cannot reach the check. |
 | A separate exit per lane | [An extension](https://github.com/alepot55/triton-perlane-retire) now, as a maintainer asked. |
 
-States as of 22 December 2026. PyTorch lands patches through a bot that closes the pull request, so there a landed patch looks closed. The PyTorch commits are linked above.
+States as of {{asOf}}. PyTorch lands a patch through a bot that closes the pull request, so on GitHub it looks closed.

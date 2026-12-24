@@ -9,7 +9,11 @@ const AREAS = {
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./{app,components}/**/*.tsx", "./lib/works.ts"],
+  content: {
+    files: ["./{app,components}/**/*.tsx", "./lib/works.ts"],
+    // "!first" in a condition is not the class "first" made important, which Tailwind would write for each of its rules
+    transform: { tsx: (source) => source.replace(/(?<!:)!(?=[a-z])/g, " ") },
+  },
   // after a tap a finger leaves no hover behind
   future: { hoverOnlyWhenSupported: true },
   theme: {
@@ -30,8 +34,9 @@ module.exports = {
     backgroundColor: ({ theme }) => ({ ...theme("colors"), ...AREAS }),
     fill: ({ theme }) => ({ ...theme("colors"), ...AREAS }),
     fontFamily: {
-      sans: ["var(--font-sans)", "Arial", "sans-serif"],
-      mono: ["var(--font-mono)", "ui-monospace", "Menlo", "monospace"],
+      // the part with the accents goes first, or an accent would fall to the face that stands in for the other part
+      sans: ["var(--font-sans-latin)", "var(--font-sans)", "Arial", "sans-serif"],
+      mono: ["var(--font-mono-latin)", "var(--font-mono)", "ui-monospace", "Menlo", "monospace"],
     },
     fontSize: {
       data: ["0.8125rem", { lineHeight: "1.35" }],
@@ -44,8 +49,8 @@ module.exports = {
     },
     extend: {
       maxWidth: { read: "38rem" },
-      spacing: { bar: "3.5rem" },
-      // the times of app/globals.css. The numbers of Tailwind are not used
+      spacing: { bar: "var(--bar)", side: "var(--page-side)" },
+      // the times of app/styles/theme.css. The numbers of Tailwind are not used
       transitionDuration: { DEFAULT: "var(--hand)", turn: "var(--turn)", go: "var(--go)" },
       transitionTimingFunction: { DEFAULT: "var(--ease)" },
     },

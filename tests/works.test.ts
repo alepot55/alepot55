@@ -22,7 +22,7 @@ test("two works do not share an id, which is an anchor of the home page", () => 
 test("the addresses that are out in the world still answer", () => {
   const given = readFileSync("tests/addresses.txt", "utf8").split("\n").filter((l) => l && !l.startsWith("#"))
   const anchors = ["#index", ...[...GROUPS, STUDY, PRIZES, TOOLS].map((s) => `#${s.id}`), ...WORKS.map((w) => `#${w.id}`)].map((a) => `/${a}`)
-  const now = new Set(["/", "/play/", ...WORKS.map((w) => w.href), ...anchors])
+  const now = new Set(["/", ...["one-page", "play"].filter((p) => existsSync(`app/${p}/page.tsx`)).map((p) => `/${p}/`), ...WORKS.map((w) => w.href), ...anchors])
   assert.deepEqual(given.filter((a) => !now.has(a)), [])
 })
 

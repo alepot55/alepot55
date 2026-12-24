@@ -1,11 +1,9 @@
 import { commas } from "@/lib/site"
+import { PARCELS } from "./numbers"
 
-/** The land registry of the province of Viterbo: data/figures/viterbo.json, app/projects/pvsite/figures/viterbo.tsx. */
-const ALL = 677534
-/** in a category the law opens, of which a constraint excludes some and the rest is ranked */
-const OPEN = 49366
-const OUT = 3638
-const LEFT = OPEN - OUT
+const { all: ALL, open: OPEN, left: LEFT } = PARCELS
+/** excluded by a constraint */
+const OUT = OPEN - LEFT
 /** parcels in a square, and squares in a row of what comes out */
 const EACH = 1000
 const WIDE = 10

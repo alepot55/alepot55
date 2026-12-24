@@ -1,15 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { wilson } from "./cases"
 import { Choice, Press, Slide, follow } from "@/components/figures/controls"
-import { Meaning, Tests } from "./trials"
+import { Meaning, Rate, Tests } from "./trials"
 import run from "@/data/figures/trials.json"
 
 const TRIALS = 20
 /** as many as a hasty reader would run */
 const FEW = 3
-const percent = (v: number) => Math.round(v * 100)
 
 /** The recorded run whole. A press takes it back to three trials, where every test has passed, and the next one goes on from there. */
 export function Session() {
@@ -37,7 +35,7 @@ export function Session() {
           }}
           className="max-sm:order-2"
         >
-          {running ? "Stop" : n === TRIALS ? `After ${FEW} trials` : `Go on to ${TRIALS}`}
+          {running ? "Stop" : n === TRIALS ? `Back to ${FEW} trials` : `Go on to ${TRIALS}`}
         </Press>
         <div className="min-w-0 flex-1 max-sm:basis-full">
           <Slide
@@ -66,8 +64,6 @@ const ANSWERS = Array.from(run.cases.find((c) => c.name === "simple-math")!.pass
 export function Answers() {
   const [test, setTest] = useState<"strict" | "fixed">("strict")
   const ok = (a: string) => test === "fixed" || a === "4446"
-  const passed = ANSWERS.filter(ok).length
-  const [lo, hi] = wilson(passed, ANSWERS.length)
   return (
     <div>
       <ol role="list" aria-label="What the model wrote for 247 x 18 in 20 trials" className="narrow grid grid-cols-5 gap-[3px] sm:grid-cols-10">
@@ -77,9 +73,7 @@ export function Answers() {
           </li>
         ))}
       </ol>
-      <p className="mt-4 text-lead" aria-live="polite">
-        {passed} of {ANSWERS.length} passed: the true rate is between {percent(lo)} and {percent(hi)} percent.
-      </p>
+      <Rate passed={ANSWERS.filter(ok).length} of={ANSWERS.length} />
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 [&_button]:px-4">
         <p className="narrow text-note text-mute">The test accepts</p>
         <Choice

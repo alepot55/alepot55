@@ -11,6 +11,8 @@ export const CASES: Record<string, string> = {
 
 const Z = 1.959964
 
+export const percent = (v: number) => Math.round(v * 100)
+
 /** the Wilson 95 percent interval agentrial reports */
 export function wilson(k: number, n: number): [number, number] {
   const p = k / n

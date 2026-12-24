@@ -1,0 +1,190 @@
+/*
+  ---- every page on paper ----
+  Always the page of the day (theme.css), with nothing to press. The figures keep their colour, and none is cut in two. A sheet
+  is narrower than a tablet, so the rules of a phone are in force too, and some are taken back here.
+*/
+@page {
+  margin: 10mm;
+}
+
+@media screen {
+  .on-paper {
+    display: none;
+  }
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    /* a sheet is taken in one instant: nothing may be on its way */
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* 9.6 points for the words, and everything in proportion */
+  :root {
+    font-size: 12px;
+  }
+
+  /* what is outside the margins of the sheet is cut, and a large letter starts before its box */
+  .page {
+    padding-inline: 1mm;
+  }
+
+  /* the page of a work says on its first line whose it is and where it is, and so does the one sheet of all the works */
+  .site-bar,
+  main:has(> :is(.one-page, .work-page)) + footer {
+    display: none;
+  }
+
+  /* not the article that is a whole page: it would leave the first sheet empty */
+  article[id],
+  .figure {
+    break-inside: avoid;
+  }
+
+  /* a heading goes with what it names */
+  h2,
+  h3,
+  div:has(> h2),
+  section > header,
+  .smaller-name {
+    break-after: avoid;
+  }
+
+  [data-armed],
+  [data-armed] :is(.grow-x, .grow-y, .wipe, .drop) {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .parcels-in > p {
+    position: static !important;
+  }
+
+  /* the plates of the first screen, and the works that go under the thumb: two to a row, all of them there */
+  .plate,
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.75rem;
+    overflow: visible;
+  }
+
+  .plate > article {
+    grid-area: auto;
+  }
+
+  .row {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .to-edge {
+    margin-right: 0;
+  }
+
+  .row::scroll-marker-group {
+    display: none;
+  }
+
+  /*
+    The page of a work, on the grid it has on a wide screen: words at the left, figures at the right. A section is not cut, so
+    a sheet ends where a section does.
+  */
+  .work-page {
+    --name: min(4.75rem, (100vw - 1.5rem) / var(--em));
+    padding: 0;
+  }
+
+  .on-paper {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.5rem;
+  }
+
+  .work-name {
+    white-space: nowrap;
+  }
+
+  .opening,
+  .work-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.75rem;
+    break-inside: avoid;
+  }
+
+  .opening {
+    margin-block: 1.5rem;
+  }
+
+  .opening + div {
+    margin-top: 0;
+  }
+
+  .work-section {
+    padding-block: 1.5rem;
+  }
+
+  .opening > *,
+  .work-section > * {
+    grid-column: 1;
+    margin-top: 0;
+  }
+
+  .opening > .opening-figure,
+  .work-section > :nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .work-section > :nth-child(3) {
+    margin-top: 0.75rem;
+  }
+
+  /* what a hand has chosen is said in words, and the rest of what it could press is not there */
+  .control:not([role="group"], label),
+  .control > button[aria-pressed="false"],
+  .control > input,
+  .reader,
+  .bleed > a {
+    display: none;
+  }
+
+  .control[role="group"] {
+    border: 0;
+  }
+
+  .control > button[aria-pressed="true"] {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    text-align: left;
+    font-weight: 600;
+  }
+
+  /* a figure that a phone shows a part at a time is whole: the patches of every project, and the screens of an app */
+  .bleed {
+    margin-inline: 0;
+  }
+
+  [data-off] {
+    display: block;
+  }
+
+  .line {
+    height: 7px;
+  }
+
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

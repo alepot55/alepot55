@@ -31,6 +31,8 @@ export function Concepts({ large }: { large?: boolean }) {
           ))}
         </ul>
       </div>
+      {/* on the home page of a phone, and at the end of another page, a caption is hidden: this much is always said */}
+      {!large && <p className="mt-3 text-note text-mute md:hidden [.peek_&]:block">A sample from its first page, not an answer of the model.</p>}
       <figcaption className="mt-3 text-note text-mute">An example written into its first page, still online: one book, 4 ideas, 12 parts. It is not an answer of the model.</figcaption>
     </figure>
   )

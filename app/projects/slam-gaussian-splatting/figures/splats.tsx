@@ -13,6 +13,8 @@ const FEWEST = 8
 const MOST = 1200
 /** the slider is logarithmic: 8 at 0, 1,200 at 100 */
 const count = (t: number) => Math.round(FEWEST * (MOST / FEWEST) ** (t / 100))
+/** where the slider stands with less motion, when nothing builds up: 162, with the room there and the pictures on its walls not yet */
+const HALFWAY = 60
 const STOPS = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
 /** the pictures kept on the way up, so that going back starts from the nearest one */
 const KEPT = [0, 75, 150, 300, 500, 700, 900]
@@ -40,10 +42,9 @@ function paint(c: CanvasRenderingContext2D, data: DataView, from: number, to: nu
 
 /** One frame of the clip rebuilt from flat Gaussians. It builds up once, then the slider has it. */
 export function Splats() {
-  const [t, setT] = useState(50)
+  // until something is painted the finished picture is what there is: on paper, and without scripts
+  const [t, setT] = useState(100)
   const [failed, setFailed] = useState(false)
-  /** with less motion nothing builds up: the finished picture stands here until a hand asks for another number */
-  const [finished, setFinished] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const data = useRef<DataView | null>(null)
   const frame = useRef(0)
@@ -92,6 +93,12 @@ export function Splats() {
     frame.current = requestAnimationFrame(step)
   }, [draw])
 
+  /** the numbers did not arrive: the finished picture stands in their place, and the slider says so */
+  const lost = useCallback(() => {
+    setT(100)
+    setFailed(true)
+  }, [])
+
   const load = useCallback(async () => {
     if (data.current) return
     const r = await fetch(`${base}/media/splats.bin`)
@@ -101,22 +108,21 @@ export function Splats() {
   }, [])
 
   useEffect(() => {
-    if (calm()) {
-      setT(100)
-      setFinished(true)
-      return
-    }
+    const still = calm()
     let gone = false
-    let ready: Promise<void> | null = null
-    // the numbers come a screen ahead, and the first shapes with them; the rest waits for a reader
+    let begun: Promise<void> | null = null
+    /** the numbers and the first shapes, once. A jump down the page calls the two observers in any order */
+    const begin = () =>
+      (begun ??= load().then(
+        () => (gone ? undefined : draw(still ? HALFWAY : 0)),
+        lost,
+      ))
+    // they come a screen ahead, and the rest waits for a reader
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        ready = load().then(
-          () => (gone ? undefined : draw(0)),
-          () => setFailed(true),
-        )
+        begin()
       },
       { rootMargin: "100% 0px" },
     )
@@ -124,19 +130,19 @@ export function Splats() {
       ([entry]) => {
         if (!entry.isIntersecting) return
         seen.disconnect()
-        ready?.then(() => !gone && data.current && build())
+        begin().then(() => !gone && data.current && build())
       },
       { threshold: 0.4 },
     )
     near.observe(canvas.current!)
-    seen.observe(canvas.current!)
+    if (!still) seen.observe(canvas.current!)
     return () => {
       gone = true
       near.disconnect()
       seen.disconnect()
       cancelAnimationFrame(frame.current)
     }
-  }, [draw, build, load])
+  }, [draw, build, load, lost])
 
   const n = count(t)
   return (
@@ -148,7 +154,7 @@ export function Splats() {
           width={W}
           height={H}
           className="splats block h-auto w-full"
-          data-failed={failed || finished || undefined}
+          data-failed={failed || undefined}
           style={{ "--still": `url(${base}/media/splats.webp)` } as CSSProperties}
           role="img"
           aria-label={`The living room of the clip, approximated with ${n} Gaussians.`}
@@ -165,18 +171,15 @@ export function Splats() {
           onChange={(v) => {
             cancelAnimationFrame(frame.current)
             setT(v)
-            load().then(
-              () => draw(v),
-              () => setFailed(true),
-            )
+            load().then(() => draw(v), lost)
           }}
         />
-        <Press onClick={() => load().then(build, () => setFailed(true))} className="justify-self-start">
+        <Press onClick={() => load().then(build, lost)} className="justify-self-start">
           Build it again
         </Press>
       </div>
       <p className="narrow mt-3 text-note text-mute">
-        One frame of the clip, rebuilt in two dimensions for this page. The thesis does it in three.
+        One frame of the clip, rebuilt in two dimensions for this page: the more Gaussians, the closer to the frame. The thesis does it in three.
       </p>
     </div>
   )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the figures made of long paths as files, so that no page carries them in its HTML.
 
-Run:    python3 scripts/figures/still.py    after a change to viterbo.json, zones.json or atlas.json
-Writes: public/figures/{viterbo,zones,inventory}.svg, and the same with -night in the name, and outlines.svg
+Run:    python3 scripts/figures/still.py    after a change to viterbo.json, zones.json or zone-outlines.json
+Writes: public/figures/{viterbo,zones}.svg, and the same with -night in the name, and outlines.svg
 
 Their words, labels and keys are HTML, in the component that shows the file. A file cannot read the
 colours of the page, so each is written twice, with the values of .day and of .night in app/styles/theme.css. outlines.svg has the seven
@@ -46,46 +46,28 @@ def viterbo():
 
 def zones():
     """each zone is its own gauge: green up to the share of the error removed"""
-    m = data("zones")
+    m, shape = data("zones"), data("zone-outlines")["zones"]
     x0, y0, x1, y1 = m["box"]
 
     def draw(c):
         body = ""
         for z in m["zones"]:
-            l, _, r, b = z["box"]
             i = z["id"]
+            l, _, r, b = shape[i]["box"]
+            d = shape[i]["d"]
             body += f'<clipPath id="c{i}"><path d="M{l - 2} {z["level"]}H{r + 2}V{b + 2}H{l - 2}z"/></clipPath>'
-            body += f'<path fill="{c("line")}" d="{z["d"]}"/><g clip-path="url(#c{i})"><path fill="{c("out")}" d="{z["d"]}"/></g>'
+            body += f'<path fill="{c("line")}" d="{d}"/><g clip-path="url(#c{i})"><path fill="{c("out")}" d="{d}"/></g>'
         return body
 
     write("zones", f"{x0} {y0} {x1 - x0} {y1 - y0}", draw)
 
 
-def inventory():
-    """units held by the two market makers at each step; the component knows the scale of the axis"""
-    run, w, h, top, low = data("atlas"), 1000, 420, 12, -54
-    y = lambda v: num((top - v) / (top - low) * h)
-
-    def line(pairs):
-        d = "".join(f"{'H' if i else 'M'}{num(s / run['steps'] * w)}{'V' if i else ' '}{y(v)}" for i, (s, v) in enumerate(pairs))
-        return f"{d}H{w}"
-
-    stroke = 'fill="none" vector-effect="non-scaling-stroke"'
-
-    def draw(c):
-        body = f'<path {stroke} stroke="{c("line")}" d="M0 {y(0)}H{w}"/>'
-        body += f'<path {stroke} stroke="{c("rest")}" stroke-width="1.25" d="{line(run["ppo"])}"/>'
-        return f'{body}<path {stroke} stroke="{c("ink")}" stroke-width="2" d="{line(run["as_"])}"/>'
-
-    write("inventory", f"0 0 {w} {h}", draw, ' preserveAspectRatio="none"')
-
-
 def outlines():
-    m = data("zones")
+    shapes = data("zone-outlines")["zones"].items()
     path = OUT / "outlines.svg"
-    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{"".join(f"""<path id="{z["id"]}" d="{z["d"]}"/>""" for z in m["zones"])}</svg>\n')
+    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{"".join(f"""<path id="{i}" d="{z["d"]}"/>""" for i, z in shapes)}</svg>\n')
     print(path.relative_to(REPO), path.stat().st_size)
 
 
 OUT.mkdir(exist_ok=True)
-viterbo(), zones(), inventory(), outlines()
+viterbo(), zones(), outlines()

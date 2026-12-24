@@ -27,6 +27,8 @@ export interface Facts {
   links?: ItemLink[]
   /** stands where the source link would be, when there is none */
   note?: string
+  /** what changes by itself, by the name the write-up calls it with: {{asOf}} */
+  values?: Record<string, string>
 }
 
 export interface Work extends Facts {

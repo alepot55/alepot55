@@ -1,0 +1,311 @@
+/*
+  ---- the site on one sheet: app/one-page/page.tsx ----
+  On paper and on a wide screen it is the same composition, in em, and only the size of its em differs. On a phone it is a
+  page like the others, without the table of the tools, which needs the width.
+*/
+@layer components {
+  .one-page {
+    padding-top: 1.5rem;
+    line-height: 1.3;
+  }
+
+  .one-page h2 {
+    color: var(--mute);
+    font-weight: 400;
+  }
+
+  .one-page b {
+    font-weight: 600;
+  }
+
+  .one-name {
+    font-size: 17vw;
+    line-height: 0.86;
+    letter-spacing: -0.028em;
+  }
+
+  /* the stem of the P starts after its box, and the A does not */
+  .one-name > span {
+    display: block;
+    margin-left: -0.045em;
+  }
+
+  .one-role {
+    margin-top: 1em;
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .one-job {
+    margin-top: 0.3em;
+  }
+
+  .one-contact {
+    margin-top: 0.75rem;
+  }
+
+  .one-contact a {
+    display: block;
+    padding-block: 0.6875rem;
+  }
+
+  .one-map {
+    margin-top: 1.5rem;
+  }
+
+  .one-map > figcaption {
+    margin-top: 0.75em;
+    color: var(--mute);
+    font-size: 0.8125rem;
+  }
+
+  .one-group,
+  .one-foot > section {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--ink);
+    padding-top: 0.75rem;
+  }
+
+  .one-label {
+    display: block;
+    font-weight: 600;
+  }
+
+  .one-lead .one-label {
+    font-size: 1.3125rem;
+  }
+
+  .one-client .one-label {
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .one-row {
+    position: relative;
+    padding-block: 0.75rem;
+  }
+
+  /* for a finger the whole row is the link */
+  @media (max-width: 1023px) {
+    .one-label::before,
+    .one-foot a::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  .one-tool,
+  .one-cell,
+  .one-key {
+    display: none;
+  }
+
+  .one-foot p {
+    position: relative;
+    margin-top: 0.75rem;
+  }
+
+  .one-foot p > span {
+    display: block;
+    color: var(--mute);
+  }
+
+  @media screen and (min-width: 640px) and (max-width: 1023px) {
+    .one-name {
+      font-size: 6rem;
+    }
+
+    .one-head {
+      display: grid;
+      grid-template-columns: 1fr 17rem;
+      column-gap: 2rem;
+    }
+
+    .one-foot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 2rem;
+    }
+  }
+
+  @media print, (min-width: 1024px) {
+    .one-page {
+      font-size: min(1.5rem, (100vw - 5rem) / 58);
+    }
+
+    .one-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 17em;
+      column-gap: 2em;
+    }
+
+    .one-name {
+      font-size: 5.3em;
+    }
+
+    .one-role {
+      margin-top: 0.65em;
+      font-size: 1.5em;
+    }
+
+    .one-job {
+      font-size: 1.1em;
+    }
+
+    .one-contact {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.1em 2.5em;
+      margin-top: 0.7em;
+    }
+
+    .one-contact a {
+      padding-block: 0.1em;
+    }
+
+    .one-map {
+      margin-top: 0;
+    }
+
+    .one-map > figcaption {
+      margin-top: 0.4em;
+      font-size: 0.8em;
+      line-height: 1.25;
+    }
+
+    .one-works {
+      display: grid;
+      grid-template-columns: 13.25em minmax(0, 1fr) repeat(var(--tools), 1.05em);
+      column-gap: 2px;
+      margin-top: 1.25em;
+    }
+
+    .one-group,
+    .one-group > ul,
+    .one-row {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .one-group {
+      margin-top: 0.6em;
+      padding-top: 0.2em;
+    }
+
+    .one-group > h2 {
+      grid-area: 1 / 1;
+      padding-bottom: 0.15em;
+    }
+
+    .one-group > ul {
+      grid-row: 2;
+      row-gap: 2px;
+    }
+
+    .one-tool {
+      display: block;
+      align-self: end;
+      justify-self: center;
+      transform: rotate(180deg);
+      writing-mode: vertical-rl;
+      padding-top: 0.4em;
+      font-size: 0.85em;
+      line-height: 1;
+    }
+
+    .one-row {
+      padding: 0;
+    }
+
+    .one-words {
+      display: grid;
+      grid-column: 1 / span 2;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+      padding-block: 0.05em;
+    }
+
+    .one-client .one-words {
+      padding-block: 0.25em 0.35em;
+    }
+
+    .one-line {
+      padding-right: 0.75em;
+    }
+
+    .one-client .one-line {
+      grid-column: 2;
+    }
+
+    .one-lead .one-label {
+      font-size: 1.15em;
+    }
+
+    .one-client .one-label {
+      font-size: 1.75em;
+    }
+
+    .one-cell {
+      display: block;
+      background: var(--field);
+    }
+
+    .one-cell[data-used] {
+      background: var(--ink-area);
+    }
+
+    .one-key {
+      display: block;
+      grid-area: 1 / 3 / auto / -1;
+      color: var(--mute);
+      font-size: 0.85em;
+    }
+
+    .one-foot {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1.2fr;
+      column-gap: 2em;
+      margin-top: 2em;
+      font-size: 0.9em;
+    }
+
+    .one-foot > section {
+      margin-top: 0;
+      padding-top: 0.3em;
+    }
+
+    .one-foot p {
+      margin-top: 0.25em;
+    }
+
+    .one-foot > :last-child p > span {
+      display: inline;
+    }
+  }
+
+  @media print {
+    .one-page {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      /* the whole sheet, less what is lost to rounding */
+      min-height: calc(100vh - 2px);
+      padding: 0;
+      /* it always comes to one sheet: 58em wide at least, and 91em tall */
+      font-size: min(12px, 100vw / 58, 100vh / 91);
+    }
+
+    .one-foot {
+      margin-top: 0.75em;
+    }
+  }
+
+  /* no scripts, nothing to press */
+  :root:not([data-theme]) [data-press="print"] {
+    display: none;
+  }
+}

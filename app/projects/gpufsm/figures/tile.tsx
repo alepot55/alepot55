@@ -7,16 +7,16 @@ import { commas } from "@/lib/site"
 export interface Lane {
   title: string
   url: string
-  open: boolean
+  landed: boolean
 }
 
 const COLS = 79
 
 /** words of each title as bars, for screens too narrow to set 79 characters */
-function wordBars(lanes: Lane[], open: boolean): string {
+function wordBars(lanes: Lane[], landed: boolean): string {
   let d = ""
   lanes.forEach((lane, row) => {
-    if (lane.open !== open) return
+    if (lane.landed !== landed) return
     for (const m of lane.title.matchAll(/\S+/g)) d += `M${m.index} ${row + 0.2}h${m[0].length - 0.25}v.6h-${m[0].length - 0.25}z`
   })
   return d
@@ -45,12 +45,12 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
   return (
     <div className="tile" data-mode={mode}>
       <div className="tile-figure relative">
-        <ol className="tile-lanes" aria-label={`${lanes.length} pull request titles, one per lane`}>
+        <ol className="tile-lanes" aria-label={`${lanes.length} pull request titles, one per thread`}>
           {lanes.map((l) => (
             <li key={l.url}>
-              <a href={l.url} target="_blank" rel="noopener noreferrer" className={l.open ? "text-mute" : ""}>
+              <a href={l.url} target="_blank" rel="noopener noreferrer" className={l.landed ? "" : "text-mute"}>
                 {l.title}
-                {l.open && <span className="sr-only"> (open)</span>}
+                {!l.landed && <span className="sr-only"> (not landed)</span>}
               </a>
             </li>
           ))}
@@ -60,10 +60,10 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
           preserveAspectRatio="none"
           className="tile-bars h-[20rem] w-full"
           role="img"
-          aria-label={`${lanes.length} lines of text of different lengths. The space between the end of each line and the end of the longest is the steps a lane runs after its line has ended.`}
+          aria-label={`${lanes.length} lines of text of different lengths. The space between the end of each line and the end of the longest is the steps a thread runs after its line has ended.`}
         >
-          <path d={wordBars(lanes, false)} className="fill-ink" />
-          <path d={wordBars(lanes, true)} className="fill-rest" />
+          <path d={wordBars(lanes, true)} className="fill-ink" />
+          <path d={wordBars(lanes, false)} className="fill-rest" />
         </svg>
         <svg
           viewBox={`0 0 ${COLS} ${lanes.length}`}
@@ -78,19 +78,19 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
 
       <div className="mt-3 text-note">
         <Choice
-          label="Where a lane may leave the loop"
+          label="Where a thread may leave the loop"
           value={mode}
           onChange={setMode}
           options={[
             ["tile", "One exit for all"],
-            ["lane", "One exit per lane"],
+            ["lane", "One exit per thread"],
           ]}
         />
-        <p className="narrow mt-3 min-h-[5.8em] text-mute sm:min-h-[2.9em]" aria-live="polite">
+        <p className="narrow mt-3 min-h-[5.8em] text-mute sm:min-h-[2.9em]" aria-live="polite" aria-atomic="true">
           {mode === "tile"
-            ? `${wait} of ${total} steps belong to lanes that have already finished, in green.`
-            : `Finished lanes are out. The warp still takes ${COLS} steps, without asking all ${lanes.length} lanes at each one.`}{" "}
-          Each row stands for a lane: the title of a pull request of mine, read a character at a time.
+            ? `${wait} of ${total} steps belong to threads that have already finished: the grey at the end of each line.`
+            : `In green, the ${wait} of ${total} steps that finished threads no longer take. The warp still takes ${COLS}, without asking all ${lanes.length} at each one.`}{" "}
+          Each row stands for a thread: the title of a pull request of mine, read a character at a time.
         </p>
       </div>
     </div>

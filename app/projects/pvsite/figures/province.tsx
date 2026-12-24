@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
 import { base } from "@/lib/site"
 
-/** a quarter of the cells each, from the least usable land to the most */
-const STEPS = ["fill-out-1", "fill-out-2", "fill-out", "fill-out-4"]
+/** a quarter of the green cells each, from the least usable land to the most */
+export const STEPS = ["fill-out-1", "fill-out-2", "fill-out", "fill-out-4"]
+const SHADES = ["bg-out-1", "bg-out-2", "bg-out", "bg-out-4"]
 export const FILE = `${base}/figures/province.svg`
 
 /**
@@ -24,6 +25,28 @@ export function Province() {
         </Sheet>
       </div>
     </div>
+  )
+}
+
+/** the four steps in a row, for the key of a map */
+export function Shades({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex gap-[2px] ${className}`} aria-hidden="true">
+      {SHADES.map((tone) => (
+        <span key={tone} className={`h-3 w-3 ${tone}`} />
+      ))}
+    </span>
+  )
+}
+
+/** the name of the lake, in its middle, where the map is large enough to hold it */
+export function Lake({ className = "left-[44%] top-[34.6%]" }: { className?: string }) {
+  return (
+    <span className={`narrow absolute hidden -translate-x-1/2 -translate-y-1/2 text-center text-data leading-[1.15] text-mute lg:block ${className}`}>
+      Lake
+      <br />
+      Bolsena
+    </span>
   )
 }
 

@@ -3,7 +3,7 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     /* the bar, and some air */
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: calc(var(--bar) + 1rem);
   }
 
   body {
@@ -129,50 +129,6 @@
       transition-property: opacity, color, background-color, border-color, text-decoration-color, fill, stroke, visibility, display, overlay !important;
       transition-behavior: allow-discrete !important;
     }
-  }
-}
-
-/* on paper the figures keep their colour, and none is cut in two */
-
-@media print {
-  *,
-  *::before,
-  *::after {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-    /* a sheet is taken in one instant: nothing may be on its way */
-    animation: none !important;
-    transition: none !important;
-  }
-
-  /* not the article that is a whole page: it would leave the first sheet empty */
-  article[id],
-  .figure {
-    break-inside: avoid;
-  }
-
-  /* a heading goes with what it names */
-  h2,
-  h3,
-  div:has(> h2),
-  section > header,
-  .smaller-name {
-    break-after: avoid;
-  }
-
-  .site-bar {
-    position: static;
-  }
-
-  [data-armed],
-  [data-armed] :is(.grow-x, .grow-y, .grow-xy, .wipe, .drop) {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-  }
-
-  .parcels-in > p {
-    position: static !important;
   }
 }
 

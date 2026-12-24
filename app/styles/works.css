@@ -9,44 +9,32 @@
 
   /* a picture beside it goes on to the edge of the screen */
   .to-edge {
-    margin-right: -1.25rem;
-  }
-
-  /* four to a row a figure is as narrow as on a phone, and its words are as large as there */
-  .smaller .text-lead {
-    font-size: 1.3125rem !important;
-  }
-
-  @media (min-width: 640px) {
-    .to-edge {
-      margin-right: -2rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .to-edge {
-      margin-right: calc(max(2.5rem, 50vw - 43.5rem) * -1);
-    }
+    margin-right: calc(var(--page-edge) * -1);
   }
 
   @media (max-width: 767px) {
     .works:not(:target),
-    a:has(+ .works:target) {
+    a:has(+ .works:target),
+    .page:has(.nowhere) a:has(+ .works) {
       display: none;
+    }
+
+    /* at a wrong address the list is what the page is for */
+    .page:has(.nowhere) .works {
+      display: grid;
     }
 
     /* works side by side, each a card with the next one showing at its edge */
     .row {
-      --edge: 1.25rem;
       position: relative;
       display: flex;
       gap: 1.25rem;
-      margin-inline: calc(var(--edge) * -1);
-      padding-inline: var(--edge);
+      margin-inline: calc(var(--page-side) * -1);
+      padding-inline: var(--page-side);
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--edge);
+      scroll-padding-inline: var(--page-side);
       scrollbar-width: none;
       scroll-marker-group: before;
     }
@@ -54,12 +42,6 @@
     .row > * {
       flex: 0 0 min(80vw, 24rem);
       scroll-snap-align: start;
-    }
-
-    @media (min-width: 640px) {
-      .row {
-        --edge: 2rem;
-      }
     }
 
     /* from a mark to its card */
@@ -113,11 +95,7 @@
 
     /* a picture goes to the edge of the screen, a chart keeps the margin */
     .bleed {
-      margin-inline: -1.25rem;
-    }
-
-    .bleed > p {
-      padding-inline: 1.25rem;
+      margin-inline: calc(var(--page-side) * -1);
     }
 
     .peek .bleed,

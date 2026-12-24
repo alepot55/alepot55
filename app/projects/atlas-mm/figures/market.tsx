@@ -11,34 +11,43 @@ const MID = 100
 const HALF = 0.4
 const at = (price: number) => ((price - MID + HALF) / (2 * HALF)) * 100
 
-/** Where the formula quotes, for the units held and the time left. */
+/** Where the formula quotes, for the units held and the time left, and in outline where it would with nothing held. */
 export function Quotes() {
   const [held, setHeld] = useState(10)
   const [left, setLeft] = useState(100)
   const tau = left / 100
-  const middle = MID - held * GAMMA * SIGMA ** 2 * tau
+  const shift = held * GAMMA * SIGMA ** 2 * tau
   const spread = GAMMA * SIGMA ** 2 * tau + (2 / GAMMA) * Math.log(1 + GAMMA / KAPPA)
-  const bid = middle - spread / 2
-  const ask = middle + spread / 2
-  // the two prices meet under the bar, and stop before the edge of the figure
-  const join = `clamp(6.5rem, ${at(middle)}%, 100% - 6.5rem)`
+  const [bid, ask] = [MID - shift - spread / 2, MID - shift + spread / 2]
+  const cents = Math.round(Math.abs(shift) * 100)
+  const said = cents ? `${cents} ${cents === 1 ? "cent" : "cents"} ${held > 0 ? "lower" : "higher"} than with nothing held` : "as with nothing held"
+  const box = { width: `${at(spread) - at(0)}%` }
   return (
     <div className="narrow text-note">
-      <div className="relative h-36" role="img" aria-label={`Holding ${held} units, it buys at ${bid.toFixed(2)} and sells at ${ask.toFixed(2)}. The market price is ${MID.toFixed(2)}.`}>
-        <div className="absolute inset-x-0 top-12 h-12 bg-field" />
-        <div className="absolute top-12 h-12 bg-out" style={{ left: `${at(bid)}%`, width: `${at(ask) - at(bid)}%` }} />
-        <div className="absolute left-1/2 top-8 h-[4.25rem] w-px bg-ink" />
-        <span className="absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap">Market price {MID.toFixed(2)}</span>
-        <span className="absolute top-[6.4rem] -translate-x-full whitespace-nowrap pr-1 text-out" style={{ left: join }}>
-          buys at {bid.toFixed(2)}
-        </span>
-        <span className="absolute top-[6.4rem] whitespace-nowrap pl-1 text-out" style={{ left: join }}>
-          sells at {ask.toFixed(2)}
-        </span>
+      <p className="text-center text-mute" aria-hidden="true">
+        Market price {MID.toFixed(2)}
+      </p>
+      <div className="relative mt-1.5 h-16 bg-field sm:h-20" aria-hidden="true">
+        <span className="absolute inset-y-0 left-1/2 w-px bg-ink" />
+        {/* from where the two prices would be to where they are */}
+        <span className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-out" style={{ left: `${at(MID - Math.max(shift, 0))}%`, width: `${at(Math.abs(shift)) - at(0)}%` }} />
+        <span className="absolute inset-y-3 -translate-x-1/2 border-2 border-rest" style={{ left: "50%", ...box }} />
+        <span className="absolute inset-y-3 -translate-x-1/2 bg-out" style={{ left: `${at(MID - shift)}%`, ...box }} />
       </div>
-      <Slide label="Units held" text={held} min={-45} max={45} value={held} onChange={setHeld} />
-      <Slide label="Time left in the run" text={`${left} percent`} min={0} max={100} value={left} onChange={setLeft} />
-      <p className="mt-1 text-mute">The formula with the settings of the run and its median volatility (how much the price moves), 0.0126. Holding too much moves both prices down, and the shift shrinks as time runs out.</p>
+      <p className="mt-3 min-h-[2.9em] sm:min-h-0" aria-live="polite" aria-atomic="true">
+        <span className="font-semibold">
+          Buys at {bid.toFixed(2)}, sells at {ask.toFixed(2)}:
+        </span>{" "}
+        {said}.
+      </p>
+      <div className="mt-2">
+        <Slide label="Units held" text={held} min={-45} max={45} value={held} onChange={setHeld} />
+        <Slide label="Time left in the run" text={`${left} percent`} min={0} max={100} value={left} onChange={setLeft} />
+      </div>
+      <p className="mt-1 text-mute">
+        Green goes from the price it buys at to the price it sells at, and the outline is the same with nothing held. The settings are those of the run, with its
+        median volatility (how much the price moves), 0.0126. The shift shrinks as time runs out.
+      </p>
     </div>
   )
 }

@@ -8,7 +8,7 @@ const facts: Facts = {
   meta: "Sapienza University of Rome, 2021 to 2024, 110/110 cum laude",
   summary: "110/110 cum laude, Honours Programme, 2024",
   description:
-    "Honours Programme, which adds graduate-level coursework to the degree. The thesis rebuilds rooms from ordinary video as a cloud of small coloured blobs called 3D Gaussians.",
+    "Honours Programme, which adds graduate-level coursework to the degree. The thesis, SplatSLAM, rebuilds a room from a video.",
 }
 
 export default facts

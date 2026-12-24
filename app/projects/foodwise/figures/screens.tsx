@@ -1,29 +1,43 @@
 import { FIRST, LAZY, base } from "@/lib/site"
 
 const FOODWISE = [
-  { file: "foodwise-pantry.webp", alt: "Foodwise, the pantry: what is in the kitchen and when it expires" },
-  { file: "foodwise-cook.webp", alt: "Foodwise, recipes that use what is about to expire" },
-  { file: "foodwise-plan.webp", alt: "Foodwise, the meal plan for the week" },
-  { file: "foodwise-shop.webp", alt: "Foodwise, the shopping list" },
+  { file: "foodwise-pantry", name: "Pantry", shows: "What is in the kitchen, and when it expires" },
+  { file: "foodwise-cook", name: "Cook", shows: "Recipes for what is about to expire" },
+  { file: "foodwise-plan", name: "Plan", shows: "The meals of the week" },
+  { file: "foodwise-shop", name: "Shop", shows: "What is missing for them" },
 ]
 
-const screen = (first?: boolean) => (s: (typeof FOODWISE)[number], i: number) => (
-  // the captures come with the grey corners of a phone; the radius is the one of the screen
-  <img
-    key={s.file}
-    src={`${base}/media/${s.file}`}
-    alt={s.alt}
-    width={600}
-    height={1298}
-    {...(first && !i ? FIRST : LAZY)}
-    className="shade block h-auto w-full rounded-[9.6%/4.44%]"
-  />
-)
+function Screen({ of: { file, name, shows }, first, sizes }: { of: (typeof FOODWISE)[number]; first?: boolean; sizes: string }) {
+  return (
+    // the captures come with the grey corners of a phone; the radius is the one of the screen
+    <img
+      src={`${base}/media/${file}.webp`}
+      srcSet={`${base}/media/${file}-360.webp 360w, ${base}/media/${file}.webp 600w`}
+      sizes={sizes}
+      alt={`Foodwise, ${name}: ${shows.toLowerCase()}`}
+      width={600}
+      height={1298}
+      {...(first ? FIRST : LAZY)}
+      className="shade block h-auto w-full rounded-[9.6%/4.44%]"
+    />
+  )
+}
 
-export function Foodwise({ first }: { first?: boolean }) {
+/** The four screens of the app in the order they are used, each with what it shows under it. */
+export function Foodwise() {
   return (
     <div className="bleed bg-field">
-      <div role="group" aria-label="Four screens of the app" tabIndex={0} className="screens flex gap-4 overflow-x-auto p-5 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:p-6">{FOODWISE.map(screen(first))}</div>
+      <div role="group" aria-label="Four screens of the app" tabIndex={0} className="screens flex gap-4 overflow-x-auto p-5 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:p-6">
+        {FOODWISE.map((s, i) => (
+          <figure key={s.file}>
+            <Screen of={s} first={!i} sizes="(min-width: 768px) 24vw, min(62vw, 16rem)" />
+            <figcaption className="narrow mt-3 text-note leading-snug">
+              <span className="block font-semibold">{s.name}</span>
+              {s.shows}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   )
 }
@@ -32,7 +46,11 @@ export function Foodwise({ first }: { first?: boolean }) {
 export function FoodwiseTwo() {
   return (
     <figure>
-      <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[8%] pt-[8%]">{FOODWISE.slice(0, 2).map(screen())}</div>
+      <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[8%] pt-[8%]">
+        {FOODWISE.slice(0, 2).map((s) => (
+          <Screen key={s.file} of={s} sizes="(min-width: 1024px) 9rem, 34vw" />
+        ))}
+      </div>
       <figcaption className="narrow mt-3 hidden text-note text-mute [.on-home_&]:block">The pantry, and what to cook with what expires soon.</figcaption>
     </figure>
   )

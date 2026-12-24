@@ -22,7 +22,7 @@
   }
 
   /* a phone held sideways */
-  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 499px) {
     .play {
       grid-template-columns: minmax(0, 1fr) clamp(17rem, 100svh - 6rem, 50vw);
       column-gap: 2rem;

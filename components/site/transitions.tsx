@@ -2,9 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types"
 import { calm, turn } from "@/lib/fade"
-import { base } from "@/lib/site"
+import { isNextEntry, pageOfRequest, prefetch } from "@/lib/next-internals"
+import { base, GOING } from "@/lib/site"
 
 /** a page that is here is built in a few frames. If it takes longer than this the old one is let go */
 const PATIENCE = 350
@@ -69,7 +69,10 @@ const come = new Set<string>()
 let onCome: (() => void) | null = null
 function listen() {
   const seen = new PerformanceObserver((list) => {
-    for (const { name } of list.getEntries()) if (name.includes("/index.txt")) come.add(new URL(name).pathname.replace("index.txt", ""))
+    for (const { name } of list.getEntries()) {
+      const page = pageOfRequest(name)
+      if (page) come.add(page)
+    }
     onCome?.()
   })
   seen.observe({ type: "resource", buffered: true })
@@ -160,11 +163,10 @@ export function Transitions() {
   }, [])
 
   useEffect(() => {
-    // Link fetches what is in view. This is for the others. The kind matters: the default one throws
-    // away what Link has fetched, and asks for it again while the reader waits
+    // Link fetches what is in view. This is for the others
     const onReach = (e: Event) => {
       const a = linkOf(e)
-      if (a && a.pathname !== location.pathname) router.prefetch(strip(a.pathname), { kind: PrefetchKind.AUTO })
+      if (a && a.pathname !== location.pathname) prefetch(router, strip(a.pathname))
     }
     // a picture that comes late fades in over its empty place
     const onLoad = (e: Event) => {
@@ -214,6 +216,11 @@ export function Transitions() {
     }
 
     const go = (to: string, within: Element | null, move: () => void, opener?: string) => {
+      try {
+        sessionStorage.setItem(GOING, base + to)
+      } catch {
+        /* no storage: if the page does not come there is a link to it */
+      }
       const from = last.current
       // the work both pages show: the one opened, or on the way back the one it was opened from
       const work = to === "/" || (from !== "/" && opener === from) ? from : to
@@ -301,7 +308,7 @@ export function Transitions() {
       root.dataset.wait = ""
       onCome = () => come.has(a.pathname) && open()
       lost = window.setTimeout(open, LOST)
-      router.prefetch(to, { kind: PrefetchKind.AUTO })
+      prefetch(router, to)
     }
 
     // back and forward: held until the picture of the old page is taken, then given to Next
@@ -309,7 +316,7 @@ export function Transitions() {
       if (replayed) return
       stop()
       const to = strip(location.pathname)
-      if (e.hasUAVisualTransition || !e.state?.__NA || to === last.current) return
+      if (e.hasUAVisualTransition || !isNextEntry(e.state) || to === last.current) return
       e.stopImmediatePropagation()
       go(
         to,

@@ -9,7 +9,7 @@
   .tile-lanes {
     display: none;
     width: 79ch;
-    font-family: var(--font-mono);
+    font-family: var(--font-mono-latin), var(--font-mono);
     /* 79 characters are 47.42em wide, 32 lines are 39.7em tall */
     font-size: min(calc(100cqw / 47.42), calc((100svh - 13rem) / 39.7));
     line-height: 1.24;
@@ -27,10 +27,6 @@
   .tile-lanes a:hover {
     background: var(--ink-area);
     color: var(--paper);
-  }
-
-  .tile-bars {
-    display: block;
   }
 
   @media (min-width: 768px) and (min-height: 500px) {

@@ -1,6 +1,6 @@
 import { WorkPage, metadataOf } from "@/components/work/work-page"
 import facts from "./facts"
-import { After, FiveRuns, Fix, Found, Hours, Kernel, Steps } from "./figures/bug"
+import { FiveRuns, Fix, Found, Kernel, Steps } from "./figures/bug"
 import { InPlace } from "./figures/in-place"
 import { Shift } from "./figures/shift"
 
@@ -13,13 +13,11 @@ export default function Page() {
       opening={<Shift />}
       figures={{
         "five-runs": <FiveRuns />,
-        found: <Found />,
-        fix: <Fix />,
-        hours: <Hours />,
-        kernel: <Kernel />,
         "in-place": <InPlace />,
+        kernel: <Kernel />,
         steps: <Steps />,
-        after: <After />,
+        fix: <Fix />,
+        found: <Found />,
       }}
     />
   )

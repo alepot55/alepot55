@@ -2,9 +2,11 @@ import type { CSSProperties, ReactNode } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Links } from "@/components/home/work"
+import { Whole } from "@/components/site/whole"
 import { MarkdownRenderer } from "@/components/work/markdown"
 import { Peek } from "@/components/work/peek"
 import { ems, words } from "@/lib/measure"
+import { CONTACT } from "@/lib/contact"
 import { glue, preview, siteUrl } from "@/lib/site"
 import { textOf } from "@/lib/text"
 import type { Facts, Work } from "@/lib/types"
@@ -80,7 +82,7 @@ function Section({ heading, slug, body, figure }: Part) {
     return (
       <section id={slug || undefined} className="work-section grid-12 gap-y-4 border-t border-line py-9 lg:py-14">
         <div className="lg:col-span-4">{title}</div>
-        <div className="min-w-0 max-w-[46rem] lg:col-span-8 lg:col-start-5">{text}</div>
+        <div className="min-w-0 lg:col-span-8 lg:col-start-5">{text}</div>
       </section>
     )
   // name, figure, words, as everywhere. On a wide screen the words stay beside a tall figure
@@ -89,7 +91,7 @@ function Section({ heading, slug, body, figure }: Part) {
       <div className="lg:col-span-4">{title}</div>
       <div className="mt-6 min-w-0 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-1">
         <div className="figure">{figure}</div>
-        {wide(body) && <div className="mt-8 max-w-[46rem]">{text}</div>}
+        {wide(body) && <div className="mt-8">{text}</div>}
       </div>
       {!wide(body) && <div className="mt-6 min-w-0 max-w-read lg:sticky lg:top-20 lg:col-span-4 lg:mt-5 lg:self-start">{text}</div>}
     </section>
@@ -143,7 +145,9 @@ function Said({ work, notes }: { work: Work; notes: Part[] }) {
   return (
     <div className="grid-12 mt-8 gap-y-10 lg:mt-14">
       <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1">
-        <p className="client-says page-says">{glue(work.description)}</p>
+        <p className="client-says page-says">
+          <Whole>{glue(work.description)}</Whole>
+        </p>
         <Links note={work.note} className="mt-4" />
       </div>
       <div className="space-y-7 lg:col-span-4 lg:col-start-1 lg:row-start-1">
@@ -176,6 +180,10 @@ export function WorkPage({ of: { id }, opening, figures = {} }: { of: Facts; ope
 
   return (
     <article aria-labelledby="title" data-work={work.href} className="work-page pt-1" style={{ "--em": ems(work.title) } as CSSProperties}>
+      {/* on paper, where there is no bar: whose it is, and where */}
+      <p className="on-paper narrow text-note">
+        <span className="font-semibold">Alessandro Potenza</span> <span>{CONTACT[0].href.replace("mailto:", "")}</span> <span>{siteUrl.replace("https://", "") + work.href}</span>
+      </p>
       <div className="narrow flex justify-between gap-6 text-note">
         <p className="flex flex-wrap items-baseline gap-x-5">
           <Link href={`/#${id}`} className={step}>
