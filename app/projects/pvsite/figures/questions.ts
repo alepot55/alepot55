@@ -26,7 +26,7 @@ export interface Question {
   ask: string
   steps: Step[]
   answer: string
-  /** what the last step writes, once it is confirmed */
+  /** what the last step writes, until it is undone */
   folder?: string
 }
 
@@ -35,11 +35,11 @@ export const NEAR = 10
 const KM = 0.6
 export const [WIDE, HIGH] = [map.w, map.h]
 
-/** the 35 tools, by what they can touch */
+/** the 34 tools, by what they can touch */
 export const TOOLS = [
   { n: 13, does: "read", what: "a parcel, a town, the manual" },
   { n: 14, does: "change the screen", what: "the map, the filters, a page" },
-  { n: 8, does: "write", what: "a folder, a note, a saved search" },
+  { n: 7, does: "write", what: "a folder, a note, a saved search" },
   { n: 0, does: "send or buy", what: "there is no tool for it" },
 ]
 const [READ, SCREEN, WRITE, SEND] = TOOLS.keys()
@@ -119,7 +119,7 @@ export const QUESTIONS: Question[] = [
       { tool: SCREEN, uses: 1, text: `shows the ${byOrte.length} with the most usable land`, look: { ...around(TOWNS.Orte), best: true, edge: edge(byOrte) } },
       { tool: WRITE, uses: 2, text: `a folder named Orte, with the ${byOrte.length} cells` },
     ],
-    answer: "Nothing is written until you confirm.",
+    answer: "Written. The folder is on the map, and one press takes it back.",
     folder: `Folder Orte, ${byOrte.length} cells`,
   },
   {

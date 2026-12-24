@@ -53,7 +53,7 @@ const PLATES: Plate[] = [
       [<Swatch tones={["bg-out-1", "bg-out-2", "bg-out", "bg-out-4"]} />, <>usable land<i> in each square of 600 m</i></>],
       [<Swatch tones={["bg-field"]} />, <><i>the rest of </i>Viterbo province</>],
     ],
-    shows: `${commas(PARCELS.left)} of ${commas(PARCELS.all)} parcels are left. The client searches them with an AI assistant.`,
+    shows: `In one run ${commas(PARCELS.left)} of ${commas(PARCELS.all)} parcels were left. The client searches them with an AI assistant.`,
     still: <Province />,
   },
   {

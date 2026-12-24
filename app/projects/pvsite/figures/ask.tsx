@@ -10,15 +10,6 @@ const PACE = 1000
 const WRITE = 2
 const MIDDLE: Spot = [73.5, 64.5]
 
-/** what is written waits for a yes, and can be taken back */
-const SAID = {
-  asked: "",
-  yes: "Written. The folder is on the map.",
-  no: "Cancelled. Nothing was written.",
-  undone: "Undone. The folder is gone.",
-}
-type Written = keyof typeof SAID
-
 /** A few questions, and what the assistant does with each: a row for each kind of tool, and the map that answers. */
 export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; questions: Question[]; towns: Record<string, Spot> }) {
   // it opens on an answer: at rest the whole province would be the map at the top of the page again
@@ -27,9 +18,8 @@ export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; question
   const [n, setN] = useState(asked.steps.length)
   // what is on the screen stays until a tool changes it, and what is written until it is undone
   const [look, setLook] = useState<Look>(() => asked.steps[n - 1].look!)
-  const [written, setWritten] = useState<Written>("asked")
+  const [folder, setFolder] = useState<string>()
   const figure = useRef<HTMLDivElement>(null)
-  const back = useRef<HTMLDivElement>(null)
   const next = asked.steps[n]
 
   useEffect(() => {
@@ -39,33 +29,27 @@ export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; question
         follow(figure.current, () => {
           setN(n + 1)
           if (next.look) setLook(next.look)
+          if (next.tool === WRITE) setFolder(asked.folder)
         }),
       n ? PACE : PACE / 2,
     )
     return () => clearTimeout(wait)
-  }, [next, n])
+  }, [asked, next, n])
 
   const writes = asked.folder && !next
-  const waits = writes && written === "asked"
-  const answer = (writes && SAID[written]) || asked.answer
-
-  /** the button that was pressed may go, and whoever pressed it with a key goes on from the one that stays */
-  const answered = (how: Written) => () => {
-    setWritten(how)
-    back.current?.querySelector("button")?.focus({ preventScroll: true })
-  }
+  const undone = writes && !folder
 
   return (
     <div ref={figure} className="ask">
-      <Ground look={look} towns={towns} folder={written === "yes" ? asked.folder : undefined} />
+      <Ground look={look} towns={towns} folder={folder} />
       <div className="ask-side">
         <ol role="list" className="narrow grid gap-y-2 text-note leading-[1.3]">
           {tools.map((tool, row) => {
             const taken = asked.steps.slice(0, n).filter((s) => s.tool === row)
-            const undone = row === WRITE && (written === "no" || written === "undone")
-            const uses = undone ? 0 : taken.reduce((sum, s) => sum + s.uses, 0)
+            const gone = undone && row === WRITE
+            const uses = gone ? 0 : taken.reduce((sum, s) => sum + s.uses, 0)
             /** what it did, or what it is there for */
-            const did = undone ? undefined : taken[taken.length - 1]?.text
+            const did = gone ? undefined : taken[taken.length - 1]?.text
             return (
               <li key={tool.does} className="ask-row">
                 <div>
@@ -74,12 +58,7 @@ export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; question
                   </p>
                   <p className="mt-1 flex gap-[2px]" aria-hidden="true">
                     {Array.from({ length: tool.n }, (_, i) => (
-                      <span
-                        key={i}
-                        className={`size-2 transition-colors duration-turn ${
-                          i < uses ? (waits && row === WRITE ? "border border-ink" : "bg-ink") : "bg-line"
-                        }`}
-                      />
+                      <span key={i} className={`size-2 transition-colors duration-turn ${i < uses ? "bg-ink" : "bg-line"}`} />
                     ))}
                   </p>
                 </div>
@@ -92,13 +71,10 @@ export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; question
           })}
         </ol>
         <div className="ask-says narrow text-note leading-[1.35]">
-          <p aria-live="polite" aria-atomic="true">{next ? "" : answer}</p>
+          <p aria-live="polite" aria-atomic="true">{next ? "" : undone ? "Undone. The folder is gone." : asked.answer}</p>
           {writes && (
             <div className="mt-2 grid grid-cols-2 gap-2">
-              {waits && <Press onClick={answered("yes")}>Confirm</Press>}
-              <div ref={back} className="col-start-2 grid">
-                <Press onClick={answered(waits ? "no" : written === "yes" ? "undone" : "asked")}>{waits ? "Cancel" : written === "yes" ? "Undo" : "Ask again"}</Press>
-              </div>
+              <Press onClick={() => (undone ? setN(0) : setFolder(undefined))}>{undone ? "Ask again" : "Undo"}</Press>
             </div>
           )}
         </div>
@@ -112,7 +88,7 @@ export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; question
                 change(e, () => {
                   setAsked(q)
                   setN(0)
-                  if (written !== "yes") setWritten("asked")
+                  if (q.folder) setFolder(undefined)
                 })
               }
               className={`min-h-12 border border-ink px-3 py-1.5 text-left ${q === asked ? "narrow bg-ink leading-tight text-paper" : BUTTON}`}

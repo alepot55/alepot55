@@ -1,14 +1,14 @@
 import { cells } from "@/components/figures/cells"
 
 const SITES = [
-  { n: 4, client: { text: "approved", tone: "bg-ink" }, ours: { text: "listed", tone: "bg-out" } },
-  { n: 13, client: { text: "rejected", tone: "border border-mute" }, ours: { text: "left out", tone: "border border-mute" } },
+  { n: 4, client: { text: "approved", tone: "bg-ink" }, ours: { text: "listed, to be verified", tone: "bg-out" } },
+  { n: 13, client: { text: "rejected", tone: "border border-mute" }, ours: { text: "not listed", tone: "border border-mute" } },
 ]
 
 /** The 17 parcels of two sites the client had already judged: its answer over the one of pvsite. */
 export function Known() {
   return (
-    <div className="narrow text-note" role="img" aria-label="17 parcels of two sites the client had judged: pvsite lists the 4 of the approved site and none of the 13 of the rejected one.">
+    <div className="narrow text-note" role="img" aria-label="17 parcels of two sites the client had judged: the 4 of the approved site are on the list of pvsite, still to be verified, and the 13 of the rejected one are not.">
       {(["client", "ours"] as const).map((who) => (
         <div key={who} className="mt-6 first:mt-0">
           <p className="font-semibold">{who === "client" ? "The client" : "pvsite"}</p>

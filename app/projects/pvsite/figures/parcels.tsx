@@ -72,7 +72,7 @@ export function Parcels() {
       </div>
       <div className="parcels-foot narrow">
         <p className="max-w-[46rem] text-note text-mute">
-          {commas(ALL - OPEN)} are in no category the law opens to solar plants. The lighter squares are {commas(OUT)} more, which a constraint excludes.
+          {commas(ALL - OPEN)} are in no category the law opens to solar plants. The lighter squares are {commas(OUT)} more, which a constraint excludes. All the counts are of one run.
         </p>
         <p className="whitespace-nowrap text-lead leading-tight lg:text-work" aria-hidden="true">
           <b className="font-semibold">{commas(LEFT)}</b> come out
