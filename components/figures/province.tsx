@@ -12,7 +12,7 @@ export const FILE = `${base}/figures/province.svg`
  */
 export function Province() {
   return (
-    <div className="relative" aria-hidden="true">
+    <div className="relative" data-part="picture" aria-hidden="true">
       <Sheet>
         <use href={`${FILE}#base`} className="fill-field" />
       </Sheet>

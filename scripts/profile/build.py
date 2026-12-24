@@ -588,10 +588,10 @@ SNAP, SLIDE = ".7 0 .1 1", ".5 0 .1 1"
 
 # the title as on the site, in lines for a phone, then whose it is, then the key
 SCENES = {
-    viterbo: (("Where a solar", "plant may go"), "pvsite, for a renewable energy developer", [("field", f"{READ:,} parcels, province of Viterbo"), ("out", f"{LEFT:,} that the law leaves open")]),
-    italy: (("Power prices in", "Italy's 7 zones"), "Energy Forecast IT, for the same developer", [("rest", "Error of last week's price"), ("out", "Removed 1 hour ahead, the easiest test")]),
+    viterbo: (("Where a solar", "plant may go"), "pvsite, independent work for a client", [("field", f"{READ:,} parcels, province of Viterbo"), ("out", f"{LEFT:,} left for a solar plant")]),
+    italy: (("Power prices in", "Italy's 7 zones"), "Energy Forecast IT, for the same client", [("rest", "Error of last week's price"), ("out", "Removed 1 hour ahead, the easiest test")]),
     agentrial: (("AI agents,", "tested more", "than once"), "agentrial: 7 tests, 20 runs each", [("out", f"{140 - sum(FAILED)} runs passed"), ("area", f"{sum(FAILED)} failed, {FAILED[-1]} in one test")]),
-    landfill: (("Landfills found", "from a satellite"), "Master's thesis", [("area", "The area a model points at, 38 m wide"), ("out", "A typical heap of waste, 7.5 m wide")]),
+    landfill: (("Landfills", "from a satellite"), "Master's thesis", [("area", "The area a model points at, 38 m wide"), ("out", "A typical heap of waste, 7.5 m wide")]),
     patches: (("21 compiler", "patches landed"), "One square is one patch", []),
 }
 
@@ -924,7 +924,7 @@ def calm(cut, theme):
 
 ALT = (
     "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. "
-    f"The province of Viterbo, read from west to east: in green the land of the {LEFT:,} parcels, of {READ:,}, that the law leaves open to a solar plant. "
+    f"The province of Viterbo, read from west to east: in green the land of the {LEFT:,} parcels, of {READ:,}, left for a solar plant by the law and its constraints. "
     "The seven zones of the Italian power market, and the share of last week's error that the model removes one hour ahead, the easiest test: "
     + ", ".join(f"{z['name']} {round((1 - z['rmae']) * 100)} percent" for z in ZONES["zones"])
     + f". Seven tests of an AI agent, 20 runs each: {sum(FAILED)} runs fail, {FAILED[-1]} of them in one test. "

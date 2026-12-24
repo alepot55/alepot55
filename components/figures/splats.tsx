@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import { Press, Slide } from "@/components/figures/controls"
+import { calm } from "@/lib/fade"
 import { base, commas } from "@/lib/site"
 
 // scripts/figures/splats.py: 11 bytes each, in the order they are painted
@@ -41,6 +42,8 @@ function paint(c: CanvasRenderingContext2D, data: DataView, from: number, to: nu
 export function Splats() {
   const [t, setT] = useState(50)
   const [failed, setFailed] = useState(false)
+  /** with less motion nothing builds up: the finished picture stands here until a hand asks for another number */
+  const [finished, setFinished] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const data = useRef<DataView | null>(null)
   const frame = useRef(0)
@@ -98,8 +101,12 @@ export function Splats() {
   }, [])
 
   useEffect(() => {
+    if (calm()) {
+      setT(100)
+      setFinished(true)
+      return
+    }
     let gone = false
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let ready: Promise<void> | null = null
     // the numbers come a screen ahead, and the first shapes with them; the rest waits for a reader
     const near = new IntersectionObserver(
@@ -107,7 +114,7 @@ export function Splats() {
         if (!entry.isIntersecting) return
         near.disconnect()
         ready = load().then(
-          () => (gone ? undefined : draw(calm ? 100 : 0)),
+          () => (gone ? undefined : draw(0)),
           () => setFailed(true),
         )
       },
@@ -117,7 +124,7 @@ export function Splats() {
       ([entry]) => {
         if (!entry.isIntersecting) return
         seen.disconnect()
-        ready?.then(() => !gone && !calm && data.current && build())
+        ready?.then(() => !gone && data.current && build())
       },
       { threshold: 0.4 },
     )
@@ -141,7 +148,7 @@ export function Splats() {
           width={W}
           height={H}
           className="splats block h-auto w-full"
-          data-failed={failed || undefined}
+          data-failed={failed || finished || undefined}
           style={{ "--still": `url(${base}/media/splats.webp)` } as CSSProperties}
           role="img"
           aria-label={`The living room of the clip, approximated with ${n} Gaussians.`}
@@ -157,7 +164,11 @@ export function Splats() {
           value={t}
           onChange={(v) => {
             cancelAnimationFrame(frame.current)
-            draw(v)
+            setT(v)
+            load().then(
+              () => draw(v),
+              () => setFailed(true),
+            )
           }}
         />
         <Press onClick={() => load().then(build, () => setFailed(true))} className="justify-self-start">

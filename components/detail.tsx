@@ -1,14 +1,15 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { FIGURES } from "@/components/figures"
+import { opening } from "@/components/figures/openings"
 import { SECTION_FIGURES } from "@/components/figures/sections"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import { Peek } from "@/components/peek"
 import { Links } from "@/components/work"
 import { readContent, type Kind } from "@/lib/content-utils"
 import { pages, type Item } from "@/lib/entries"
-import { glue, preview, siteUrl } from "@/lib/site"
+import { ems, words } from "@/lib/measure"
+import { glue, person, preview, siteUrl } from "@/lib/site"
 import { GROUPS, STUDY } from "@/lib/works"
 
 function find(kind: Kind, id: string): Item {
@@ -25,21 +26,33 @@ export function detailParams(kind: Kind): { id: string }[] {
 
 export function detailMetadata(kind: Kind, id: string): Metadata {
   const { title, summary } = find(kind, id)
+  const images = [id === "bcg-x" ? person : preview]
   return {
     title,
     description: summary,
     alternates: { canonical: `${siteUrl}/${kind}/${id}/` },
-    openGraph: { title, description: summary, type: "article", url: `${siteUrl}/${kind}/${id}/`, images: [preview] },
-    twitter: { card: "summary_large_image", title, description: summary, images: [preview] },
+    openGraph: { title, description: summary, type: "article", url: `${siteUrl}/${kind}/${id}/`, images },
+    twitter: { card: "summary_large_image", title, description: summary, images },
   }
 }
 
 interface Part {
   heading: string | null
+  /** the anchor of the section, from the first words of its heading */
+  slug: string
   body: string
   /** `::figure name`, or one or more `::work id`, each on a line of its own */
   figure: ReactNode
 }
+
+const slug = (heading: string) =>
+  heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .split("-")
+    .filter(Boolean)
+    .slice(0, 7)
+    .join("-")
 
 /** the write-up, cut at its headings */
 function parts(markdown: string): Part[] {
@@ -55,7 +68,8 @@ function parts(markdown: string): Part[] {
         return ""
       })
       const figure = figures.length > 1 ? <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2">{figures}</div> : figures[0]
-      return { heading: p.match(/^## (.+)\n/)?.[1] ?? null, body: body.trim(), figure }
+      const heading = p.match(/^## (.+)\n/)?.[1] ?? null
+      return { heading, slug: slug(heading ?? ""), body: body.trim(), figure }
     })
 }
 
@@ -68,9 +82,9 @@ function page(id: string): Item {
 /** a table or a block of code needs the width of the figures */
 const wide = (body: string) => /^(\||```)/m.test(body)
 
-function Section({ heading, body, figure }: Part) {
+function Section({ heading, slug, body, figure }: Part) {
   const title = heading && (
-    <h2 className="text-balance text-lead font-semibold leading-snug">
+    <h2 className="claim">
       <MarkdownRenderer inline content={heading} />
     </h2>
   )
@@ -78,29 +92,92 @@ function Section({ heading, body, figure }: Part) {
 
   if (!figure)
     return (
-      <section className="grid-12 gap-y-3 border-t border-line py-7 lg:py-12">
+      <section id={slug || undefined} className="work-section grid-12 gap-y-4 border-t border-line py-9 lg:py-14">
         <div className="lg:col-span-4">{title}</div>
         <div className="min-w-0 max-w-[46rem] lg:col-span-8 lg:col-start-5">{text}</div>
       </section>
     )
   // name, figure, words, as everywhere. On a wide screen the words stay beside a tall figure
   return (
-    <section className="grid-12 border-t border-line py-10 lg:grid-rows-[auto_1fr] lg:py-20">
+    <section id={slug || undefined} className="work-section grid-12 border-t border-line py-10 lg:grid-rows-[auto_1fr] lg:py-20">
       <div className="lg:col-span-4">{title}</div>
       <div className="mt-6 min-w-0 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-1">
         <div className="figure">{figure}</div>
         {wide(body) && <div className="mt-8 max-w-[46rem]">{text}</div>}
       </div>
-      {!wide(body) && <div className="mt-6 min-w-0 max-w-read lg:sticky lg:top-20 lg:col-span-4 lg:mt-4 lg:self-start">{text}</div>}
+      {!wide(body) && <div className="mt-6 min-w-0 max-w-read lg:sticky lg:top-20 lg:col-span-4 lg:mt-5 lg:self-start">{text}</div>}
     </section>
+  )
+}
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`
+
+/**
+ * What the page holds and how long it is: its headings, which are its claims, each a link. A wide screen has them beside
+ * the figure. On a phone they are behind one line, which says how long they take, so the first section stays near.
+ */
+function Contents({ of, length }: { of: Part[]; length: number }) {
+  const headed = of.filter((p) => p.heading)
+  if (headed.length < 3) return null
+  // at 220 words a minute
+  const line = `${count(headed.length, "section")}, ${count(Math.max(1, Math.round(length / 220)), "minute")}`
+  const list = (
+    <ol role="list" className="contents-list narrow text-note leading-[1.32]">
+      {headed.map((p) => (
+        <li key={p.slug}>
+          <a href={`#${p.slug}`} className="block py-3 hover:text-out lg:[@media(pointer:fine)]:py-[0.3125rem]">
+            {glue(p.heading!.replace(/`/g, ""))}
+          </a>
+        </li>
+      ))}
+    </ol>
+  )
+  return (
+    <nav aria-label="On this page" className="contents min-w-0 border-t border-line max-lg:mt-4 print:hidden">
+      <div className="pt-2 max-lg:hidden">{list}</div>
+      <details className="lg:hidden">
+        <summary className="narrow flex min-h-12 cursor-pointer items-center justify-between gap-4 text-note">
+          <span>{line}</span>
+          <span className="link">
+            <span className="when-closed">Show</span>
+            <span className="when-open">Hide</span>
+          </span>
+        </summary>
+        <div className="pb-3">{list}</div>
+      </details>
+    </nav>
+  )
+}
+
+/**
+ * A work that has words and no figure to show: what it is, in the type of the home page where a figure would be, and beside it
+ * the sections of its write-up as notes.
+ */
+function Said({ work, notes }: { work: Item; notes: Part[] }) {
+  return (
+    <div className="grid-12 mt-8 gap-y-10 lg:mt-14">
+      <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1">
+        <p className="client-says page-says">{glue(work.text)}</p>
+        <Links note={work.note} className="mt-4" />
+      </div>
+      <div className="space-y-7 lg:col-span-4 lg:col-start-1 lg:row-start-1">
+        {notes.map((n) => (
+          <section key={n.slug} id={n.slug} className="max-w-read text-note">
+            <h2 className="font-semibold">{glue(n.heading ?? "")}</h2>
+            <MarkdownRenderer content={n.body} />
+          </section>
+        ))}
+      </div>
+    </div>
   )
 }
 
 const step = "link inline-block py-3"
 
 /**
- * One work on its own page, on the grid of the home page: words at the left and figures at the
- * right, first for the work, then for each claim of the write-up. The next work closes the page.
+ * One work on its own page, on the grid of the home page. The first screen is the work whole: its name as large as the row
+ * lets it be, one line that says what it is, the figure as tall as what is left of the screen, and beside it the words and
+ * the list of the sections. Then one row for each claim of the write-up. The next work closes the page.
  */
 export function Detail({ kind, id }: { kind: Kind; id: string }) {
   const all = pages()
@@ -108,15 +185,20 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
   const work = all[at]
   const previous = all[at - 1]
   const next = all[at + 1]
-  const figure = FIGURES[id]
+  const figure = opening(id)
   const group = GROUPS.find((g) => g.entries.some((e) => e.id === id)) ?? STUDY
+  const markdown = readContent(kind, id)
+  const sections = parts(markdown)
 
   return (
-    <article aria-labelledby="title" data-work={work.href} className="pt-1.5 lg:pt-6">
+    <article aria-labelledby="title" data-work={work.href} className="work-page pt-1" style={{ "--em": ems(work.title) } as CSSProperties}>
       <div className="narrow flex justify-between gap-6 text-note">
-        <Link href={`/#${id}`} className={step}>
-          {group.label}
-        </Link>
+        <p className="flex flex-wrap items-baseline gap-x-5">
+          <Link href={`/#${id}`} className={step}>
+            {group.label}
+          </Link>
+          <span className="text-mute max-sm:-mt-1 max-sm:pb-2">{work.meta}</span>
+        </p>
         <nav aria-label="Previous and next work" className="hidden gap-6 md:flex print:hidden">
           {previous && (
             <Link href={previous.href!} rel="prev" className={step}>
@@ -131,35 +213,35 @@ export function Detail({ kind, id }: { kind: Kind; id: string }) {
         </nav>
       </div>
 
-      <header className="mt-3 lg:mt-5">
-        <h1 id="title" data-part="title" className="w-fit max-w-[30ch] text-page">
+      <header>
+        <h1 id="title" data-part="title" className="work-name w-fit">
           {glue(work.title)}
         </h1>
-        <p className="narrow mt-3 text-note text-mute lg:mt-4">{work.meta}</p>
+        {figure && <p className="work-what narrow text-balance text-lead">{glue(work.summary)}</p>}
       </header>
 
-      <div className="grid-12 mt-7 lg:mt-10">
-        {figure && (
-          <div data-part="figure" className="figure min-w-0 lg:order-last lg:col-span-8">
-            {figure}
+      {figure ? (
+        <>
+          <div className="opening grid-12">
+            <div data-part="figure" className="opening-figure figure min-w-0">
+              {figure}
+            </div>
+            <div className="opening-words pb-4">
+              <p className="max-w-read">{glue(work.text)}</p>
+              <Links links={work.links} note={work.note} className="mt-1 items-baseline [&_a]:py-3" />
+              {work.tools && <p className="narrow mt-1 text-note text-mute">Made with {work.tools.join(", ")}.</p>}
+            </div>
+            <Contents of={sections} length={words(markdown)} />
           </div>
-        )}
-        <div className={figure ? "max-lg:mt-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start" : "lg:col-span-8 lg:col-start-5"}>
-          <p className={figure ? "max-w-read" : "max-w-[34ch] text-work"}>{glue(work.text)}</p>
-          <Links links={work.links} note={work.note} className="mt-1.5 items-baseline [&_a]:py-3" />
-        </div>
-      </div>
-
-      <div className="mt-16 lg:mt-24">
-        {parts(readContent(kind, id)).map((p, i) => (
-          <Section key={i} {...p} />
-        ))}
-        {work.tools && (
-          <p className="grid-12 border-t border-line py-8 text-note text-mute">
-            <span className="narrow lg:col-span-8 lg:col-start-5">Made with {work.tools.join(", ")}.</span>
-          </p>
-        )}
-      </div>
+          <div className={sections.length > 2 ? "lg:mt-20" : "mt-12 lg:mt-20"}>
+            {sections.map((p, i) => (
+              <Section key={i} {...p} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <Said work={work} notes={sections} />
+      )}
 
       {next && (
         <div className="mt-12 border-t border-ink pt-5 lg:mt-20 print:hidden">

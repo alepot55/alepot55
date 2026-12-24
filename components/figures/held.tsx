@@ -17,27 +17,31 @@ function share(pairs: number[][]): number[] {
   return steps.map((n) => (n / run.steps) * 100)
 }
 
+/** the two bins of 5 units or fewer */
+const NEAR = [10, 11]
 const AGENTS = [
-  { name: "The formula", share: share(run.as_), tone: "bg-ink", within: "85 percent of the run holding 5 units or fewer" },
-  { name: "PPO", share: share(run.ppo), tone: "bg-rest", within: "24 percent" },
+  { name: "The formula", share: share(run.as_), near: 86 },
+  { name: "PPO, the trained agent", share: share(run.ppo), near: 39 },
 ]
 const TALLEST = Math.max(...AGENTS.flatMap((a) => a.share))
 
-/** How long each market maker holds how much. */
+/** How long each market maker holds how much. Green is close to nothing, which is what both of them want. */
 export function Held() {
   return (
     <div className="narrow text-note">
-      <div className="space-y-6">
+      <div className="space-y-5">
         {AGENTS.map((a) => (
-          <div key={a.name} role="img" aria-label={`${a.name}: ${BINS.map(([lo, hi], i) => (a.share[i] >= 1 ? `${lo} to ${hi} units ${Math.round(a.share[i])} percent` : "")).filter(Boolean).join(", ")}.`}>
-            <p>
-              <span className="font-semibold">{a.name}</span>, {a.within}
-            </p>
-            <div className="mt-2 grid h-36 grid-cols-[repeat(13,minmax(0,1fr))] items-end gap-[2px] sm:h-44" aria-hidden="true">
+          <div key={a.name} role="img" aria-label={`${a.name} holds 5 units or fewer for ${a.near} percent of the run. ${BINS.map(([lo, hi], i) => (a.share[i] >= 1 ? `${lo} to ${hi} units ${Math.round(a.share[i])} percent` : "")).filter(Boolean).join(", ")}.`}>
+            <div className="grid grid-cols-[repeat(13,minmax(0,1fr))] items-end gap-[2px]" aria-hidden="true">
+              {/* over the bars that are low, before the tall ones */}
+              <p className="col-span-5 col-start-1 row-start-1 self-start leading-tight">
+                <span className="block text-section font-semibold leading-none text-out">{a.near}%</span>
+                <span className="mt-1.5 block font-semibold">{a.name}</span>
+                <span className="text-mute">of the run with 5 units or fewer</span>
+              </p>
               {a.share.map((s, i) => (
-                <span key={i} className={`flex h-full flex-col justify-end ${i === 10 || i === 11 ? "bg-field" : ""}`}>
-                  <span className={`text-center text-data ${s >= 5 ? "" : "invisible"}`}>{Math.round(s)}%</span>
-                  <span className={`grow-y ${a.tone}`} style={{ height: `${(s / TALLEST) * 82}%` }} />
+                <span key={i} className="row-start-1 flex h-36 flex-col justify-end sm:h-40 lg:h-[calc(var(--room,26rem)/2-4rem)]" style={{ gridColumnStart: i + 1 }}>
+                  <span className={`grow-y ${NEAR.includes(i) ? "bg-out" : "bg-rest"}`} style={{ height: `${(s / TALLEST) * 100}%` }} />
                 </span>
               ))}
             </div>
@@ -51,23 +55,23 @@ export function Held() {
           </span>
         ))}
       </div>
-      <p className="mt-1 text-mute">Units held, in steps of five, and the share of the 5,000 steps spent there. The grey band is 5 units or fewer.</p>
+      <p className="mt-1 text-mute">Units held, in steps of five. A bar is the share of the 5,000 steps spent there.</p>
     </div>
   )
 }
 
 const W = 1000
 const H = 400
-const LOW = -20
+const LOW = -40
 const y = (v: number) => ((1 - v) / (1 - LOW)) * H
 const curve = (v: number[]) => v.map((p, i) => `${i ? "L" : "M"}${((i / (v.length - 1)) * W).toFixed(1)} ${y(p).toFixed(1)}`).join("")
 
 /** Profit along the run. The random agent is only its last value. */
 export function Profit() {
   const ends = [
-    { v: -1.69, text: "The formula, -1.69" },
-    { v: -5.78, text: "Random quotes, -5.78" },
-    { v: -19.23, text: "PPO, -19.23" },
+    { v: -1.51, text: "The formula, -1.51" },
+    { v: -5.7, text: "Random quotes, -5.70" },
+    { v: -37.67, text: "PPO, -37.67" },
   ]
   return (
     <div className="narrow text-note">
@@ -78,14 +82,15 @@ export function Profit() {
           preserveAspectRatio="none"
           className="wipe block h-[clamp(15rem,42cqw,24rem)] w-full"
           role="img"
-          aria-label="Profit over the run. The formula ends at minus 1.69 and PPO at minus 19.23, losing at a steady pace. An agent that quotes at random ends at minus 5.78."
+          aria-label="Profit over the run. The formula ends at minus 1.51. PPO loses 37.27 in the first 1,500 steps and ends at minus 37.67. An agent that quotes at random ends at minus 5.70."
         >
           <path d={`M0 ${y(0)}H${W}`} className="stroke-line" vectorEffect="non-scaling-stroke" />
           <path d={curve(run.pnl.ppo)} fill="none" className="stroke-rest" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
           <path d={curve(run.pnl.as_)} fill="none" className="stroke-ink" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-          <path d={`M${W - 24} ${y(-5.78)}H${W}`} className="stroke-ink" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
         </svg>
         <div className="relative w-[8.75rem]" aria-hidden="true">
+          {/* of this one there is the final value, and no line */}
+          <span className="absolute -left-1 h-2 w-2 -translate-y-1/2 bg-ink" style={{ top: `${(y(-5.7) / H) * 100}%` }} />
           {ends.map((e) => (
             <span key={e.text} className="absolute left-2 -translate-y-1/2 whitespace-nowrap" style={{ top: `${(y(e.v) / H) * 100}%` }}>
               {e.text}

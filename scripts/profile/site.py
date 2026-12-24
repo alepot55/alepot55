@@ -70,16 +70,17 @@ def icon_svg():
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">{night}<path class="p" fill="#fff" d="M0 0h60v60H0z"/><path class="i" d="{ran}"/><path fill="{OUT}" d="{waits}"/></svg>\n'
 
 
-def preview():
-    """the first screen of the site in one picture: who, the first line of the list, and its figure.
-    Its words for a screen reader are `preview` in lib/site.ts: change the two together."""
+def preview(work=True):
+    """the first screen of the site in one picture: who, the first line of the list with whose it is, and its figure. Without
+    the `work` it is who alone, for the page of BCG X, which that work is not of.
+    Their words for a screen reader are `preview` and `person` in lib/site.ts: change them together."""
     k, w, h, m = 2, 1200, 630, 56
     im = Image.new("RGB", (w * k, h * k), "#ffffff")
     d = ImageDraw.Draw(im)
     # the province of Viterbo, larger than the picture on the right
     svg = (REPO / "public/figures/province.svg").read_text()
     unit, left, top = 5.6, 470, -46
-    for part, fill in (("base", "#ededed"), ("kept1", "#9fd0b3"), ("kept2", "#5fb084"), ("kept3", OUT), ("kept4", "#00542e")):
+    for part, fill in () if not work else (("base", "#ededed"), ("kept1", "#9fd0b3"), ("kept2", "#5fb084"), ("kept3", OUT), ("kept4", "#00542e")):
         path = re.search(rf'id="{part}" d="([^"]+)"', svg)[1]
         for x, y, a, b in re.findall(r"M(\d+) (\d+)h(\d+)v(\d+)", path):
             x, y, a, b = map(int, (x, y, a, b))
@@ -88,10 +89,17 @@ def preview():
     words = [
         ("Alessandro Potenza", BOLD, 92, 122, 0.9, 0.28),
         ("Forward Deployed AI Engineer, BCG X, Milan", SANS, 34, 182, 1.0, 0.5),
-        ("Where a", LINE, 92, 388, 0.84, 0.26),
-        ("solar plant", LINE, 92, 476, 0.84, 0.26),
-        ("may go", LINE, 92, 564, 0.84, 0.26),
+        ("Where a", LINE, 92, 346, 0.84, 0.26),
+        ("solar plant", LINE, 92, 434, 0.84, 0.26),
+        ("may go", LINE, 92, 522, 0.84, 0.26),
+        ("pvsite, independent work", SANS, 34, 574, 1.0, 0.5),
     ]
+    if not work:
+        words = [
+            ("Alessandro", LINE, 216, 226, 0.84, 0.26),
+            ("Potenza", LINE, 216, 412, 0.84, 0.26),
+            ("Forward Deployed AI Engineer, BCG X, Milan", SANS, 50, 540, 1.0, 0.5),
+        ]
     # a line of words has its own paper, which cuts the figure and not the line above
     for line, face, size, y, up, down in words:
         d.rectangle([0, k * (y - up * size), k * (m + face.width(line, size) + 0.16 * size), k * (y + down * size)], fill="#ffffff")
@@ -104,3 +112,4 @@ if __name__ == "__main__":
     (REPO / "public/icon.svg").write_text(icon_svg())
     icon(180).save(REPO / "public/apple-icon.png", optimize=True)
     preview().quantize(64).save(REPO / "public/preview.png", optimize=True)
+    preview(work=False).quantize(64).save(REPO / "public/preview-person.png", optimize=True)

@@ -31,6 +31,8 @@ component.** The short version:
 
 - Every work is its name, one large figure drawn from its own data, and what the figure shows.
 - One 12-column grid on every page: words in columns 1 to 4, figures in 5 to 12.
+- The first screen is a person at the left and a plate at the right: the surname, the figures and the row in force meet the frame in
+  the same places at every width. The lengths that say where are at the top of its rules in `app/globals.css`.
 - White, black, a few greys and one colour, `out`, which always means "what came out".
 - Two themes on the same names. Never write a hex in a component: `bg-ink`, `fill-out`, `text-paper` are right by day and at night.
 - `.narrow` (Archivo at 82 percent width) for data; the mono for code only.
@@ -52,17 +54,17 @@ Fully static export (`output: "export"` in next.config.mjs):
 | what | where |
 | --- | --- |
 | order of the site, sections, layout of each work | `lib/works.ts` |
-| first screen: its lines and words, its figures, the flight between them | `LINES` in `components/hero.tsx`, `lib/list-figures.ts`, `components/stage.tsx` |
+| first screen: its works and words, its figures, which one is on the plate, the flight between them, where it all stands | `PLATES` in `components/hero.tsx`, `lib/list-figures.ts`, `components/stage.tsx`, `lib/flight.ts`, "the first screen" in `app/globals.css` |
 | facts of each work | `data/projects.ts`, `experiences.ts`, `education.ts`, `achievements.ts`, `skills.ts` |
 | write-ups | `content/projects`, `content/experiences`, `content/education` |
-| figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `sections.tsx` for the write-ups |
+| figures, and the map from id to figure | `components/figures/`, `index.tsx` for the works, `openings.tsx` for the ones larger on their own page, `sections.tsx` for the write-ups |
 | data the figures draw | `data/figures/*.json` |
 | maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py`, once for each theme |
 | colours of the two themes | `.day` and `.night` in `app/globals.css` |
 | which theme a page wears, and Dark Reader | `lib/theme.ts` |
 | `/play/`, a board to play on, linked from the page of Chessboard.js | `app/play/`, `components/play/`, rules and engine in `lib/chess/engine.ts`, positions in `data/figures/chess.json` |
 | GitHub profile | `README.md` and `profile/`, both written by `scripts/profile/build.py` from the words in `scripts/profile/words.md` |
-| link preview and tab icon | `public/`, drawn by `scripts/profile/site.py` |
+| link previews (one with words only, for BCG X) and tab icon | `public/`, drawn by `scripts/profile/site.py` |
 
 `lib/entries.ts` joins the data files into one `Item` per work. `pages()` lists the works that have
 a write-up, in site order; a work without a markdown file has no page and no "Read more".
@@ -92,7 +94,8 @@ PyTorch lands through a bot, so its landed numbers are a list in that script, ea
 The counts written in words ("21 patches", "seven in each") are in `data/projects.ts`,
 `content/projects/upstream-compilers.md`, `scripts/profile/words.md` and `SCENES` in `scripts/profile/build.py`. The
 11 open titles that fill the tile of the automata page to 32 lanes are in `data/figures/tile-open.json`.
-The line of the patches on the first screen draws `data/figures/landed.json`, which the same script writes.
+The calendar of the patches on the first screen draws `data/figures/landed.json`, which the same script writes: the
+project, the number, the day opened and the day landed of each.
 
 ## Writing style
 

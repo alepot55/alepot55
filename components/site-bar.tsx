@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { Contact } from "@/components/contact"
 import { Theme } from "@/components/theme"
 import { CONTACT } from "@/lib/contact"
+import { calm } from "@/lib/fade"
 import type { IndexGroup } from "@/lib/works"
 
 export interface Section {
@@ -15,24 +16,25 @@ export interface Section {
   short: string
 }
 
-/** What the bar has to know about the scroll: the section in view, and whether the name has left. */
+const START = { at: null, gone: false }
+
+/** What the bar has to know about the scroll: the section in view, and whether what the bar takes over has left the page. */
 function useScroll(sections: Section[], home: boolean, pathname: string) {
-  const [state, setState] = useState<{ at: string | null; named: boolean }>({ at: null, named: !home })
+  const [state, setState] = useState<{ page?: string; at: string | null; gone: boolean }>(START)
 
   useEffect(() => {
-    if (!home) return
     let frame = 0
     const read = () => {
       frame = 0
       const edge = window.innerHeight / 3
       let at: string | null = null
-      for (const s of sections) {
+      for (const s of home ? sections : []) {
         const top = document.getElementById(s.id)?.getBoundingClientRect().top
         if (top !== undefined && top <= edge) at = s.id
       }
-      const name = document.querySelector("#name [data-row]")
-      const named = !!name && name.getBoundingClientRect().bottom < 56
-      setState((was) => (was.at === at && was.named === named ? was : { at, named }))
+      const name = document.querySelector(home ? "#name [data-row]" : "#title")
+      const gone = !!name && name.getBoundingClientRect().bottom < 56
+      setState((was) => (was.page === pathname && was.at === at && was.gone === gone ? was : { page: pathname, at, gone }))
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(read)
@@ -47,52 +49,30 @@ function useScroll(sections: Section[], home: boolean, pathname: string) {
     }
   }, [sections, home, pathname])
 
-  return home ? state : { at: null, named: true }
-}
-
-/**
- * A click on a link of the page glides to it, when it is near. The style is set for the click only: in the
- * stylesheet it would also replay the whole page every time the browser goes back to a place.
- */
-function useGlide() {
-  useEffect(() => {
-    const root = document.documentElement
-    let timer = 0
-    const onClick = (e: MouseEvent) => {
-      const link = e.target instanceof Element && e.target.closest('a[href^="#"]')
-      const target = link && document.getElementById(link.getAttribute("href")!.slice(1))
-      // two screens can be followed with the eye. Further away it is a jump
-      if (!target || Math.abs(target.getBoundingClientRect().top) > 2.5 * window.innerHeight) return
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-      root.style.scrollBehavior = "smooth"
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => (root.style.scrollBehavior = ""), 300)
-    }
-    document.addEventListener("click", onClick)
-    return () => {
-      window.clearTimeout(timer)
-      root.style.scrollBehavior = ""
-      document.removeEventListener("click", onClick)
-    }
-  }, [])
+  // what was read on the page before says nothing of this one
+  return state.page === pathname ? state : START
 }
 
 /**
  * The bar on top of every page: the sections, and how to write to me. On a phone the sections and
- * every work are behind one button, and so are the contacts, first of all. On the home page the name joins
- * the bar once the large one is gone.
+ * every work are behind one button, and so are the contacts, first of all. It takes over what leaves the page: on the home
+ * page my name, and on a phone the link of a work to the place it was opened from. On a wide screen the section
+ * in green is that link.
  */
 export function SiteBar({ sections, groups }: { sections: Section[]; groups: IndexGroup[] }) {
   const pathname = usePathname()
   const home = pathname === "/"
-  const { at, named } = useScroll(sections, home, pathname)
+  const { at, gone } = useScroll(sections, home, pathname)
+  const named = gone || !home
   const here = home ? at : groups.find((g) => g.entries.some((e) => e.href === pathname))?.id ?? (pathname.startsWith("/education/") ? "education" : null)
+  /** the section of the work in sight, at the work */
+  const from = !home && sections.find((s) => s.id === here)
   const sheet = useRef<HTMLDialogElement>(null)
   const tabs = useRef<HTMLElement>(null)
   const close = () => sheet.current?.close()
-  useGlide()
 
-  // an open index must not outlive its page, nor the width it is made for
+  // an open index must not outlive the width it is made for, nor a "back". A link in it closes it when its page is there:
+  // components/transitions.tsx
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)")
     wide.addEventListener("change", close)
@@ -108,29 +88,32 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
     const row = tabs.current
     const tab = row?.querySelector<HTMLElement>("[aria-current]")
     if (!row) return
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    row.scrollTo({ left: tab ? tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 : 0, behavior: still ? "auto" : "smooth" })
+    const left = tab ? row.scrollLeft + tab.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2 : 0
+    row.scrollTo({ left, behavior: calm() ? "auto" : "smooth" })
   }, [here])
 
-  const to = (id: string) => (home ? `#${id}` : `/#${id}`)
+  const to = (id: string) => (home ? `#${id}` : `/#${id === here ? pathname.split("/")[2] : id}`)
 
   return (
-    <header className={`site-bar ${home ? "" : "reading"} sticky top-0 z-40 border-b bg-paper ${named ? "border-line" : "border-transparent"}`}>
+    <header className={`site-bar ${home ? "" : "reading"} sticky top-0 z-40 border-b bg-paper transition-[border-color] duration-turn ${named ? "border-line" : "border-transparent"}`}>
       <div className="page flex h-bar items-center gap-x-5 whitespace-nowrap text-note lg:max-[1080px]:gap-x-4 xl:gap-x-8">
         {/* its place is kept while the large name is in view, so the sections never move */}
-        <Link
-          href="/"
-          onClick={() => home && window.scrollTo({ top: 0 })}
-          className={`shrink-0 py-3 font-semibold tracking-[-0.012em] hover:text-out xl:w-[10.5rem] ${home ? "max-lg:hidden" : ""} ${named ? "" : "invisible"}`}
-        >
-          Alessandro Potenza
-        </Link>
-        <nav ref={tabs} aria-label="Sections" className={`tabs relative lg:-m-2 lg:min-w-0 lg:overflow-x-auto lg:p-2 ${home ? "max-lg:-ml-5 max-lg:min-w-0 max-lg:flex-1 max-lg:overflow-x-auto max-lg:pl-5 sm:max-lg:-ml-8 sm:max-lg:pl-8" : "hidden lg:block"}`}>
-          <ul role="list" className="flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 lg:max-[1080px]:gap-x-3 xl:gap-x-6">
+        <div className={`grid shrink-0 xl:w-[10.5rem] [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:justify-self-start ${home ? "max-lg:hidden" : ""}`}>
+          <Link href="/" className={`shown py-3 font-semibold tracking-[-0.012em] hover:text-out ${named ? "" : "away"} ${from && gone ? "max-lg:away" : ""}`}>
+            Alessandro Potenza
+          </Link>
+          {from && (
+            <Link href={to(from.id)} className={`shown link py-3 lg:hidden ${gone ? "" : "away"}`}>
+              {from.label}
+            </Link>
+          )}
+        </div>
+        <nav ref={tabs} aria-label="Sections" className={`tabs relative -my-2 min-w-0 overflow-x-auto py-2 lg:-mx-2 lg:px-2 ${home ? "max-lg:-ml-5 max-lg:flex-1 max-lg:pl-5 sm:max-lg:-ml-8 sm:max-lg:pl-8" : "max-lg:hidden"}`}>
+          <ul role="list" className="relative flex w-max gap-x-5 pr-8 lg:gap-x-4 lg:pr-0 lg:max-[1080px]:gap-x-3 xl:gap-x-6">
             {sections.map((s) => {
-              const className = `block py-3 hover:text-out ${here === s.id ? "font-semibold text-out" : ""}`
+              const className = `block py-3 hover:text-out ${here === s.id ? "text-out" : ""}`
               return (
-                <li key={s.id} data-label={s.short} className="hold">
+                <li key={s.id}>
                   {home ? (
                     <a href={to(s.id)} className={className} aria-current={here === s.id ? "location" : undefined}>
                       {s.short}
@@ -150,12 +133,10 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
           <Contact className="gap-x-4 lg:max-[1080px]:gap-x-3 xl:gap-x-5" />
         </div>
         <div className="-mr-3 ml-auto flex text-body lg:hidden print:hidden">
-          {/* on the home page the sections take its place, and the index has it */}
-          {!home && (
-            <a href={CONTACT[0].href} className="link px-3 py-2.5 max-[319px]:hidden">
-              {CONTACT[0].label}
-            </a>
-          )}
+          {/* on the home page a tall phone has it in sight, under the figure */}
+          <a href={CONTACT[0].href} className={`link px-3 py-2.5 max-[319px]:hidden ${home ? "bar-email" : ""}`}>
+            {CONTACT[0].label}
+          </a>
           {/* a button. Without scripts it goes to the same list at the end of the page */}
           <a
             href="#index"
@@ -182,7 +163,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
         aria-label="Index"
         className="sheet m-0 h-[100dvh] max-h-none w-screen max-w-none overscroll-contain bg-paper p-0 text-ink lg:hidden"
       >
-        <div className="page sticky top-0 z-10 flex h-bar items-center justify-between border-b border-line bg-paper">
+        <div className="sheet-bar page sticky top-0 z-10 flex h-bar items-center justify-between border-b border-line bg-paper">
           <p className="text-body font-semibold tracking-[-0.012em]">Index</p>
           <button type="button" onClick={close} className="link -mr-3 h-11 px-3 text-body">
             Close
@@ -198,7 +179,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
               const group = groups.find((g) => g.id === s.id)
               return (
                 <li key={s.id} className={group ? "col-span-3 border-b border-line py-1" : "py-1"}>
-                  <Link href={to(s.id)} onClick={close} aria-current={here === s.id ? "location" : undefined} className={`block py-3 text-body font-semibold leading-tight ${here === s.id ? "text-out" : ""}`}>
+                  <Link href={to(s.id)} aria-current={here === s.id ? "location" : undefined} className={`block py-3 text-body font-semibold leading-tight ${here === s.id ? "text-out" : ""}`}>
                     {s.label}
                   </Link>
                   {group && (
@@ -208,7 +189,6 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
                           <Link
                             prefetch={false}
                             href={home ? `/#${e.id}` : e.href}
-                            onClick={close}
                             aria-current={e.href === pathname ? "page" : undefined}
                             className={`narrow block py-3 leading-tight ${e.href === pathname ? "font-semibold text-out" : ""}`}
                           >

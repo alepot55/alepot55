@@ -15,7 +15,7 @@ export function Launches() {
   return (
     <div className="flex flex-col gap-4">
       {/* larger cells where the column is narrow: on a phone, and on the home page */}
-      <Field segments={SEGMENTS} rows={73} gap={0.1} label={LABEL} className="hidden sm:block [.on-home_&]:hidden" />
+      <Field segments={SEGMENTS} rows={90} gap={0.1} label={LABEL} className="hidden sm:block [.on-home_&]:hidden" />
       <Field segments={SEGMENTS} rows={107} gap={0.1} label={LABEL} className="sm:hidden [.on-home_&]:block" />
       <ul role="list" className="narrow grid gap-x-8 gap-y-1 text-note max-sm:order-first sm:grid-cols-2 xl:flex xl:flex-wrap">
         {SEGMENTS.map((s) => (

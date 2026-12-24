@@ -69,15 +69,15 @@ export function Timeline() {
     <div>
       <ul role="list" className="narrow mb-5 flex flex-wrap gap-x-7 gap-y-1 text-note">
         <li className="flex items-center gap-2 text-out">
-          <span className="h-[5px] w-6 bg-out" aria-hidden="true" />
+          <span className="h-[7px] w-6 bg-out" aria-hidden="true" />
           {count("landed")} landed
         </li>
         <li className="flex items-center gap-2 text-mute">
-          <span className="h-px w-6 bg-mute" aria-hidden="true" />
+          <span className="h-[7px] w-6 bg-line" aria-hidden="true" />
           {count("open")} open
         </li>
         <li className="flex items-center gap-2 text-mute">
-          <span className="h-[5px] w-6 border-y border-mute" aria-hidden="true" />
+          <span className="h-[7px] w-6 border border-rest" aria-hidden="true" />
           {count("closed")} closed without landing
         </li>
       </ul>
@@ -92,7 +92,16 @@ export function Timeline() {
         {/* above the lines: under them it would be off the screen when a finger is on one */}
         <div className="mt-3 text-note">
           <p className={end}>{outcome(at)}</p>
-          <p className="line-clamp-2 min-h-[2.9em]">{name}</p>
+          <p className="line-clamp-2 h-[2.9em]">{name}</p>
+        </div>
+        {/* the thumb stays where it is while the lines go by under it */}
+        <div className="mt-3 flex gap-2">
+          <Press disabled={at === rows[0]} onClick={() => step(-1)} className="flex-1">
+            Patch before
+          </Press>
+          <Press disabled={at === rows[rows.length - 1]} onClick={() => step(1)} className="flex-1">
+            Patch after
+          </Press>
         </div>
       </div>
 
@@ -139,7 +148,7 @@ export function Timeline() {
                       tabIndex={on ? 0 : -1}
                       data-n={p.n}
                       aria-label={`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}`}
-                      className={`line relative block md:h-[clamp(6px,calc((100svh-24rem)/61),9px)] ${on ? "bg-field" : ""}`}
+                      className={`line relative block md:h-[clamp(6px,calc((var(--room,100svh-12rem)-12rem)/61),9px)] ${on ? "bg-field" : ""}`}
                       onPointerEnter={(e) => e.pointerType === "mouse" && setAt(p)}
                       onPointerDown={(e) => {
                         touch.current = e.pointerType !== "mouse"
@@ -153,12 +162,14 @@ export function Timeline() {
                       }}
                     >
                       <span
-                        className={`absolute top-1/2 -translate-y-1/2 ${
+                        className={`absolute inset-y-px max-md:inset-y-[12%] ${
                           p.state === "landed"
-                            ? "h-[5px] min-w-[8px] bg-out max-md:h-[min(7px,70%)]"
+                            ? "min-w-[8px] bg-out"
                             : p.state === "open"
-                              ? "h-px bg-mute"
-                              : "h-[5px] min-w-[5px] border-y border-mute max-md:h-[min(6px,70%)]"
+                              ? on
+                                ? "bg-rest"
+                                : "bg-line"
+                              : "min-w-[6px] border border-rest"
                         }`}
                         style={{ left: `${left}%`, width: `${right - left}%` }}
                       />
@@ -171,17 +182,9 @@ export function Timeline() {
         </div>
       </div>
 
-      <div className="control reader mt-5 min-h-[3rem] text-note sm:pl-24">
-        <p className="max-md:hidden">{name}</p>
-        <p className={`max-md:hidden ${end}`}>{outcome(at)}</p>
-        <div className="flex gap-2 md:hidden">
-          <Press disabled={at === rows[0]} onClick={() => step(-1)} className="flex-1">
-            Patch before
-          </Press>
-          <Press disabled={at === rows[rows.length - 1]} onClick={() => step(1)} className="flex-1">
-            Patch after
-          </Press>
-        </div>
+      <div className="control reader mt-5 min-h-[3rem] text-note max-md:hidden sm:pl-24">
+        <p>{name}</p>
+        <p className={end}>{outcome(at)}</p>
       </div>
     </div>
   )

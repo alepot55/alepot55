@@ -31,9 +31,10 @@ export function Foodwise({ first }: { first?: boolean }) {
 /** two of the four, large enough to read, for the narrow column of the home page */
 export function FoodwiseTwo() {
   return (
-    <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[8%] pt-[8%]">
-      {FOODWISE.slice(0, 2).map(screen())}
-    </div>
+    <figure>
+      <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[8%] pt-[8%]">{FOODWISE.slice(0, 2).map(screen())}</div>
+      <figcaption className="narrow mt-3 hidden text-note text-mute [.on-home_&]:block">The pantry, and what to cook with what expires soon.</figcaption>
+    </figure>
   )
 }
 
@@ -56,7 +57,7 @@ const CHAPTERS: [string, number][] = [
 export function Book() {
   const total = CHAPTERS.reduce((n, c) => n + c[1], 0)
   return (
-    <div className="flex aspect-[5/4] gap-4 lg:gap-6">
+    <div className="flex aspect-[5/4] gap-4 lg:h-[var(--room)] lg:gap-6">
       <img
         src={`${base}/media/book-cover.webp`}
         alt="The cover of the manual, Informatica per i concorsi pubblici, 2026"

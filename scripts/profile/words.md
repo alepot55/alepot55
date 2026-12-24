@@ -10,9 +10,9 @@ I work with enterprise clients on generative AI, from the first conversation unt
 
 **[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. One of the systems is a content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
 
-**[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, for a renewable energy developer. It checks every parcel of the Italian land registry against the law on solar plants, in all 107 provinces.
+**[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, independent work for a renewable energy developer. It checks every parcel of the Italian land registry against the law on solar plants, in all 107 provinces.
 
-**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, for the same developer. Every day it forecasts the next 96 hours of power prices in seven zones, with a range around each. The map in the film is one hour ahead, the easiest test, against last week's price.
+**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, independent work for the same developer. Every day it forecasts the next 96 hours of power prices in seven zones, with a range around each. The map in the film is one hour ahead, the easiest test, against last week's price.
 
 ### Agents and models
 
@@ -24,7 +24,7 @@ I work with enterprise clients on generative AI, from the first conversation unt
 
 **[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, my bachelor's thesis, rebuilds rooms from ordinary video. It needs no depth sensor, and the camera was never at these viewpoints.
 
-**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, my master's thesis: objects found go from 28 to 66 percent.<br clear="all">
+**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, my master's thesis: in the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.<br clear="all">
 
 ### GPU compilers
 

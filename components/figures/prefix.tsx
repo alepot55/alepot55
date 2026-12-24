@@ -1,3 +1,4 @@
+import { By } from "@/components/figures/by"
 import { commas } from "@/lib/site"
 
 /**
@@ -8,47 +9,32 @@ const PREFIX = 2048
 const SUFFIX = 64
 const BRANCHES = 256
 const ROW = 5
-
-const TOKENS = [
-  { label: "A copy each", n: BRANCHES * (PREFIX + SUFFIX), className: "bg-ink" },
-  { label: "One shared copy", n: PREFIX + BRANCHES * SUFFIX, className: "bg-ink" },
-]
+/** the paper between two bands, so that a stack of copies looks like one */
+const BAND = 8
 
 export function Prefix() {
   const height = BRANCHES * ROW
   return (
-    <div>
-      <div className="relative">
-        <svg
-          viewBox={`0 0 ${PREFIX + SUFFIX} ${height}`}
-          preserveAspectRatio="none"
-          className="block aspect-[336/195] h-auto w-full"
-          role="img"
-          aria-label="The KV cache of 256 branches drawn to scale. Sharing a prompt of 2,048 tokens leaves one row and a thin column: 18,432 tokens of 540,672."
-        >
-          <rect width={PREFIX} height={height} className="fill-out" />
-          <rect width={PREFIX} height={ROW} className="fill-ink" />
-          <rect x={PREFIX} width={SUFFIX} height={height} className="fill-ink" />
-        </svg>
-        <span className="narrow absolute left-3 top-1/2 -translate-y-1/2 bg-out px-1.5 py-1 text-note text-paper" aria-hidden="true">
-          255 copies of the prompt, saved
-        </span>
-      </div>
-      <p className="narrow mt-2 flex justify-between gap-4 text-data text-mute">
-        <span>256 branches, 2,048 tokens they share</span>
-        <span>64 each</span>
+    <div className="narrow">
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span className="text-work font-semibold">{commas(BRANCHES * (PREFIX + SUFFIX))} tokens</span>
+        <span className="text-note">become {commas(PREFIX + BRANCHES * SUFFIX)} with one shared copy</span>
       </p>
-      <ul role="list" className="narrow mt-3 space-y-1 text-data" aria-label="Tokens in the cache of 256 branches">
-        {TOKENS.map((m) => (
-          <li key={m.label} className="grid grid-cols-[8.75rem_1fr] items-center gap-3">
-            <span>{m.label}</span>
-            <span className="flex items-center gap-2">
-              <span className={`h-3 ${m.className}`} style={{ width: `calc((100% - 6.5rem) * ${m.n / TOKENS[0].n})` }} aria-hidden="true" />
-              {commas(m.n)} tokens
-            </span>
-          </li>
-        ))}
-      </ul>
+      <svg
+        viewBox={`0 0 ${PREFIX + SUFFIX} ${height}`}
+        preserveAspectRatio="none"
+        className="mt-2 block h-[calc(var(--ms)*18+1.75rem)] lg:h-[calc(var(--ms)*18+3.25rem)] w-full"
+        role="img"
+        aria-label="The KV cache of 256 branches drawn to scale. Sharing a prompt of 2,048 tokens leaves one row and a thin column: 18,432 tokens of 540,672."
+      >
+        <rect width={PREFIX} height={height} className="fill-out" />
+        <rect x={PREFIX} width={SUFFIX} height={height} className="fill-ink" />
+        <path d={Array.from({ length: BRANCHES / BAND - 1 }, (_, i) => `M0 ${(i + 1) * BAND * ROW}H${PREFIX + SUFFIX}`).join("")} className="stroke-paper" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <rect width={PREFIX} height={ROW} className="fill-ink" />
+      </svg>
+      <p className="mt-2 text-data text-mute">
+        A band is {BAND} of the {BRANCHES} continuations: the {commas(PREFIX)} tokens of the prompt, then {SUFFIX} of its own. <By day="Black" night="White" /> is kept, green is saved.
+      </p>
     </div>
   )
 }

@@ -9,9 +9,8 @@ const LEFT = OPEN - OUT
 /** parcels in a square, and squares in a row of what comes out */
 const EACH = 1000
 const WIDE = 10
-/** rows of what comes out, and how many of them go down past the edge of the wall */
+/** rows of what comes out */
 const DEEP = Math.ceil(LEFT / EACH / WIDE)
-const DROP = DEEP - 1
 
 const n = (v: number) => +v.toFixed(3)
 const grid = (w: number, h: number) =>
@@ -51,7 +50,8 @@ export function Parcels() {
       >
         <Wall cols={24} className="block sm:hidden" />
         <Wall cols={32} className="hidden sm:block lg:hidden" />
-        <Wall cols={44} className="hidden lg:block" />
+        <Wall cols={44} className="hidden lg:block xl:hidden" />
+        <Wall cols={54} className="hidden xl:block" />
       </div>
       <div className="figure parcels-out" aria-hidden="true">
         <svg viewBox={`0 0 ${WIDE} ${DEEP}`} className="drop block h-auto w-full" shapeRendering="crispEdges">
@@ -68,7 +68,7 @@ export function Parcels() {
             </span>
           </span>
           <span className="strip text-note lg:text-body">
-            <span>One square is {commas(EACH)}</span>
+            <span>One square is {commas(EACH)} parcels</span>
           </span>
         </p>
       </div>
