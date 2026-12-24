@@ -1,7 +1,6 @@
 import { WorkPage, metadataOf } from "@/components/work/work-page"
 import facts from "./facts"
 import { Assistant } from "./figures/assistant"
-import { Known } from "./figures/known"
 import { Land } from "./figures/land"
 import { Parcel } from "./figures/parcel"
 import { Provinces } from "./figures/provinces"
@@ -18,7 +17,6 @@ export default function Page() {
       figures={{
         assistant: <Assistant />,
         funnel: <Funnel />,
-        known: <Known />,
         parcel: <Parcel />,
         sizes: <Sizes />,
         provinces: <Provinces />,

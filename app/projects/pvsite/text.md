@@ -10,12 +10,6 @@ The client uses an assistant inside the portal, built on a language model. It ac
 
 The law lists where ground-mounted solar may go: along motorways, around factories, in industrial areas, in closed quarries and landfills, on sites that already have a plant. In one run on the province of Viterbo this test removed 92.7 percent of the parcels, and the constraints took out 3,638 more. Before each delivery, a check compared the current text of the law with the version the rules were written from.
 
-## Two sites the client had already judged
-
-::figure known
-
-They have 17 parcels in all. The 4 of the approved site are on the list of pvsite, still to be verified. The 13 of the rejected one are not on it.
-
 ## Parks and high-risk land are excluded too
 
 ::figure parcel
