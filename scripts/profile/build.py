@@ -341,6 +341,11 @@ def viterbo(cut, near=False):
 APART = {"NORD": (0, 0), "CNOR": (1, 1), "CSUD": (2, 2), "SUD": (3, 3), "CALA": (4, 4), "SICI": (3, 5), "SARD": (0, 3)}
 
 
+def removed(zone):
+    """the share of the error of the day before's price that the model removes"""
+    return 1 - zone["model"] / zone["day"]
+
+
 def italy(cut):
     """seven zones, pulled apart. In each, green is the share of the error that the model removes, from the bottom up"""
     cells = zones()
@@ -351,7 +356,7 @@ def italy(cut):
     out = []
     for i, a in enumerate(ZONES["zones"]):
         mine = sorted((c for c, zone in cells if zone == i), key=lambda c: (-c[1], c[0]))
-        green = round((1 - a["rmae"]) * len(mine))
+        green = round(removed(a) * len(mine))
         ax, ay = (v * step for v in APART[a["id"]])
         side = p - gap
         out += [(x0 + x * p + ax + side / 2, y0 + y * p + ay + side / 2, side, "wall", "out" if j < green else "rest", x + 0.7 * y, i) for j, (x, y) in enumerate(mine)]
@@ -566,7 +571,7 @@ SNAP, SLIDE = ".7 0 .1 1", ".5 0 .1 1"
 # the title as on the site, in lines for a phone, then whose it is, then the key
 SCENES = {
     viterbo: (("Where a solar", "plant may go"), "pvsite, independent work for a client", [("field", f"{READ:,} parcels, province of Viterbo"), ("out", f"{LEFT:,} left for a solar plant")]),
-    italy: (("Power prices in", "Italy's 7 zones"), "Energy Forecast IT, for the same client", [("rest", "Error of last week's price"), ("out", "Removed 1 hour ahead, the easiest test")]),
+    italy: (("Power prices in", "Italy's 7 zones"), "Energy Forecast IT, for the same client", [("rest", "Error of the day before's price"), ("out", "Removed by the model, over a year")]),
     landfill: (("Landfills", "from a satellite"), "Master's thesis", [("area", "The area a model points at, 38 m wide"), ("out", "A typical heap of waste, 7.5 m wide")]),
     patches: (("Compiler", "patches"), "One square is one patch", []),
 }
@@ -684,7 +689,7 @@ def stand_italy(cut, c, type_, moves):
         if not cut.tags:  # too small for names
             continue
         x, y, right = cut.tags[a["id"]]
-        share = f"{round((1 - a['rmae']) * 100)}%"
+        share = f"{round(removed(a) * 100)}%"
         long = SANS.width(a["name"] + " ", cut.tag)
         x -= (long + TITLE.width(share, cut.tag, 0)) if right else 0
         tag = type_.set(SANS, a["name"], x, y, cut.tag, c["ink"]) + type_.set(TITLE, share, x + long, y, cut.tag, c["lit"], 0)
@@ -874,8 +879,8 @@ def calm(cut, theme):
 ALT = (
     "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. "
     f"The province of Viterbo, read from west to east: in green the land of the {LEFT:,} parcels, of {READ:,}, left for a solar plant by the law and its constraints. "
-    "The seven zones of the Italian power market, and the share of last week's error that the model removes one hour ahead, the easiest test: "
-    + ", ".join(f"{z['name']} {round((1 - z['rmae']) * 100)} percent" for z in ZONES["zones"])
+    "The seven zones of the Italian power market, and the share of the error of the day before's price that the model removes, over a year: "
+    + ", ".join(f"{z['name']} {round(removed(z) * 100)} percent" for z in ZONES["zones"])
     + ". A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. "
     f"And the patches that landed: {EACH[0]} in LLVM, {EACH[1]} in Triton and {EACH[2]} in PyTorch."
 )

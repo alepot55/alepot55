@@ -67,7 +67,7 @@ const PLATES: Plate[] = [
       [<Swatch tones={["bg-out"]} />, <>share of the error removed<i> in each zone</i></>],
       [<Swatch tones={["bg-line"]} />, "what is left"],
     ],
-    shows: "It forecasts 96 hours, every day. This is the first hour, the easiest, against last week's price.",
+    shows: "It forecasts the next day, hour by hour, before the auction. Green is against the price of the day before.",
     still: <Zones />,
   },
   {

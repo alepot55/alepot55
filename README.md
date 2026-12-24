@@ -13,7 +13,7 @@
 ><source media="(min-width: 680px) and (max-width: 767px) and (prefers-color-scheme: light)" srcset="profile/film-wide-light.svg"
 ><source media="(prefers-color-scheme: dark)" srcset="profile/film-phone-dark.svg"
 ><source media="(prefers-color-scheme: light)" srcset="profile/film-phone-light.svg"
-><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, left for a solar plant by the law and its constraints. The seven zones of the Italian power market, and the share of last week&#x27;s error that the model removes one hour ahead, the easiest test: North 65 percent, Centre-North 65 percent, Centre-South 61 percent, South 66 percent, Calabria 66 percent, Sicily 66 percent, Sardinia 64 percent. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And the patches that landed: 7 in LLVM, 7 in Triton and 7 in PyTorch."></picture></a></p>
+><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, left for a solar plant by the law and its constraints. The seven zones of the Italian power market, and the share of the error of the day before&#x27;s price that the model removes, over a year: North 42 percent, Centre-North 42 percent, Centre-South 41 percent, South 43 percent, Calabria 40 percent, Sicily 34 percent, Sardinia 35 percent. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And the patches that landed: 7 in LLVM, 7 in Triton and 7 in PyTorch."></picture></a></p>
 
 I build AI agents and machine learning systems for clients.
 
@@ -25,7 +25,7 @@ I build AI agents and machine learning systems for clients.
 
 **[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, independent work for a renewable energy developer. It checks every parcel of the land registry against the Italian law on solar plants, and the client searches what is left with an AI assistant.
 
-**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, independent work for the same developer. Every day it forecasts the next 96 hours of power prices in Italy's seven zones, with a range around each. The map above is the first hour, the easiest, against last week's price.
+**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, independent work for the same developer. Every morning it forecasts the next day's power prices in Italy's seven zones, hour by hour, before the auction sets them. The map above compares its error with the one of the day before's price, over a year rebuilt day by day.
 
 ### Models and agents
 

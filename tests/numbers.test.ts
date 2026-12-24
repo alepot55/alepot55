@@ -6,8 +6,8 @@ import genres from "@/data/figures/genres.json"
 import landed from "@/data/figures/landed.json"
 import trials from "@/data/figures/trials.json"
 import upstream from "@/data/figures/upstream.json"
-import zones from "@/data/figures/zones.json"
 import { tileLanes } from "@/app/projects/gpufsm/figures/lanes"
+import { MEAN } from "@/app/projects/energy-forecast/figures/numbers"
 import { FOUND } from "@/app/projects/perivallon-thesis/figures/numbers"
 import { PARCELS } from "@/app/projects/pvsite/figures/numbers"
 import { LAND, QUESTIONS, TOOLS, TOWNS } from "@/app/projects/pvsite/figures/questions"
@@ -86,4 +86,9 @@ test("the thesis: the objects found, before and after", () => {
   says("perivallon-thesis", `from ${coarse.before} to ${coarse.after} percent`)
   for (const [name, a, b] of [["Plain classifier", coarse.before, fine.before], ["Map copied by the added layer", coarse.after, fine.after]]) says("perivallon-thesis", `| ${name} | ${a} | ${b} |`)
   says("perivallon-thesis", String(teacher))
+})
+
+test("Energy Forecast: the error over the seven zones, and how much smaller it is", () => {
+  says("energy-forecast", `${Math.round((1 - MEAN.model / MEAN.day) * 100)} percent smaller`)
+  for (const error of Object.values(MEAN)) says("energy-forecast", error.toFixed(1))
 })
