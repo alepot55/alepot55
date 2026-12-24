@@ -14,4 +14,4 @@ In the 2025 AIRLab challenge teams classified medical images. The entry that cam
 
 ::work gpufsm
 
-The [study of automata on GPUs](/projects/gpufsm/) began in Advanced Computer Architectures, with Francesco Poloni. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised the project.
+The [study of automata on GPUs](/projects/gpufsm/) began in Advanced Computer Architectures. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised the project.

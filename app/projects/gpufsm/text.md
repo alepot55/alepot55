@@ -36,4 +36,4 @@ A kernel is a program for the GPU, and this one is a best case: LLVM, the compil
 
 ## It began as a course project in 2025
 
-Worked on it with Francesco Poloni, for the Advanced Computer Architectures course at Politecnico di Milano. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. Wrote the paper as its only author.
+The course was Advanced Computer Architectures, at Politecnico di Milano. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised the project. Wrote the paper as its only author.

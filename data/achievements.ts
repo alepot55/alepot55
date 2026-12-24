@@ -7,7 +7,7 @@ export const achievements: Achievement[] = [
     organization: "IEEE High Performance Extreme Computing Conference",
     date: "September 2026",
     description:
-      "The Two Faces of Abstraction Regret: Control-Flow and Memory-Layout Limits of GPU DSLs on Irregular Automata. Sole author. The paper grew out of a 2025 course project with Francesco Poloni, proposed and supervised by Davide Conficconi and Filippo Del Nero at NECST Laboratory.",
+      "The Two Faces of Abstraction Regret: Control-Flow and Memory-Layout Limits of GPU DSLs on Irregular Automata. Sole author. The paper grew out of a 2025 course project, proposed and supervised by Davide Conficconi and Filippo Del Nero at NECST Laboratory.",
     links: [{ label: "Paper on IEEE Xplore", href: "https://doi.org/10.1109/HPEC72120.2026.11802060" }],
   },
   {

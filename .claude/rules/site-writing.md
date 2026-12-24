@@ -32,7 +32,7 @@ These rules cover this repository only, not papers, emails, CVs or cover letters
   "AI agents and machine learning systems for clients". Finished work is a verb in the past with no subject: "Built for a renewable energy
   developer", "Reported the bug and wrote the fix". Otherwise the system is the subject: "The map checks every parcel". Not the passive everywhere.
   `tests/copy.test.ts` looks for it in every text, component and in the README.
-- **His part stays apart from the part of others**, also with no "I": "co-developed", "with Francesco Poloni", "sole author", "led the team".
+- **His part stays apart from the part of others**, also with no "I": "co-developed", "with Camilla Sed", "sole author", "led the team".
   A pass "written later", or patches "here", are anybody's: "Later wrote a compiler pass", "Wrote patches for all five".
 - **Banned constructions**, the first ones checked by `tests/copy.test.ts`: promotional adjectives; a quantity word with no
   quantity; an editorial tail (", rather than X", "and that is the point"); "not X but Y"; a sentence
