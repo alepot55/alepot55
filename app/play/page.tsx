@@ -32,7 +32,7 @@ export default function Page() {
         <Link href="/projects/chessboard-js/" className="link">
           Chessboard.js
         </Link>
-        , my package on npm. The opponent is{" "}
+        , one of the works on this site. The opponent is{" "}
         <a href="https://github.com/alepot55/alepot55/blob/main/lib/chess/engine.ts" className="link">
           a small engine
         </a>{" "}

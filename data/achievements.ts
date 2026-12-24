@@ -7,7 +7,7 @@ export const achievements: Achievement[] = [
     organization: "IEEE High Performance Extreme Computing Conference",
     date: "September 2026",
     description:
-      "The Two Faces of Abstraction Regret: Control-Flow and Memory-Layout Limits of GPU DSLs on Irregular Automata. I am the only author. It grew out of a 2025 course project with Francesco Poloni, proposed and supervised by Davide Conficconi and Filippo Del Nero at NECST Laboratory.",
+      "The Two Faces of Abstraction Regret: Control-Flow and Memory-Layout Limits of GPU DSLs on Irregular Automata. Single author. It grew out of a 2025 course project with Francesco Poloni, proposed and supervised by Davide Conficconi and Filippo Del Nero at NECST Laboratory.",
     links: [{ label: "Paper on IEEE Xplore", href: "https://doi.org/10.1109/HPEC72120.2026.11802060" }],
   },
   {
@@ -15,7 +15,7 @@ export const achievements: Achievement[] = [
     title: "Third of 193 teams, AIRLab challenge",
     organization: "Politecnico di Milano",
     date: "2025",
-    description: "In this challenge of the neural networks course, teams classified medical images. Our entry was an ensemble of Vision Transformers.",
+    description: "In this challenge of the neural networks course, teams classified medical images. The entry of the team was an ensemble of Vision Transformers.",
   },
   {
     id: "merit-scholarship",
@@ -29,6 +29,6 @@ export const achievements: Achievement[] = [
     title: "Tech4Good global finals, with Foodwise",
     organization: "Huawei Seeds for the Future",
     date: "2024",
-    description: "Our team won the national competition and went to the global finals in China. I led it.",
+    description: "Led the team that won the national competition and went to the global finals in China.",
   },
 ]

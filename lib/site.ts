@@ -21,12 +21,11 @@ export const preview = {
 /** names of two words or more: the second half alone at the start of a line is not a name */
 const NAMES = /\b(?:BCG X|RTX (?:PRO )?\d+|Claude 3 Haiku|Computer Science|and Engineering)/g
 
-/** Keep a number on the same line as its unit, a name in one piece, and "I" with its verb. */
+/** Keep a number on the same line as its unit, and a name in one piece. */
 export function glue(text: string) {
   return text
     .replace(/(\d) (?=(?:cm|m|ms|km|MB|GB|hours|days|steps|seconds|milliseconds|percent|times|x \d+)\b)/g, "$1\u00a0")
     .replace(/\bx (?=\d)/g, "x\u00a0")
-    .replace(/\bI (?=[a-z])/g, "I\u00a0")
     .replace(NAMES, (name) => name.replace(/ /g, "\u00a0"))
 }
 

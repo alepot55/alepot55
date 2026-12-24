@@ -15,13 +15,13 @@
 ><source media="(prefers-color-scheme: light)" srcset="profile/film-phone-light.svg"
 ><img src="profile/film-phone.svg" width="100%" alt="Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. A film in which the same squares become one work after the other. The province of Viterbo, read from west to east: in green the land of the 45,728 parcels, of 677,534, left for a solar plant by the law and its constraints. The seven zones of the Italian power market, and the share of the error of the day before&#x27;s price that the model removes, over a year: North 42 percent, Centre-North 42 percent, Centre-South 41 percent, South 43 percent, Calabria 40 percent, Sicily 34 percent, Sardinia 35 percent. A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. And the patches that landed: 7 in LLVM, 7 in Triton and 7 in PyTorch."></picture></a></p>
 
-I build AI agents and machine learning systems for clients.
+AI agents and machine learning systems for clients.
 
 **[Portfolio](https://alepot55.github.io/alepot55/)** &nbsp;&nbsp; [LinkedIn](https://linkedin.com/in/alepot55) &nbsp;&nbsp; [Email](mailto:ap.alessandro.potenza@gmail.com)
 
 ### Client work
 
-**[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. I co-developed the prototype of a content-generation platform for fashion and luxury, to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
+**[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. Co-developed the prototype of a content-generation platform for fashion and luxury, to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
 
 **[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, independent work for a renewable energy developer. It checks every parcel of the land registry against the Italian law on solar plants, and the client searches what is left with an AI assistant.
 
@@ -39,9 +39,9 @@ I build AI agents and machine learning systems for clients.
 ><source media="(min-width: 1012px)" width="1" srcset="profile/air.svg"
 ><img src="profile/air.svg" width="100%" align="right" alt=""></picture></a></p>
 
-**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, my bachelor's thesis, rebuilds rooms from ordinary video, with no depth sensor. The camera was never at these viewpoints.
+**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, a bachelor's thesis, rebuilds rooms from ordinary video, with no depth sensor. The camera was never at these viewpoints.
 
-**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, my master's thesis, finds waste in coarse satellite images. In the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.
+**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, a master's thesis, finds waste in coarse satellite images. In the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.
 
 **[Verify-CBL](https://github.com/alepot55/verify-cbl)** looks for an amount that COBOL and its Java translation round differently.
 

@@ -76,7 +76,7 @@ const PLATES: Plate[] = [
     name: "Politecnico di Milano",
     kind: "master's thesis",
     short: "Landfills",
-    whose: ["My master's thesis, Politecnico di Milano"],
+    whose: ["Master's thesis, Politecnico di Milano"],
     key: [
       [<Swatch tones={["bg-ink"]} />, <>found before<i>: one square is 1 percent of the objects</i></>],
       [<Swatch tones={["bg-out"]} />, "found more now"],
@@ -90,7 +90,7 @@ const PLATES: Plate[] = [
     name: "SplatSLAM",
     kind: "bachelor's thesis",
     short: "SplatSLAM",
-    whose: ["SplatSLAM, my bachelor's thesis, Sapienza"],
+    whose: ["SplatSLAM, bachelor's thesis, Sapienza"],
     key: [],
     shows: "Rendered from an ordinary video, as seen from a place where the camera never was.",
     still: <img src={`${base}/media/splatslam.webp`} width={1400} height={792} alt="" {...LAZY} />,
@@ -302,7 +302,7 @@ function Play() {
 export function Hero() {
   return (
     <div className="hero-box">
-      <section className="hero" aria-label="Alessandro Potenza, and five of his works">
+      <section className="hero" aria-label="Alessandro Potenza, and five works">
         <div className="person">
           <h1 id="name">
             <span data-row className="name-first">

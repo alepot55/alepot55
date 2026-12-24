@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { globSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { achievements } from "@/data/achievements"
 import { GROUPS, WORKS } from "@/lib/works"
@@ -26,7 +26,11 @@ const prose: [where: string, said: string][] = [
 
 const words = (list: string) => new RegExp(`\\b(?:${list.replace(/\s*,\s*/g, "|")})\\b`, "gi")
 
+/** the owner in the first person, or as a "he" */
+const PERSON = /\b(?:(?<!A\.)I|I'(?:m|ve|d|ll)|[Mm](?:y|e|ine|yself)|[Ww]e|[Oo]urs?|[Uu]s|[Hh]e|[Hh]is|[Hh]im)\b/g
+
 const BANNED: [rule: string, pattern: RegExp][] = [
+  ["the first person: a noun for what goes on, a verb in the past for what is done, or the system as the subject", PERSON],
   ["an adjective that promotes", words("promising, powerful, robust, seamless, cutting-edge, state-of-the-art, comprehensive, critical, actually, genuinely, truly, simply, significantly, substantially, dramatically, considerably, essential")],
   ["a quantity with no number", words("a fraction of, several, many, a good deal, a lot of")],
   ["a hidden verb", words("performs?, conducts?, carr(?:y|ies) out, makes? use of, gives? rise to, has the effect of, serves? to, is responsible for")],
@@ -42,6 +46,16 @@ for (const [rule, pattern] of BANNED)
     const found = prose.flatMap(([where, said]) => [...said.matchAll(pattern)].map((m) => `${where}: ...${said.slice(Math.max(0, m.index - 40), m.index + 50).replace(/\n/g, " ")}...`))
     assert.deepEqual(found, [])
   })
+
+// what the figures and the pages say is in their code: without the comments, a word that stands alone is said to a reader. `me`, `mine` and `us` are names there
+test("no component and no file of the GitHub profile speaks in the first person", () => {
+  const files = [...globSync("{app,components,lib,data}/**/*.{ts,tsx}"), "scripts/profile/words.md", "README.md"]
+  const found = files.flatMap((file) => {
+    const said = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*/g, "")
+    return [...said.matchAll(/(?<![-\w.<])(?:I|I'(?:m|ve|d|ll)|[Mm]y|[Mm]yself|[Ww]e|[Oo]urs?|[Hh]is)(?![-\w(.])/g)].map((m) => `${file}: ...${said.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, " ")}...`)
+  })
+  assert.deepEqual(found, [])
+})
 
 test("a summary is one line: 13 words, 70 characters", () => {
   const long = WORKS.filter((w) => count(w.summary) > 13 || w.summary.length > 70)

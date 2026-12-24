@@ -12,9 +12,9 @@ const facts: Facts = {
   meta: year === "2026" ? year : `2026 to ${year}`,
   summary: "Mostly bug fixes in MLIR, Triton and torch.compile",
   brief:
-    "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. sparsify and FlagGems are libraries that use Triton. My patches are mostly bug fixes. Most of the bugs come from random test programs, from my interpreter ttsem or from reading the compiler. One line is one patch, from the day it was opened.",
+    "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. sparsify and FlagGems are libraries that use Triton. The patches here are mostly bug fixes. Most of the bugs come from random test programs, from the interpreter ttsem or from reading the compiler. One line is one patch, from the day it was opened.",
   description:
-    "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. sparsify and FlagGems are libraries that use Triton. Most of my patches add a test that fails without the fix. Most of the bugs come from random test programs, from my interpreter ttsem or from reading the compiler. One line is one patch, from the day it was opened to the day it landed or was closed.",
+    "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. sparsify and FlagGems are libraries that use Triton. Most of the patches here add a test that fails without the fix. Most of the bugs come from random test programs, from the interpreter ttsem or from reading the compiler. One line is one patch, from the day it was opened to the day it landed or was closed.",
   tools: ["C++", "MLIR", "LLVM", "OpenAI Triton", "PyTorch", "Python"],
   links: [
     { label: "Merged in LLVM", href: "https://github.com/llvm/llvm-project/pulls?q=is%3Apr+author%3Aalepot55+is%3Amerged" },

@@ -1,4 +1,4 @@
-## Three of the bugs I fixed in LLVM
+## Three of the bugs fixed in LLVM
 
 | Patch | What was wrong |
 | --- | --- |
@@ -18,7 +18,7 @@ At a barrier, threads wait for each other. Triton already puts one at the end of
 
 A kernel is a program for the GPU. When a kernel splits a tensor it had just joined, Triton kept a half that nothing used. If that is a matrix product, [the patch](https://github.com/triton-lang/triton/pull/10766) removes it with all its shared memory.
 
-## Six silent wrong answers I fixed in `torch.compile`
+## Six silent wrong answers fixed in `torch.compile`
 
 | Patch | What was wrong |
 | --- | --- |
@@ -29,7 +29,7 @@ A kernel is a program for the GPU. When a kernel splits a tensor it had just joi
 | [Integer division on the GPU](https://github.com/pytorch/pytorch/pull/198598) | The smallest integer divided by a negative number had the wrong sign. |
 | [`neg` and `abs` on the CPU](https://github.com/pytorch/pytorch/pull/198601) | The smallest integer overflowed, and a later `argmax` was wrong. |
 
-## Bugs that other people fixed from my reports
+## Bugs reported, then fixed by other people
 
 | Report | What went wrong | Fix |
 | --- | --- | --- |

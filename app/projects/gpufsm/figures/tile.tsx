@@ -90,7 +90,7 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
           {mode === "tile"
             ? `${wait} of ${total} steps belong to threads that have already finished: the grey at the end of each line.`
             : `In green, the ${wait} of ${total} steps that finished threads no longer take. The warp still takes ${COLS}, without asking all ${lanes.length} at each one.`}{" "}
-          Each row stands for a thread: the title of a pull request of mine, read a character at a time.
+          Each row stands for a thread: the title of one of the compiler patches, read a character at a time.
         </p>
       </div>
     </div>

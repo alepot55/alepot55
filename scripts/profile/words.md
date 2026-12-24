@@ -2,13 +2,13 @@
 
 {{film}}
 
-I build AI agents and machine learning systems for clients.
+AI agents and machine learning systems for clients.
 
 **[Portfolio](https://alepot55.github.io/alepot55/)** &nbsp;&nbsp; [LinkedIn](https://linkedin.com/in/alepot55) &nbsp;&nbsp; [Email](mailto:ap.alessandro.potenza@gmail.com)
 
 ### Client work
 
-**[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. I co-developed the prototype of a content-generation platform for fashion and luxury, to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
+**[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. Co-developed the prototype of a content-generation platform for fashion and luxury, to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
 
 **[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, independent work for a renewable energy developer. It checks every parcel of the land registry against the Italian law on solar plants, and the client searches what is left with an AI assistant.
 
@@ -18,9 +18,9 @@ I build AI agents and machine learning systems for clients.
 
 {{room}}
 
-**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, my bachelor's thesis, rebuilds rooms from ordinary video, with no depth sensor. The camera was never at these viewpoints.
+**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, a bachelor's thesis, rebuilds rooms from ordinary video, with no depth sensor. The camera was never at these viewpoints.
 
-**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, my master's thesis, finds waste in coarse satellite images. In the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.
+**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, a master's thesis, finds waste in coarse satellite images. In the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.
 
 **[Verify-CBL](https://github.com/alepot55/verify-cbl)** looks for an amount that COBOL and its Java translation round differently.
 

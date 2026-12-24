@@ -28,8 +28,11 @@ These rules cover this repository only, not papers, emails, CVs or cover letters
   with a number only when that is the result; a write-up at most 500 words, table syntax not counted; a section at most 90 words and 3 sentences.
 - **No closing reflection.** If a lesson is real it goes in the section holding its evidence.
 - **Three or more parallel facts sharing a schema become a table**, not a list of sentences.
-- **First person for provenance only**: what I built, when, with whom, what a reviewer rejected.
-- **Banned constructions**, the first six checked by the linter: promotional adjectives; a quantity word with no
+- **Never the first person** (I, my, me, we, our), and never "he" or the name of the owner in its place. In his words, it is "a bit unprofessional". What goes on is a noun:
+  "AI agents and machine learning systems for clients". What is done is a verb in the past with no subject: "Built for a renewable energy
+  developer", "Reported it and wrote the fix". Otherwise the system is the subject: "The map checks every parcel". Not the passive everywhere.
+- **His part stays apart from the part of others**: "co-developed", "with Francesco Poloni", "single author", "led the team".
+- **Banned constructions**, the first ones checked by `tests/copy.test.ts`, as the first person is in every text, component and README: promotional adjectives; a quantity word with no
   quantity; an editorial tail (", rather than X", "and that is the point"); "not X but Y"; a sentence
   whose subject is the previous sentence; a hidden verb; a sentence that stays true under another
   project's title; an epigram. The site is allowed one epigram in total.

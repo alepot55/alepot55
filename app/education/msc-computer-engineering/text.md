@@ -8,7 +8,7 @@ In the [thesis](/projects/perivallon-thesis/) a second model, the teacher, sees 
 
 ::figure teams
 
-In the 2025 AIRLab challenge teams classified medical images. Our entry combined the answers of a group of Vision Transformers.
+In the 2025 AIRLab challenge teams classified medical images. The entry of the team combined the answers of a group of Vision Transformers.
 
 ## A course project became a paper
 

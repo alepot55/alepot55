@@ -2,7 +2,7 @@
 
 ::figure releases
 
-Each square in the figure is one version, above its month. I wanted to drive a chess board from a script. What I found either needed jQuery or drew the pieces and left the rules to someone else.
+Each square in the figure is one version, above its month. The aim was to drive a chess board from a script. The libraries found at the time either needed jQuery or drew the pieces and left the rules to someone else.
 
 ## One call puts a board on the page
 
@@ -26,4 +26,4 @@ Moves, legality, undo, history and the end of the game all have a method, so a p
 
 ## A page to play on, with an opponent
 
-[The page where you can play](/play/) has three famous positions and a full game. The board is this package. The opponent, a small engine I made for that page, runs in the browser.
+[The page where you can play](/play/) has three famous positions and a full game. The board is this package. The opponent, a small engine written for that page, runs in the browser.

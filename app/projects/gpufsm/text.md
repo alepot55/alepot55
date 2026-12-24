@@ -22,7 +22,7 @@ This automaton is in a single state at a time. The paper has Triton at 5 to 13 t
 
 The faster algorithm visits only the states the automaton is in. CUDA and Triton both gain from it, so the distance between them stays. On one warp Triton runs 2.8 to 3.7 times faster than on four, which would leave it at about twice the time of CUDA. That run is not in the artifact.
 
-## My compiler pass gives each thread its own exit
+## A compiler pass gives each thread its own exit
 
 ::figure tile
 
@@ -32,8 +32,8 @@ In Triton the threads of a warp go around a loop together until the last one is 
 
 ::figure pass
 
-A kernel is a program for the GPU, and this one is a best case: LLVM, the compiler under Triton, can then replace its whole loop with a formula. Counting the time to launch it, it is 2.3 to 2.9 times faster. I proposed the pass in [issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A reviewer preferred an extension, so it is a plugin.
+A kernel is a program for the GPU, and this one is a best case: LLVM, the compiler under Triton, can then replace its whole loop with a formula. Counting the time to launch it, it is 2.3 to 2.9 times faster. [Issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774) proposed the pass to Triton. A reviewer preferred an extension, so it is a plugin.
 
 ## It began as a course project in 2025
 
-I worked on it with Francesco Poloni for the Advanced Computer Architectures course at Politecnico di Milano. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. I am the paper's only author.
+The project was done with Francesco Poloni, for the Advanced Computer Architectures course at Politecnico di Milano. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. The paper has a single author.

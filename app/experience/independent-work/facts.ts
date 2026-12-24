@@ -10,7 +10,7 @@ const facts: Facts = {
   brief:
     "Python and algorithms, and the technical side of their theses. One square is one hour, for the first 800.",
   description:
-    "I also help with the technical side of their theses. One square is one hour, for the first 800. My other independent work is two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
+    "The lessons also cover the technical side of their theses. One square is one hour, for the first 800. The other independent work is two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
 }
 
 export default facts
