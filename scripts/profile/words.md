@@ -2,7 +2,7 @@
 
 {{film}}
 
-I work with enterprise clients on generative AI, from the first conversation until the system is in use.
+I build AI agents and machine learning systems for clients.
 
 **[Portfolio](https://alepot55.github.io/alepot55/)** &nbsp;&nbsp; [LinkedIn](https://linkedin.com/in/alepot55) &nbsp;&nbsp; [Email](mailto:ap.alessandro.potenza@gmail.com)
 
