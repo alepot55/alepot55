@@ -5,7 +5,7 @@
 export const skills: Record<string, string[]> = {
   Programming: ["Python", "C++", "C", "Java", "SQL", "JavaScript", "TypeScript"],
   Models: ["PyTorch", "TensorFlow", "Scikit-learn", "LLM APIs"],
-  Systems: ["CUDA", "OpenAI Triton", "MLIR", "LLVM", "Linux", "Docker", "Kubernetes", "GCP", "AWS"],
+  Systems: ["CUDA", "OpenAI Triton", "MLIR", "LLVM", "Linux", "Docker", "GCP", "AWS"],
   Data: ["PostgreSQL", "MongoDB", "MySQL", "Redis", "Spark"],
   "Formal methods": ["Z3 SMT Solver"],
   Web: ["React", "Node.js", "FastAPI"],
