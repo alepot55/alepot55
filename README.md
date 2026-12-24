@@ -25,7 +25,7 @@ I build AI agents and machine learning systems for clients.
 
 **[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, independent work for a renewable energy developer. It checks every parcel of the land registry against the Italian law on solar plants, and the client searches what is left with an AI assistant.
 
-**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, independent work for the same developer. Every morning it forecasts the next day's power prices in Italy's seven zones, hour by hour, before the auction sets them. The map above compares its error with the one of the day before's price, over a year rebuilt day by day.
+**[Energy Forecast IT](https://alepot55.github.io/alepot55/projects/energy-forecast/)**, independent work for the same developer. Every morning it forecasts the next day's power prices in Italy's seven zones, hour by hour, before the auction sets them. The map above compares its error with that of the day before's price, over a year rebuilt day by day.
 
 ### Models and agents
 

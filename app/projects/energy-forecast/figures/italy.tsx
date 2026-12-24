@@ -82,7 +82,7 @@ export function Italy() {
           </span>
         </div>
         <p className="mt-3 text-note" aria-live="polite" aria-atomic="true">
-          The forecast is off by <b className="font-semibold">{zone.model.toFixed(1)} euros</b> per megawatt hour, the price of the day before by <b className="font-semibold">{zone.day.toFixed(1)}</b>, the one of a week before by <b className="font-semibold">{zone.week.toFixed(1)}</b>.
+          The forecast is off by <b className="font-semibold">{zone.model.toFixed(1)} euros</b> per megawatt hour, the price of the day before by <b className="font-semibold">{zone.day.toFixed(1)}</b>, the price of a week before by <b className="font-semibold">{zone.week.toFixed(1)}</b>.
         </p>
         <Key
           className="mt-3 text-mute"

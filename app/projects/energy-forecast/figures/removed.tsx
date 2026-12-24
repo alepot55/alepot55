@@ -40,7 +40,7 @@ export function Removed() {
         ))}
       </ul>
       <p className="mx-[var(--gutter)] mt-3 max-w-[56rem] text-mute">
-        {glue(`In euros per megawatt hour, on average over a year rebuilt day by day. Over the seven zones the model is off by ${MEAN.model.toFixed(1)}, the price of the day before by ${MEAN.day.toFixed(1)}, the one of a week before by ${MEAN.week.toFixed(1)}.`)}
+        {glue(`In euros per megawatt hour, on average over a year rebuilt day by day. Over the seven zones the model is off by ${MEAN.model.toFixed(1)}, the price of the day before by ${MEAN.day.toFixed(1)}, the price of a week before by ${MEAN.week.toFixed(1)}.`)}
       </p>
     </div>
   )
