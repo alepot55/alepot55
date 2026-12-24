@@ -1,8 +1,8 @@
-## 22 versions since July 2024
+## On npm since July 2024
 
 ::figure releases
 
-I wanted to drive a chess board from a script, and what I found either needed jQuery or drew the pieces and left the rules to someone else. It was the first package I published, as `@alepot55/chessboardjs`.
+Each square in the figure is one version, above its month. I wanted to drive a chess board from a script. What I found either needed jQuery or drew the pieces and left the rules to someone else.
 
 ## One call puts a board on the page
 
@@ -19,8 +19,8 @@ board.getLegalMoves("g8")
 board.isCheckmate()
 ```
 
-Moves, legality, undo, history and the end of the game all have a method, so a puzzle or a lesson can play the board without a mouse. The rules come from [chess.js](https://github.com/jhlywa/chess.js), bundled in, and an illegal move goes back to its square.
+Moves, legality, undo, history and the end of the game all have a method, so a puzzle or a lesson can play the board without a mouse. The rules come from [chess.js](https://github.com/jhlywa/chess.js), bundled in, and after an illegal move the piece goes back to its square.
 
-## Three famous positions, and a full game
+## A page to play on, with an opponent
 
-[The page where you can play them](/play/) starts from Paris 1858, with White to mate in two. The board is this package. The opponent is a small engine I wrote for that page, and it runs in the browser.
+[The page where you can play](/play/) has three famous positions and a full game. The board is this package. The opponent, a small engine I made for that page, runs in the browser.

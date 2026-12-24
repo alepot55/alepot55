@@ -6,9 +6,9 @@ export const projects: Project[] = [
     title: "Automata on the GPU",
     summary: "One automaton in 4 GPU languages, a paper at IEEE HPEC 2026",
     brief:
-      "A finite automaton looks for a list of patterns in a text. I timed one in four GPU languages on an RTX 4070: OpenAI's Triton, at its defaults, takes 6 to 8 times as long as NVIDIA's CUDA. The paper is at IEEE HPEC 2026. My later compiler pass lets each thread leave a loop on its own.",
+      "A finite automaton looks for a list of patterns in a text. The paper times one in four GPU languages, on an RTX 4070. OpenAI's Triton, at its defaults, takes 6 to 8 times as long as NVIDIA's CUDA. A compiler pass I wrote later lets each thread leave a loop on its own.",
     description:
-      "A finite automaton looks for a whole list of patterns in a text at once. I timed the same one in four GPU languages. In CUDA and NVIDIA Warp the code is for one thread. In Gluon and OpenAI's Triton it is for a tile, a block of data that groups of 32 threads, called lanes, work through together. The measurements are in my paper at IEEE HPEC 2026, and my later compiler pass lets each lane leave a loop on its own.",
+      "A finite automaton looks for a whole list of patterns in a text at once. The paper times the same one in four GPU languages. In CUDA and NVIDIA Warp the code is for one thread. In Gluon and OpenAI's Triton it is for a tile, a block of data that groups of 32 threads, called lanes, work through together. A compiler pass I wrote later lets each lane leave a loop on its own.",
     technologies: ["OpenAI Triton", "CUDA", "NVIDIA Warp", "C++", "MLIR", "LLVM", "Python", "Nsight Compute"],
     period: "2025 to 2026",
     links: [
@@ -20,11 +20,11 @@ export const projects: Project[] = [
   {
     id: "upstream-compilers",
     title: "Compiler patches",
-    summary: "21 patches landed in LLVM, Triton and PyTorch",
+    summary: "Mostly bug fixes in MLIR, Triton and torch.compile",
     brief:
-      "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. Since June 2026, 21 of my patches have landed in them. One line is one patch. Most fix bugs found by random test programs, by my interpreter ttsem or by an audit of the compiler. Other people fixed nine more bugs from my reports.",
+      "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. My patches are mostly bug fixes. Most of the bugs come from random test programs, from my interpreter ttsem or from an audit of the compiler. One line is one patch, from the day it was opened.",
     description:
-      "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. Since June 2026, 21 of my patches have landed in them, seven in each, and another 29 are open, seven of them to bring existing fixes into the Triton 3.8 release. Most fix bugs found by random test programs, by my interpreter ttsem or by an audit of the compiler, and most add a test that fails without the fix. Other people fixed nine more bugs from my reports.",
+      "LLVM, Triton and PyTorch turn code into programs for processors and GPUs. My patches are mostly bug fixes, and most add a test that fails without the fix. Most of the bugs come from random test programs, from my interpreter ttsem or from an audit of the compiler. Since June 2026, 21 patches have landed and 29 are open.",
     technologies: ["C++", "MLIR", "LLVM", "OpenAI Triton", "PyTorch", "Python"],
     period: "2026",
     links: [
@@ -36,11 +36,11 @@ export const projects: Project[] = [
   {
     id: "torch-compile-bug",
     title: "One bug in PyTorch",
-    summary: "A line torch.compile got wrong, fixed 30 hours after the report",
+    summary: "A line of PyTorch that torch.compile got wrong, and the fix",
     brief:
-      "This line moves every row of a tensor down by one. torch.compile, which makes PyTorch faster, got it wrong and raised no error. On one CPU thread every row became the first. On a GPU up to 2.2 percent of numbers were wrong, a different count at each run. My fix was merged 30 hours after my report.",
+      "This line moves every row of a tensor down by one. torch.compile, which makes PyTorch faster, got it wrong and raised no error. On one CPU thread every row became the first. On a GPU up to 2.2 percent of the numbers were wrong. I reported it and wrote the fix, now merged.",
     description:
-      "torch.compile should make a PyTorch program faster and leave its results alone. This line moves every row of a tensor down by one, and it came out wrong with no error. On one CPU thread every row became a copy of the first. On a GPU up to 2.2 percent of the numbers were wrong, a different count at each run, and only in large tensors. I reported it in September 2026, and my fix was merged 30 hours later.",
+      "torch.compile should make a PyTorch program faster and leave its results alone. This line moves every row of a tensor down by one, and it came out wrong with no error. On one CPU thread every row became a copy of the first. On a GPU up to 2.2 percent of the numbers were wrong, a different count at each run, and only in large tensors. I reported it in September 2026 and wrote the fix, now merged.",
     technologies: ["PyTorch", "OpenAI Triton", "Python"],
     period: "September 2026",
     links: [
@@ -51,7 +51,7 @@ export const projects: Project[] = [
   {
     id: "ttsem",
     title: "ttsem: test Triton kernels without a GPU",
-    summary: "Runs GPU programs on a CPU, 14,235 launches checked against a GPU",
+    summary: "Runs Triton kernels, programs for the GPU, on an ordinary CPU",
     brief:
       "ttsem runs a Triton kernel, a GPU program, on a CPU. It names the source line that touches memory outside a tensor, or memory another thread is writing. On Triton's core test file, which I developed it against, it agrees with an RTX PRO 6000 on 14,032 of 14,235 launches.",
     description:
@@ -66,7 +66,7 @@ export const projects: Project[] = [
   {
     id: "flash-sae",
     title: "Flash-SAE",
-    summary: "Reads 64 of 65,536 features: 1.3 ms, a dense decoder takes 18.0",
+    summary: "A sparse autoencoder's decoder that reads only the features in use",
     brief:
       "A sparse autoencoder describes each token of a language model with 64 features out of 65,536, so that people can study it. This Triton kernel reads only those 64: on an RTX 4070 the decoder takes 1.3 milliseconds, against 18.0 for a dense one in PyTorch. The sum with the encoder, still PyTorch, goes from 40.9 to 23.0.",
     description:
@@ -78,7 +78,7 @@ export const projects: Project[] = [
   {
     id: "flash-reasoning",
     title: "Flash-Reasoning",
-    summary: "256 continuations of a prompt in 18,432 tokens instead of 540,672",
+    summary: "One copy of a prompt in memory for all its continuations",
     brief:
       "A language model that explores 256 continuations of one prompt can keep 256 copies of it in memory. This Triton kernel reads one shared copy, and the cache goes from 540,672 tokens to 18,432. Green is the memory saved, drawn to scale.",
     description:
@@ -90,9 +90,9 @@ export const projects: Project[] = [
   {
     id: "pvsite",
     title: "pvsite: where a solar plant may go",
-    summary: "Finds land for solar plants: 677,534 parcels read, 45,728 ranked",
+    summary: "Finds the land where Italian law allows a solar plant",
     brief:
-      "I built pvsite for a renewable energy developer. It checks every parcel of a province against the law on solar plants and ranks what is left. The client uses an assistant built on a language model: its 35 tools read the data, move the map and write notes, and every write can be undone or must be confirmed.",
+      "Built for a renewable energy developer. It checks every parcel of a province against the law on solar plants and ranks what is left on a map. The client also uses an assistant built on a language model. It reads the data, moves the map and writes notes that can be undone or must be confirmed.",
     description:
       "I built pvsite for a renewable energy developer looking for land. Italian law opens only certain land to ground-mounted solar. pvsite checks every parcel of a province against it, ranks what is left, and shows it on a map in the browser, with a report for each parcel and an assistant built on a language model. In the province of Viterbo 677,534 parcels go in and 45,728 come out.",
     technologies: ["Python", "GeoPandas", "Shapely", "DuckDB", "FastAPI", "LLM APIs", "TypeScript", "MapLibre GL", "Docker"],
@@ -104,7 +104,7 @@ export const projects: Project[] = [
     title: "Energy Forecast IT",
     summary: "Power prices for the 7 Italian zones, 96 hours ahead, every day",
     brief:
-      "Every day it forecasts 96 hours of power prices in Italy's seven zones, with a range around each, and computes the risk of a set of contracts. From the third day on it is closer than yesterday's price in all seven zones. The client, a renewable energy developer, reads it in a dashboard.",
+      "Built for the same developer, who reads it in a dashboard. Every day it forecasts 96 hours of power prices in Italy's seven zones, with a range around each, and computes the risk of a set of contracts. From the third day on it is closer than yesterday's price in all seven zones.",
     description:
       "I built it for a renewable energy developer. Every day it forecasts the next 96 hours of power prices in Italy's seven zones, each with its own models. The map shows only the next hour, the easiest test, because the auction of the day before has already fixed the price. The green part of a zone is the share of error the model removes, compared with repeating the price of a week before.",
     technologies: ["Python", "LightGBM", "TimescaleDB", "FastAPI", "Celery", "React", "Docker"],
@@ -126,7 +126,7 @@ export const projects: Project[] = [
   {
     id: "slam-gaussian-splatting",
     title: "SplatSLAM",
-    summary: "An apartment rebuilt from ordinary video, bachelor's thesis, 2024",
+    summary: "Bachelor's thesis: rooms rebuilt from ordinary video",
     brief:
       "My bachelor's thesis at Sapienza rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
     description:
@@ -138,7 +138,7 @@ export const projects: Project[] = [
   {
     id: "atlas-mm",
     title: "atlas-mm: two market makers in a simulator",
-    summary: "A formula against a trained agent, 5,000 steps in one simulator",
+    summary: "A simulated exchange, and two programs that trade on it",
     brief:
       "A simulated exchange, and two programs that always offer to buy and to sell on it. One follows the formula of Avellaneda and Stoikov, the other learned by reinforcement (PPO). The formula stays close to zero units for longer. In this run it loses 1.51 and PPO 37.67, where one unit costs about 100.",
     description:
@@ -150,11 +150,11 @@ export const projects: Project[] = [
   {
     id: "agentrial",
     title: "agentrial: test an AI agent more than once",
-    summary: "Repeats every test of an AI agent and gives a 95 percent interval",
+    summary: "Repeats each test of an AI agent and gives the pass rate",
     brief:
-      "An AI agent can pass a test once and fail the next time. agentrial repeats each test and gives a 95 percent interval for the pass rate. After 3 trials 247 x 18 has passed every time. After 20 it has failed six: the model wrote 4,446 and the test expected 4446. The fault was in the test.",
+      "A testing tool for AI agents, which can pass a test once and fail it the next time. It repeats each test and gives the pass rate with a 95 percent interval.",
     description:
-      "An AI agent can pass a test once and fail it the next time. agentrial repeats each test and gives a 95 percent confidence interval for its pass rate. In this recorded run, after 3 trials 247 x 18 has passed every time and the price with tax has failed once. After 20 trials 247 x 18 has failed six times: the model wrote 4,446 and the test expected 4446. The fault was in the test.",
+      "A testing tool for AI agents, which can pass a test once and fail it the next time. It repeats each test and gives the pass rate with a 95 percent confidence interval. In this recorded run, after 3 trials 247 x 18 has passed every time and the price with tax has failed once. After 20 trials 247 x 18 has failed six times: the model wrote 4,446 and the test expected 4446. The fault was in the test.",
     technologies: ["Python", "LLM APIs", "GitHub Actions"],
     period: "2025 to 2026",
     links: [
@@ -165,7 +165,7 @@ export const projects: Project[] = [
   {
     id: "verify-cbl",
     title: "Verify-CBL",
-    summary: "Finds cents lost from COBOL to Java, right on 42 made-up pairs",
+    summary: "Finds amounts that COBOL and its Java copy round differently",
     brief:
       "When COBOL rounds to the nearest cent and its Java translation truncates, the program can be one cent off. This tool looks for an input where the two disagree, first with the Z3 solver, then by sampling. The squares are its 42 test pairs.",
     description:
@@ -180,7 +180,7 @@ export const projects: Project[] = [
   {
     id: "music-genre-classification",
     title: "Naming the genre of a song",
-    summary: "82.3 percent on GTZAN, on songs kept out of training",
+    summary: "A network that names the genre of a song, right on 82.3 percent",
     brief:
       "A network names the genre of 82.3 percent of 2,000 clips, all from songs kept out of its training. It gets all 200 classical clips right and only 114 of the 200 rock clips. The others it takes most often for country.",
     description:
@@ -192,7 +192,7 @@ export const projects: Project[] = [
   {
     id: "chessboard-js",
     title: "Chessboard.js",
-    summary: "A chess board for the web, on npm since 2024",
+    summary: "A chess board for web pages, on npm",
     brief:
       "A chess board for web pages: it refuses an illegal move and recognises checkmate. This is the published package, and you can play a move.",
     description:
@@ -207,11 +207,11 @@ export const projects: Project[] = [
   {
     id: "foodwise",
     title: "Foodwise",
-    summary: "An app against food waste, Huawei Tech4Good finalist 2024",
+    summary: "An app against food waste, for Huawei's Tech4Good",
     brief:
-      "An app that tracks what is in the kitchen and suggests what to cook before it expires. I led the team that won Huawei's Tech4Good in Italy in 2024 and went to the global finals in China.",
+      "An app that tracks what is in the kitchen and suggests what to cook before it expires. I led the team, for Huawei's Tech4Good in 2024: first in Italy, then the global finals in China.",
     description:
-      "An app that keeps track of what is in the kitchen and when it expires, and suggests what to cook with it. I led the team that took it to Huawei's Tech4Good in 2024: we won in Italy and went to the global finals in China. The prototype runs on sample data.",
+      "An app that keeps track of what is in the kitchen and when it expires, and suggests what to cook with it. I led the team, for Huawei's Tech4Good in 2024: first in Italy, then the global finals in China. The prototype runs on sample data.",
     technologies: ["React", "Vite", "Tailwind CSS"],
     period: "2024",
     links: [
@@ -222,11 +222,11 @@ export const projects: Project[] = [
   {
     id: "concepthub-ai",
     title: "ConceptHub",
-    summary: "Books into summaries and mind maps, 2024",
+    summary: "Turned a book into a summary and a map of its ideas",
     brief:
-      "It turned the text of a book into a summary and a map of its ideas, and was my first full product built on a language model. Only the first page is still online.",
+      "It turned the text of a book into a summary and a map of its ideas, with a language model. Only the first page is still online.",
     description:
-      "It turned the text of a book into a summary and a map of its ideas, and was my first full product built on a language model. Only the first page is still online.",
+      "It turned the text of a book into a summary and a map of its ideas, with a language model. Only the first page is still online.",
     technologies: ["React", "TypeScript", "PostgreSQL", "Python", "FastAPI", "GCP", "Docker", "LLM APIs"],
     period: "2024",
     links: [{ label: "Site", href: "https://concepthub-chi.vercel.app/" }],

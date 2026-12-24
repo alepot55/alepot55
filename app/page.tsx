@@ -48,10 +48,12 @@ const EDGE = new Set(["perivallon-thesis", "slam-gaussian-splatting", "gpufsm", 
  * equal: the wider figure is the one with more to show in its width.
  */
 const SPAN: Record<string, string> = {
-  "verify-cbl": "lg:col-span-5",
-  "flash-sae": "lg:col-span-7",
-  "flash-reasoning": "lg:col-span-7",
-  "atlas-mm": "lg:col-span-5",
+  "verify-cbl": "lg:col-span-4",
+  agentrial: "lg:col-span-4",
+  "atlas-mm": "lg:col-span-4",
+  "flash-sae": "lg:col-span-5",
+  // the last of five, two to a row on a tablet
+  "flash-reasoning": "md:col-span-12 lg:col-span-7",
   "torch-compile-bug": "lg:col-span-7 xl:col-span-8",
   ttsem: "lg:col-span-5 xl:col-span-4",
   "independent-work": "lg:col-span-7 xl:col-span-8",
@@ -107,7 +109,7 @@ export default function Page() {
                     className="md:grid md:grid-cols-12 md:gap-x-8 md:gap-y-12 lg:gap-x-10 lg:gap-y-14"
                   >
                     {rest.map((e) => (
-                      <Work key={e.id} work={item(e)} small={small} span={`md:col-span-6 ${SPAN[e.id] ?? "xl:col-span-3"}`} opens={!PLAYABLE.has(e.id)}>
+                      <Work key={e.id} work={item(e)} small={small} span={`${SPAN[e.id]?.startsWith("md:") ? "" : "md:col-span-6"} ${SPAN[e.id] ?? "xl:col-span-3"}`} opens={!PLAYABLE.has(e.id)}>
                         {HOME_FIGURES[e.id]}
                       </Work>
                     ))}

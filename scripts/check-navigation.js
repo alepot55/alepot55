@@ -3,7 +3,7 @@
  *
  *   npm run build && mkdir -p /tmp/site && ln -sfn "$PWD/out" /tmp/site/alepot55
  *   npx serve@latest -l 3333 /tmp/site
- *   node scripts/check-navigation.js http://localhost:3333/alepot55      needs Playwright; three minutes
+ *   node scripts/check-navigation.js http://localhost:3333/alepot55      needs Playwright; two minutes
  *
  * Three ways: with view transitions, in a browser without them, and with reduced motion, where there is a transition too, but
  * one that only fades. On a phone and on a wide screen, and also after a link to a place on the same page, which the router
@@ -130,7 +130,8 @@ async function back(page) {
       }
     })
     const seen = () => page.evaluate(() => window.seen.splice(0).join(" "))
-    await open(page, "agentrial")
+    // its figure has the same shape on both pages. One that changes shape fades
+    await open(page, "independent-work")
     check(mode, `a work that opens ${want}`, await seen(), want)
     await back(page)
     check(mode, `a work that closes ${want}`, await seen(), want)
@@ -158,14 +159,20 @@ async function back(page) {
     await steps(page, name).catch((e) => check(name, "got to the end", e.message.split("\n")[0], ""))
     await page.context().close()
   }
-  for (const mode of ["transitions", "no transitions", "reduced motion"]) {
-    await run(works, mode, true)
-    await run(inPage, mode, true, `${mode}, phone,`)
-    await run(inPage, mode, false, `${mode}, wide,`)
-  }
-  await run((page, name) => changes(page, name, "travels"), "transitions", true)
-  await run((page, name) => changes(page, name, "fades"), "reduced motion", true)
-  await run(colour, "transitions", true, "phone,")
+  const jobs = ["transitions", "no transitions", "reduced motion"].flatMap((mode) => [
+    () => run(works, mode, true),
+    () => run(inPage, mode, true, `${mode}, phone,`),
+    () => run(inPage, mode, false, `${mode}, wide,`),
+  ])
+  jobs.push(
+    () => run((page, name) => changes(page, name, "travels"), "transitions", true),
+    () => run((page, name) => changes(page, name, "fades"), "reduced motion", true),
+    () => run(colour, "transitions", true, "phone,"),
+  )
+  // three at a time, each in a window of its own: more would slow the transitions that are measured
+  await Promise.all([0, 1, 2].map(async () => {
+    while (jobs.length) await jobs.shift()()
+  }))
   await browser.close()
   process.exit(failed ? 1 : 0)
 })()

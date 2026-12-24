@@ -71,10 +71,6 @@ def check_data():
             if words > 13 or chars > 70:
                 fail(f"data/projects.ts:{pid}", "scan-line-too-long",
                      f"{words} words / {chars} chars: {s.group(1)}")
-            checkable = re.search(r"\d", s.group(1)) or re.search(
-                r"\b(npm|PyPI|published|merged|accepted)\b", s.group(1), re.I)
-            if not checkable:
-                fail(f"data/projects.ts:{pid}", "summary-has-nothing-checkable", s.group(1))
 
 def check_briefs():
     for name in ("projects", "experiences"):

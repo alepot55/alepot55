@@ -5,9 +5,8 @@ Run:    python3 scripts/profile/build.py          the film, its calm version and
         python3 scripts/profile/build.py CLIP     also the two clips of SplatSLAM, from the video of the thesis (ffmpeg)
 Needs:  pip install fonttools brotli numpy
 
-The film is the first screen of the site, moving: the same works in the same order, the words cut into the
-figure, one crowd of 1,260 squares that leaves a figure and builds the next. 1,260 because the 140 runs of
-agentrial are then nine squares each.
+The film is the first screen of the site, moving: four of its works in the same order, the words cut into the
+figure, one crowd of 1,260 squares that leaves a figure and builds the next: 60 for each of the 21 patches.
 
 - A figure that stands is drawn exactly, from the same data as the site (`stand`). The crowd is there only
   while it flies: it takes over the shape and the colour of what it leaves, and gives way when the last
@@ -15,7 +14,7 @@ agentrial are then nine squares each.
 - The crowd flies in 21 crews, one for each patch. A crew is a <path> for each colour, and a square in it
   is a stroke of almost no length with square ends: a place and nothing else to write, so the film weighs a third
   of what it did with outlines.
-- A reader who asked the system for less motion gets the calm version (`calm`): the same five works, and nothing
+- A reader who asked the system for less motion gets the calm version (`calm`): the same four works, and nothing
   travels. A figure fades in as it was before, then what came out of it fades in, then the next work.
 - No script. SMIL runs inside an <img>, and a reader that ignores it sees the first frame.
 
@@ -57,9 +56,6 @@ def data(name):
 LANDED = data("landed")  # in the order they landed
 REPOS = ("LLVM", "Triton", "PyTorch")
 assert [sum(p["repo"] == r for p in LANDED) for r in REPOS] == [7, 7, 7]
-RUNS = sorted((c["passed"] for c in data("trials")["cases"]), key=lambda c: c.count("0"))  # the test that fails most is last
-FAILED = [c.count("0") for c in RUNS]
-assert len(RUNS) == 7 and {len(c) for c in RUNS} == {20} and sum(FAILED) == 8 and FAILED[-1] == 6
 ZONES = data("zones")
 # pvsite, content/projects/pvsite.md
 READ, LEFT = 677534, 45728
@@ -198,7 +194,6 @@ class Cut:
             self.italy = 14, 134, 316, 0.9
             # where the name of each zone goes: left, base line, does the line end there
             self.tags = dict(NORD=(172, 196, 0), CNOR=(206, 240, 0), CSUD=(130, 288, 1), SUD=(244, 290, 0), CALA=(214, 384, 1), SICI=(218, 436, 0), SARD=(0, 398, 0))
-            self.runs = 203, 0, 22.4  # left, top, pitch
             self.scene = -127, -17, 122  # left, top, side of a cell
             self.shelf = 0, 217, 51.9, 92  # left, top, pitch, from a row to the next
         else:
@@ -208,7 +203,6 @@ class Cut:
             self.near, self.far = (214, -14, 4.7), (338, 0, 3.45)
             self.italy = 426, 0, 440, 1
             self.tags = dict(NORD=(652, 84, 0), CNOR=(694, 150, 0), CSUD=(586, 232, 1), SUD=(750, 216, 0), CALA=(706, 350, 1), SICI=(724, 422, 0), SARD=(462, 366, 0))
-            self.runs = 286, 244, 28
             self.scene = 32, -146, 176
             self.shelf = 307, 210, 77.4, 77.4
         # his name as wide as the frame on a phone. His role is the line of text over the film, which is there at every second
@@ -364,22 +358,6 @@ def italy(cut):
     return out
 
 
-def place(cut, test, run):
-    """a run of agentrial: down the frame on a phone, across it on a wide screen"""
-    x, y, p = cut.runs
-    return (x + test * p, y + run * p) if cut.narrow else (x + run * p, y + test * p)
-
-
-def agentrial(cut):
-    """7 tests, 20 runs of each"""
-    side = cut.runs[2] - cut.gap
-    out = []
-    for i, passed in enumerate(RUNS):
-        for j, p in enumerate(passed):
-            out += tile(*place(cut, i, j), side, 9, "wait", "out" if p == "1" else "area", j + i / 10)
-    return out
-
-
 def ground(cut):
     """the cells of the classifier that are in the frame, and the one with the heap: (left, top, is it the one)"""
     x0, y0, side = cut.scene
@@ -531,8 +509,7 @@ TURN, PULL = 3.9, 1.3  # when his name gives way to the first work, and how long
 SCRIPT = [
     (viterbo, 0.9, 0, 0, 0),
     (italy, 0.9, 0.1, 1.2, 3.2),
-    (agentrial, 0.9, 0.1, 1.9, 2.9),
-    (landfill, 0.8, 0.25, 0.3, 3.3),
+    (landfill, 0.9, 0.25, 0.3, 3.3),
     (patches, 1.5, 0, 0, 2.2),
 ]
 SCENE = [s[0] for s in SCRIPT]
@@ -590,9 +567,8 @@ SNAP, SLIDE = ".7 0 .1 1", ".5 0 .1 1"
 SCENES = {
     viterbo: (("Where a solar", "plant may go"), "pvsite, independent work for a client", [("field", f"{READ:,} parcels, province of Viterbo"), ("out", f"{LEFT:,} left for a solar plant")]),
     italy: (("Power prices in", "Italy's 7 zones"), "Energy Forecast IT, for the same client", [("rest", "Error of last week's price"), ("out", "Removed 1 hour ahead, the easiest test")]),
-    agentrial: (("AI agents,", "tested more", "than once"), "agentrial: 7 tests, 20 runs each", [("out", f"{140 - sum(FAILED)} runs passed"), ("area", f"{sum(FAILED)} failed, {FAILED[-1]} in one test")]),
     landfill: (("Landfills", "from a satellite"), "Master's thesis", [("area", "The area a model points at, 38 m wide"), ("out", "A typical heap of waste, 7.5 m wide")]),
-    patches: (("21 compiler", "patches landed"), "One square is one patch", []),
+    patches: (("Compiler", "patches"), "One square is one patch", []),
 }
 
 
@@ -718,25 +694,8 @@ def stand_italy(cut, c, type_, moves):
     return crowd(f'<defs>{shapes}</defs><g stroke-width="{num(side * FINE)}"><g stroke="{c["rest"]}">{turn}{whole}</g><g stroke="{c["out"]}">{green}</g></g>') + words
 
 
-def stand_agentrial(cut, c, type_, moves):
-    there, turns, done, end = TIMES[2]
-    x, y, p = cut.runs
-    side = p - cut.gap
-    at = {q: [(px + side / 2, py + side / 2) for i, t in enumerate(RUNS) for j, r in enumerate(t) if r == q for px, py in [place(cut, i, j)]] for q in "01"}
-    tested = squares(at["1"], side, c["out"]) + squares(at["0"], side, c["area"])
-    out = tested
-    if moves:
-        # one run of every test, then the next
-        what, start = ("height", y) if cut.narrow else ("width", x)
-        steps = [(0, 0), *((turns + (done - turns) * j / 19, num((start + (j + 1) * p - 1) * FINE)) for j in range(20)), (end + 1, 0)]
-        size = f'width="{cut.w * FINE}" height="0"' if cut.narrow else f'width="0" height="{cut.h * FINE}"'
-        clip = f'<clipPath id="b1"><rect {size}>{animate(what, steps, "step")}</rect></clipPath>'
-        out = clip + squares(at["0"] + at["1"], side, c["wait"]) + f'<g clip-path="url(#b1)">{tested}</g>'
-    return crowd(out)
-
-
 def stand_landfill(cut, c, type_, moves):
-    _, turns, done, _ = TIMES[3]
+    _, turns, done, _ = TIMES[SCENE.index(landfill)]
     side = cut.scene[2] - cut.gap
     out = "".join(squares([(x + side / 2, y + side / 2) for x, y, h in ground(cut) if h == hot], side, c["area" if hot else "field"]) for hot in (False, True))
     x, y, w = heap(cut)
@@ -744,7 +703,6 @@ def stand_landfill(cut, c, type_, moves):
 
 
 def stand_patches(cut, c, type_, moves):
-    there, _, _, end = TIMES[4]
     at = list(shelf(cut))
     out = crowd(squares([(x + w / 2, y + w / 2) for x, y, w in at], at[0][2], c["out"]))
     x0, y0, _, row = cut.shelf
@@ -759,7 +717,7 @@ def crowd(inner, unit=FINE):
     return f'<g transform="scale({num(1 / unit)})" stroke-linecap="square" fill="none">{inner}</g>'
 
 
-STAND = {viterbo: stand_viterbo, italy: stand_italy, agentrial: stand_agentrial, landfill: stand_landfill, patches: stand_patches}
+STAND = {viterbo: stand_viterbo, italy: stand_italy, landfill: stand_landfill, patches: stand_patches}
 
 
 # ---- the film, and the calm one ------------------------------------------------------------------
@@ -822,9 +780,7 @@ def film(cut, theme, groups):
     if cut.narrow:
         for i, scene in enumerate(SCENE):
             paper, title, y = heading(SCENES[scene][0], 0, cut.title, cut.lead, type_)
-            beside = scene is agentrial  # the grid takes the height, so the key goes to the foot
-            room = 190 if beside else cut.w
-            more, text, _ = notes(cut, scene, cut.h - notes(cut, scene, 0, room, c, type_)[2] if beside else y + 5, room, c, type_)
+            more, text, _ = notes(cut, scene, y + 5, cut.w, c, type_)
             words += f'<g opacity="0">{sheet(paper + more)}<g fill="{c["ink"]}">{title}</g>{text}{on(begins[i], ends[i])}</g>'
     else:
         # the whole list stands, and the work on the screen is lit
@@ -862,11 +818,6 @@ def before_after(cut, scene, c, type_):
         kept = "".join(f'<path stroke="{c[f"out{i + 1}"]}" d="{drawn(d)}"/>' for i, d in enumerate(m["kept"]))
         put = lambda inner: f'<g transform="translate({num(x)} {num(y)})scale({num(s, 4)})"><g transform="translate(0 .5)" fill="none">{inner}</g></g>'
         return put(f'<path stroke="{c["field"]}" d="{drawn(m["base"])}"/>'), put(kept)
-    if scene is agentrial:
-        x, y, p = cut.runs
-        side = p - cut.gap
-        every = [(px + side / 2, py + side / 2) for i in range(7) for j in range(20) for px, py in [place(cut, i, j)]]
-        return crowd(squares(every, side, c["wait"])), stand_agentrial(cut, c, type_, False)
     if scene is landfill:
         side = cut.scene[2] - cut.gap
         cells = lambda hot, tone: squares([(x + side / 2, y + side / 2) for x, y, h in ground(cut) if h in hot], side, c[tone])
@@ -899,9 +850,7 @@ def calm(cut, theme):
     if cut.narrow:
         for i, scene in enumerate(SCENE):
             paper, title, y = heading(SCENES[scene][0], 0, cut.title, cut.lead, type_)
-            beside = scene is agentrial
-            room = 190 if beside else cut.w
-            more, text, _ = notes(cut, scene, cut.h - notes(cut, scene, 0, room, c, type_)[2] if beside else y + 5, room, c, type_)
+            more, text, _ = notes(cut, scene, y + 5, cut.w, c, type_)
             words += f'<g opacity="0">{sheet(paper + more)}<g fill="{c["ink"]}">{title}</g>{text}{fade(*says(i), loop, half)}</g>'
     else:
         rows, papers, y = "", "", 0
@@ -927,9 +876,8 @@ ALT = (
     f"The province of Viterbo, read from west to east: in green the land of the {LEFT:,} parcels, of {READ:,}, left for a solar plant by the law and its constraints. "
     "The seven zones of the Italian power market, and the share of last week's error that the model removes one hour ahead, the easiest test: "
     + ", ".join(f"{z['name']} {round((1 - z['rmae']) * 100)} percent" for z in ZONES["zones"])
-    + f". Seven tests of an AI agent, 20 runs each: {sum(FAILED)} runs fail, {FAILED[-1]} of them in one test. "
-    "A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. "
-    "And 21 patches landed, 7 each in LLVM, Triton and PyTorch."
+    + ". A cell of 38 metres, the area a model points at in a satellite image, and in it a typical heap of waste, 7.5 metres wide. "
+    "And the patches that landed, 7 each in LLVM, Triton and PyTorch."
 )
 # GitHub gives the README 580 px or more from a window of 1012, and again below 768, where the column of his photo goes on top
 WIDE_AT = ("(min-width: 1012px)", "(min-width: 680px) and (max-width: 767px)")

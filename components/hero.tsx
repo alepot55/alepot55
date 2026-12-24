@@ -1,15 +1,13 @@
 import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
 import { Contact } from "@/components/contact"
-import { CASES } from "@/components/figures/cases"
 import { Shapes } from "@/components/figures/shapes"
 import { FILE, Province } from "@/components/figures/province"
 import { Zones } from "@/components/figures/zones"
 import { Stage } from "@/components/stage"
-import patches from "@/data/figures/landed.json"
 import zones from "@/data/figures/zones.json"
 import { glue, LAZY, base } from "@/lib/site"
-import { CALENDAR, FOUND, SHAPES, TESTS } from "@/lib/list-figures"
+import { CALENDAR, FOUND, SHAPES } from "@/lib/list-figures"
 import { GROUPS, detailHref } from "@/lib/works"
 
 interface Plate {
@@ -19,7 +17,7 @@ interface Plate {
   /** its name, or whose it is, and what kind of work: in the index, beside the line */
   name: string
   kind?: string
-  /** its short name, where the index is six names under the figure */
+  /** its short name, where the index is names under the figure */
   short: string
   /** its name and whose it is, over the figure. The second one is for a phone, where this is one row */
   whose: [long: string, short?: string]
@@ -69,20 +67,6 @@ const PLATES: Plate[] = [
     still: <Zones />,
   },
   {
-    id: "agentrial",
-    line: "AI agents, tested more than once",
-    name: "agentrial",
-    kind: "open source",
-    short: "agentrial",
-    whose: ["agentrial, open source, on PyPI"],
-    key: [
-      [<Swatch tones={["bg-out"]} />, "a trial that passed"],
-      [<Swatch tones={["bg-ink"]} />, "a trial that failed"],
-    ],
-    shows: "Seven tests of one agent, 20 trials each. 247 x 18 passes five times in a row, then fails six of 15.",
-    still: <Shapes shape={SHAPES.agentrial()} />,
-  },
-  {
     id: "perivallon-thesis",
     line: "Landfills from a satellite",
     name: "Politecnico di Milano",
@@ -97,16 +81,6 @@ const PLATES: Plate[] = [
     still: <Shapes shape={SHAPES["perivallon-thesis"]()} className="max-w-[18rem]" />,
   },
   {
-    id: "upstream-compilers",
-    line: `${patches.length} compiler patches landed`,
-    name: "LLVM, Triton, PyTorch",
-    short: "Compiler patches",
-    whose: ["Open source, in LLVM, Triton and PyTorch"],
-    key: [[<Swatch tones={["bg-out"]} />, "one patch, from opened to landed"]],
-    shows: "Seven in each. The three turn code into programs for processors and GPUs.",
-    still: <Calendar />,
-  },
-  {
     id: "slam-gaussian-splatting",
     line: "Rooms rebuilt from a video",
     name: "SplatSLAM",
@@ -116,6 +90,16 @@ const PLATES: Plate[] = [
     key: [],
     shows: "Rendered from an ordinary video, as seen from a place where the camera never was.",
     still: <img src={`${base}/media/splatslam.webp`} width={1400} height={792} alt="" {...LAZY} />,
+  },
+  {
+    id: "upstream-compilers",
+    line: "Compiler patches",
+    name: "LLVM, Triton, PyTorch",
+    short: "Compiler patches",
+    whose: ["Open source, in LLVM, Triton and PyTorch"],
+    key: [[<Swatch tones={["bg-out"]} />, "one patch, from opened to landed"]],
+    shows: "Mostly bug fixes. The three projects turn code into programs for processors and GPUs.",
+    still: <Calendar />,
   },
 ]
 
@@ -180,15 +164,6 @@ function Calendar() {
 /** a place on a figure whose cells are whole pixels, which can be a little smaller than its box. A name never ends under the figure */
 const on = (x: number, y: number): CSSProperties => ({ left: along(x), top: `min(${along(y)}, 100% - var(--tag, 1.4em))` })
 
-/** the names of the rows, each over its own */
-function Rows({ names }: { names: string[] }) {
-  return names.map((name, i) => (
-    <span key={name} className="tag row-name" style={{ "--i": i } as CSSProperties}>
-      {name}
-    </span>
-  ))
-}
-
 /** the places of the figures, with the names on them. The first figure is here, before any script */
 function Slots() {
   return (
@@ -210,9 +185,6 @@ function Slots() {
             {z.name} <b>{percent(z.rmae)}</b>
           </span>
         ))}
-      </div>
-      <div data-slot="agentrial" className="slot">
-        <Rows names={TESTS.map((t) => CASES[t.name])} />
       </div>
       <div data-slot="perivallon-thesis" className="slot">
         {/* beside the gauge, each at its own level */}
@@ -308,7 +280,7 @@ function Play() {
 export function Hero() {
   return (
     <div className="hero-box">
-      <section className="hero" aria-label="Alessandro Potenza, and six of his works">
+      <section className="hero" aria-label="Alessandro Potenza, and five of his works">
         <div className="person">
           <h1 id="name">
             <span data-row className="name-first">
@@ -325,9 +297,9 @@ export function Hero() {
           <Contact className="person-contact narrow gap-x-5" />
         </div>
         <Facts />
-        <nav className="index narrow" aria-label="Six works">
+        <nav className="index narrow" aria-label="Five works">
           <div className="index-head">
-            <h2>Six works</h2>
+            <h2>Five works</h2>
             <p>Press a line to open it</p>
             <Play />
           </div>
@@ -356,9 +328,9 @@ export function Hero() {
           {PLATES.map((p, i) => (
             <Words key={p.id} plate={p} first={i === 0} />
           ))}
-          <div className="names narrow" role="group" aria-label="Six works">
+          <div className="names narrow" role="group" aria-label="Five works">
             <div className="names-head">
-              <p aria-hidden="true">Six works</p>
+              <p aria-hidden="true">Five works</p>
               <Play />
             </div>
             <div className="names-row">
@@ -374,7 +346,7 @@ export function Hero() {
             </div>
           </div>
         </div>
-        {/* without scripts there is no plate to turn: the six stand one under the other */}
+        {/* without scripts there is no plate to turn: the five stand one under the other */}
         <noscript dangerouslySetInnerHTML={{ __html: "<style>.hero{height:auto!important}.stage,.names,[data-press=play]{display:none!important}.index{align-self:start!important;margin-top:1rem}.index a::before{display:none!important}.index a[aria-current]{color:inherit!important}.index-kind{color:var(--mute)!important}.plate{display:block!important}.plate>article{display:block!important;visibility:visible!important;opacity:1!important;margin-bottom:3rem}.plate>article a{pointer-events:auto!important}.plate>article>.still{display:block!important;max-width:36rem}</style>" }} />
       </section>
     </div>

@@ -29,6 +29,6 @@ export const achievements: Achievement[] = [
     title: "Tech4Good global finals, with Foodwise",
     organization: "Huawei Seeds for the Future",
     date: "2024",
-    description: "I led the team that won the national competition and went to the global finals in China.",
+    description: "Our team won the national competition and went to the global finals in China. I led it.",
   },
 ]

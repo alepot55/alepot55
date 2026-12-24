@@ -1,16 +1,16 @@
-## At 120 cm the classifier points at squares of 38.4 m, and the median object is 7.5 m
+## Coarse images make the waste hard to locate
 
 ::figure where
 
-The labels only say whether a patch of 210 m contains waste. Where the waste is has to come from the classifier's activation map, which shows how much each part of the image counted for its answer. At 120 cm the classifier recognises 80 percent of the annotated patches, against 89 at 30 cm, but the objects in the tenth of the map with the highest values fall from 75 to 28 percent.
+The labels only say whether a patch of 210 m contains waste. The position has to come from the classifier's activation map, which shows how much each part of the image counted for the answer. At 120 cm per pixel one square of that map is 38.4 m wide, and the median object is 7.5 m. The classifier still recognises most annotated patches, but finds far fewer objects than at 30 cm. An object is found when its centre falls in the tenth of the map with the highest values.
 
-## An added layer of 577 parameters learns the map of a model that sees 30 cm
+## The classifier learns from a model with finer images
 
 ::figure stages
 
-The coarse model, the student, trains next to a teacher that sees the same patch at 30 cm and finds 82 percent of the objects, against the plain classifier's 75. Halfway through its network the 120 cm student has the teacher's last grid, 22 squares by 22, so a small layer added there, the head, copies the teacher's map. Only training uses the teacher, so an agency would buy 30 cm images once, for the training area.
+The coarse model, the student, trains next to a second model, the teacher, that sees the same patch at 30 cm. Halfway through its network the 120 cm student has the same grid as the teacher at the end. A small layer added there, the head (577 parameters), learns to copy the teacher's map. Only training uses the teacher, so an agency would buy 30 cm images once, for the training area.
 
-## Objects found go from 28 to 66 percent at 120 cm, and from 57 to 79 at 60 cm
+## Objects found go from 28 to 66 percent
 
 ::figure recall
 
@@ -22,25 +22,25 @@ The coarse model, the student, trains next to a teacher that sees the same patch
 | Student, where the grids match | 79 | 66 |
 | Teacher, 30 cm image | 82 | 82 |
 
-An object is found when its centre falls in the tenth of the map with the highest values. There are 351 on 50 test patches. Rows are means of six runs, the teacher is one model.
+There are 351 objects on 50 test patches. Rows are means of six runs, the teacher is one model.
 
-## Without the teacher the same head finds 10 percent at 60 cm, as a random map does
+## The gain comes from the teacher's map
 
 ::figure alone
 
-At 120 cm it finds 23 percent, and at both resolutions less than the baseline in all six runs, so the gain comes from the teacher's map.
+Without the teacher, the same head finds 10 percent of the objects at 60 cm, as a random map does. At both resolutions it finds less than the baseline classifier, in all six runs.
 
-## On aerial images a 20 cm teacher takes the objects found from 36 to 53 percent at 120 cm
+## The method also helps on aerial images
 
 ::figure aerial
 
-That test set has 370 annotated images and 4,032 objects. Moved to the satellite patches without retraining, the aerial students beat their baselines in all six runs, 46 percent against 24 at 120 cm. They are worse at saying whether a patch has waste: with the threshold set on aerial images they score 0.44 (F1, where 1 is perfect), and calling every patch waste would score 0.57.
+Here the teacher sees images at 20 cm, and the test set has 370 annotated images with 4,032 objects. Moved to the satellite patches without retraining, the aerial students beat their baselines in all six runs. They are worse at saying whether a patch has waste: with the threshold set on aerial images they score 0.44 (F1, where 1 is perfect). Calling every patch waste would score 0.57.
 
-## I wrote 124 predictions before the runs, and 87 came out as written
+## I wrote the predictions before the runs
 
 ::figure predictions
 
-Each had a threshold, written before training, and a script checked it. Training again from the same seeds moved single runs by up to 3 points, so smaller gaps are noise.
+There were 124, and 87 came out as written. Each had a threshold, written before training, and a script checked it. Training again from the same seeds moved single runs by up to 3 points, so smaller gaps are noise.
 
 ## Defended at Politecnico di Milano in December 2026
 

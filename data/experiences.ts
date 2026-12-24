@@ -17,25 +17,25 @@ export const experiences: Experience[] = [
   },
   {
     id: "independent-work",
-    title: "800+ hours of teaching",
+    title: "Lessons for university students",
     company: "Self-employed",
     period: "February 2022 to today",
-    summary: "800+ hours taught to university students since 2022",
+    summary: "Python and algorithms for university students, since 2022",
     brief:
-      "Machine learning, Python and algorithms for university students, and the technical side of their theses. One square is one hour, for the first 800.",
+      "Python and algorithms, and the technical side of their theses. One square is one hour, for the first 800.",
     description:
-      "I have taught machine learning, Python and algorithms to university students since 2022, and supervised the technical side of their theses. One square is one hour, for the first 800. I also built two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
+      "Python and algorithms for university students, and the technical side of their theses. One square is one hour, for the first 800. As independent work I also built two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
   },
   {
     id: "book-author",
-    title: "A computer science manual",
+    title: "A computer science textbook",
     company: "Author, for NLD Concorsi, Neldiritto Editore",
     period: "2025 to 2026",
-    summary: "432 pages for Italian public-sector exams, 2026",
+    summary: "A textbook for Italian civil service exams",
     brief:
-      "432 pages for people who sit Italian public-sector exams, with commented quizzes. Each block is a part of the book, and its height is its number of pages.",
+      "For people who sit Italian civil service exams, with commented quizzes. Each block is a part of the book, and its height is its number of pages.",
     description:
-      "432 pages for people who sit Italian public-sector exams: architecture, operating systems, algorithms, networks, databases, security and digital law, with commented quizzes for each.",
+      "For people who sit Italian civil service exams: architecture, operating systems, algorithms, networks, databases, security and digital law, with commented quizzes for each.",
     links: [
       {
         label: "The book",

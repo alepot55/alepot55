@@ -17,10 +17,14 @@ These rules cover this repository only, not papers, emails, CVs or cover letters
 - **Units are words**: `7.1 times`, `97 percent`, `18.0 to 1.3 milliseconds`. Identifiers are inline
   code. There is no LaTeX.
 - **Write-ups carry no summary block.** The page already prints the caption.
-- **Every `##` heading is a claim containing a number**, so the headings alone read as the summary:
-  "## Triton at its defaults takes 6 to 8 times as long as CUDA on an RTX 4070", never "## Problem and prior work".
-- **Budgets** (`scripts/lint-copy.py` checks the first two): summary at most 13 words and 70 characters
-  and it must contain a digit; a write-up at most 500 words, table syntax not counted; a section at most 90 words and 3 sentences.
+- **Dry: what the thing does and on what it works, then stop.** The owner, on "run releases and hotfixes for a client's live
+  system": "it is ridiculous, it reads like someone who tries to boast".
+- **Ordinary work is not a result.** Hours taught, pages written, tests, versions, features, patches, how fast something was merged, that he
+  did it alone: never in a title, a summary, a heading or the first screen. The figure draws them, and its caption says what a mark is.
+- **A `##` heading says in plain words what the section shows**, in 4 to 9 words, so the headings alone read as the summary. A
+  number goes in it only when it is the answer: "## Triton takes 6 to 8 times as long as CUDA", never "## Problem and prior work".
+- **Budgets** (`scripts/lint-copy.py` checks the first two): summary at most 13 words and 70 characters,
+  with a number only when that is the result; a write-up at most 500 words, table syntax not counted; a section at most 90 words and 3 sentences.
 - **No closing reflection.** If a lesson is real it goes in the section holding its evidence.
 - **Three or more parallel facts sharing a schema become a table**, not a list of sentences.
 - **First person for provenance only**: what I built, when, with whom, what a reviewer rejected.

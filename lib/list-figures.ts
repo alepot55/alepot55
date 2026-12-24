@@ -9,8 +9,6 @@ export type Cell = [x: number, y: number, w: number, h: number]
 export interface Shape {
   box: [w: number, h: number]
   gap: number
-  /** each row has its name, which takes this many pixels over the marks, or beside them where the figure is too low for that */
-  names?: { over: number; side: number }
   /** it fills its place, and a mark is never shorter than this many pixels: a line of one day can still be seen */
   stretch?: number
   /** `still` stays in place while the other cells move. `last` lands last, on top of the others. */
@@ -44,7 +42,6 @@ export function trials(): Shape {
   return {
     box: [20, 7],
     gap: 2,
-    names: { over: 22, side: 112 },
     layers: [
       { tone: "out", cells: at("1") },
       { tone: "ink", cells: at("0") },
@@ -89,4 +86,4 @@ export function landed(): Shape {
 }
 
 /** The figures drawn from their numbers. The two maps come as files, and the room is a picture. */
-export const SHAPES: Record<string, () => Shape> = { agentrial: trials, "perivallon-thesis": found, "upstream-compilers": landed }
+export const SHAPES: Record<string, () => Shape> = { "perivallon-thesis": found, "upstream-compilers": landed }
