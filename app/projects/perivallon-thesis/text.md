@@ -36,7 +36,7 @@ Without the teacher, the same layer finds 10 percent of the objects at 60 cm, as
 
 Here the teacher sees images at 20 cm, and the test set has 4,032 objects. Moved to the satellite patches without retraining, the models with the added layer beat the plain ones in all six runs. At saying whether a patch has waste they do worse than calling every patch waste: 0.44 against 0.57 (F1, where 1 is perfect).
 
-## I wrote the predictions before the runs
+## Predictions written before the runs
 
 ::figure predictions
 
@@ -44,4 +44,4 @@ There were 124, and 87 came out as written. Each had a threshold, written before
 
 ## Defended at Politecnico di Milano in December 2026
 
-The title is "Weakly supervised illegal landfill localization in remote sensing imagery with a finer-resolution teacher". Piero Fraternali was my advisor, Thomas Martinoli and Enrico Targhini my co-advisors.
+The title is "Weakly supervised illegal landfill localization in remote sensing imagery with a finer-resolution teacher". The advisor was Piero Fraternali, and the co-advisors were Thomas Martinoli and Enrico Targhini.

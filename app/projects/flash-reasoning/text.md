@@ -6,7 +6,7 @@ A language model keeps a cache of what it has read. A model that explores altern
 
 ::figure latency
 
-With one branch the two are level, and with 256 the shared copy is 2.54 times faster. I did not record which GPU ran this, and there is no log. The times below 256 branches are less certain, because the memory speeds I noted beside them do not agree with them. Serving engines such as vLLM share prompts too, and I did not measure against them.
+With one branch the two are level, and with 256 the shared copy is 2.54 times faster. The GPU that ran this was not recorded, and there is no log. The times below 256 branches are less certain, because the memory speeds noted beside them do not agree with them. Serving engines such as vLLM share prompts too, and this kernel was not compared with them.
 
 ## A count tells when memory is free again
 

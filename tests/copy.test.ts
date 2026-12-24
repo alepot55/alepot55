@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { globSync, readFileSync } from "node:fs"
 import { test } from "node:test"
+import ts from "typescript"
 import { achievements } from "@/data/achievements"
 import { GROUPS, WORKS } from "@/lib/works"
 
@@ -26,7 +27,11 @@ const prose: [where: string, said: string][] = [
 
 const words = (list: string) => new RegExp(`\\b(?:${list.replace(/\s*,\s*/g, "|")})\\b`, "gi")
 
+/** the owner in the first person, or as a "he" */
+const PERSON = /(?<![\w/-])(?:(?<!A\.)I|[Mm](?:y|e|ine|yself)|[Ww]e|[Uu]s|[Oo]ur(?:s|selves)?|[Hh]e|[Hh]is|[Hh]im(?:self)?)(?![\w/-])/g
+
 const BANNED: [rule: string, pattern: RegExp][] = [
+  ["the first person: a noun for what goes on, a verb in the past for what is done, or the system as the subject", PERSON],
   ["an adjective that promotes", words("promising, powerful, robust, seamless, cutting-edge, state-of-the-art, comprehensive, critical, actually, genuinely, truly, simply, significantly, substantially, dramatically, considerably, essential")],
   ["a quantity with no number", words("a fraction of, several, many, a good deal, a lot of")],
   ["a hidden verb", words("performs?, conducts?, carr(?:y|ies) out, makes? use of, gives? rise to, has the effect of, serves? to, is responsible for")],
@@ -42,6 +47,26 @@ for (const [rule, pattern] of BANNED)
     const found = prose.flatMap(([where, said]) => [...said.matchAll(pattern)].map((m) => `${where}: ...${said.slice(Math.max(0, m.index - 40), m.index + 50).replace(/\n/g, " ")}...`))
     assert.deepEqual(found, [])
   })
+
+/** what a file says to a reader: the strings and the text of a component, the words of the pictures in the script of the profile, a whole README */
+function says(file: string): string[] {
+  const source = readFileSync(file, "utf8")
+  if (file.endsWith(".md")) return [source]
+  if (file.endsWith(".py")) return (source.match(/"(?:[^"\\\n]|\\.)*"/g) ?? []).map((s) => s.replace(/\{[^}]*\}/g, " "))
+  const said: string[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxText(node) || ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) said.push(node.text)
+    ts.forEachChild(node, visit)
+  }
+  visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS))
+  return said
+}
+
+test("no component and no file of the GitHub profile speaks in the first person", () => {
+  const files = [...globSync("{app,components,lib,data}/**/*.{ts,tsx}"), "scripts/profile/build.py", "scripts/profile/words.md", "README.md"]
+  const found = files.flatMap((file) => says(file).flatMap((s) => [...s.matchAll(PERSON)].map((m) => `${file}: ...${s.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, " ")}...`)))
+  assert.deepEqual(found, [])
+})
 
 test("a summary is one line: 13 words, 70 characters", () => {
   const long = WORKS.filter((w) => count(w.summary) > 13 || w.summary.length > 70)

@@ -8,10 +8,10 @@ In the [thesis](/projects/perivallon-thesis/) a second model, the teacher, sees 
 
 ::figure teams
 
-In the 2025 AIRLab challenge teams classified medical images. Our entry combined the answers of a group of Vision Transformers.
+In the 2025 AIRLab challenge teams classified medical images. The entry that came third combined the answers of a group of Vision Transformers.
 
 ## A course project became a paper
 
 ::work gpufsm
 
-The [study of automata on GPUs](/projects/gpufsm/) began in Advanced Computer Architectures, with Francesco Poloni. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised the project.
+The [study of automata on GPUs](/projects/gpufsm/) began in Advanced Computer Architectures. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised the project.

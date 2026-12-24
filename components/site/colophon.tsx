@@ -2,7 +2,7 @@ import Link from "next/link"
 import { CONTACT } from "@/lib/contact"
 import { INDEX } from "@/lib/works"
 
-/** The end of every page: how to write to me, and every work by name. */
+/** The end of every page: the contacts, and every work by name. */
 export function Colophon() {
   const [email, ...rest] = CONTACT
   return (

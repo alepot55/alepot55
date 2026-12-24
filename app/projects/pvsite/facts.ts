@@ -10,7 +10,7 @@ const facts: Facts = {
   brief:
     "It checks every parcel of a province against the law on solar plants and ranks what is left on a map. The client also uses an assistant built on a language model. It reads the data, moves the map and writes notes, which can be undone.",
   description:
-    "I built pvsite for a renewable energy developer looking for land. Italian law opens only certain land to ground-mounted solar. pvsite checks every parcel of a province against it, ranks what is left, and shows it on a map in the browser, with a report for each parcel and an assistant built on a language model. In one run on the province of Viterbo 677,534 parcels went in and 45,728 came out.",
+    "Built for a renewable energy developer looking for land. Italian law opens only certain land to ground-mounted solar. pvsite checks every parcel of a province against it, ranks what is left, and shows it on a map in the browser, with a report for each parcel and an assistant built on a language model. In one run on the province of Viterbo 677,534 parcels went in and 45,728 came out.",
   tools: ["Python", "GeoPandas", "Shapely", "DuckDB", "SQL", "FastAPI", "LLM APIs", "TypeScript", "MapLibre GL", "Docker"],
   note: "Private code, delivered to the client",
 }

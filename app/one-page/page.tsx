@@ -46,7 +46,7 @@ function Names() {
   ))
 }
 
-/** One work, one line. A work for a client also says whose it is, and the one at BCG X says what I built: its line is my role. */
+/** One work, one line. A work for a client also says whose it is, and the one at BCG X says what was built: its line is the role. */
 function Row({ work: { href, label, meta, summary, brief, tools }, lead, client }: { work: Work; lead?: boolean; client: boolean }) {
   const job = client && !tools
   return (

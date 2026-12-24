@@ -14,7 +14,7 @@
    * ---- the first screen: a person at the left, a plate at the right ----
    *
    * The plate is a frame that goes on past the edge of the window. My surname goes into it and ends where the words of the plate
-   * start, and the row of the index that is on the plate is joined to its frame. On a phone the plate comes under my name, and the
+   * start, and the row of the index that is on the plate is joined to its frame. On a phone the plate comes under the name, and the
    * names of the five works under it. components/home/hero.tsx, components/home/stage.tsx
    */
   .hero-box {
@@ -28,9 +28,9 @@
     --draw: 700ms;
     /* what is seen of the part after the first screen */
     --next: 0.5rem;
-    /* the paper around my surname */
+    /* the paper around the surname */
     --edge: 10px;
-    /* two lines of my name, nearly as wide as the screen on a phone, with my role in the place that is left */
+    /* two lines of the name, nearly as wide as the screen on a phone, with the role in the place that is left */
     --name: min(100cqw / 4.95, 9.9svh);
     --facts: 12.25rem;
     margin-inline: calc(50% - 50vw);
@@ -90,7 +90,7 @@
   .role {
     grid-area: 2 / 1;
     align-self: end;
-    /* on the line of my surname, and never what makes its row taller */
+    /* on the line of the surname, and never what makes its row taller */
     margin-top: -2em;
     padding-bottom: calc(var(--name) * 0.09);
     font-size: clamp(0.9375rem, 4.45vw, 1.1rem);
@@ -504,7 +504,7 @@
     display: none;
   }
 
-  /* ---- how to write to me, and three facts ---- */
+  /* ---- the contacts, and three facts ---- */
 
   .facts {
     font-size: 0.9375rem;

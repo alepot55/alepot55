@@ -1,5 +1,5 @@
 @layer components {
-  /* on a phone the plate takes the height my name leaves, down to the names under it, and the rest comes after it */
+  /* on a phone the plate takes the height the name leaves, down to the names under it, and the rest comes after it */
   @media (max-width: 1023px) {
     .hero {
       display: grid;
@@ -104,7 +104,7 @@
     }
   }
 
-  /* the smallest phones leave no place beside my surname, upright or held sideways: my role goes under it */
+  /* the smallest phones leave no place beside the surname, upright or held sideways: the role goes under it */
   @media (max-width: 339px), (min-width: 560px) and (max-width: 719px) and (max-height: 599px) {
     .role {
       grid-area: 3 / 1 / auto / -1;
@@ -118,7 +118,7 @@
     }
   }
 
-  /* a phone held sideways: my name in the left half, the plate in the right one */
+  /* a phone held sideways: the name in the left half, the plate in the right one */
   @media (min-width: 560px) and (max-height: 599px) {
     .hero {
       --next: 0.25rem;
@@ -197,7 +197,7 @@
       --column: calc((100cqw + 2.5rem) / 12);
       --name: min(100cqw * 0.096, 14.2svh);
       --title: min(2.6vw, 5svh, 2.75rem);
-      /* the words over the figure end where the paper of my surname starts, and the figure stands beside it */
+      /* the words over the figure end where the paper of the surname starts, and the figure stands beside it */
       --head: calc(0.938 * var(--name) - 9px);
       position: relative;
       display: grid;
@@ -222,7 +222,7 @@
       padding-top: 0.5rem;
     }
 
-    /* my surname goes on into the plate, up to the column of its words, whatever the size of the window is */
+    /* the surname goes on into the plate, up to the column of its words, whatever the size of the window is */
     .hero h1 {
       padding-top: 0.625rem;
       width: calc(6 * var(--column) - var(--edge));
@@ -311,7 +311,7 @@
       border-color: transparent;
     }
 
-    /* as large as five rows can be in what my name and the facts leave: a laptop has 16px, a tall window 25 */
+    /* as large as five rows can be in what the name and the facts leave: a laptop has 16px, a tall window 25 */
     .index a {
       position: relative;
       align-items: center;

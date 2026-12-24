@@ -1,6 +1,6 @@
 ## In the Milan office since April 2026
 
-I joined as a visiting engineer and have been permanent since October.
+Visiting engineer at first, permanent since October.
 
 ## Fabriq won a 2026 A.I. Award
 

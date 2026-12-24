@@ -12,7 +12,7 @@ A launch is one run of a kernel. These are all the launches of Triton's `test_co
 
 ::figure accepted
 
-KernelGYM is used to train language models that write Triton kernels, and it checks each kernel on a GPU. I drew 600 at random from the ones its public dataset marks as correct, and ttsem could judge 593. The criterion was written before judging. ttsem rejected 11, and one of those was its own mistake. The labels may be older than KernelGYM's current check. [The method](https://github.com/alepot55/ttsem/blob/main/docs/posts/ttsem-0.2.md) is in the repository.
+KernelGYM is used to train language models that write Triton kernels, and it checks each kernel on a GPU. Of the ones its public dataset marks as correct, 600 were drawn at random, and ttsem could judge 593. The criterion was written before judging. ttsem rejected 11, and one of those was its own mistake. The labels may be older than KernelGYM's current check. [The method](https://github.com/alepot55/ttsem/blob/main/docs/posts/ttsem-0.2.md) is in the repository.
 
 ## It also checks the Triton kernels `torch.compile` writes
 

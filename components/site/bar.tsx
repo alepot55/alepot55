@@ -54,9 +54,9 @@ function useScroll(sections: Section[], home: boolean, pathname: string) {
 }
 
 /**
- * The bar on top of every page: the sections, and how to write to me. On a phone the sections and
+ * The bar on top of every page: the sections, and the contacts. On a phone the sections and
  * every work are behind one button, and so are the contacts, first of all. It takes over what leaves the page: on the home
- * page my name, and on a phone the link of a work to the place it was opened from. On a wide screen the section
+ * page the name, and on a phone the link of a work to the place it was opened from. On a wide screen the section
  * in green is that link.
  */
 export function SiteBar({ sections, groups }: { sections: Section[]; groups: IndexGroup[] }) {

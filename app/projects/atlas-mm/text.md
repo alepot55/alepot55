@@ -20,7 +20,7 @@ PPO learned its own rule in 500,000 steps on the same simulator. For most of its
 | Standard deviation of the units held | 7.27 | 15.17 | 42.49 |
 | Final profit | -1.51 | -37.67 | -5.70 |
 
-It is one run of each, on the same market. The first published run counted only part of the trades: [what I corrected](https://github.com/alepot55/atlas-mm/pull/3).
+It is one run of each, on the same market. The first published run counted only part of the trades, and [pull request 3](https://github.com/alepot55/atlas-mm/pull/3) corrected it.
 
 ## PPO's loss depends on the seed of its training
 

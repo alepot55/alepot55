@@ -2,7 +2,7 @@
 
 ::figure features
 
-The other features came from the database. The map came back in a consistent shape only after I put worked examples in the prompt.
+The other features came from the database. The map came back in a consistent shape only with worked examples in the prompt.
 
 ## Only the first page is still online
 

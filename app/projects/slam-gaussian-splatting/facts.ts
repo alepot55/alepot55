@@ -8,9 +8,9 @@ const facts: Facts = {
   meta: "2024",
   summary: "Bachelor's thesis: rooms rebuilt from ordinary video",
   brief:
-    "My bachelor's thesis at Sapienza rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
+    "This Sapienza bachelor's thesis rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
   description:
-    "My bachelor's thesis at Sapienza rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. It builds the map and does not track the camera: the camera positions are given to it. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
+    "This Sapienza bachelor's thesis rebuilds rooms from ordinary video, with no depth sensor, as a cloud of small coloured blobs called 3D Gaussians. It builds the map and does not track the camera: the camera positions are given to it. Every frame of this clip is rendered from that cloud, from viewpoints where the camera never was.",
   tools: ["Python", "PyTorch", "Nerfstudio", "CUDA"],
   links: [{ label: "Source", href: "https://github.com/alepot55/SplatSLAM" }],
 }

@@ -10,4 +10,4 @@ The encoder is the same PyTorch in both bars, timed twice. It has to compute all
 
 ## Measured on one GPU, against a dense decoder
 
-These are forward passes on an RTX 4070, in 16-bit numbers (bfloat16), with 1,024 tokens at a time and a model 4,096 numbers wide. PyTorch can also skip the zeros (`embedding_bag`), and I did not measure against that.
+These are forward passes on an RTX 4070, in 16-bit numbers (bfloat16), with 1,024 tokens at a time and a model 4,096 numbers wide. PyTorch can also skip the zeros (`embedding_bag`), and this kernel was not compared with that.

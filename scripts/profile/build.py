@@ -729,7 +729,7 @@ STAND = {viterbo: stand_viterbo, italy: stand_italy, landfill: stand_landfill, p
 
 
 def opening(cut, c, type_):
-    """his name, on strips"""
+    """the name, on strips"""
     paper, words, _ = heading(cut.lines, 0, cut.size, cut.size * (0.93 if cut.narrow else 0.92), type_)
     return f'<path fill="{c["paper"]}" d="{paper}"/><g fill="{c["ink"]}">{words}</g>'
 
