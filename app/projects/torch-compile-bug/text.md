@@ -32,6 +32,6 @@ If they do, the result now goes to a new tensor. The test that goes with the fix
 
 ::figure found
 
-Each of these 540 generated programs overwrites one part of a tensor with another. On the GPU none failed at a small size. At a large one 28 did, all on this line. [ttsem](/projects/ttsem/), an interpreter for GPU programs, stopped at the same 28 from the code made for the small size.
+Each of these 540 generated programs overwrites one part of a tensor with another. On the GPU none failed at a small size. At a large one 28 did, all on this line. [ttsem](/projects/ttsem/), an interpreter for GPU programs and another work on this site, stopped at the same 28 from the code made for the small size.
 
-The fixes of other silent errors in `torch.compile` are among the [compiler patches](/projects/upstream-compilers/).
+Fixes for other silent errors in `torch.compile` are among the [compiler patches](/projects/upstream-compilers/).

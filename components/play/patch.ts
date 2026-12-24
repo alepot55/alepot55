@@ -3,7 +3,7 @@ import type { ChessboardInstance } from "@alepot55/chessboardjs"
 /** the settings of a board where the pieces are at once where they go */
 export const STILL = { moveTime: 0, snapbackTime: 0, dropCenterTime: 0, captureStyle: "instant", appearanceStyle: "instant" } as const
 
-/** What my package gets wrong around its board, put right in the page. It answers with the way to undo it. */
+/** What the package gets wrong around its board, put right in the page. It answers with the way to undo it. */
 export function patch(box: HTMLElement) {
   // its pieces have no alternative text, which a screen reader fills with the name of the file
   const nameless = new MutationObserver(() => box.querySelectorAll("img:not([alt])").forEach((img) => img.setAttribute("alt", "")))

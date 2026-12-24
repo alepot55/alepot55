@@ -3,4 +3,4 @@
 ::work pvsite
 ::work energy-forecast
 
-The developer is a small company without a software team, so both systems have to run and explain themselves on their own.
+The developer is a small company without a software team, so both systems have to run on their own and explain themselves.

@@ -1,12 +1,12 @@
 ## The test songs were never in the training
 
-Built with Camilla Sed in 2025. GTZAN has 1,000 songs of 30 seconds in ten genres. For the test, 200 of them were set aside before every song was cut into ten clips. The table above is from the best of the four networks below.
+Built with Camilla Sed in 2025. GTZAN has 1,000 songs of 30 seconds in ten genres. First 200 songs were set aside for the test, then every song was cut into ten clips. The table above is from the best of the four networks below.
 
 ## The same songs in training and test give 90.4 percent
 
 ::figure split
 
-If the clips are shuffled before the split, pieces of one song end up in both training and test, and the network can recognise the recording. The cross-validation of this project did that, with a U-Net a tenth of the size.
+If the clips are shuffled before the split, pieces of one song end up in both training and test, and the network can recognise the recording. This project's cross-validation did that, with a U-Net a tenth of the size.
 
 ## Of three architectures, the U-Net does best
 

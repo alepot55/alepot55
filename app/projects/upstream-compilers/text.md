@@ -29,7 +29,7 @@ A kernel is a program for the GPU. When a kernel splits a tensor it had just joi
 | [Integer division on the GPU](https://github.com/pytorch/pytorch/pull/198598) | The smallest integer divided by a negative number had the wrong sign. |
 | [`neg` and `abs` on the CPU](https://github.com/pytorch/pytorch/pull/198601) | The smallest integer overflowed, and a later `argmax` was wrong. |
 
-## Bugs reported, then fixed by other people
+## Reported these bugs, and other people fixed them
 
 | Report | What went wrong | Fix |
 | --- | --- | --- |

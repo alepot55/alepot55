@@ -39,9 +39,9 @@ AI agents and machine learning systems for clients.
 ><source media="(min-width: 1012px)" width="1" srcset="profile/air.svg"
 ><img src="profile/air.svg" width="100%" align="right" alt=""></picture></a></p>
 
-**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, a bachelor's thesis, rebuilds rooms from ordinary video, with no depth sensor. The camera was never at these viewpoints.
+**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, the bachelor's thesis at Sapienza, rebuilds rooms from ordinary video, with no depth sensor. The camera was never at these viewpoints.
 
-**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, a master's thesis, finds waste in coarse satellite images. In the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.
+**[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, the master's thesis at Politecnico di Milano, finds waste in coarse satellite images. In the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.
 
 **[Verify-CBL](https://github.com/alepot55/verify-cbl)** looks for an amount that COBOL and its Java translation round differently.
 

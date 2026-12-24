@@ -18,8 +18,8 @@ Each Gaussian has a position, a shape, an opacity, and a colour that depends on 
 
 ## What is different from splatfacto
 
-This version trains for 60,000 steps instead of 30,000. Gaussians are added and removed less often. Their positions start with a learning rate (the size of each correction) ten times lower. A new test measures how much two views overlap, to leave out frames that show nothing new. At its default setting it leaves out none.
+SplatSLAM trains for 60,000 steps instead of 30,000. Gaussians are added and removed less often. Their positions start with a learning rate (the size of each correction) ten times lower. A new test measures how much two views overlap, to leave out frames that show nothing new. At its default setting it leaves out none.
 
 ## Three rooms, judged by eye
 
-It was tried on three rooms filmed for the thesis, among them a living room and a kitchen. The results were judged by eye, with no measure. Despite its name, the code does not track the camera. The positions come from the phone, or from COLMAP, a program that works them out from the images.
+Filmed three rooms, among them a living room and a kitchen, and judged the results by eye, with no measure. Despite its name, the code does not track the camera. The positions come from the phone, or from COLMAP, a program that works them out from the images.

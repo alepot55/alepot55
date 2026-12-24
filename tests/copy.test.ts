@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
 import { test } from "node:test"
+import ts from "typescript"
 import { achievements } from "@/data/achievements"
 import { GROUPS, WORKS } from "@/lib/works"
 
@@ -27,7 +28,7 @@ const prose: [where: string, said: string][] = [
 const words = (list: string) => new RegExp(`\\b(?:${list.replace(/\s*,\s*/g, "|")})\\b`, "gi")
 
 /** the owner in the first person, or as a "he" */
-const PERSON = /\b(?:(?<!A\.)I|I'(?:m|ve|d|ll)|[Mm](?:y|e|ine|yself)|[Ww]e|[Oo]urs?|[Uu]s|[Hh]e|[Hh]is|[Hh]im)\b/g
+const PERSON = /(?<![\w/-])(?:(?<!A\.)I|[Mm](?:y|e|ine|yself)|[Ww]e|[Uu]s|[Oo]ur(?:s|selves)?|[Hh]e|[Hh]is|[Hh]im(?:self)?)(?![\w/-])/g
 
 const BANNED: [rule: string, pattern: RegExp][] = [
   ["the first person: a noun for what goes on, a verb in the past for what is done, or the system as the subject", PERSON],
@@ -47,13 +48,23 @@ for (const [rule, pattern] of BANNED)
     assert.deepEqual(found, [])
   })
 
-// what the figures and the pages say is in their code: without the comments, a word that stands alone is said to a reader. `me`, `mine` and `us` are names there
+/** what a file says to a reader: the strings and the text of a component, the words of the pictures in the script of the profile, a whole README */
+function says(file: string): string[] {
+  const source = readFileSync(file, "utf8")
+  if (file.endsWith(".md")) return [source]
+  if (file.endsWith(".py")) return (source.match(/"(?:[^"\\\n]|\\.)*"/g) ?? []).map((s) => s.replace(/\{[^}]*\}/g, " "))
+  const said: string[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxText(node) || ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) said.push(node.text)
+    ts.forEachChild(node, visit)
+  }
+  visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS))
+  return said
+}
+
 test("no component and no file of the GitHub profile speaks in the first person", () => {
-  const files = [...globSync("{app,components,lib,data}/**/*.{ts,tsx}"), "scripts/profile/words.md", "README.md"]
-  const found = files.flatMap((file) => {
-    const said = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*/g, "")
-    return [...said.matchAll(/(?<![-\w.<])(?:I|I'(?:m|ve|d|ll)|[Mm]y|[Mm]yself|[Ww]e|[Oo]urs?|[Hh]is)(?![-\w(.])/g)].map((m) => `${file}: ...${said.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, " ")}...`)
-  })
+  const files = [...globSync("{app,components,lib,data}/**/*.{ts,tsx}"), "scripts/profile/build.py", "scripts/profile/words.md", "README.md"]
+  const found = files.flatMap((file) => says(file).flatMap((s) => [...s.matchAll(PERSON)].map((m) => `${file}: ...${s.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, " ")}...`)))
   assert.deepEqual(found, [])
 })
 

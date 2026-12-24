@@ -8,9 +8,9 @@ const facts: Facts = {
   meta: "Self-employed, February 2022 to today",
   summary: "Python and algorithms for university students, since 2022",
   brief:
-    "Python and algorithms, and the technical side of their theses. One square is one hour, for the first 800.",
+    "Python and algorithms, and the technical side of the students' theses. One square is one hour, for the first 800.",
   description:
-    "The lessons also cover the technical side of their theses. One square is one hour, for the first 800. The other independent work is two systems for a renewable energy developer, pvsite and Energy Forecast IT.",
+    "The lessons also cover the technical side of the students' theses. One square is one hour, for the first 800. Other independent work: pvsite and Energy Forecast IT, two systems for a renewable energy developer.",
 }
 
 export default facts

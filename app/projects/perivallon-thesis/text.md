@@ -44,4 +44,4 @@ There were 124, and 87 came out as written. Each had a threshold, written before
 
 ## Defended at Politecnico di Milano in December 2026
 
-The title is "Weakly supervised illegal landfill localization in remote sensing imagery with a finer-resolution teacher". The advisor was Piero Fraternali, the co-advisors Thomas Martinoli and Enrico Targhini.
+The title is "Weakly supervised illegal landfill localization in remote sensing imagery with a finer-resolution teacher". The advisor was Piero Fraternali, and the co-advisors were Thomas Martinoli and Enrico Targhini.

@@ -2,7 +2,7 @@
 
 ::figure releases
 
-Each square in the figure is one version, above its month. The aim was to drive a chess board from a script. The libraries found at the time either needed jQuery or drew the pieces and left the rules to someone else.
+Each square in the figure is one version, above its month. The aim was to drive a chess board from a script. The libraries that turned up either needed jQuery, or drew the pieces and left the rules to someone else.
 
 ## One call puts a board on the page
 

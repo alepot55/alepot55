@@ -32,8 +32,8 @@ In Triton the threads of a warp go around a loop together until the last one is 
 
 ::figure pass
 
-A kernel is a program for the GPU, and this one is a best case: LLVM, the compiler under Triton, can then replace its whole loop with a formula. Counting the time to launch it, it is 2.3 to 2.9 times faster. [Issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774) proposed the pass to Triton. A reviewer preferred an extension, so it is a plugin.
+A kernel is a program for the GPU, and this one is a best case: LLVM, the compiler under Triton, can then replace its whole loop with a formula. Counting the time to launch it, it is 2.3 to 2.9 times faster. Proposed the pass to Triton in [issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A reviewer preferred an extension, so it is a plugin.
 
 ## It began as a course project in 2025
 
-The project was done with Francesco Poloni, for the Advanced Computer Architectures course at Politecnico di Milano. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. The paper has a single author.
+Worked on it with Francesco Poloni, for the Advanced Computer Architectures course at Politecnico di Milano. Davide Conficconi and Filippo Del Nero, at NECST Laboratory, proposed and supervised it. Wrote the paper as its only author.

@@ -295,8 +295,8 @@ function Play() {
 }
 
 /**
- * The first screen: at the left who I am, at the right a plate as in an atlas, with one work at a time. The surname goes
- * into the plate, and the row of the index that is on the plate opens its frame. On a phone the plate comes under my name,
+ * The first screen: at the left the person, at the right a plate as in an atlas, with one work at a time. The surname goes
+ * into the plate, and the row of the index that is on the plate opens its frame. On a phone the plate comes under the name,
  * and a finger turns it.
  */
 export function Hero() {

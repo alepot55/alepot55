@@ -1,4 +1,4 @@
-/** Who I am, for the first screen and for the page to print. The role is cut where a narrow column may break it. */
+/** The person, for the first screen and for the page to print. The role is cut where a narrow column may break it. */
 export const ROLE = ["Forward Deployed", "AI Engineer,", "BCG X, Milan"]
 /** the same in two, for a search engine */
 export const [TITLE, EMPLOYER] = ROLE.join(" ").split(", ")
