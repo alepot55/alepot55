@@ -39,8 +39,14 @@ export async function pages({ browser, B, check }) {
       }
     })
     await page.waitForLoadState("networkidle")
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    if (wide > 0) wrong.push(`${wide}px wider than the screen`)
+    const out = await page.evaluate(() => {
+      const { scrollWidth, clientWidth } = document.documentElement
+      if (scrollWidth <= clientWidth) return ""
+      const past = [...document.body.querySelectorAll("*")].map((e) => [e, e.getBoundingClientRect().right]).filter(([, right]) => right > clientWidth)
+      const names = past.slice(-3).map(([e, right]) => `${e.tagName.toLowerCase()}.${e.getAttribute("class")} "${e.textContent.slice(0, 40)}" to ${Math.round(right)}`)
+      return `${scrollWidth - clientWidth}px wider than the screen: ${names.join(", ")}`
+    })
+    if (out) wrong.push(out)
     if (audit) {
       for (const href of await page.$$eval("a[href]", (all) => all.map((a) => a.href))) if (href.startsWith(B)) links.set(href, address)
       anchors.set(address, new Set(await page.$$eval("[id]", (all) => all.map((e) => e.id))))

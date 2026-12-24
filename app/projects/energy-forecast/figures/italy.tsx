@@ -58,14 +58,15 @@ export function Italy() {
               <button
                 type="button"
                 aria-pressed={z.id === at}
-                aria-label={`${z.name} ${z.removed}% of the error removed`}
                 {...pick(z.id)}
                 className="-m-1.5 whitespace-nowrap p-1.5 text-left"
               >
                 <span className={`hold ${z.id === at ? "font-semibold" : ""}`} data-label={z.name}>
                   {z.name}
                 </span>
-                <span className="block font-semibold text-out lg:text-lead lg:leading-none">{z.removed}%</span>
+                <span className="block font-semibold text-out lg:text-lead lg:leading-none">
+                  {z.removed}%<span className="sr-only"> of the error removed</span>
+                </span>
               </button>
             </li>
           ))}
