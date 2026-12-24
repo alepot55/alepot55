@@ -9,11 +9,8 @@ export const preview = {
   url: `${siteUrl}/preview.png`,
   width: 1200,
   height: 630,
-  alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan. Where a solar plant may go, from pvsite, independent work: a map of the province of Viterbo, with the land left by the law and its constraints in green",
+  alt: "The icon of the site and its address, alepot55.github.io/alepot55",
 }
-
-/** The same picture without a work, for the page of BCG X: the map is of independent work. */
-export const person = { ...preview, url: `${siteUrl}/preview-person.png`, alt: "Alessandro Potenza, Forward Deployed AI Engineer, BCG X, Milan" }
 
 /** Keep a number on the same line as its unit, and a name in one piece. */
 export function glue(text: string) {

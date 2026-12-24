@@ -9,7 +9,7 @@ import { Links } from "@/components/work"
 import { readContent, type Kind } from "@/lib/content-utils"
 import { pages, type Item } from "@/lib/entries"
 import { ems, words } from "@/lib/measure"
-import { glue, person, preview, siteUrl } from "@/lib/site"
+import { glue, preview, siteUrl } from "@/lib/site"
 import { GROUPS, STUDY } from "@/lib/works"
 
 function find(kind: Kind, id: string): Item {
@@ -26,7 +26,7 @@ export function detailParams(kind: Kind): { id: string }[] {
 
 export function detailMetadata(kind: Kind, id: string): Metadata {
   const { title, summary } = find(kind, id)
-  const images = [id === "bcg-x" ? person : preview]
+  const images = [preview]
   return {
     title,
     description: summary,
