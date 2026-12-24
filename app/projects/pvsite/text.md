@@ -2,19 +2,19 @@
 
 ::figure assistant
 
-The client uses an assistant inside the portal, built on a language model. It acts through 35 tools, which read the data, change what is on the screen, or write in the client's folders. Every write can be undone, or waits for a confirmation. The client has no software team, so the assistant can also open the manual.
+The client uses an assistant inside the portal, built on a language model. It acts through 34 tools, which read the data, change what is on the screen, or write in the client's folders. It writes at once, with a button to undo it, and asks first only before it replaces a note. The client has no software team, so the assistant can also open the manual.
 
 ## The law rules out most parcels
 
 ::figure funnel
 
-The law lists where ground-mounted solar may go: along motorways, around factories, in industrial areas, in closed quarries and landfills, on sites that already have a plant. In the province of Viterbo this test removes 92.7 percent of the parcels. Before each delivery, a check compared the current text of the law with the version the rules were written from.
+The law lists where ground-mounted solar may go: along motorways, around factories, in industrial areas, in closed quarries and landfills, on sites that already have a plant. In one run on the province of Viterbo this test removed 92.7 percent of the parcels, and the constraints took out 3,638 more. Before each delivery, a check compared the current text of the law with the version the rules were written from.
 
-## pvsite agrees with the client on two sites
+## Two sites the client had already judged
 
 ::figure known
 
-The client gave me two sites it had already judged, 17 parcels in all. pvsite lists every parcel of the approved site and none of the rejected one.
+They have 17 parcels in all. The 4 of the approved site are on the list of pvsite, still to be verified. The 13 of the rejected one are not on it.
 
 ## Parks and high-risk land are excluded too
 
@@ -22,7 +22,7 @@ The client gave me two sites it had already judged, 17 parcels in all. pvsite li
 
 Parks, wetlands, common land and areas at high risk of landslide or flood are excluded. A European habitat or a landscape restriction means a longer procedure, so the parcel stays in the list with a lower score. If a source is offline, such as the landslide map, the parcel also stays. It is marked to be verified, with the name of the missing layer.
 
-## 611 parcels are big enough on their own
+## 611 parcels were big enough on their own
 
 ::figure sizes
 
@@ -32,6 +32,6 @@ The smallest plant the client builds needs 2.25 hectares. The parcels with less 
 
 ::figure provinces
 
-Six provinces have the full list, the other 101 a selection. A ranked parcel still needs a permit, a grid connection and a full review.
+On the client's server six provinces have the full list, and the other 101 a selection. A ranked parcel still needs a permit, a grid connection and a full review.
 
 Land registry: Agenzia delle Entrate, CC BY 4.0. Layers include OpenStreetMap contributors, ODbL.
