@@ -21,7 +21,7 @@ I build AI agents and machine learning systems for clients.
 
 ### Client work
 
-**[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. One of the systems is a content-generation platform for fashion and luxury, built with a team to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
+**[BCG&nbsp;X](https://alepot55.github.io/alepot55/experience/bcg-x/)**, since April 2026. I co-developed the prototype of a content-generation platform for fashion and luxury, to improve Fabriq, the BCG X product for personalization. Fabriq won a [2026 A.I. Award](https://www.cloud-awards.com/ai-awards/2026-winners).
 
 **[pvsite](https://alepot55.github.io/alepot55/projects/pvsite/)**, independent work for a renewable energy developer. It checks every parcel of the land registry against the Italian law on solar plants, and the client searches what is left with an AI assistant.
 
