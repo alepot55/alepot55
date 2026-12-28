@@ -82,6 +82,11 @@
     .names-row > button {
       forced-color-adjust: none;
     }
+
+    /* the names keep their greys, so they need the page under them: the one around may be black */
+    .names-row > button {
+      background-color: var(--paper);
+    }
   }
 
   /* with less motion the figure and its words still change where they are: the global rule would make them jump */

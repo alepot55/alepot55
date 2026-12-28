@@ -57,7 +57,7 @@
   }
 
   :is(section, article) article[data-work]:is(:has(a[href^="/"]:active), [data-going]) :is(h3, .figure, .link[href^="/"]) {
-    opacity: 0.55;
+    opacity: 0.6;
     transition-duration: 0s;
   }
 

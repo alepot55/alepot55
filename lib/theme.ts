@@ -10,7 +10,7 @@ const BAR: typeof PAPER = { light: "#EEF1EE", dark: "#000" }
 
 /**
  * Which of the two themes the page wears. It runs in <head> before the page is painted, as text (`script`
- * below), so it uses nothing from outside itself. The page is light, whatever the system has, until the reader presses the
+ * below), so it uses nothing from outside itself. In a build it is above the stylesheets (scripts/head.mjs), or it would wait for them. The page is light, whatever the system has, until the reader presses the
  * control. What is kept is only a choice that differs from what the page would wear by itself.
  *
  * Dark Reader (the extension) would repaint the light page in colours of its own. Who has it on wants a dark page, and
@@ -104,6 +104,8 @@ function run(paper: typeof PAPER) {
   document.addEventListener("click", (e) => {
     if (!(e.target instanceof Element && e.target.closest("[data-press=theme]"))) return
     const other = now() === "dark" ? "light" : "dark"
+    // the page was dark for an extension that did not come: from here on it is the reader who says
+    extension &&= here || !!keep("dark-reader")
     choice = other === own() ? null : other
     keep("theme", choice)
     // One fade for the whole page. The parts of it that fade by themselves are held, or each would turn at its own pace

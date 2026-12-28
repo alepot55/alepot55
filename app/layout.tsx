@@ -91,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={faces} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: script }} />
+        <script id="theme" dangerouslySetInnerHTML={{ __html: script }} />
       </head>
       <body>
         <a href="#main" className="skip-link">

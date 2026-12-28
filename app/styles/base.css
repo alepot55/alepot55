@@ -36,7 +36,7 @@
   a:active,
   button:not(.control *, .control, [aria-disabled="true"]):active,
   a[data-going] {
-    opacity: 0.55;
+    opacity: 0.6;
     transition-duration: 0s;
   }
 
