@@ -11,14 +11,13 @@ import { base } from "@/lib/site"
 
 // chessboard.css paints squares from these properties, which the library writes on <html>.
 // Declaring them on the container shadows that for this board only.
-// The package calls a1 white, so the light colour goes to its black squares and the dark one to its white.
 export const PAINT = {
-  "--whiteSquare": "var(--square-dark)",
-  "--blackSquare": "var(--square-light)",
-  "--selectedSquareWhite": "color-mix(in srgb, var(--square-mark) 85%, var(--square-dark))",
-  "--selectedSquareBlack": "color-mix(in srgb, var(--square-mark) 65%, var(--square-light))",
-  "--movedSquareWhite": "color-mix(in srgb, var(--square-mark) 40%, var(--square-dark))",
-  "--movedSquareBlack": "color-mix(in srgb, var(--square-mark) 25%, var(--square-light))",
+  "--whiteSquare": "var(--square-light)",
+  "--blackSquare": "var(--square-dark)",
+  "--selectedSquareWhite": "color-mix(in srgb, var(--square-mark) 65%, var(--square-light))",
+  "--selectedSquareBlack": "color-mix(in srgb, var(--square-mark) 85%, var(--square-dark))",
+  "--movedSquareWhite": "color-mix(in srgb, var(--square-mark) 25%, var(--square-light))",
+  "--movedSquareBlack": "color-mix(in srgb, var(--square-mark) 40%, var(--square-dark))",
   "--choiceSquare": "var(--square-light)",
   // a shadow over the rest of the board while a pawn is promoted, by day and by night
   "--coverSquare": "rgb(0 0 0 / 0.55)",
