@@ -59,7 +59,8 @@ def province():
     """the cells as they were counted, and everything outside the land as one shape that goes over them: it cuts them on the border and on the lakes"""
     m, cut = data("viterbo"), data("borders")
     w, h = m["w"], m["h"]
-    parts = {"sea": f"M-1-1H{w + 1}V{h + 1}H-1Z{cut['land']}", "towns": cut["towns"], **{f"kept{i + 1}": d for i, d in enumerate(m["kept"])}}
+    # the ground ends inside the sheet, where the paper around the land covers its edge
+    parts = {"ground": f"M.2 1H{w - .2:g}V{h - .2:g}H.2z", "sea": f"M-1-1H{w + 1}V{h + 1}H-1Z{cut['land']}", "towns": cut["towns"], **{f"kept{i + 1}": d for i, d in enumerate(m["kept"])}}
     write("province", (0, 0, w, h), [f'<path id="{i}" d="{d}"/>' for i, d in parts.items()])
 
 

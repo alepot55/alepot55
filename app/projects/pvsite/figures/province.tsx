@@ -1,20 +1,21 @@
 import type { ReactNode } from "react"
-import { base } from "@/lib/site"
+import { map } from "@/lib/maps"
 
 /** a quarter of the green cells each, from the least usable land to the most */
 const STEPS = ["fill-out-1", "fill-out-2", "fill-out", "fill-out-4"]
 const SHADES = ["bg-out-1", "bg-out-2", "bg-out", "bg-out-4"]
-export const FILE = `${base}/figures/province.svg`
+export const FILE = map("province")
 
 /** cells of the grid. The file with all of them is too large for the browser */
 const [WIDE, HIGH] = [147, 129]
-/** the ground ends inside the sheet, where the paper around the land covers its edge */
-const GROUND = "M.2 1H146.8V128.8H.2z"
 
-/** the ground of the map: grey, with the lines between the towns, as wide as `seam` in cells. It is a whole sheet, and `Around` cuts it */
+/**
+ * the ground of the map: grey, with the lines between the towns, as wide as `seam` in cells. It is a whole sheet, and `Around` cuts it.
+ * It is in the file with the rest: written in the page, it was a grey sheet until the file came
+ */
 export const Ground = ({ className = "fill-field", seam = 0.22 }: { className?: string; seam?: number }) => (
   <>
-    <path d={GROUND} className={className} />
+    <use href={`${FILE}#ground`} className={className} />
     <use href={`${FILE}#towns`} fill="none" className="stroke-paper" strokeWidth={seam} shapeRendering="auto" />
   </>
 )
@@ -40,7 +41,8 @@ export function Province() {
           <Green />
         </Sheet>
       </div>
-      <Sheet className="absolute inset-0">
+      {/* a pixel over the edge too: the sheet ends in the middle of one */}
+      <Sheet className="absolute inset-0 overflow-visible">
         <Around />
       </Sheet>
     </div>

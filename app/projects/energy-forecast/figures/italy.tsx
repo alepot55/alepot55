@@ -3,9 +3,9 @@
 import { useState, type MouseEvent, type PointerEvent } from "react"
 import { Key, change, follow } from "@/components/figures/controls"
 import { MAP, ZONES } from "./numbers"
-import { base } from "@/lib/site"
+import { map } from "@/lib/maps"
 
-const FILE = `${base}/figures/italy.svg`
+const FILE = map("italy")
 const [x0, y0, x1, y1] = MAP
 const BOX = `${x0} ${y0} ${x1 - x0} ${y1 - y0}`
 
@@ -48,6 +48,9 @@ export function Italy() {
                 <use href={`${FILE}#${z.id}`} className="fill-out" />
               </g>
             </g>
+          ))}
+          {ZONES.map((z) => (
+            <use key={z.id} href={`${FILE}#${z.id}`} fill="none" className="pointer-events-none stroke-paper" strokeWidth="3" strokeLinejoin="round" />
           ))}
           <use href={`${FILE}#${at}`} fill="none" className="pointer-events-none stroke-ink" strokeWidth="3" strokeLinejoin="round" />
         </svg>

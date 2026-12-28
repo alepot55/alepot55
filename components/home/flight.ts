@@ -1,5 +1,6 @@
 import type { Cell, Shape, Tone } from "@/components/figures/shapes"
 import { SHAPES } from "@/components/home/shapes"
+import { map } from "@/lib/maps"
 import { base } from "@/lib/site"
 
 /** columns and rows of squares the picture of the room is read in, before the picture itself */
@@ -63,8 +64,8 @@ interface Chart extends Shape {
   land?(c: CanvasRenderingContext2D, paint: Paint, px: number): void
 }
 
-const open = async (name: string) => {
-  const text = await (await fetch(`${base}/figures/${name}.svg`)).text()
+const open = async (name: Parameters<typeof map>[0]) => {
+  const text = await (await fetch(map(name))).text()
   const view = text.match(/viewBox="([\d ]+)"/)![1].split(" ").map(Number) as Chart["view"]
   const d = (id: string) => text.match(new RegExp(`id="${id}"[^>]* d="([^"]+)"`))![1]
   /** the cells of a path of `Mx yhWvHh-Wz`, one by one: what moves moves one cell at a time */
@@ -463,7 +464,14 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       next.getAnimations().forEach((a) => a.cancel())
       next.style.visibility = "visible"
     }
-    if (top) top.style.visibility = "hidden"
+    /** how much of the old one is in sight: it can be on its way in still */
+    let left = 1
+    if (top) {
+      left = +getComputedStyle(top).opacity
+      // what an animation says of `visibility` counts more than the style
+      top.getAnimations().forEach((a) => a.cancel())
+      top.style.visibility = "hidden"
+    }
     if (from === "landed") {
       if (top && next) {
         const over = !!(top.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -471,7 +479,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
         if (over) fade(next, 0, 1, { duration: time.fade })
       }
     } else if (from) {
-      if (top && from[0]) fade(top, from[0], 0, { duration: time.hand * from[0] })
+      if (top && from[0]) fade(top, from[0] * left, 0, { duration: time.hand * from[0] })
       if (next) fade(next, from[1], 1, { duration: time.fade, delay: time.hand * from[0], easing: time.curve, fill: "backwards" })
     }
     top = next

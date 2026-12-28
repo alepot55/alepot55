@@ -31,7 +31,7 @@
   }
 
   /* the two seas at the west are as wide as a name alone, once the map makes room with a part of what is free at the east */
-  @media (max-width: 639px) {
+  @media (max-width: 1023px), (max-height: 599px) {
     [data-slot="energy-forecast"] {
       --in: clamp(0px, (var(--wide) - var(--map)) * 0.12, 1.25rem);
     }
@@ -106,8 +106,9 @@
       display: none;
     }
 
+    /* three lines of it are as tall as one of the name */
     .role {
-      font-size: 1.5rem;
+      font-size: min(1.5rem, var(--name) * 0.25);
     }
 
     .job {

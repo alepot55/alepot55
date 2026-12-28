@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch the borders that the maps are cut with, and write them in the units of each map.
 
-Run:    python3 scripts/figures/borders.py    only if a border changes, then list.py and still.py
+Run:    python3 scripts/figures/borders.py    only if a border changes, then still.py and list.py
 Writes: data/figures/borders.json, the province of Viterbo without its lakes, and the lines between its towns, in cells of viterbo.json
         data/figures/zone-outlines.json, the seven bidding zones, in hundredths of a degree of latitude
 

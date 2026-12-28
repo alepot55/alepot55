@@ -65,7 +65,7 @@ def level(outline, share, fine=8):
 
 
 def zones():
-    """each zone is its own gauge: green up to the share of the error removed"""
+    """each zone is its own gauge: green up to the share of the error removed, with paper between two zones"""
     m, shape = data("zones"), data("zone-outlines")["zones"]
     for z in m["zones"]:
         z["level"], z["west"], z["east"] = level(shape[z["id"]]["d"], 1 - z["model"] / z["day"])
@@ -73,14 +73,14 @@ def zones():
     x0, y0, x1, y1 = m["box"]
 
     def draw(c):
-        body = ""
+        shapes = body = lines = ""
         for z in m["zones"]:
             i = z["id"]
             l, _, r, b = shape[i]["box"]
-            d = shape[i]["d"]
-            body += f'<clipPath id="c{i}"><path d="M{l - 2} {z["level"]}H{r + 2}V{b + 2}H{l - 2}z"/></clipPath>'
-            body += f'<path id="{i}" fill="{c("line")}" d="{d}"/><path clip-path="url(#c{i})" fill="{c("out")}" d="{d}"/>'
-        return body
+            shapes += f'<path id="{i}" d="{shape[i]["d"]}"/><clipPath id="c{i}"><path d="M{l - 2} {z["level"]}H{r + 2}V{b + 2}H{l - 2}z"/></clipPath>'
+            body += f'<use href="#{i}" fill="{c("line")}"/><use href="#{i}" clip-path="url(#c{i})" fill="{c("out")}"/>'
+            lines += f'<use href="#{i}"/>'
+        return f'<defs>{shapes}</defs>{body}<g fill="none" stroke="{c("paper")}" stroke-width="3" stroke-linejoin="round">{lines}</g>'
 
     write("zones", f"{x0} {y0} {x1 - x0} {y1 - y0}", draw)
 

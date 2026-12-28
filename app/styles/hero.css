@@ -400,15 +400,15 @@
     color: var(--out-text);
   }
 
-  /* on a phone and in a low window the map has a lake smaller than its name, and in the lowest the zones are closer than theirs */
+  /* on a phone and in a low place the map has a lake smaller than its name */
   @media (max-width: 639px), (max-height: 599px) {
     .first > .tag {
       display: none;
     }
   }
 
-  @container (max-height: 10.5rem) {
-    .slot > .zone {
+  @container (max-height: 20rem) {
+    .first > .tag {
       display: none;
     }
   }
@@ -528,6 +528,19 @@
     font-size: clamp(0.625rem, 5.2cqh, 0.9375rem);
     font-weight: 600;
     line-height: 1;
+  }
+
+  /* in the lowest place the zones are closer than their names, and the row of the months is lower than theirs */
+  @container (max-height: 10.5rem) {
+    .slot > .zone,
+    .slot > .month {
+      display: none;
+    }
+
+    .slot > .repo {
+      padding-top: 0;
+      line-height: 0.8;
+    }
   }
 
   /* it covers its place, and where that is narrower more of it goes at the left, where there is only wall */
