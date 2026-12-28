@@ -22,6 +22,7 @@ These rules cover this repository only, not papers, emails, CVs or cover letters
   system": "it is ridiculous, it reads like someone who tries to boast".
 - **Ordinary work is not a result.** Hours taught, pages written, tests, versions, features, patches, how fast something was merged, that he
   did it alone: never in a title, a summary, a heading or the first screen. The figure draws them, and its caption says what a mark is.
+  One exception, approved word for word by the owner on 28 Dec 2026: the summary of `independent-work`, with its 850+ hours.
 - **A `##` heading says in plain words what the section shows**, in 4 to 9 words, so the headings alone read as the summary. A
   number goes in it only when it is the answer: "## Triton takes 6 to 8 times as long as CUDA", never "## Problem and prior work".
 - **Budgets** (`tests/copy.test.ts` checks the first two): summary at most 13 words and 70 characters,
