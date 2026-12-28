@@ -1,4 +1,5 @@
 import type { Cell, Shape, Tone } from "@/components/figures/shapes"
+import { onPixel } from "@/components/home/pixel"
 import { SHAPES } from "@/components/home/shapes"
 import { map } from "@/lib/maps"
 import { base } from "@/lib/site"
@@ -7,8 +8,6 @@ import { base } from "@/lib/site"
 const MOSAIC = [44, 25] as const
 /** squares in the crowd: as many as the cells of Viterbo that hold usable land */
 const CROWD = 1000
-/** in flight a pixel of the canvas is larger: nobody sees the edge of a square that moves, and a phone keeps its 60 frames */
-const FLIGHT_DPR = 1.25
 /** the squares do not leave together: the last one goes after this part of the flight */
 const SPREAD = 0.3
 /** a figure waits this long for its map before the one in sight leaves without it */
@@ -219,7 +218,7 @@ function snap(cell: Cell, s: Slot, unit: number, gap: number): Cell {
   return [x, y, Math.max(1, Math.round(s.x + (cell[0] + cell[2]) * unit) - x - gap), Math.max(1, Math.round(s.y + (cell[1] + cell[3]) * unit) - y - gap)]
 }
 
-/** big cells are cut in tiles, until there are about as many squares as in the map */
+/** big cells are cut in tiles, until there are about as many squares as in the map. The cuts are on whole pixels too, or a line of paper would show in each */
 function crowd(cells: { cell: Cell; tone: string; last?: boolean }[]): Crowd {
   const area = cells.reduce((s, { cell }) => s + cell[2] * cell[3], 0)
   const all: { at: Cell; tone: string; last: boolean }[] = []
@@ -227,7 +226,8 @@ function crowd(cells: { cell: Cell; tone: string; last?: boolean }[]): Crowd {
     const n = cells.length >= CROWD ? 1 : Math.max(1, (CROWD * w * h) / area)
     const cols = Math.max(1, Math.round(Math.sqrt((n * w) / h)))
     const rows = Math.max(1, Math.round(n / cols))
-    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) all.push({ at: [x + (i * w) / cols, y + (j * h) / rows, w / cols, h / rows], tone, last })
+    const [across, down] = [(i: number) => Math.round((i * w) / cols), (j: number) => Math.round((j * h) / rows)]
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) all.push({ at: [x + across(i), y + down(j), across(i + 1) - across(i), down(j + 1) - down(j)], tone, last })
   }
   // left to right and top to bottom, so that squares that are near go to places that are near
   all.sort((a, b) => a.at[0] + a.at[1] * 0.6 - b.at[0] - b.at[1] * 0.6)
@@ -419,7 +419,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       p = {
         crowd: crowd(moving.flatMap((l) => l.cells.map((cell) => ({ cell, tone: l.tone, last: l.last })))),
         ground,
-        slot: i === firstAt ? s : { ...s, x: left, y: top },
+        slot: { ...s, x: left, y: top },
         rest: (c) => {
           if (ground) c.drawImage(ground, left, top)
           if (chart?.land) return chartOn(c, left, top, chart.land)
@@ -523,9 +523,6 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     return { x: s.x + x, y: s.y + y, w, h }
   }
 
-  /** the squares are cut out of whole cells: until they leave no line of paper may show between them */
-  const seam = 0.6 * dpr
-
   const leave = (i: number, ease: Curve): Trip => {
     const to = place(i)
     const before = now ? null : place(shown)
@@ -565,13 +562,12 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       for (const k of order) {
         const local = Math.min(1, Math.max(0, (all - pair.delay[k]) / (1 - SPREAD)))
         const e = ease(local)
-        const more = local ? 0 : seam
         const o = k * 4
         for (let j = 0; j < 4; j++) flying.at[o + j] = pair.from[o + j] + (pair.to[o + j] - pair.from[o + j]) * e
         const tone = tones[k][local > 0.5 ? 1 : 0]
         flying.tone[k] = tone
         if (tone !== brush) f.fillStyle = brush = tone
-        f.fillRect(flying.at[o], flying.at[o + 1], flying.at[o + 2] + more, flying.at[o + 3] + more)
+        f.fillRect(flying.at[o], flying.at[o + 1], flying.at[o + 2], flying.at[o + 3])
       }
       see(air)
     }
@@ -701,17 +697,16 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     const from = [box.left + window.scrollX, box.top + window.scrollY].map((v) => Math.ceil(v * dpr - 0.02) / dpr - v)
     const [w, h] = [Math.round((box.width - from[0]) * dpr), Math.round((box.height - from[1]) * dpr)]
     // on paper there is no stage
-    if (!el.clientWidth || (w === full[0] && h === full[1])) return
+    if (!el.clientWidth) return
+    // what is not on a canvas: the drawing and the picture
+    for (const i of [firstAt, roomAt]) onPixel(slots[i])
+    if (w === full[0] && h === full[1]) return
     full = [w, h]
     start = from
     time = pace(el)
     // as large as the stage from now on: a change of figure must not ask the page for a new layout
-    for (const sheet of [one, two]) [sheet.width, sheet.height] = full
+    for (const sheet of [one, two, air]) [sheet.width, sheet.height] = full
     for (const sheet of [one, two, air]) sheet.style.cssText = `inset:${start[1]}px auto auto ${start[0]}px;width:${w / dpr}px;height:${h / dpr}px;visibility:${sheet.style.visibility}`
-    const k = Math.min(1, FLIGHT_DPR / dpr)
-    air.width = Math.round(w * k)
-    air.height = Math.round(h * k)
-    f.setTransform(k, 0, 0, k, 0, 0)
     redraw()
   }
 

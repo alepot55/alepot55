@@ -11,6 +11,7 @@ import { FOUND } from "@/app/projects/perivallon-thesis/figures/numbers"
 import { PARCELS } from "@/app/projects/pvsite/figures/numbers"
 import { JOB, ROLE } from "@/lib/contact"
 import { commas, glue, LAZY } from "@/lib/site"
+import { firstOnPixel } from "@/components/home/pixel"
 import { CALENDAR, SHAPES } from "@/components/home/shapes"
 import { workOf } from "@/lib/works"
 
@@ -225,7 +226,7 @@ for (const { id } of PLATES) {
 function Slots() {
   return PLATES.map(({ id }) =>
     id === FIRST ? (
-      <div key={id} data-slot={id} data-work={workOf(id).href} className="slot first" data-rest="">
+      <div key={id} data-slot={id} data-work={workOf(id).href} className="slot first" data-rest="" suppressHydrationWarning>
         {ON[id]}
       </div>
     ) : (
@@ -370,6 +371,7 @@ export function Hero() {
           </div>
         </div>
       </section>
+      <script dangerouslySetInnerHTML={{ __html: firstOnPixel }} />
     </div>
   )
 }

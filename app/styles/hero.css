@@ -413,14 +413,14 @@
     }
   }
 
-  /* as tall as its place, or as wide as the page */
+  /* as tall as its place, or as wide as the page. `--x` and `--y` put it on a whole pixel: components/home/pixel.ts */
   .first {
     --ratio: 147 / 129;
-    top: 50%;
-    left: 50%;
-    width: min(100cqw - 2 * var(--margin), 100cqh * var(--ratio));
+    --map: min(100cqw - 2 * var(--margin), 100cqh * var(--ratio));
+    top: calc((100cqh - var(--map) / (var(--ratio))) / 2 + var(--y, 0px));
+    left: calc((100cqw - var(--map)) / 2 + var(--x, 0px));
+    width: var(--map);
     aspect-ratio: var(--ratio);
-    transform: translate(-50%, -50%);
   }
 
   /* at the left, with the names of its zones in the sea at the right. `--wide` is the map and the names */
@@ -548,9 +548,8 @@
     --across: max(100cqw, 100cqh * 1400 / 792);
     width: var(--across);
     aspect-ratio: 1400 / 792;
-    left: calc((100cqw - var(--across)) * 0.85);
-    top: 50%;
-    transform: translateY(-50%);
+    left: calc((100cqw - var(--across)) * 0.85 + var(--x, 0px));
+    top: calc((100cqh - var(--across) * 792 / 1400) / 2 + var(--y, 0px));
   }
 
   .room {
