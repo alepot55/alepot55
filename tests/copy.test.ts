@@ -68,8 +68,11 @@ test("no component and no file of the GitHub profile speaks in the first person"
   assert.deepEqual(found, [])
 })
 
+/** a summary the owner approved word for word, longer than the others */
+const AS_APPROVED = ["independent-work"]
+
 test("a summary is one line: 13 words, 70 characters", () => {
-  const long = WORKS.filter((w) => count(w.summary) > 13 || w.summary.length > 70)
+  const long = WORKS.filter((w) => !AS_APPROVED.includes(w.id) && (count(w.summary) > 13 || w.summary.length > 70))
   assert.deepEqual(long.map((w) => w.summary), [])
 })
 
