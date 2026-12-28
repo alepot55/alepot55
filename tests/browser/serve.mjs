@@ -4,8 +4,8 @@ import { createServer } from "node:http"
 import { extname, join, normalize } from "node:path"
 import { gzipSync } from "node:zlib"
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" }
-const PACKED = /html|javascript|css|json|svg|xml|plain/
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8" }
+const PACKED = /html|javascript|css|json|svg|xml|plain|markdown/
 
 export async function serve(folder = "out", port = 0) {
   const prefix = (await readFile(join(folder, "index.html"), "utf8")).match(/(?:src|href)="(\/[^"]*?)?\/_next\//)?.[1] ?? ""

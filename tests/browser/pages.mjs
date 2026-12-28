@@ -89,6 +89,19 @@ export async function pages({ browser, B, check }) {
   for (const link of links) if (!(await answers(link[0]))) dead.push(link)
   check(`${links.size} links between the pages`, dead.map(([href, from]) => `${href} on ${from}`).join("\n     "), "")
 
+  // the same pages as text: each says where its own is, and it has every heading of the page. The first screen of the home page
+  // repeats works that are named further down
+  for (const address of addresses.filter((a) => anchors.has(a) && !/one-page|play|no-such/.test(a))) {
+    const html = await (await fetch(B + address)).text()
+    const file = html.match(/<link rel="alternate" type="text\/markdown" href="([^"]+)"/)?.[1].slice(root.length)
+    const answer = await fetch(`${B}${file}`)
+    const text = answer.ok ? await answer.text() : ""
+    const headings = address === "/" ? [] : [...html.matchAll(/<h2[ >].*?<\/h2>/g)].map(([h]) => h.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/\u00a0/g, " ").trim())
+    const plain = text.replace(/`/g, "")
+    check(`${address} as text, ${file}`, answer.ok ? headings.filter((h) => !plain.includes(h)) : answer.status, [])
+  }
+  for (const file of ["/llms.txt", "/llms-full.txt"]) check(file, (await fetch(B + file)).ok)
+
   // the work at the end of a page opens from its figure too: its name covers the whole of it
   for (const { width, height } of [SCREENS[1], SCREENS[4]]) {
     const page = await browser.newPage({ viewport: { width, height } })

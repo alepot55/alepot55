@@ -4,6 +4,9 @@
  */
 export const siteUrl = "https://alessandropotenza.com"
 
+/** The same page as text, for who reads it with a program: /projects/pvsite/ is at /projects/pvsite.md. Written by scripts/markdown.mjs. */
+export const markdownOf = (href: string) => `${siteUrl}${href === "/" ? "/index" : href.replace(/\/$/, "")}.md`
+
 /** the path the site is served under, for assets that do not go through Next */
 export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
 
