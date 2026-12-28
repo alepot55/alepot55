@@ -60,13 +60,16 @@ export function Session() {
 
 const ANSWERS = Array.from(run.cases.find((c) => c.name === "simple-math")!.passed, (p) => (p === "1" ? "4446" : "4,446"))
 
-/** What the model wrote for 247 x 18 in each trial, and what the test makes of it: as it was, or with the comma allowed. */
+/**
+ * The trials of 247 x 18, and what the test makes of them: as it was, or with the comma allowed. The run kept which trials failed
+ * and not the answers: the comma is from the note written with it, examples/benchmark/README.md in the repository of agentrial.
+ */
 export function Answers() {
   const [test, setTest] = useState<"strict" | "fixed">("strict")
   const ok = (a: string) => test === "fixed" || a === "4446"
   return (
     <div>
-      <ol role="list" aria-label="What the model wrote for 247 x 18 in 20 trials" className="narrow grid grid-cols-5 gap-[3px] sm:grid-cols-10">
+      <ol role="list" aria-label="The 20 trials of 247 x 18" className="narrow grid grid-cols-5 gap-[3px] sm:grid-cols-10">
         {ANSWERS.map((a, i) => (
           <li key={i} className={`flex aspect-[5/4] items-center justify-center text-note font-semibold sm:aspect-square lg:text-lead ${ok(a) ? "bg-out text-paper" : "bg-ink text-paper"}`}>
             {a}
@@ -86,7 +89,9 @@ export function Answers() {
           ]}
         />
       </div>
-      <p className="narrow mt-3 text-note text-mute">The number the model wrote for 247 x 18, trial by trial.</p>
+      <p className="narrow mt-3 text-note text-mute">
+        The 20 trials of 247 x 18, in order. The results file has which ones failed. That the model wrote 4,446 in those is from the note written with the run.
+      </p>
     </div>
   )
 }

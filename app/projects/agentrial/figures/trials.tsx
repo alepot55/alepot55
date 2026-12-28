@@ -105,7 +105,7 @@ export function Runs() {
         <Shapes shape={shape} />
       </div>
       <p className="mt-2 text-data text-mute">
-        A row is one test, repeated 20 times. <By day="Black" night="White" /> is a trial that failed: six of the eight are the right answer to 247 x 18, written 4,446, which the test did not accept.
+        A row is one test, repeated 20 times. <By day="Black" night="White" /> is a trial that failed: six of the eight are on 247 x 18. The note written with the run says that the model wrote 4,446, which the test did not accept.
       </p>
     </div>
   )
