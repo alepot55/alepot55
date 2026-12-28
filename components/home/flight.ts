@@ -12,11 +12,17 @@ const FLIGHT_DPR = 1.25
 const SPREAD = 0.3
 /** a figure waits this long for its map before the one in sight leaves without it */
 const PATIENCE = 250
+/** the line between two towns, in cells of the map: the one of app/projects/pvsite/figures/province.tsx */
+const SEAM = 0.22
+/** where the province of Viterbo is in Italy, in the units of italy.svg from its corner: left, top, width and height of its map */
+const VITERBO = [359.6, 426.8, 80, 69.9]
 
 /** the figures that are not a shape of components/home/shapes.ts: the drawing that is in the page before any script, a map that comes as a file, and a picture */
 export const FIRST = "pvsite"
 export const ITALY = "energy-forecast"
 export const ROOM = "slam-gaussian-splatting"
+/** scripts/figures/still_room.py */
+export const ROOM_FILE = `${base}/media/splatslam-still`
 
 type Curve = (t: number) => number
 /** under a finger the squares go along with it: they leave slowly, and half of the way is half of the drag */
@@ -47,35 +53,86 @@ function pace(el: Element) {
   return { flight: ms("--draw"), hand: ms("--hand"), fade: ms("--turn"), curve, ease }
 }
 
-/** the cells of a map file, a path of `Mx yhWv1h-Wz` for each part */
-async function map(name: string, layers: { id: string; tone: Tone; still?: boolean }[], gap: number): Promise<Shape> {
+/** a map from its file: the cells that move, and the land as it is drawn at the size it has on the screen, with its true borders */
+interface Chart extends Shape {
+  /** the corner of the box, and the box itself, in the units of the paths */
+  view: [x: number, y: number, w: number, h: number]
+  /** what stays in place while the cells move */
+  ground(c: CanvasRenderingContext2D, paint: Paint, px: number): void
+  /** what the cells become when they have landed: the exact shape */
+  land?(c: CanvasRenderingContext2D, paint: Paint, px: number): void
+}
+
+const open = async (name: string) => {
   const text = await (await fetch(`${base}/figures/${name}.svg`)).text()
-  const [, w, h] = text.match(/viewBox="0 0 (\d+) (\d+)"/)!
+  const view = text.match(/viewBox="([\d ]+)"/)![1].split(" ").map(Number) as Chart["view"]
+  const d = (id: string) => text.match(new RegExp(`id="${id}"[^>]* d="([^"]+)"`))![1]
+  /** the cells of a path of `Mx yhWvHh-Wz`, one by one: what moves moves one cell at a time */
+  const cells = (id: string) =>
+    [...d(id).matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)].flatMap(([, x, y, w, side]) => Array.from({ length: +w / +side }, (_, i): Cell => [+x - view[0] + i * +side, +y - view[1], +side, +side]))
+  return { text, view, d, cells, box: [view[2], view[3]] as Shape["box"], gap: 0 }
+}
+
+/** the province of Viterbo: its land, the lines between its towns, and in four greens the cells that hold usable land */
+async function viterbo(): Promise<Chart> {
+  const { d, cells, ...map } = await open("province")
+  // the file has the paper around the land, for the drawing in the page: its first ring is the sheet
+  const land = new Path2D(d("sea").replace(/^[^Z]+Z/, ""))
+  const towns = new Path2D(d("towns"))
   return {
-    box: [+w, +h],
-    gap,
-    layers: layers.map(({ id, tone, still }) => {
-      const d = text.match(new RegExp(`id="${id}" d="([^"]+)"`))![1]
-      const cells: Cell[] = []
-      for (const m of d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)) {
-        // what moves moves one cell at a time
-        if (still && !gap) cells.push([+m[1], +m[2], +m[3], +m[4]])
-        else for (let x = 0; x < +m[3]; x++) for (let y = 0; y < +m[4]; y++) cells.push([+m[1] + x, +m[2] + y, 1, 1])
+    ...map,
+    layers: (["out1", "out2", "out", "out4"] as const).map((tone, i) => ({ tone, cells: cells(`kept${i + 1}`) })),
+    ground(c, paint) {
+      c.fillStyle = paint.field
+      c.fill(land, "evenodd")
+      c.strokeStyle = paint.paper
+      c.lineWidth = SEAM
+      c.stroke(towns)
+    },
+  }
+}
+
+/** the seven zones, each a gauge that is green from the bottom up to its level */
+async function country(): Promise<Chart> {
+  const { text, cells, ...map } = await open("italy")
+  const [x, , w, h] = map.view
+  const zones = [...text.matchAll(/data-level="([\d.]+)" d="([^"]+)"/g)].map(([, level, d]) => ({ level: +level, d: new Path2D(d) }))
+  /** paper between two zones, as wide as a pixel and a half of the page */
+  const seams = (c: CanvasRenderingContext2D, paint: Paint, px: number) => {
+    c.strokeStyle = paint.paper
+    c.lineWidth = 1.5 * px
+    c.lineJoin = "round"
+    for (const z of zones) c.stroke(z.d)
+  }
+  return {
+    ...map,
+    layers: [{ tone: "out", cells: cells("on") }],
+    ground(c, paint, px) {
+      c.fillStyle = paint.line
+      for (const z of zones) c.fill(z.d, "evenodd")
+      seams(c, paint, px)
+    },
+    land(c, paint, px) {
+      c.fillStyle = paint.out
+      for (const z of zones) {
+        c.save()
+        c.beginPath()
+        c.rect(x, z.level, w, h)
+        c.clip()
+        c.fill(z.d, "evenodd")
+        c.restore()
       }
-      return { tone, still, cells }
-    }),
+      seams(c, paint, px)
+    },
   }
 }
 
 /** the two maps are read once a visit, so that a reader who comes back finds them here */
-let province: Shape | null = null
-let italy: Shape | null = null
+let province: Chart | null = null
+let italy: Chart | null = null
 let maps: Promise<void> | null = null
 const load = () =>
-  (maps ??= Promise.all([
-    map("province", [{ id: "base", tone: "field", still: true }, ...(["out1", "out2", "out", "out4"] as const).map((tone, i) => ({ id: `kept${i + 1}`, tone }))], 0),
-    map("italy", [{ id: "off", tone: "line", still: true }, { id: "on", tone: "out" }], 1),
-  ]).then(
+  (maps ??= Promise.all([viterbo(), country()]).then(
     ([a, b]) => {
       province = a
       italy = b
@@ -87,7 +144,7 @@ const load = () =>
     },
   ))
 
-type Paint = Record<Tone, string>
+type Paint = Record<Tone | "paper", string>
 
 /** the colours of the page as they are now, by day or at night */
 function paint(el: Element): Paint {
@@ -98,6 +155,7 @@ function paint(el: Element): Paint {
     return c.fillStyle as string
   }
   return {
+    paper: read("paper"),
     ink: read("ink-area"),
     line: read("line-area"),
     field: read("field"),
@@ -251,11 +309,13 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     const img = (room = new Image())
     img.className = "room"
     img.alt = ""
-    img.src = `${base}/media/splatslam.webp`
+    img.sizes = `${slots[roomAt].clientWidth}px`
+    img.srcset = `${ROOM_FILE}-1280.webp 1280w, ${ROOM_FILE}.webp 2160w`
+    img.src = `${ROOM_FILE}.webp`
     try {
       await img.decode()
       const [w, h] = MOSAIC
-      const small = await createImageBitmap(await (await fetch(img.src)).blob(), { resizeWidth: w, resizeHeight: h, resizeQuality: "high" })
+      const small = await createImageBitmap(await (await fetch(img.currentSrc)).blob(), { resizeWidth: w, resizeHeight: h, resizeQuality: "high" })
       if (gone) return
       const s = Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("2d", { willReadFrequently: true })!
       s.drawImage(small, 0, 0, w, h)
@@ -304,41 +364,52 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
         },
       }
     } else {
-      const shape = i === firstAt ? province! : i === italyAt ? italy! : SHAPES[id]()
+      const chart = i === firstAt ? province : i === italyAt ? italy : null
+      const shape = chart ?? SHAPES[id]()
       const [cols, rows] = shape.box
-      let gap = shape.gap ? Math.max(1, Math.round(shape.gap * dpr)) : 0
       let unit = s.w / cols
-      let fit = (cell: Cell, gap: number): Cell => snap(cell, s, unit, gap)
+      let fit = (cell: Cell): Cell => snap(cell, s, unit, 0)
       if (shape.stretch) {
-        const [across, down, least] = [s.w / cols, s.h / rows, Math.round(shape.stretch * dpr)]
+        const [across, down, least] = [unit, s.h / rows, Math.round(shape.stretch * dpr)]
         fit = ([x, y, w, h]) => {
           const [left, top] = [Math.round(s.x + x * across), Math.round(s.y + y * down)]
           return [left, top, Math.max(least, Math.round(s.x + (x + w) * across) - left), Math.max(1, Math.round(h * down))]
         }
-      } else {
-        // the map stands in the middle of its box also where its squares are too small to have paper between them
-        const centred = gap > 0
-        if (gap && cols < 90) {
-          unit = Math.max(1, Math.floor(unit))
-          // small cells have less paper between them, or the figure would fade
-          gap = Math.min(gap, Math.floor(unit / 4))
-        }
+      } else if (shape.gap) {
+        // squares of whole pixels, all of one size and with one space between them, that end where their place ends
+        const gap = Math.max(1, Math.round(shape.gap * dpr))
+        unit = Math.max(1, Math.floor((s.w + gap) / cols))
+        const [w, h] = [unit * cols - gap, unit * rows - gap]
         // the names on the figure follow it
-        slots[i].style.setProperty("--fit", String((unit * cols) / s.w))
+        slots[i].style.setProperty("--fit", String(w / s.w))
         const anchor = Number(getComputedStyle(slots[i]).getPropertyValue("--anchor"))
-        const [w, h] = [unit * cols, unit * rows]
-        if (centred) s = { x: s.x + (s.w - w) * anchor, y: s.y + (s.h - h) * anchor, w, h }
+        s = { x: Math.round(s.x + (s.w - w) * anchor), y: Math.round(s.y + (s.h - h) * anchor), w, h }
+        fit = (cell) => snap(cell, s, unit, gap)
       }
-      const layers = shape.layers.map((l) => ({ ...l, tone: colours[l.tone], cells: l.cells.map((cell) => fit(cell, l.still && !shape.gap ? 0 : gap)) }))
+      /** a line as thin as a border of the page */
+      const hair = Math.max(1, Math.floor(dpr))
+      const line = ([x, y, w, h]: Cell): Cell => [Math.round(s.x + x * unit), Math.round(s.y + (y * s.h) / rows), Math.max(hair, Math.round(w * unit)), Math.max(hair, Math.round((h * s.h) / rows))]
+      const layers = shape.layers.map((l) => ({ ...l, tone: colours[l.tone], cells: l.cells.map(l.lines ? line : fit) }))
       const moving = layers.filter((l) => !l.still)
       const fixed = layers.filter((l) => l.still)
+      const [left, top] = [Math.round(s.x), Math.round(s.y)]
+      /** draws a map in the units of its file, `px` of which are a pixel of the page */
+      const chartOn = (c: CanvasRenderingContext2D, x: number, y: number, draw: Chart["ground"]) => {
+        c.save()
+        c.translate(x, y)
+        c.scale(unit, unit)
+        c.translate(-chart!.view[0], -chart!.view[1])
+        draw(c, colours, dpr / unit)
+        c.restore()
+      }
       let ground: HTMLCanvasElement | null = null
-      if (fixed.length) {
+      if (chart || fixed.length) {
         ground = document.createElement("canvas")
         ground.width = Math.max(1, Math.ceil(s.w))
         ground.height = Math.max(1, Math.ceil(s.h))
         const g = ground.getContext("2d")!
-        g.translate(-Math.round(s.x), -Math.round(s.y))
+        if (chart) chartOn(g, 0, 0, chart.ground)
+        g.translate(-left, -top)
         for (const l of fixed) {
           g.fillStyle = l.tone
           for (const cell of l.cells) g.fillRect(...cell)
@@ -347,9 +418,10 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       p = {
         crowd: crowd(moving.flatMap((l) => l.cells.map((cell) => ({ cell, tone: l.tone, last: l.last })))),
         ground,
-        slot: i === firstAt ? s : { ...s, x: Math.round(s.x), y: Math.round(s.y) },
+        slot: i === firstAt ? s : { ...s, x: left, y: top },
         rest: (c) => {
-          if (ground) c.drawImage(ground, Math.round(s.x), Math.round(s.y))
+          if (ground) c.drawImage(ground, left, top)
+          if (chart?.land) return chartOn(c, left, top, chart.land)
           for (const l of moving) {
             c.fillStyle = l.tone
             for (const cell of l.cells) c.fillRect(...cell)
@@ -380,17 +452,27 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   /** the drawing or the picture in the page, a sheet, the air, or nothing: one at a time */
   let top: HTMLElement | null = drawing
 
-  /** `from` is how much of the two is in sight already, the old one and the next, when the next comes in and does not take the place at once */
-  const see = (next: HTMLElement | null, from?: [number, number]) => {
+  /**
+   * `from` is how much of the two is in sight already, the old one and the next, when the next comes in and does not take the
+   * place at once. `landed`: the two are the same figure, as squares and as it is, and the one above goes or comes over the other
+   */
+  const see = (next: HTMLElement | null, from?: [number, number] | "landed") => {
     if (top === next) return
-    if (top) {
-      top.style.visibility = "hidden"
-      if (from?.[0]) top.animate([{ visibility: "visible", opacity: from[0] }, { visibility: "visible", opacity: 0 }], { duration: time.hand * from[0], easing: "linear" })
-    }
+    const fade = (el: HTMLElement, a: number, b: number, more: KeyframeAnimationOptions) => el.animate([{ visibility: "visible", opacity: a }, { visibility: "visible", opacity: b }], { easing: "linear", ...more })
     if (next) {
       next.getAnimations().forEach((a) => a.cancel())
       next.style.visibility = "visible"
-      if (from) next.animate([{ opacity: from[1] }, { opacity: 1 }], { duration: time.fade, delay: time.hand * from[0], easing: time.curve, fill: "backwards" })
+    }
+    if (top) top.style.visibility = "hidden"
+    if (from === "landed") {
+      if (top && next) {
+        const over = !!(top.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)
+        fade(top, 1, over ? 1 : 0, { duration: time.fade })
+        if (over) fade(next, 0, 1, { duration: time.fade })
+      }
+    } else if (from) {
+      if (top && from[0]) fade(top, from[0], 0, { duration: time.hand * from[0] })
+      if (next) fade(next, from[1], 1, { duration: time.fade, delay: time.hand * from[0], easing: time.curve, fill: "backwards" })
     }
     top = next
   }
@@ -408,7 +490,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     return sheet
   }
 
-  const settle = (i: number, from?: [number, number]) => {
+  const settle = (i: number, from?: Parameters<typeof see>[1]) => {
     cancelAnimationFrame(frame)
     see(still(i), from)
     now = null
@@ -427,10 +509,10 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   }
 
   // ---- the flight ----
-  /** where the province of Viterbo is in Italy: 11.45 east and 42.85 north, in cells of italy.svg */
+  /** the province of Viterbo on the map of Italy */
   const spot = (s: Slot): Slot => {
-    const unit = Math.max(1, Math.floor(s.w / italy!.box[0]))
-    return { x: s.x + 28.8 * unit, y: s.y + 33.9 * unit, w: 6.35 * unit, h: 5.6 * unit }
+    const [x, y, w, h] = VITERBO.map((v) => (v * s.w) / italy!.box[0])
+    return { x: s.x + x, y: s.y + y, w, h }
   }
 
   /** the squares are cut out of whole cells: until they leave no line of paper may show between them */
@@ -495,8 +577,8 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     const begin = performance.now()
     const step = () => {
       const t = since + ((performance.now() - begin) / time.flight) * (on ? 1 : -1.5)
-      if (t >= 1) return settle(trip.to)
-      if (t <= 0 && !on) return settle(trip.from)
+      if (t >= 1) return settle(trip.to, "landed")
+      if (t <= 0 && !on) return settle(trip.from, "landed")
       trip.draw(t)
       frame = requestAnimationFrame(step)
     }
@@ -622,8 +704,6 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
     air.width = Math.round(w * k)
     air.height = Math.round(h * k)
     f.setTransform(k, 0, 0, k, 0, 0)
-    // squares have nothing to smooth
-    f.imageSmoothingEnabled = false
     redraw()
   }
 
@@ -642,7 +722,7 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   const resized = new ResizeObserver(size)
   resized.observe(el)
   size()
-  // the two maps are 5 KB. The first is on the screen already
+  // the first of the two maps is on the screen already
   let idle = window.setTimeout(() => {
     load().catch(() => {})
     idle = window.setTimeout(ready, 900, 0)

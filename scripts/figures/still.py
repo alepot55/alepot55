@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Draw the figures made of long paths as files, so that no page carries them in its HTML.
 
-Run:    python3 scripts/figures/still.py    after a change to viterbo.json, zones.json or zone-outlines.json
-Writes: public/figures/{viterbo,zones}.svg, and the same with -night in the name, and outlines.svg.
-        The `level` of each zone in zones.json, too. Needs Pillow.
+Run:    python3 scripts/figures/still.py    after a change to viterbo.json, borders.json, zones.json or zone-outlines.json, before list.py
+Writes: public/figures/{viterbo,zones}.svg, and the same with -night in the name.
+        The `level` of each zone in zones.json, and where its coasts are at that height, too. Needs Pillow.
 
 Their words, labels and keys are HTML, in the component that shows the file. A file cannot read the
-colours of the page, so each is written twice, with the values of .day and of .night in app/styles/theme.css. outlines.svg has the seven
-zones without a colour: app/projects/energy-forecast/figures/italy.tsx shows each with <use>, and the page colours it.
+colours of the page, so each is written twice, with the values of .day and of .night in app/styles/theme.css.
 """
 import json, pathlib, re
 
@@ -37,18 +36,19 @@ def write(name, box, draw, extra=""):
 
 def viterbo():
     """grey is the province, green the land that comes through, a quarter of the cells to each shade"""
-    m = data("viterbo")
+    m, cut = data("viterbo"), data("borders")
 
     def draw(c):
-        body = f'<path fill="{c("field")}" d="{m["base"]}"/>'
+        body = f'<clipPath id="land"><path d="{cut["land"]}" clip-rule="evenodd"/></clipPath><path fill="{c("field")}" fill-rule="evenodd" d="{cut["land"]}"/>'
+        body += f'<path fill="none" stroke="{c("paper")}" stroke-width=".22" stroke-linejoin="round" d="{cut["towns"]}"/><g clip-path="url(#land)" shape-rendering="crispEdges">'
         body += "".join(f'<path fill="{c(shade)}" d="{d}"/>' for shade, d in zip(("out-1", "out-2", "out", "out-4"), m["kept"]))
-        return f'{body}<path stroke="{c("ink")}" stroke-width=".4" d="M{num(m["w"] - 17.7)} {m["h"] - 1}h16.67"/>'
+        return f'{body}</g><path stroke="{c("ink")}" stroke-width=".4" d="M{num(m["w"] - 17.7)} {m["h"] - 1}h16.67"/>'
 
     write("viterbo", f"-1 -1 {m['w'] + 2} {m['h'] + 2}", draw)
 
 
 def level(outline, share, fine=8):
-    """the height up to which a zone is green, for that to be `share` of its area. It counts dots, `fine` to a unit"""
+    """the height up to which a zone is green, for that to be `share` of its area, and its coasts in the west and in the east there. It counts dots, `fine` to a unit"""
     rings = [[tuple(float(v) * fine for v in p.split()) for p in ring.split("L")] for ring in re.findall(r"M([^Z]+)Z", outline)]
     left, top = (min(p[i] for ring in rings for p in ring) for i in (0, 1))
     wide, high = (int(max(p[i] for ring in rings for p in ring) - low) + 2 for i, low in ((0, left), (1, top)))
@@ -60,14 +60,15 @@ def level(outline, share, fine=8):
     while green < share * sum(rows):
         y -= 1
         green += rows[y]
-    return round((top + y) / fine, 1)
+    west, _, east, _ = zone.crop((0, y, wide, y + 1)).getbbox()
+    return [round(v / fine, 1) for v in (top + y, left + west, left + east)]
 
 
 def zones():
     """each zone is its own gauge: green up to the share of the error removed"""
     m, shape = data("zones"), data("zone-outlines")["zones"]
     for z in m["zones"]:
-        z["level"] = level(shape[z["id"]]["d"], 1 - z["model"] / z["day"])
+        z["level"], z["west"], z["east"] = level(shape[z["id"]]["d"], 1 - z["model"] / z["day"])
     (REPO / "data/figures/zones.json").write_text(json.dumps(m) + "\n")
     x0, y0, x1, y1 = m["box"]
 
@@ -78,18 +79,11 @@ def zones():
             l, _, r, b = shape[i]["box"]
             d = shape[i]["d"]
             body += f'<clipPath id="c{i}"><path d="M{l - 2} {z["level"]}H{r + 2}V{b + 2}H{l - 2}z"/></clipPath>'
-            body += f'<path fill="{c("line")}" d="{d}"/><g clip-path="url(#c{i})"><path fill="{c("out")}" d="{d}"/></g>'
+            body += f'<path id="{i}" fill="{c("line")}" d="{d}"/><path clip-path="url(#c{i})" fill="{c("out")}" d="{d}"/>'
         return body
 
     write("zones", f"{x0} {y0} {x1 - x0} {y1 - y0}", draw)
 
 
-def outlines():
-    shapes = data("zone-outlines")["zones"].items()
-    path = OUT / "outlines.svg"
-    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{"".join(f"""<path id="{i}" d="{z["d"]}"/>""" for i, z in shapes)}</svg>\n')
-    print(path.relative_to(REPO), path.stat().st_size)
-
-
 OUT.mkdir(exist_ok=True)
-viterbo(), zones(), outlines()
+viterbo(), zones()

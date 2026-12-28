@@ -5,7 +5,7 @@ import { Key, change, follow } from "@/components/figures/controls"
 import { MAP, ZONES } from "./numbers"
 import { base } from "@/lib/site"
 
-const FILE = `${base}/figures/outlines.svg`
+const FILE = `${base}/figures/italy.svg`
 const [x0, y0, x1, y1] = MAP
 const BOX = `${x0} ${y0} ${x1 - x0} ${y1 - y0}`
 

@@ -15,3 +15,5 @@ Every day of a year was forecast again from the data of the days before it and o
 | Stress tests | A gas spike, a surplus of renewables, congestion between north and south, a peak of demand in the evening |
 
 The client reads all of it in a dashboard in the browser.
+
+Borders of the zones: ISTAT, from openpolis, CC BY 4.0.
