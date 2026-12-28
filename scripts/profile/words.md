@@ -32,7 +32,7 @@ AI agents and machine learning systems for clients.
 
 ### Teaching and study
 
-Python and algorithms [for university students](https://alepot55.github.io/alepot55/experience/independent-work/), and [a computer science textbook](https://alepot55.github.io/alepot55/experience/book-author/) for Italian civil service exams.
+[850+ hours of one-to-one tutoring](https://alepot55.github.io/alepot55/experience/independent-work/), including university students and professionals. [A computer science textbook](https://alepot55.github.io/alepot55/experience/book-author/) for Italian civil service exams.
 
 MSc, Politecnico di Milano, 110/110. BSc, Sapienza University of Rome, 110/110 cum laude.
 
