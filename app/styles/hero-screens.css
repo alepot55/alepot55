@@ -493,12 +493,9 @@
 
     /* the figures end on the margin of the page, and the pictures at the edge of the window */
     .first {
-      width: min(100cqw - var(--column) + 1px - var(--margin), 100cqh * var(--ratio));
-      top: auto;
-      bottom: 0;
-      left: auto;
-      right: var(--margin);
-      transform: none;
+      --map: min(100cqw - var(--column) + 1px - var(--margin), 100cqh * var(--ratio));
+      top: calc(100cqh - var(--map) / (var(--ratio)) + var(--y, 0px));
+      left: calc(100cqw - var(--margin) - var(--map) + var(--x, 0px));
     }
 
     [data-slot="energy-forecast"] {

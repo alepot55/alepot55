@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `npm test` | words, numbers, public addresses, rules and engine of the chess page. 17 seconds, no browser |
 | `npm run types` | TypeScript |
 | `VERCEL=1 npm run build` | static export to `out/`, at the root. Without `VERCEL` it is the build for GitHub Pages, under `/alepot55` |
-| `npm run browser` | what only a browser can tell, on the build in `out/`. A part of it: `npm run browser -- pages`, `navigation`, `play`, `tools`, `weight` |
+| `npm run browser` | what only a browser can tell, on the build in `out/`. A part of it: `npm run browser -- pages`, `navigation`, `plate`, `play`, `tools`, `weight` |
 | `npm run check` | test, build and browser: the gate before a push. `.github/workflows/site.yml` runs the same on a pull request |
 | `npm run new-work -- <id> "<name>" --in models` | starts a work: its folder, its place in the order, its figure |
 

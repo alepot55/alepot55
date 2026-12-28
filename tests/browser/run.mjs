@@ -1,19 +1,20 @@
 /**
  * What only a browser can tell, on the build in out/.
  *
- *   npm run browser                          all of it, a minute and a half
+ *   npm run browser                          all of it, two minutes
  *   npm run browser -- pages play            a part of it
  *   npm run browser -- --base http://…       on a site that is already served
  */
 import { chromium } from "playwright"
 import { navigation } from "./navigation.mjs"
 import { pages } from "./pages.mjs"
+import { plate } from "./plate.mjs"
 import { play } from "./play.mjs"
 import { serve } from "./serve.mjs"
 import { tools } from "./tools.mjs"
 import { weight } from "./weight.mjs"
 
-const SUITES = { pages, navigation, play, tools, weight }
+const SUITES = { pages, navigation, plate, play, tools, weight }
 const given = process.argv.slice(2)
 const at = given.indexOf("--base")
 const [, base] = at < 0 ? [] : given.splice(at, 2)
