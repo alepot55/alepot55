@@ -94,6 +94,8 @@ the previous and next links and the sitemap read that list. `components/home/fig
 | every page on paper | `app/styles/print.css` |
 | who I am in one line, and how to reach me | `lib/contact.ts` |
 | `/play/`, a board to play on, linked from the page of Chessboard.js | `app/play/`, `components/play/`, rules and engine in `lib/chess/engine.ts`, positions in `data/figures/chess.json` |
+| the site as text for AI assistants: `/index.md` (also `/llms.txt`), `/projects/<id>.md`, `/llms-full.txt` | `scripts/markdown.mjs`, after `next build`; figures in words by `lib/in-words.ts` |
+| who asks a page for `text/markdown` gets that text, on Vercel only | `vercel.json` |
 | GitHub profile | `README.md` and `profile/`, both written by `scripts/profile/build.py` from the words in `scripts/profile/words.md` |
 | link preview (the icon and the address, one for every page) and tab icon | `public/`, drawn by `scripts/profile/site.py` |
 | tests | `tests/`, and `tests/browser/` for the ones that need a build and a browser |
@@ -101,6 +103,12 @@ the previous and next links and the sitemap read that list. `components/home/fig
 **Addresses are public.** `/projects/<id>/`, `/experience/<id>/`, `/education/<id>/` and the anchors
 `#projects`, `#experience`, `#education`, `#achievements`, `#skills` are printed on CVs already
 sent. Never rename an id. `tests/addresses.txt` lists them, and a test fails if one is gone.
+
+### Read by programs too
+
+Most assistants read the HTML of a page as text: they get words, `sr-only` ones too, and lose `aria-label`, SVG and what a press shows. So
+a fact that only a figure has goes in a caption or in an `sr-only` text, with the same words for a screen reader. The text files say nothing a
+page does not say, and hold no instructions for who reads them.
 
 ### The pull requests refresh themselves
 

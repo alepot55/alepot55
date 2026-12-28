@@ -3,14 +3,13 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { Choice, Press } from "@/components/figures/controls"
 import upstream from "@/data/figures/upstream.json"
-import { AS_OF, SINCE, months, type Pull } from "@/lib/patches"
+import { AS_OF, IN_WORDS, SINCE, count, months, type Pull } from "@/lib/patches"
 import { day } from "@/lib/site"
 
 const DAY = 86_400_000
 const [START, END] = [SINCE, AS_OF].map((d) => Date.parse(d))
 const pct = (t: number) => ((t - START) / (END - START)) * 100
 const MONTHS = months(SINCE, AS_OF).map((m) => ({ ...m, left: `${pct(START + m.at * DAY)}%` }))
-const last = MONTHS[MONTHS.length - 1].name
 
 // a phone shows one of these at a time
 const CUTS = [["LLVM"], ["Triton"], ["PyTorch"], ["sparsify", "FlagGems"]]
@@ -29,12 +28,14 @@ function outcome(p: Pull) {
   return `Open since ${day(p.from, true)}`
 }
 
-/** Every pull request in upstream.json, one line each, from the day it opened. */
+/**
+ * Every pull request in upstream.json, one line each, from the day it opened. What a line is stands in the page as text for a screen
+ * reader, and not in an aria-label, because who reads the page as text (a search engine, an AI assistant) does not get those.
+ */
 export function Timeline() {
   const [at, setAt] = useState<Pull>(() => upstream.find((p) => p.state === "landed")!)
   const touch = useRef(false)
   const chart = useRef<HTMLDivElement>(null)
-  const count = (s: string) => upstream.filter((p) => p.state === s).length
 
   const cut = cutOf(at.repo)
   const step = (by: number) => setAt(rows[rows.indexOf(at) + by])
@@ -105,8 +106,11 @@ export function Timeline() {
         onKeyDown={walk}
         className="relative select-none sm:pl-24"
         role="group"
-        aria-label={`${upstream.length} pull requests to LLVM, Triton, PyTorch, sparsify and FlagGems from June 2026 to ${last} ${AS_OF.slice(0, 4)}. ${count("landed")} landed, ${count("open")} are open, ${count("closed")} were closed.`}
+        aria-labelledby="patches-in-words"
       >
+        <p id="patches-in-words" className="sr-only">
+          {IN_WORDS}
+        </p>
         <div className="relative">
           <div className="narrow relative h-6 text-data text-mute" aria-hidden="true">
             {MONTHS.filter((m) => m.named).map((m) => (
@@ -142,7 +146,6 @@ export function Timeline() {
                       rel="noopener noreferrer"
                       tabIndex={on ? 0 : -1}
                       data-n={p.n}
-                      aria-label={`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}`}
                       className={`line relative block md:h-[clamp(6px,calc((var(--room,100svh-12rem)-12rem)/var(--all)),9px)] ${on ? "bg-field" : ""}`}
                       onPointerEnter={(e) => e.pointerType === "mouse" && setAt(p)}
                       onPointerDown={(e) => {
@@ -156,6 +159,7 @@ export function Timeline() {
                         }
                       }}
                     >
+                      <span className="sr-only">{`${p.repo} ${p.n}: ${p.title}. ${outcome(p)}. `}</span>
                       <span
                         className={`absolute inset-y-px max-md:inset-y-[12%] ${
                           p.state === "landed"

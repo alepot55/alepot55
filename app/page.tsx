@@ -14,12 +14,12 @@ import { Links, ReadMore, Work } from "@/components/home/work"
 import { Years } from "@/components/home/years"
 import { Whole } from "@/components/site/whole"
 import { achievements } from "@/data/achievements"
-import { glue, siteUrl } from "@/lib/site"
+import { glue, markdownOf, siteUrl } from "@/lib/site"
 import type { Achievement } from "@/lib/types"
 import { COURSES, ONCE, ONLY, SHARED, USERS } from "@/lib/tools"
 import { DEGREES, GROUPS, PRIZES, STUDY, TOOLS } from "@/lib/works"
 
-export const metadata: Metadata = { alternates: { canonical: `${siteUrl}/` } }
+export const metadata: Metadata = { alternates: { canonical: `${siteUrl}/`, types: { "text/markdown": markdownOf("/") } } }
 
 /**
  * The works for clients, edge to edge. The list above has used their maps, so each has another figure here. The

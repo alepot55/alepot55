@@ -7,7 +7,7 @@ import { MarkdownRenderer } from "@/components/work/markdown"
 import { Peek } from "@/components/work/peek"
 import { ems, words } from "@/lib/measure"
 import { CONTACT } from "@/lib/contact"
-import { glue, preview, siteUrl } from "@/lib/site"
+import { glue, markdownOf, preview, siteUrl } from "@/lib/site"
 import { textOf } from "@/lib/text"
 import type { Facts, Work } from "@/lib/types"
 import { GROUPS, STUDY, WORKS, workOf } from "@/lib/works"
@@ -18,7 +18,7 @@ export function metadataOf({ kind, id, title, summary }: Facts): Metadata {
   return {
     title,
     description: summary,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "text/markdown": markdownOf(`/${kind}/${id}/`) } },
     openGraph: { title, description: summary, type: "article", url, images },
     twitter: { card: "summary_large_image", title, description: summary, images },
   }

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "accept", "value": "(.*)text/markdown(.*)" }],
+      "destination": "/index.md",
+      "permanent": false
+    },
+    {
+      "source": "/:kind(projects|experience|education)/:id([a-z0-9-]+)/",
+      "has": [{ "type": "header", "key": "accept", "value": "(.*)text/markdown(.*)" }],
+      "destination": "/:kind/:id.md",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/index.md",
+      "headers": [{ "key": "Link", "value": "<https://alessandropotenza.com/>; rel=\"canonical\"" }]
+    },
+    {
+      "source": "/:kind(projects|experience|education)/:id([a-z0-9-]+).md",
+      "headers": [{ "key": "Link", "value": "<https://alessandropotenza.com/:kind/:id/>; rel=\"canonical\"" }]
+    }
+  ]
+}

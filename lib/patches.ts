@@ -30,3 +30,11 @@ export function months(from: string, to: string) {
   }))
   return all.map((month, i) => ({ ...month, named: i % Math.ceil(all.length / 8) === 0 && month.at < 0.93 * (end - start) }))
 }
+
+/** in the order of the figure */
+export const REPOS = ["LLVM", "Triton", "PyTorch", "sparsify", "FlagGems"]
+export const count = (state: string, repo?: string) => upstream.filter((p) => p.state === state && (!repo || p.repo === repo)).length
+
+const landedIn = REPOS.filter((r) => count("landed", r)).map((r) => `${count("landed", r)} in ${r}`)
+/** how they stand, for who cannot see the figure */
+export const IN_WORDS = `${upstream.length} pull requests to ${REPOS.slice(0, -1).join(", ")} and ${REPOS[REPOS.length - 1]}, as of ${day(AS_OF)} ${AS_OF.slice(0, 4)}: ${count("landed")} landed (${landedIn.join(", ")}), ${count("open")} open, ${count("closed")} closed without landing.`
