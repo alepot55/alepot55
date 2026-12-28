@@ -82,12 +82,9 @@ export const metadata: Metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light dark",
-  // without scripts. With them lib/theme.ts puts one in front
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: PAPER.light },
-    { media: "(prefers-color-scheme: dark)", color: PAPER.dark },
-  ],
+  // without scripts. With them lib/theme.ts puts its own two in front
+  colorScheme: "only light",
+  themeColor: PAPER.light,
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

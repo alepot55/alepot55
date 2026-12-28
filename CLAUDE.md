@@ -39,7 +39,7 @@ component.** The short version:
 - One 12-column grid on every page: words in columns 1 to 4, figures in 5 to 12.
 - The first screen is a person at the left and a plate at the right: the surname, the figures and the row in force meet the frame in
   the same places at every width. The lengths that say where are at the top of `app/styles/hero.css`.
-- White, black, a few greys and one colour, `out`, which always means "what came out".
+- A pale page, white grounds for the figures, dark ink, a few greys and one colour, `out`, which always means "what came out".
 - Two themes on the same names. Never write a hex in a component: `bg-ink`, `fill-out`, `text-paper` are right by day and at night.
 - `.narrow` (Archivo at 82 percent width) for data; the mono for code only.
 - The bar on top (tabs and an index dialog on phones) is the navigation of every page. The footer

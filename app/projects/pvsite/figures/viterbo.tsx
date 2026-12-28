@@ -13,7 +13,7 @@ export function Viterbo() {
           width={149}
           height={131}
           className="h-auto w-full"
-          alt={`Map of the province of Viterbo. Grey is the whole land registry, ${commas(PARCELS.all)} parcels. Green, scattered in thin clusters, is the land of the ${commas(PARCELS.left)} parcels ranked as admissible, in a stronger shade where a cell holds more of it.`}
+          alt={`Map of the province of Viterbo. The ground is the whole land registry, ${commas(PARCELS.all)} parcels. Green, scattered in thin clusters, is the land of the ${commas(PARCELS.left)} parcels ranked as admissible, in a stronger shade where a cell holds more of it.`}
         />
         {/* the file has a cell of paper around the map */}
         <Lake className="left-[44.1%] top-[34.8%]" />
@@ -21,7 +21,7 @@ export function Viterbo() {
       </div>
       <p className="narrow mt-3 text-data text-mute">
         <Shades className="mr-2" />
-        <By day="Darker" night="Lighter" /> green, more usable land. One cell is 600 metres wide, and grey is the rest of the province.
+        <By day="Darker" night="Lighter" /> green, more usable land. One cell is 600 metres wide. Without green, the rest of the province.
       </p>
     </div>
   )

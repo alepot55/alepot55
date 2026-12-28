@@ -67,6 +67,9 @@ export async function plate({ B, check }) {
     await page.waitForSelector(".first .kept", { state: "attached" })
     if (reducedMotion !== "reduce") {
       await held(1)
+      // what is still on its way would come in between the two pictures: the map is a file, and so are the letters
+      await page.waitForLoadState("networkidle")
+      await page.evaluate(() => document.fonts.ready)
       const last = await picture()
       await free()
       const n = await changed(last, await picture())

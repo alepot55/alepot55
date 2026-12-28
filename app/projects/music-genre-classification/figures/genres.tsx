@@ -4,8 +4,8 @@ export const NAMES = data.labels.map((l) => (l === "hiphop" ? "Hip hop" : l[0].t
 export const ROWS = data.rows
 const WORST = 20
 
-/** `n` clips given to a wrong genre, as ink over the grey of an empty cell: 30 of them, the most there are, are all ink */
-const wrong = (n: number) => `color-mix(in srgb, var(--ink-area) ${(n ? 12 + (n / 30) * 88 : 0).toFixed(1)}%, var(--field))`
+/** `n` clips given to a wrong genre, from the grey of a single one to all ink: 30 of them, the most there are */
+const wrong = (n: number) => (n ? `color-mix(in srgb, var(--ink-area) ${((n / 30) * 100).toFixed(1)}%, var(--one))` : "var(--field)")
 
 /** The confusion matrix of the U-Net on 2,000 held-out clips, 200 per genre. Green is right. */
 export function Genres({ at, pick }: { at?: number; pick?: (genre: number) => void }) {

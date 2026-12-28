@@ -60,7 +60,7 @@ export function Land() {
         One cell is 600 metres wide.{" "}
         <span className={all ? "invisible" : ""}>
           <Shades className="ml-1 mr-1.5" />
-          <By day="Darker" night="Lighter" /> green, more usable land. Grey is the rest of the province.
+          <By day="Darker" night="Lighter" /> green, more usable land. Without green, the rest of the province.
         </span>
       </p>
     </div>

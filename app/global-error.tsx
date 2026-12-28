@@ -19,7 +19,7 @@ export default function Failed() {
   }, [])
 
   return (
-    <html lang="en" style={{ colorScheme: "light dark", fontFamily: "Archivo, Helvetica, Arial, sans-serif" }}>
+    <html lang="en" style={{ colorScheme: "light", fontFamily: "Archivo, Helvetica, Arial, sans-serif" }}>
       <body style={{ margin: "2rem 1.25rem" }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 600 }}>This page did not load</h1>
         <p>

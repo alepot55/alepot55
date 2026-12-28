@@ -88,7 +88,7 @@ export function Tile({ lanes }: { lanes: Lane[] }) {
         />
         <p className="narrow mt-3 min-h-[5.8em] text-mute sm:min-h-[2.9em]" aria-live="polite" aria-atomic="true">
           {mode === "tile"
-            ? `${wait} of ${total} steps belong to threads that have already finished: the grey at the end of each line.`
+            ? `${wait} of ${total} steps belong to threads that have already finished: the empty end of each line.`
             : `In green, the ${wait} of ${total} steps that finished threads no longer take. The warp still takes ${COLS}, without asking all ${lanes.length} at each one.`}{" "}
           Each row stands for a thread: the title of a pull request listed under Compiler patches, read a character at a time.
         </p>

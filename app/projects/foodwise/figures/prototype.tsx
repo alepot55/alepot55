@@ -15,7 +15,7 @@ export function Prototype() {
       <a href={APP} target="_blank" rel="noopener noreferrer" className="narrow flex min-h-12 items-center justify-center border border-ink text-note active:bg-ink active:text-paper md:hidden">
         Open the app
       </a>
-      <div className="flex justify-center bg-field px-4 py-6 max-md:hidden">
+      <div className="flex justify-center bg-mat px-4 py-6 max-md:hidden">
         {open ? (
           <iframe src={APP} title="The Foodwise prototype" className={`shade ${size}`} />
         ) : (
