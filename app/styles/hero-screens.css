@@ -30,6 +30,30 @@
     }
   }
 
+  /* the two seas at the west are as wide as a name alone, once the map makes room with a part of what is free at the east */
+  @media (max-width: 1023px), (max-height: 599px) {
+    [data-slot="energy-forecast"] {
+      --in: clamp(0px, (var(--wide) - var(--map)) * 0.12, 1.25rem);
+    }
+
+    .zone > b {
+      display: block;
+      margin: 0.1em 0 0;
+    }
+
+    .zone[data-side="short"] {
+      padding-left: 0.4em;
+      text-align: left;
+    }
+
+    @container (max-height: 13rem) {
+      .zone:not([data-side]) > b {
+        display: inline;
+        margin-left: 0.15em;
+      }
+    }
+  }
+
   /* no height for two rows of names: they are one, and it slides. The one in force is always in sight */
   @media (max-width: 639px) and (max-height: 699px), (max-height: 599px) {
     .names-row {
@@ -82,8 +106,9 @@
       display: none;
     }
 
+    /* three lines of it are as tall as one of the name */
     .role {
-      font-size: 1.5rem;
+      font-size: min(1.5rem, var(--name) * 0.25);
     }
 
     .job {
@@ -467,15 +492,21 @@
     }
 
     /* the figures end on the margin of the page, and the pictures at the edge of the window */
-    .first,
-    [data-slot="energy-forecast"] {
+    .first {
       width: min(100cqw - var(--column) + 1px - var(--margin), 100cqh * var(--ratio));
       top: auto;
       bottom: 0;
       left: auto;
       right: var(--margin);
       transform: none;
-      --anchor: 1;
+    }
+
+    [data-slot="energy-forecast"] {
+      --wide: calc(100cqw - var(--column) + 1px - var(--margin));
+      top: auto;
+      bottom: 0;
+      left: calc(var(--column) - 1px);
+      transform: none;
     }
 
     .slot > .tag {
@@ -483,23 +514,14 @@
     }
 
     /* what came out is read before the name of the place */
-    [data-zone] {
-      --tag: 2.9em;
-    }
-
-    [data-zone] > b {
-      display: block;
+    .zone > b {
       font-size: clamp(1.125rem, 2.6svh, 1.5rem);
-      line-height: 1;
     }
 
     [data-slot="perivallon-thesis"] {
-      --words: 8rem;
+      --wide: calc(100cqw - var(--column) + 1px - var(--margin));
+      --apart: 1rem;
       right: var(--margin);
-    }
-
-    .slot > .level {
-      right: calc(100% * var(--fit, 1) + 1rem);
     }
 
     .slot > .repo {

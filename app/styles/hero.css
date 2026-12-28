@@ -400,29 +400,22 @@
     color: var(--out-text);
   }
 
-  /* on a phone and in a low window the map has a lake smaller than its name, and in the lowest the zones are closer than theirs */
+  /* on a phone and in a low place the map has a lake smaller than its name */
   @media (max-width: 639px), (max-height: 599px) {
     .first > .tag {
       display: none;
     }
   }
 
-  /* on a small map this name is as wide as the sea before its zone: it goes to the other side. A smaller one has no room for seven */
-  @container (max-height: 18.5rem) {
-    [data-zone="CALA"] {
-      left: calc(90% * var(--fit, 1)) !important;
-    }
-  }
-
-  @container (max-height: 10.5rem) {
-    [data-zone] {
+  @container (max-height: 20rem) {
+    .first > .tag {
       display: none;
     }
   }
 
   /* as tall as its place, or as wide as the page */
-  .first,
-  [data-slot="energy-forecast"] {
+  .first {
+    --ratio: 147 / 129;
     top: 50%;
     left: 50%;
     width: min(100cqw - 2 * var(--margin), 100cqh * var(--ratio));
@@ -430,69 +423,134 @@
     transform: translate(-50%, -50%);
   }
 
-  .first {
-    --ratio: 147 / 129;
+  /* at the left, with the names of its zones in the sea at the right. `--wide` is the map and the names */
+  [data-slot="energy-forecast"] {
+    --ratio: 887 / 1048;
+    --wide: calc(100cqw - 2 * var(--margin));
+    --map: min(var(--wide) - 4.5rem, 100cqh * var(--ratio));
+    --in: 0px;
+    top: 50%;
+    left: calc(var(--margin) + var(--in));
+    width: var(--map);
+    aspect-ratio: var(--ratio);
+    transform: translateY(-50%);
   }
 
-  /* its cells are whole pixels, so it can be smaller than its place: `--anchor` says where in it, from the left and the top */
-  [data-slot="energy-forecast"] {
-    --ratio: 71 / 84;
-    --anchor: 0.5;
+  /* a line at the level of its zone, from the coast to the end of the plate, and the name and the number on it */
+  .slot > .zone {
+    left: var(--east);
+    right: calc(100% + var(--in) - var(--wide));
+    border-bottom: 1px solid var(--rest);
+    padding-bottom: 0.15em;
+    text-align: right;
+    font-size: clamp(0.6875rem, 5.2cqh, 0.9375rem);
+    line-height: 1;
+    transform: translateY(calc(-100% + 1px));
+  }
+
+  .zone[data-side="west"] {
+    left: calc(var(--in) * -1);
+    right: calc(100% - var(--west));
+    text-align: left;
+  }
+
+  .zone[data-side="short"] {
+    right: auto;
+    padding-left: 1em;
+  }
+
+  .zone > b {
+    margin-left: 0.15em;
+    font-size: 1.2em;
   }
 
   [data-slot="upstream-compilers"] {
     inset: 0 var(--margin);
   }
 
-  /* a gauge, with its two numbers at the left. The three of them stand in the middle of a phone */
+  /* a gauge, with its two numbers at the left, which are as wide as 0.235 of it. The three of them stand in the middle of a phone */
   [data-slot="perivallon-thesis"] {
     --anchor: 1;
-    --words: 4.75rem;
-    --side: min(100cqw - 2 * var(--margin) - var(--words), 100cqh);
+    --wide: calc(100cqw - 2 * var(--margin));
+    --apart: 0.625rem;
+    --side: min((var(--wide) - var(--apart)) / 1.235, 100cqh);
     width: var(--side);
     aspect-ratio: 1;
     bottom: 0;
-    right: calc((100cqw - var(--side) - var(--words)) / 2);
+    right: calc((100cqw - 1.235 * var(--side) - var(--apart)) / 2);
   }
 
-  /* on the row of squares where its level is */
+  /* on the row of squares where its level is, and its digits as tall as they are. `--fit` is how much of its place the gauge takes */
   .slot > .level {
-    right: calc(100% * var(--fit, 1) + 0.625rem);
-    padding: 0;
+    --gauge: calc(var(--side) * var(--fit, 1));
+    --step: calc((var(--gauge) + 3px) / 10);
+    top: calc(var(--side) - var(--gauge) + var(--row) * var(--step));
+    right: calc(var(--gauge) + var(--apart));
     text-align: right;
     line-height: 1.1;
   }
 
+  /* 0.686em is a capital, and a digit */
   .level > b,
   .level > strong {
     display: block;
-    font-size: clamp(1.625rem, 12cqh, 3.5rem);
+    margin: 0 -0.035em 0.14em 0;
+    font-size: calc((var(--step) - 3px) / 0.686);
     font-weight: 600;
-    line-height: 0.86;
+    line-height: 0.686;
     letter-spacing: -0.03em;
   }
 
-  /* the names of the months stand in the row the lines leave for them, and the projects before their first line */
-  .slot > .month,
-  .slot > .repo {
-    padding-left: 0.4em;
+  /* where the squares reach as far as they can, the numbers begin with the title of the plate and all that is under it */
+  @media (min-width: 640px) {
+    .slot > .level {
+      left: calc(var(--side) - min(var(--wide), 1.235 * var(--gauge) + var(--apart) + 1.5rem));
+      right: auto;
+      text-align: left;
+    }
   }
 
+  /* the name of a month stands after the line that opens it, and a project under its own */
   .slot > .month {
+    padding-left: 0.4em;
+    font-size: clamp(0.6875rem, 5.2cqh, 0.9375rem);
+    line-height: 1;
     color: var(--mute);
+  }
+
+  .slot > [data-edge] {
+    padding-left: 0;
   }
 
   .slot > .repo {
     left: 0;
+    padding-top: 0.12em;
+    font-size: clamp(0.625rem, 5.2cqh, 0.9375rem);
     font-weight: 600;
+    line-height: 1;
   }
 
+  /* in the lowest place the zones are closer than their names, and the row of the months is lower than theirs */
+  @container (max-height: 10.5rem) {
+    .slot > .zone,
+    .slot > .month {
+      display: none;
+    }
+
+    .slot > .repo {
+      padding-top: 0;
+      line-height: 0.8;
+    }
+  }
+
+  /* it covers its place, and where that is narrower more of it goes at the left, where there is only wall */
   [data-slot="slam-gaussian-splatting"] {
-    width: max(100cqw, 100cqh * 1400 / 792);
+    --across: max(100cqw, 100cqh * 1400 / 792);
+    width: var(--across);
     aspect-ratio: 1400 / 792;
-    left: 50%;
+    left: calc((100cqw - var(--across)) * 0.85);
     top: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateY(-50%);
   }
 
   .room {

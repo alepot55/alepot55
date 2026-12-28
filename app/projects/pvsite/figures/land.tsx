@@ -5,7 +5,7 @@ import { By } from "@/components/figures/by"
 import { Choice } from "@/components/figures/controls"
 import { commas } from "@/lib/site"
 import { PARCELS } from "./numbers"
-import { FILE, Lake, STEPS, Shades } from "./province"
+import { Around, Green, Ground, Lake, Shades } from "./province"
 
 const SHOWN = {
   all: { n: commas(PARCELS.all), text: "parcels in the land registry." },
@@ -29,8 +29,9 @@ export function Land() {
           role="img"
           aria-label={`Map of the province of Viterbo. The whole province is the land registry, ${commas(PARCELS.all)} parcels. Green, scattered in thin clusters, is the land of the ${commas(PARCELS.left)} parcels ranked as admissible, in a stronger shade where a cell holds more of it.`}
         >
-          <use href={`${FILE}#base`} className={all ? "fill-wall" : "fill-field"} />
-          {!all && STEPS.map((tone, i) => <use key={tone} href={`${FILE}#kept${i + 1}`} className={tone} />)}
+          <Ground className={all ? "fill-wall" : "fill-field"} />
+          {!all && <Green />}
+          <Around />
         </svg>
         {!all && <Lake />}
         {/* 10 km are 16.67 cells of 147 */}
