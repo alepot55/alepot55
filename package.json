@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node --no-warnings --import ./tests/alias.mjs scripts/markdown.mjs",
+    "build": "next build && node scripts/head.mjs && node --no-warnings --import ./tests/alias.mjs scripts/markdown.mjs",
     "types": "tsc --noEmit",
     "test": "node --no-warnings --import ./tests/alias.mjs --test --test-reporter=spec \"tests/*.test.ts\"",
     "browser": "node --no-warnings tests/browser/run.mjs",

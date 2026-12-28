@@ -15,7 +15,7 @@ export function follow(target: EventTarget | null, to: () => void) {
   else to()
 }
 
-/** black in the same frame as the press, and grey under a pointer. Then it is let go, or it stays, if it is a choice */
+/** black in the same frame as the press, and the ground of a figure under a pointer. Then it is let go, or it stays, if it is a choice */
 export const BUTTON = "narrow select-none leading-tight hover:bg-field active:bg-ink active:text-paper active:duration-0"
 
 /** Two or more states of a figure, one at a time: equal cells, the chosen one black. */

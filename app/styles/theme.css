@@ -1,32 +1,37 @@
 /*
-  White, black, a few greys and one colour, and the same at night. By day ink takes light away from
-  the paper. By night the page is off and a mark gives light: thin marks more, large ones less, or a black
-  area would come back as a white one that glares. The green of a figure is the same in both, because it
-  stands halfway: 4.7:1 on white, 4.5:1 on black. .design-system.md has the role of each name.
+  A page, ink, a few greys and one colour, and the same at night. In both the ground of a figure is lighter than the
+  page, so a figure is a sheet that lies on it: white on a grey that leans to the green by day, dark grey on black at
+  night. By day ink takes light away from the paper. By night the page is off and a mark gives light: thin marks more,
+  large ones less, or a black area would come back as a white one that glares. The green of a figure is the same in both,
+  because it stands halfway: 4.7:1 on white, 4.5:1 on black. .design-system.md has the role of each name.
   scripts/figures/still.py reads these two blocks for the figures that are files.
 */
 @layer base {
   .day {
     color-scheme: only light;
-    --paper: #ffffff;
-    --ink: #000000;
-    --ink-area: #000000;
-    --wall: #000000;
-    --mute: #666666;
-    --rest: #949494;
-    --rest-area: #949494;
-    --line: #cfcfcf;
-    --line-area: #cfcfcf;
-    --field: #ededed;
+    --paper: #eef1ee;
+    --ink: #0b110e;
+    --ink-area: #141b17;
+    --wall: #141b17;
+    --mute: #56615b;
+    --rest: #828c86;
+    --rest-area: #828c86;
+    --line: #c3cbc5;
+    --line-area: #c6cfc9;
+    --field: #ffffff;
+    /* under a picture of a white screen, which on a white ground would have no edge */
+    --mat: #dbe1dc;
     --out: #00854a;
-    --out-text: #00854a;
+    --out-text: #00733f;
     --on-out: #ffffff;
     /* less to more, away from the page. The third is --out */
-    --out-1: #9fd0b3;
-    --out-2: #5fb084;
-    --out-4: #00542e;
-    --square-light: #f4f4f4;
-    --square-dark: #c4c4c4;
+    --out-1: #a6d8bc;
+    --out-2: #55b083;
+    --out-4: #004a29;
+    /* one, where ink-area is all of them: in the matrix of the genres a number is read on both sides of the middle */
+    --one: #c6cfc9;
+    --square-light: #ffffff;
+    --square-dark: #bcc6bf;
     --square-mark: #5fb084;
     --square-hint: #00854a;
     --shade: none;
@@ -46,12 +51,14 @@
     --line: #383838;
     --line-area: #484848;
     --field: #202020;
+    --mat: #202020;
     --out: #00854a;
     --out-text: #40bd84;
     --on-out: #ffffff;
     --out-1: #00472a;
     --out-2: #005f36;
     --out-4: #63cf9d;
+    --one: #2e2e2e;
     --square-light: #808080;
     --square-dark: #5a5a5a;
     --square-mark: #00854a;
@@ -110,13 +117,7 @@
     }
   }
 
-  /* the system decides, until the reader does: components/site/theme.tsx. A sheet of paper is always white */
-  @media screen and (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      @apply night;
-    }
-  }
-
+  /* the page is light until the reader asks for the other one: components/site/theme.tsx */
   @media screen {
     :root[data-theme="dark"] {
       @apply night;
@@ -152,7 +153,7 @@
     color: #ffffff;
   }
 
-  /* no scripts, nothing to press: the page follows the system */
+  /* no scripts, nothing to press */
   :root:not([data-theme]) [data-press="theme"] {
     display: none;
   }
@@ -176,7 +177,7 @@
   @media (max-width: 767px) {
     /* read outdoors, at arm's length. The grey of the night is light enough, and its rule wins over this one */
     :root {
-      --mute: #595959;
+      --mute: #4a544e;
     }
   }
 }
@@ -188,5 +189,19 @@
       --line-area: var(--rest-area);
       --mute: color-mix(in srgb, var(--rest) 40%, var(--ink));
     }
+  }
+}
+/* a sheet of paper is white already, so on it the ground of a figure is the grey */
+@media print {
+  :root {
+    --paper: #ffffff;
+    --field: #ececec;
+    --mat: #ececec;
+    --line: #cccccc;
+    --line-area: #cccccc;
+  }
+
+  img.by-day {
+    filter: brightness(0.925);
   }
 }

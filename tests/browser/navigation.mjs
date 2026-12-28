@@ -138,7 +138,44 @@ export async function navigation({ browser, B, check: say }) {
     await back(page)
     check(mode, "the colour of the bar after a back", await pair(), "dark #000")
     await press()
-    check(mode, "and after another press", await pair(), "light #fff")
+    check(mode, "and after another press", await pair(), "light #EEF1EE")
+  }
+
+  // light for everybody, until the reader asks for the other one, or has an extension that darkens every page
+  const themes = async (page, mode) => {
+    const worn = () => page.evaluate(() => `${document.documentElement.dataset.theme} ${getComputedStyle(document.body).backgroundColor} ${getComputedStyle(document.documentElement).colorScheme}`)
+    const [light, dark] = ["light rgb(238, 241, 238) light only", "dark rgb(0, 0, 0) dark"]
+    await page.emulateMedia({ colorScheme: "dark" })
+    await page.goto(`${B}/`)
+    check(mode, "a dark system finds a light page", (await worn()).replace("only light", "light only"), light)
+    await page.evaluate(() => document.querySelector("[data-press=theme]").click())
+    await wait(600)
+    await page.reload()
+    check(mode, "who chose the dark page finds it again", await worn(), dark)
+    // the stylesheets are late: what the browser paints meanwhile is dark already
+    let go
+    const late = new Promise((r) => (go = r))
+    await page.route("**/*.css", async (r) => (await late, r.continue()))
+    await page.goto(`${B}/one-page/`, { waitUntil: "commit" })
+    await wait(500)
+    const early = () => page.evaluate(() => [document.documentElement.dataset.theme, document.querySelector("meta[name=color-scheme]")?.content])
+    check(mode, "and it is dark before its stylesheets are here", await early(), ["dark", "dark"])
+    go()
+    await page.waitForLoadState()
+    await page.unroute("**/*.css")
+    await page.evaluate(() => localStorage.setItem("alepot55:dark-reader", "on") ?? localStorage.removeItem("alepot55:theme"))
+    await page.reload()
+    await wait(3300)
+    const press = () => page.evaluate(() => document.querySelector("[data-press=theme]").click()).then(() => wait(600))
+    await press()
+    await press()
+    await page.reload()
+    check(mode, "a dark page asked for by hand stays, when Dark Reader is gone", await worn(), dark)
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await page.evaluate(() => document.documentElement.setAttribute("data-darkreader-scheme", "dark"))
+    await wait(100)
+    check(mode, "with Dark Reader the page is dark, and the extension is asked to leave", [await worn(), await page.locator("meta[name=darkreader-lock]").count()], [dark, 1])
   }
 
   // a file of the next page is lost on the way: the reader still gets the page
@@ -168,6 +205,7 @@ export async function navigation({ browser, B, check: say }) {
     () => run((page, name) => changes(page, name, "travels"), "transitions", true),
     () => run((page, name) => changes(page, name, "fades"), "reduced motion", true),
     () => run(colour, "transitions", true, "phone,"),
+    () => run(themes, "transitions", false, "theme,"),
     () => run(weak, "transitions", true, "weak signal,"),
   )
   // three at a time, each in a window of its own: more would slow the transitions that are measured

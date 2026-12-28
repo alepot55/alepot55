@@ -8,12 +8,16 @@ import { createRequire } from "node:module"
 
 const axe = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8")
 const SCREENS = [
-  { width: 360, height: 740, phone: true, scheme: "dark" },
-  { width: 412, height: 860, phone: true, scheme: "light", audit: true },
-  { width: 820, height: 1180, phone: true, scheme: "light" },
-  { width: 1280, height: 720, scheme: "dark", audit: true },
-  { width: 1704, height: 946, scheme: "light" },
+  { width: 360, height: 740, phone: true, theme: "dark" },
+  { width: 412, height: 860, phone: true, theme: "light", audit: true },
+  { width: 820, height: 1180, phone: true, theme: "light" },
+  { width: 1280, height: 720, theme: "dark", audit: true },
+  { width: 1704, height: 946, theme: "light" },
 ]
+
+/** the system asks for the other one: only the reader decides */
+const dressed = (theme) => ({ colorScheme: theme === "dark" ? "light" : "dark" })
+const chosen = (context, theme) => context.addInitScript((theme) => theme === "dark" && localStorage.setItem("alepot55:theme", theme), theme)
 
 export async function pages({ browser, B, check }) {
   const map = await (await fetch(`${B}/sitemap.xml`)).text()
@@ -23,8 +27,9 @@ export async function pages({ browser, B, check }) {
   const anchors = new Map()
 
   const look = async (address, screen) => {
-    const { width, height, phone = false, scheme, audit } = screen
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: scheme })
+    const { width, height, phone = false, theme, audit } = screen
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, ...dressed(theme) })
+    await chosen(context, theme)
     const page = await context.newPage()
     const wrong = []
     const lost = address === "/no-such-page/"
@@ -117,8 +122,9 @@ export async function pages({ browser, B, check }) {
   }
 
   // printed from a phone or a wide screen, by day or at night, it is one sheet.
-  for (const { width, height, scheme } of [SCREENS[0], SCREENS[4]]) {
-    const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme })
+  for (const { width, height, theme } of [SCREENS[0], SCREENS[4]]) {
+    const page = await browser.newPage({ viewport: { width, height }, ...dressed(theme) })
+    await chosen(page, theme)
     await page.goto(`${B}/one-page/`, { waitUntil: "networkidle" })
     for (const format of ["A4", "Letter"]) check(`sheets of ${format} from a screen of ${width}`, sheets(await page.pdf({ format })), 1)
     await page.close()

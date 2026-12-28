@@ -52,6 +52,10 @@
     outline-offset: -2px;
   }
 
+  .tool[aria-pressed="true"]:focus-visible {
+    outline-color: var(--paper);
+  }
+
   /* as tall as with every work in it, so nothing under it moves */
   .tools-left {
     min-height: calc(9 * 2.75rem);

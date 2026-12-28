@@ -1,17 +1,17 @@
 /** The colour of the page in each theme, for the bar of the browser, which cannot read the stylesheet. */
-export const PAPER = { light: "#ffffff", dark: "#000000" }
+export const PAPER = { light: "#eef1ee", dark: "#000000" }
 
 /**
  * The same two, written another way. When the page changes React looks in <head> for the tags it is about to write, and takes
  * as its own any with the same name and content. Written like `PAPER`, the tag of the script was one of those: it went away
  * with the old page, and the bar had the colour of the system under a page of the other one.
  */
-const BAR: typeof PAPER = { light: "#fff", dark: "#000" }
+const BAR: typeof PAPER = { light: "#EEF1EE", dark: "#000" }
 
 /**
  * Which of the two themes the page wears. It runs in <head> before the page is painted, as text (`script`
- * below), so it uses nothing from outside itself. The system decides, until the reader presses the control. What is
- * kept is only a choice that differs from the system: choosing what the system has gives the choice back to it.
+ * below), so it uses nothing from outside itself. In a build it is above the stylesheets (scripts/head.mjs), or it would wait for them. The page is light, whatever the system has, until the reader presses the
+ * control. What is kept is only a choice that differs from what the page would wear by itself.
  *
  * Dark Reader (the extension) would repaint the light page in colours of its own. Who has it on wants a dark page, and
  * there is one: so when it shows itself the page goes dark, and the extension is asked to leave. It marks <html> as it
@@ -20,7 +20,6 @@ const BAR: typeof PAPER = { light: "#fff", dark: "#000" }
 function run(paper: typeof PAPER) {
   type Theme = keyof typeof PAPER
   const root = document.documentElement
-  const system = matchMedia("(prefers-color-scheme: dark)")
   // with a name in front: other pages of alepot55.github.io keep things in the same place
   const keep = (name: string, value?: string | null) => {
     const key = "alepot55:" + name
@@ -36,15 +35,19 @@ function run(paper: typeof PAPER) {
 
   let choice = keep("theme") as Theme | null
   let extension = !!keep("dark-reader")
-  const own = (): Theme => (system.matches || extension ? "dark" : "light")
+  const own = (): Theme => (extension ? "dark" : "light")
   const now = () => choice ?? own()
 
   const bar = document.createElement("meta")
   bar.name = "theme-color"
-  document.head.prepend(bar)
+  // what a browser paints before the stylesheet is here, or a dark page would start from a white one
+  const scheme = document.createElement("meta")
+  scheme.name = "color-scheme"
+  document.head.prepend(bar, scheme)
   const wear = () => {
     const theme = now()
     if (bar.content !== paper[theme]) bar.content = paper[theme]
+    scheme.content = theme
     if (root.dataset.theme === theme) return
     root.dataset.theme = theme
     dispatchEvent(new Event("theme"))
@@ -88,11 +91,10 @@ function run(paper: typeof PAPER) {
   // as it leaves it puts back the colour the bar had when it came, and the page may have changed since
   new MutationObserver(() => asked && wear()).observe(bar, { attributes: true })
 
-  // it was here last time. If it does not come it was turned off, and the next page asks the system again.
+  // it was here last time. If it does not come it was turned off, and the next page is light again.
   // This one stays as it is: nothing turns white under the eyes of a reader
   if (extension) addEventListener("load", () => setTimeout(() => here || keep("dark-reader", null), 3000))
 
-  system.addEventListener("change", wear)
   addEventListener("storage", (e) => {
     if (e.key !== "alepot55:theme") return
     choice = e.newValue as Theme | null
@@ -102,6 +104,8 @@ function run(paper: typeof PAPER) {
   document.addEventListener("click", (e) => {
     if (!(e.target instanceof Element && e.target.closest("[data-press=theme]"))) return
     const other = now() === "dark" ? "light" : "dark"
+    // the page was dark for an extension that did not come: from here on it is the reader who says
+    extension &&= here || !!keep("dark-reader")
     choice = other === own() ? null : other
     keep("theme", choice)
     // One fade for the whole page. The parts of it that fade by themselves are held, or each would turn at its own pace

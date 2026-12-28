@@ -27,6 +27,7 @@ module.exports = {
       rest: "var(--rest)",
       line: "var(--line)",
       field: "var(--field)",
+      mat: "var(--mat)",
       out: "var(--out-text)",
     },
     // a name can be two values: an area is dimmer than a word at night, and text-paper is white on green

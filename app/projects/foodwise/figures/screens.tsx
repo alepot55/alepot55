@@ -26,7 +26,7 @@ function Screen({ of: { file, name, shows }, first, sizes }: { of: (typeof FOODW
 /** The four screens of the app in the order they are used, each with what it shows under it. */
 export function Foodwise() {
   return (
-    <div className="bleed bg-field">
+    <div className="bleed bg-mat">
       <div role="group" aria-label="Four screens of the app" tabIndex={0} className="screens flex gap-4 overflow-x-auto p-5 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:p-6">
         {FOODWISE.map((s, i) => (
           <figure key={s.file}>
@@ -46,7 +46,7 @@ export function Foodwise() {
 export function FoodwiseTwo() {
   return (
     <figure>
-      <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-field px-[8%] pt-[8%]">
+      <div className="grid aspect-square grid-cols-2 items-start gap-5 overflow-hidden bg-mat px-[8%] pt-[8%]">
         {FOODWISE.slice(0, 2).map((s) => (
           <Screen key={s.file} of={s} sizes="(min-width: 1024px) 9rem, 34vw" />
         ))}
