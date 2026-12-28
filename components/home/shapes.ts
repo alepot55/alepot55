@@ -1,7 +1,7 @@
 import type { Cell, Shape } from "@/components/figures/shapes"
 import { FOUND } from "@/app/projects/perivallon-thesis/figures/numbers"
 import patches from "@/data/figures/landed.json"
-import { SINCE, months } from "@/lib/patches"
+import { months } from "@/lib/patches"
 
 const { before, after } = FOUND.coarse
 
@@ -21,25 +21,28 @@ export function found(): Shape {
 
 const REPOS = ["LLVM", "Triton", "PyTorch"]
 const DAY = 86_400_000
-/** the calendar of the patches: from the days the first was opened to the day the last landed */
-const [START, END] = [SINCE, patches[patches.length - 1].to].map((d) => Date.parse(d) / DAY)
+/** the calendar of the patches: from the day the first was opened to the day the last landed */
+const [FROM, TO] = [patches.reduce((a, p) => (p.from < a ? p.from : a), patches[0].from), patches[patches.length - 1].to]
+const [START, END] = [FROM, TO].map((d) => Date.parse(d) / DAY)
 const DAYS = END - START
-/** in rows: the names of the months over the lines, and the space between two projects */
-const [HEAD, APART] = [1.9, 1.1]
-const ROWS = HEAD + patches.length + (REPOS.length - 1) * APART
+/** in rows: the names of the months over all of it, and the name of a project over its lines */
+const [HEAD, NAME] = [1.7, 1.9]
+const ROWS = HEAD + patches.length + REPOS.length * NAME
 /** one line for each patch, a project after the other, in the order they were opened */
 const LANDED = REPOS.flatMap((repo, i) =>
   patches
     .filter((p) => p.repo === repo)
     .sort((a, b) => (a.from < b.from ? -1 : 1))
     .map((p) => ({ from: Date.parse(p.from) / DAY - START, to: Date.parse(p.to) / DAY - START, repo, i })),
-).map((p, n) => ({ ...p, y: HEAD + n + p.i * APART }))
-const MONTHS = months(SINCE, patches[patches.length - 1].to)
+).map((p, n) => ({ ...p, y: HEAD + n + (p.i + 1) * NAME }))
+/** a month that starts with the calendar has its name on the edge, and no line */
+const MONTHS = months(FROM, TO).map((m) => ({ ...m, edge: m.at < 0.02 * DAYS }))
+const TOPS = REPOS.map((repo) => LANDED.find((p) => p.repo === repo)!.y - NAME)
 
-/** the names on it, in percent of the figure. A project has its own on its second line, where no line of its has started */
+/** the names on it, in percent of the figure. A project has its own under the line that opens it */
 export const CALENDAR = {
-  months: MONTHS.filter((m) => m.named).map((m) => ({ name: m.name, x: (m.at / DAYS) * 100 })),
-  repos: REPOS.map((name) => ({ name, y: ((LANDED.find((p) => p.repo === name)!.y + 1) / ROWS) * 100 })),
+  months: MONTHS.filter((m) => m.named).map((m) => ({ name: m.name, edge: m.edge, x: m.edge ? 0 : (m.at / DAYS) * 100 })),
+  repos: REPOS.map((name, i) => ({ name, y: (TOPS[i] / ROWS) * 100 })),
 }
 
 /** One line for each patch that landed, from the day it was opened to the day it landed. */
@@ -47,10 +50,10 @@ export function landed(): Shape {
   return {
     box: [DAYS, ROWS],
     gap: 0,
-    stretch: 7,
+    stretch: 6,
     layers: [
-      { tone: "field", still: true, cells: MONTHS.filter((_, i) => i % 2 === 0).map((m): Cell => [m.at, 0, m.end - m.at, ROWS]) },
-      { tone: "out", cells: LANDED.map((p): Cell => [p.from, p.y, p.to - p.from, 0.64]) },
+      { tone: "line", still: true, lines: true, cells: [...MONTHS.filter((m) => !m.edge).map((m): Cell => [m.at, 0, 0, ROWS]), ...TOPS.map((y): Cell => [0, y, DAYS, 0])] },
+      { tone: "out", cells: LANDED.map((p): Cell => [p.from, p.y, p.to - p.from, 0.56]) },
     ],
   }
 }

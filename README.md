@@ -57,4 +57,4 @@ Python and algorithms [for university students](https://alepot55.github.io/alepo
 
 MSc, Politecnico di Milano, 110/110. BSc, Sapienza University of Rome, 110/110 cum laude.
 
-<sub>Map of Viterbo: land registry of the Agenzia delle Entrate, CC BY 4.0. Layers include OpenStreetMap contributors, ODbL. Prices: ENTSO-E.</sub>
+<sub>Map of Viterbo: land registry of the Agenzia delle Entrate, CC BY 4.0. Layers include OpenStreetMap contributors, ODbL. Borders of the zones: ISTAT, from openpolis, CC BY 4.0. Prices: ENTSO-E.</sub>

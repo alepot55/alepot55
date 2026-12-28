@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { BUTTON, Press, change, follow } from "@/components/figures/controls"
-import { FILE, STEPS, Shades } from "./province"
+import { Around, Green, Ground, Shades } from "./province"
 import type { Look, Question, Spot, TOOLS } from "./questions"
 
 /** the clock of what is played: a step of the assistant, in milliseconds */
@@ -41,7 +41,7 @@ export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; question
 
   return (
     <div ref={figure} className="ask">
-      <Ground look={look} towns={towns} folder={folder} />
+      <Map look={look} towns={towns} folder={folder} />
       <div className="ask-side">
         <ol role="list" className="narrow grid gap-y-2 text-note leading-[1.3]">
           {tools.map((tool, row) => {
@@ -103,7 +103,7 @@ export function Ask({ tools, questions, towns }: { tools: typeof TOOLS; question
 }
 
 /** The public map, in cells: `--u` in the stylesheet is the side of one before the map grows. The names go along with it and stay as large as they are. */
-function Ground({ look: { middle, zoom, best, ring, edge }, towns, folder }: { look: Look; towns: Record<string, Spot>; folder?: string }) {
+function Map({ look: { middle, zoom, best, ring, edge }, towns, folder }: { look: Look; towns: Record<string, Spot>; folder?: string }) {
   const [x, y] = MIDDLE.map((half, i) => half - zoom * middle[i])
   /** a name near the edge would be cut by it */
   const far = ([a, b]: Spot) => Math.hypot(a - middle[0], b - middle[1]) > MIDDLE[1] / zoom
@@ -114,10 +114,9 @@ function Ground({ look: { middle, zoom, best, ring, edge }, towns, folder }: { l
         <div className="ask-land">
           <svg viewBox="0 0 147 129" className="block size-full overflow-visible" shapeRendering="crispEdges" role="img" aria-label="Map of the province of Viterbo in cells of 600 metres. Green is the land where a plant may go.">
             <g className="ask-moves" style={{ transform: `translate(${x}px, ${y}px) scale(${zoom})` }}>
-              <use href={`${FILE}#base`} className="fill-field" />
-              {STEPS.map((tone, i) => (
-                <use key={tone} href={`${FILE}#kept${i + 1}`} className={`${tone} transition-opacity duration-turn ${best && i < 3 ? "opacity-0" : ""}`} />
-              ))}
+              <Ground seam={0.3 / zoom} />
+              <Green tone={(i) => `transition-opacity duration-turn ${best && i < 3 ? "opacity-0" : ""}`} />
+              <Around />
               {edge && <path key={edge} d={edge} className="ask-new stroke-ink" strokeWidth="2" strokeLinecap="square" vectorEffect="non-scaling-stroke" />}
               {ring && <circle key={String(ring.at)} cx={ring.at[0]} cy={ring.at[1]} r={ring.radius} fill="none" className="ask-new stroke-ink" strokeWidth="1.5" vectorEffect="non-scaling-stroke" shapeRendering="auto" />}
             </g>

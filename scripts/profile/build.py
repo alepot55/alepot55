@@ -276,6 +276,8 @@ def zones():
         edges = []
         for ring in shapes[a["id"]]["d"].split("M"):
             p = [tuple(map(float, q.split())) for q in ring.replace("Z", "").split("L") if q.strip()]
+            if abs(sum(q[0] * r[1] - r[0] * q[1] for q, r in zip(p, p[1:] + p[:1]))) < 600:
+                continue  # an island of a single square reads as a stain
             edges += [(q, r) if q[1] < r[1] else (r, q) for q, r in zip(p, p[1:] + p[:1]) if q[1] != r[1]]
         for row in range(len(mask)):
             y = top + row + 0.5

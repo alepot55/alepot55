@@ -5,12 +5,12 @@ import { Shapes } from "@/components/figures/shapes"
 import { FILE, Province } from "@/app/projects/pvsite/figures/province"
 import { Zones } from "@/app/projects/energy-forecast/figures/zones"
 import { Stage } from "@/components/home/stage"
-import { FIRST, ITALY, ROOM } from "@/components/home/flight"
-import { ZONES } from "@/app/projects/energy-forecast/figures/numbers"
+import { FIRST, ITALY, ROOM, ROOM_FILE } from "@/components/home/flight"
+import { MAP, ZONES } from "@/app/projects/energy-forecast/figures/numbers"
 import { FOUND } from "@/app/projects/perivallon-thesis/figures/numbers"
 import { PARCELS } from "@/app/projects/pvsite/figures/numbers"
 import { JOB, ROLE } from "@/lib/contact"
-import { commas, glue, LAZY, base } from "@/lib/site"
+import { commas, glue, LAZY } from "@/lib/site"
 import { CALENDAR, SHAPES } from "@/components/home/shapes"
 import { workOf } from "@/lib/works"
 
@@ -81,7 +81,7 @@ const PLATES: Plate[] = [
       [<Swatch tones={["bg-ink"]} />, <>found before<i>: one square is 1 percent of the objects</i></>],
       [<Swatch tones={["bg-out"]} />, "found more now"],
     ],
-    shows: `The model marks where waste may be. The tenth it marks most holds ${FOUND.coarse.after} percent of the objects, up from ${FOUND.coarse.before}.`,
+    shows: `The tenth of the image the model marks most holds ${FOUND.coarse.after} percent of the waste objects, up from ${FOUND.coarse.before}.`,
     still: <Shapes shape={SHAPES["perivallon-thesis"]()} className="max-w-[18rem]" />,
   },
   {
@@ -93,7 +93,7 @@ const PLATES: Plate[] = [
     whose: ["SplatSLAM, bachelor's thesis, Sapienza"],
     key: [],
     shows: "Rendered from an ordinary video, as seen from a place where the camera never was.",
-    still: <img src={`${base}/media/splatslam.webp`} width={1400} height={792} alt="" {...LAZY} />,
+    still: <img src={`${ROOM_FILE}-1280.webp`} width={1280} height={724} alt="" {...LAZY} />,
   },
   {
     id: "upstream-compilers",
@@ -136,9 +136,12 @@ function Facts() {
   )
 }
 
-/** where the name of each zone starts, in percent of the map, or ends for the one that stands west of its zone */
-const ZONE: Record<string, [number, number, "end"?]> = { NORD: [62, 22], CNOR: [63, 33.5], CSUD: [46, 47, "end"], SUD: [71, 43.5], CALA: [53, 74], SICI: [77.5, 94], SARD: [4, 80.5] }
-const along = (percent: number) => `calc(${percent}% * var(--fit, 1) + (100% - 100% * var(--fit, 1)) * var(--anchor, 0))`
+/** the lines that go from the level of a zone to its name: to the margin at the right, or for these two over the sea at the west and between the islands */
+const SIDE: Record<string, "west" | "short"> = { CSUD: "west", SARD: "short" }
+const [LEFT, TOP, RIGHT, BOTTOM] = MAP
+const across = (x: number) => `${(((x - LEFT) / (RIGHT - LEFT)) * 100).toFixed(2)}%`
+/** the row of a gauge of a hundred squares that a number of percent ends in: `--row` counts from the top */
+const row = (percent: number) => ({ "--row": 10 - Math.ceil(percent / 10) }) as CSSProperties
 /** The patches on paper and without scripts, with the names that the plate writes over them. */
 function Calendar() {
   return (
@@ -153,7 +156,7 @@ function Calendar() {
       <div className="relative">
         <Shapes shape={SHAPES["upstream-compilers"]()} />
         {CALENDAR.repos.map((r) => (
-          <span key={r.name} className="absolute left-1 font-semibold" style={{ top: `${r.y}%` }}>
+          <span key={r.name} className="absolute left-0 pt-px text-[0.6875rem] font-semibold leading-none" style={{ top: `${r.y}%` }}>
             {r.name}
           </span>
         ))}
@@ -161,9 +164,6 @@ function Calendar() {
     </div>
   )
 }
-
-/** a place on a figure whose cells are whole pixels, which can be a little smaller than its box. A name never ends under the figure */
-const on = (x: number, y: number): CSSProperties => ({ left: along(x), top: `min(${along(y)}, 100% - var(--tag, 1.4em))` })
 
 /** what is written on each figure */
 const ON: Record<string, ReactNode> = {
@@ -179,18 +179,19 @@ const ON: Record<string, ReactNode> = {
       </span>
     </>
   ),
+  // each name on a line that leaves the zone at the height up to which it is green
   "energy-forecast": ZONES.map((z) => (
-    <span key={z.id} data-zone={z.id} className={`tag ${ZONE[z.id][2] ? "-translate-x-full" : ""}`} style={on(ZONE[z.id][0], ZONE[z.id][1])}>
+    <span key={z.id} data-side={SIDE[z.id]} className="tag bare zone" style={{ "--west": across(z.west), "--east": across(z.east), top: `${(((z.level - TOP) / (BOTTOM - TOP)) * 100).toFixed(2)}%` } as CSSProperties}>
       {z.name} <b>{z.removed}%</b>
     </span>
   )),
-  // beside the gauge, each at its own level
+  // beside the gauge, each as tall as the row of squares where it ends, and level with it
   "perivallon-thesis": (
     <>
-      <span className="tag level" style={{ top: along(100 - FOUND.coarse.after) }}>
+      <span className="tag bare level" style={row(FOUND.coarse.after)}>
         <b>{FOUND.coarse.after}%</b> after
       </span>
-      <span className="tag level" style={{ top: along(100 - FOUND.coarse.before) }}>
+      <span className="tag bare level" style={row(FOUND.coarse.before)}>
         <strong>{FOUND.coarse.before}%</strong> before
       </span>
     </>
@@ -199,7 +200,7 @@ const ON: Record<string, ReactNode> = {
   "upstream-compilers": (
     <>
       {CALENDAR.months.map((m) => (
-        <span key={m.name} className="tag bare month" style={{ left: `${m.x}%` }}>
+        <span key={m.name} data-edge={m.edge || undefined} className="tag bare month" style={{ left: `${m.x}%` }}>
           <span className="if-wide">{m.name}</span>
           <span className="if-narrow">{m.name.slice(0, 3)}</span>
         </span>

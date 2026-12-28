@@ -28,4 +28,4 @@ The smallest plant the client builds needs 2.25 hectares. The parcels with less 
 
 On the client's server six provinces have the full list, and the other 101 a selection. A ranked parcel still needs a permit, a grid connection and a full review.
 
-Land registry: Agenzia delle Entrate, CC BY 4.0. Layers include OpenStreetMap contributors, ODbL.
+Land registry: Agenzia delle Entrate, CC BY 4.0. Borders: ISTAT, from openpolis, CC BY 4.0. Lakes and other layers: OpenStreetMap contributors, ODbL.

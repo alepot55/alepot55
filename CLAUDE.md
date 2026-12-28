@@ -85,7 +85,9 @@ the previous and next links and the sitemap read that list. `components/home/fig
 | which work uses which tool | `tools` in each `facts.ts`, and `data/skills.ts` for the ones of no work. `lib/tools.ts` joins them, `components/home/tools.tsx` is the search |
 | data the figures draw | `data/figures/*.json` |
 | the pull requests: counts, dates, the months of an axis | `lib/patches.ts` |
-| maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py`, once for each theme |
+| maps and long lines, as files | `public/figures/`, drawn by `scripts/figures/still.py`, once for each theme, and by `list.py` for the two maps of the first screen |
+| borders and lakes of the maps | `data/figures/borders.json` and `zone-outlines.json`, fetched by `scripts/figures/borders.py` |
+| the picture of the room on the first screen | `public/media/splatslam-still*.webp`, made from the clip by `scripts/figures/still_room.py` |
 | which theme a page wears, and Dark Reader | `lib/theme.ts` |
 | the few things read from inside Next, to look at when it is updated | `lib/next-internals.ts` |
 | `/one-page/`, the site on one printed sheet, linked from the footer. Every word but the caption of its map comes from the files the other pages read | `app/one-page/`, `app/styles/one-page.css` |
