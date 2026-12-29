@@ -9,3 +9,6 @@ export const CONTACT = [
   { label: "GitHub", href: "https://github.com/alepot55" },
   { label: "LinkedIn", href: "https://linkedin.com/in/alepot55" },
 ]
+
+/** The same person where papers are listed: no link on a page, only for a search engine, which finds others with the same name. */
+export const AUTHOR = ["https://scholar.google.com/citations?user=lRMHbRgAAAAJ", "https://orcid.org/0009-0004-6106-139X"]
