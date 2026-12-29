@@ -1,4 +1,4 @@
-import { CONTACT, EMPLOYER, TITLE } from "@/lib/contact"
+import { AUTHOR, CONTACT, EMPLOYER, TITLE } from "@/lib/contact"
 import { siteUrl } from "@/lib/site"
 
 /** Who the page is about, for a search engine: what is written on it, in the words of schema.org. */
@@ -12,7 +12,7 @@ const PERSON = {
     jobTitle: TITLE,
     worksFor: { "@type": "Organization", name: EMPLOYER },
     alumniOf: ["Politecnico di Milano", "Sapienza University of Rome"].map((name) => ({ "@type": "CollegeOrUniversity", name })),
-    sameAs: CONTACT.filter((c) => c.href.startsWith("https:")).map((c) => c.href),
+    sameAs: [...CONTACT.filter((c) => c.href.startsWith("https:")).map((c) => c.href), ...AUTHOR],
   },
 }
 

@@ -2,6 +2,7 @@
  * The chess page, as a visitor with a finger on a phone: `npm run browser -- play`. The rules and the engine have their own tests.
  */
 import { readFileSync } from "node:fs"
+import { isDeepStrictEqual } from "node:util"
 import { Chess } from "chess.js"
 import { Position, think } from "../../lib/chess/engine.ts"
 
@@ -41,7 +42,10 @@ export async function play({ browser, B, check }) {
   const tap = async (id) => page.touchscreen.tap(...(await centre(id)))
   const settled = async () => {
     await page.waitForFunction(() => !/thinking/.test(document.querySelector(".play [aria-live]").innerText))
-    await page.waitForTimeout(300)
+    // the words come before the piece lands, by a quarter of a second on a slow machine. A board that never gets there fails its own check
+    const start = positions.find((p) => p.id === page.url().split("#")[1]?.split("/")[0])?.fen ?? START
+    for (let i = 0; i < 40 && !isDeepStrictEqual(await board(), want(start, await played())); i++) await page.waitForTimeout(50)
+    await page.waitForTimeout(100)
   }
   const move = async (m) => {
     const was = await hash()
