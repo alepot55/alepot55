@@ -6,7 +6,11 @@
  * - When the old page has gone there is paper under the bar and nothing else, but for the figure that goes along: two pages are never
  *   seen together, in the bar too.
  * - Its last moment is the page at rest: nothing is dim, hidden or of another size until the end, and then jumps.
+ *
+ * The two pictures of what fails are left in test-results/, and a run on GitHub keeps them.
  */
+import { mkdir, writeFile } from "node:fs/promises"
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const SLAM = "/projects/slam-gaussian-splatting/"
 /** a press that leaves no pointer over what it presses */
@@ -71,6 +75,16 @@ export async function moves({ browser, B, check }) {
       return n
     }, [[a.toString("base64"), b?.toString("base64")], box])
 
+  const same = async (what, a, b, box) => {
+    const n = await differ(a, b, box)
+    if (n >= 60) {
+      await mkdir("test-results", { recursive: true })
+      const name = `test-results/${what.replace(/\W+/g, "-")}`
+      await Promise.all([writeFile(`${name}-1.png`, a), writeFile(`${name}-2.png`, b)])
+    }
+    check(what, n < 60 || n, true)
+  }
+
   const look = async ([where, viewport, theme, reducedMotion], what, [from, go, before]) => {
     const phone = viewport.width < 1024
     const context = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, reducedMotion })
@@ -113,8 +127,7 @@ export async function moves({ browser, B, check }) {
       const m = new DOMMatrix(g.transform)
       return [m.e, m.f, m.e + parseFloat(g.width) * m.a, m.f + parseFloat(g.height) * m.d]
     })
-    const first = await differ(was, await shot(), box)
-    check(`${where}: ${what}: the page changes as it starts to go`, first < 60 || first, true)
+    await same(`${where}: ${what}: the page changes as it starts to go`, was, await shot(), box)
 
     await to(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hand"))))
     const alone = await page.evaluate(() => {
@@ -133,8 +146,7 @@ export async function moves({ browser, B, check }) {
     const last = await shot()
     await page.evaluate(() => window.held.forEach((a) => a.finish()))
     await wait(400)
-    const n = await differ(last, await shot())
-    check(`${where}: ${what}: the page changes as it stops`, n < 60 || n, true)
+    await same(`${where}: ${what}: the page changes as it stops`, last, await shot())
     await context.close()
   }
   const jobs = SCREENS.flatMap((s) => Object.entries(s[0].startsWith("phone") ? { ...MOVES, ...PHONE } : MOVES).map(([what, move]) => [s, what, move]))
