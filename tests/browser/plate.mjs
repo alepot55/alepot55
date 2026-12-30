@@ -24,12 +24,18 @@ export async function plate({ B, check }) {
     const where = `${width}x${height}@${scale}, ${reducedMotion === "reduce" ? "less motion" : "motion"}`
     // the names on the figure come and go by themselves
     await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("style"), { textContent: ".slot > .tag, .slot > :not(:has(svg), svg, img) { visibility: hidden !important }" }))))
-    // where it is in every frame, from the first one with its letters: they come before it, unless the machine is very busy
+    // where it is painted in every frame, from the first one with its letters: they come before it, unless the machine is very busy. A frame
+    // that starts has still to be put in order, so the place is asked of an observer, which has the one that is painted
     await page.addInitScript(() => {
       window.stood = []
+      const place = new IntersectionObserver(([{ boundingClientRect: q }]) => {
+        place.disconnect()
+        const at = [q.x, q.y, q.width].map((v) => v.toFixed(3)).join(" ")
+        if (q.width && window.stood.at(-1) !== at) window.stood.push(at)
+      })
       const step = () => {
-        const q = document.querySelector(".first")?.getBoundingClientRect()
-        if (q?.width && [...document.fonts].some((f) => f.status === "loaded") && window.stood.at(-1) !== `${q.x} ${q.y} ${q.width}`) window.stood.push(`${q.x} ${q.y} ${q.width}`)
+        const first = document.querySelector(".first")
+        if (first && [...document.fonts].some((f) => f.status === "loaded")) place.observe(first)
         requestAnimationFrame(step)
       }
       step()
