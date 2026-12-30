@@ -1,6 +1,6 @@
 /**
  * The build in out/, as GitHub Pages gives it: compressed, under the prefix it was built with, and 404.html for a wrong address. With
- * `cut`, a page stops at those words for half a second, as on a slow line.
+ * `cut`, a page stops at those words for half a second, and the letters come in the meantime, as on a slow line.
  */
 import { readFile } from "node:fs/promises"
 import { createServer } from "node:http"
@@ -34,6 +34,7 @@ export async function serve(folder = "out", port = 0, cut) {
       response.writeHead(200, head).write(body.subarray(0, stop))
       return setTimeout(() => response.end(body.subarray(stop)), 500)
     }
+    if (cut && type.startsWith("font")) await new Promise((r) => setTimeout(r, 250))
     // a video asks for a part of itself
     const [, from, to] = request.headers.range?.match(/bytes=(\d+)-(\d*)/) ?? []
     if (found && from !== undefined) {
