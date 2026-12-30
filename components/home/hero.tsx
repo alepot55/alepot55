@@ -173,10 +173,13 @@ const ON: Record<string, ReactNode> = {
       {/* asked for with the page: the line that reads the map must not run over empty paper. A `use` does not take what was asked for as an image */}
       <link rel="preload" as="fetch" crossOrigin="anonymous" href={FILE} fetchPriority="high" />
       <Province />
-      <span data-over="" suppressHydrationWarning className="tag bare -translate-x-1/2 -translate-y-1/2 text-center text-mute" style={{ left: "44.9%", top: "33.8%" }}>
-        Lake
-        <br />
-        Bolsena
+      {/* in the middle of a box that starts with the map, and not moved back by half of itself: its letters would go over by half a pixel as a page stops */}
+      <span data-over="" className="tag bare pointer-events-none left-0 top-0 grid h-[67.6%] w-[89.8%] place-content-center text-center text-mute">
+        <span>
+          Lake
+          <br />
+          Bolsena
+        </span>
       </span>
     </>
   ),

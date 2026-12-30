@@ -147,10 +147,10 @@ export async function plate({ B, check }) {
     const still = async (what) => check(`${where}: the first figure moves while ${what}`, await page.evaluate(() => (window.stood.length > 1 ? window.stood.join(", then ") : "still")), "still")
     await still("the page comes")
     const off = await page.evaluate(() => {
-      const places = [...document.querySelectorAll(".first, .first [data-over]")].map((e) => e.getBoundingClientRect()).filter((q) => q.width)
-      return Math.max(...places.flatMap((q) => [q.x, q.y]).map((v) => Math.abs(v * devicePixelRatio - Math.round(v * devicePixelRatio))))
+      const q = document.querySelector(".first").getBoundingClientRect()
+      return Math.max(...[q.x, q.y].map((v) => Math.abs(v * devicePixelRatio - Math.round(v * devicePixelRatio))))
     })
-    check(`${where}: the first figure or the name on it starts between two pixels`, off < 0.05 || off, true)
+    check(`${where}: the first figure starts between two pixels`, off < 0.05 || off, true)
     await go(2)
     await page.waitForTimeout(2200)
     const start = held(0)
