@@ -10,12 +10,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `npm test` | words, numbers, public addresses, rules and engine of the chess page. 17 seconds, no browser |
 | `npm run types` | TypeScript |
 | `VERCEL=1 npm run build` | static export to `out/`, at the root. Without `VERCEL` it is the build for GitHub Pages, under `/alepot55` |
-| `npm run browser` | what only a browser can tell, on the build in `out/`. A part of it: `npm run browser -- pages`, `navigation`, `plate`, `play`, `tools`, `weight` |
+| `npm run browser` | what only a browser can tell, on the build in `out/`. A part of it: `npm run browser -- pages`, `navigation`, `moves`, `plate`, `play`, `tools`, `weight` |
 | `npm run check` | test, build and browser: the gate before a push. `.github/workflows/site.yml` runs the same on a pull request |
 | `npm run new-work -- <id> "<name>" --in models` | starts a work: its folder, its place in the order, its figure |
 
 - `pages`: every page at five widths. Nothing fails to load, nothing sticks out at the side, every link and anchor leads somewhere, axe finds nothing.
 - `navigation`: "back" returns to the exact place. Run it after a change to `components/site/transitions.tsx` or to the height of a page.
+- `moves`: one page is gone before the next is seen, and nothing changes as the move stops. Run it after a change to `app/styles/motion.css` or to a figure that is on two pages.
+- `plate`: the figures of the first screen do not move by a pixel, on five real screens.
 - `play`: the chess page, played as a visitor with a phone does.
 - `tools`: the search by tool on the home page: the works that use a tool stay, and nothing moves.
 - `weight`: what a phone downloads on each page before any scroll. `ALL=1` before it prints every page.

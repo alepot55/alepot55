@@ -28,7 +28,7 @@ export const Around = () => <use href={`${FILE}#sea`} className="fill-paper" fil
 
 /**
  * The province of Viterbo on a grid of 600 metres: all of it, and in four steps of green the land that comes through.
- * Drawn by scripts/figures/list.py. The green is a sheet of its own, so that the first screen can slide it in from the west.
+ * Drawn by scripts/figures/list.py. The green is a sheet of its own, so that the first screen can uncover it from the west.
  */
 export function Province() {
   return (
@@ -63,7 +63,7 @@ export function Shades({ className = "" }: { className?: string }) {
 /** the name of the lake, in its middle, where the map is large enough to hold it */
 export function Lake({ className = "left-[44%] top-[34.6%]" }: { className?: string }) {
   return (
-    <span className={`narrow absolute hidden -translate-x-1/2 -translate-y-1/2 text-center text-data leading-[1.15] text-mute lg:block ${className}`}>
+    <span data-over="" className={`narrow absolute hidden -translate-x-1/2 -translate-y-1/2 text-center text-data leading-[1.15] text-mute lg:block ${className}`}>
       Lake
       <br />
       Bolsena

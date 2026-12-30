@@ -109,46 +109,42 @@
   }
 
   /*
-   * A line reads the land once from west to east, and leaves green behind it. The line is the edge of the green
-   * sheet, which slides in while its drawing stays where it is: transforms alone, so that a busy phone keeps the
-   * two together.
+   * A line reads the land from west to east on the page a visit starts with, and leaves green behind it. From another page the map
+   * comes as it is there (`data-moved`: components/site/transitions.tsx). The green never moves: it is uncovered. The edge
+   * and the line are one number, so they cannot part. As two sheets that slid against each other they did, by up to twenty
+   * pixels on a screen with a scale of its own, and the cells went with them.
    */
-  .first .kept {
-    animation: read-land 1500ms 300ms linear backwards;
+  @property --land {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
   }
 
-  .first .kept > svg {
-    --from: 100%;
-    animation: read-land 1500ms 300ms linear backwards;
+  /* this colour is no older than `@property` in Firefox and in Safari. Without them the number would jump from 0 to 1, so the map is whole at once */
+  @supports (color: rgb(from white r g b)) {
+    .first .kept {
+      clip-path: inset(0 calc((1 - var(--land)) * 100%) 0 0);
+      animation: read-land 1500ms 300ms linear backwards;
+    }
   }
 
   .first .kept::after {
     content: "";
     position: absolute;
-    inset-block: 0;
-    right: 0;
-    width: 2px;
-    background: var(--ink);
-    opacity: 0;
-    animation: land-line 1500ms 300ms linear;
+    inset: 0;
+    border-right: 2px solid var(--ink);
+    transform: translateX(calc((var(--land, 1) - 1) * 100%));
+    /* it goes in the last part of its way, by the same number: with a clock of its own it went before a busy page had uncovered the rest */
+    opacity: calc((1 - var(--land, 1)) * 12);
   }
 
-  .hero[data-read] .first .kept,
-  .hero[data-read] .first .kept > svg,
-  .hero[data-read] .first .kept::after {
+  :root[data-moved] .first .kept {
     animation: none;
   }
 
   @keyframes read-land {
     from {
-      transform: translateX(var(--from, -100%));
-    }
-  }
-
-  @keyframes land-line {
-    from,
-    97% {
-      opacity: 1;
+      --land: 0;
     }
   }
 }

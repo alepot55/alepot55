@@ -16,7 +16,7 @@ export function Client({ work, over, children }: { work: Work; over?: boolean; c
   const what = title.replace(`${label}: `, "").replace(`, at ${label}`, "").replace(/^./, (c) => c.toUpperCase())
   const [first, ...rest] = children ? [] : brief.split(/(?<=\.) /)
   const name = (
-    <h3 id={`${id}-title`} className={`client-name ${over ? "client-over" : ""}`}>
+    <h3 id={`${id}-title`} data-over={over ? "" : undefined} className={`client-name ${over ? "client-over" : ""}`}>
       <Link href={href} data-part="title" className="hover:text-out">
         <span className="strip">
           <span>{glue(label).replace(/ (?=IT$)/, "\u00a0")}</span>
@@ -52,7 +52,7 @@ export function Client({ work, over, children }: { work: Work; over?: boolean; c
       {name}
       <div data-part="figure" className="figure relative">
         {over && (
-          <p className="client-what narrow">
+          <p data-over="last" className="client-what narrow">
             <span className="strip">
               <span>{glue(what)}</span>
             </span>

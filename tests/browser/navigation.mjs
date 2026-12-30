@@ -110,16 +110,16 @@ export async function navigation({ browser, B, check: say }) {
         const t = start(change)
         t.ready.then(() => {
           const parts = document.getAnimations().map((a) => a.effect).filter((e) => e.pseudoElement?.startsWith("::view-transition"))
-          // the browser moves these two also from a place to the same place
-          const moved = parts.filter((e) => !/\((root|site-bar)\)/.test(e.pseudoElement)).flatMap((e) => e.getKeyframes()).some((k) => k.transform || k.width)
+          // the browser moves what stays also from a place to the same place
+          const moved = parts.filter((e) => !/\((root|site-bar|to-email|to-index)\)/.test(e.pseudoElement)).flatMap((e) => e.getKeyframes()).some((k) => k.transform || k.width)
           window.seen.push(moved ? "travels" : parts.some((e) => e.getKeyframes().some((k) => k.opacity)) ? "fades" : "cut")
         })
         return t
       }
     })
     const seen = () => page.evaluate(() => window.seen.splice(0).join(" "))
-    // its figure has the same shape on both pages. One that changes shape fades
-    await open(page, "independent-work")
+    // its picture is the same on both pages, and has the same shape. A different one fades
+    await open(page, "slam-gaussian-splatting")
     check(mode, `a work that opens ${want}`, await seen(), want)
     await back(page)
     check(mode, `a work that closes ${want}`, await seen(), want)

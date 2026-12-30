@@ -173,10 +173,13 @@ const ON: Record<string, ReactNode> = {
       {/* asked for with the page: the line that reads the map must not run over empty paper. A `use` does not take what was asked for as an image */}
       <link rel="preload" as="fetch" crossOrigin="anonymous" href={FILE} fetchPriority="high" />
       <Province />
-      <span className="tag bare -translate-x-1/2 -translate-y-1/2 text-center text-mute" style={{ left: "44.9%", top: "33.8%" }}>
-        Lake
-        <br />
-        Bolsena
+      {/* in the middle of a box that starts with the map, and not moved back by half of itself: its letters would go over by half a pixel as a page stops */}
+      <span data-over="" className="tag bare pointer-events-none left-0 top-0 grid h-[67.6%] w-[89.8%] place-content-center text-center text-mute">
+        <span>
+          Lake
+          <br />
+          Bolsena
+        </span>
       </span>
     </>
   ),
@@ -242,7 +245,7 @@ function Words({ plate: p, first }: { plate: Plate; first: boolean }) {
   const { href } = workOf(p.id)
   return (
     <article data-plate={p.id} data-work={href} data-on={first ? "" : undefined}>
-      <header>
+      <header data-over="">
         <h2 className="plate-title">
           <Link href={href} data-part="title" prefetch={false}>
             <span className="cut">
@@ -265,7 +268,7 @@ function Words({ plate: p, first }: { plate: Plate; first: boolean }) {
       <div className="still" aria-hidden="true">
         {p.still}
       </div>
-      <div className="plate-foot narrow">
+      <div data-over="" className="plate-foot narrow">
         {p.key.length > 0 && (
           <ul role="list" className="plate-key">
             {p.key.map(([swatch, text], i) => (
@@ -306,7 +309,7 @@ export function Hero() {
     <div className="hero-box">
       <section className="hero" aria-label="Alessandro Potenza, and five works">
         <div className="person">
-          <h1 id="name">
+          <h1 id="name" data-over="">
             <span data-row className="name-first">
               Alessandro
             </span>{" "}

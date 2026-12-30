@@ -92,6 +92,7 @@ export function Chess({ code = false }: { code?: boolean }) {
     squares.current.length = history.length
     if (isMove(move)) squares.current[history.length - 1] = move.from + move.to
     moved(document.getElementById("chess-board")!, squares.current[history.length - 1])
+    if (history.length) setReady(true)
     setMoves(history)
     setFen(b.fen())
     setLine(status(b))
@@ -133,8 +134,17 @@ export function Chess({ code = false }: { code?: boolean }) {
           return true
         },
       })
-      setReady(true)
       read()
+      // its pieces fade in. The drawing stays over them until they are all there, or the board would be empty for a moment
+      const since = performance.now()
+      const look = () => {
+        if (gone) return
+        const pieces = [...container.querySelectorAll<HTMLImageElement>("img.piece")]
+        const there = pieces.length > 0 && pieces.every((p) => p.complete && getComputedStyle(p).opacity === "1" && !p.getAnimations().length)
+        if (there || performance.now() - since > 1000) setReady(true)
+        else requestAnimationFrame(look)
+      }
+      requestAnimationFrame(() => requestAnimationFrame(look))
     }
     const go = () => {
       window.removeEventListener("scroll", still)

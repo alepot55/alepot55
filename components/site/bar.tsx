@@ -136,7 +136,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
         </div>
         <div className="-mr-3 ml-auto flex text-body lg:hidden print:hidden">
           {/* on the home page a tall phone has it in sight, under the figure */}
-          <a href={CONTACT[0].href} className={`link px-3 py-2.5 max-[319px]:hidden ${home ? "bar-email" : ""}`}>
+          <a href={CONTACT[0].href} className={`link to-email px-3 py-2.5 max-[319px]:hidden ${home ? "bar-email" : ""}`}>
             {CONTACT[0].label}
           </a>
           {/* a button. Without scripts it goes to the same list at the end of the page */}
@@ -152,7 +152,7 @@ export function SiteBar({ sections, groups }: { sections: Section[]; groups: Ind
               e.preventDefault()
               sheet.current?.showModal()
             }}
-            className="link px-3 py-2.5"
+            className="link to-index px-3 py-2.5"
             aria-haspopup="dialog"
           >
             Index

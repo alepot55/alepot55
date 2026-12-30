@@ -28,6 +28,7 @@ export function Clip({ first }: { first?: boolean }) {
   return (
     <div className="bleed relative">
       <img
+        data-part="picture"
         src={`${base}/media/splatslam.webp`}
         alt="A living room rebuilt as 3D Gaussians, seen from a viewpoint where the camera never was"
         width={1400}
@@ -37,6 +38,7 @@ export function Clip({ first }: { first?: boolean }) {
       />
       {/* a link, so that a tap before the page is ready still opens the clip */}
       <a
+        data-over=""
         href={`${base}/media/splatslam.mp4`}
         onClick={(e) => {
           e.preventDefault()

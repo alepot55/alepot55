@@ -23,8 +23,10 @@ function Blocks({ across, lying, className }: { across: number; lying?: boolean;
 export function Weeks({ large }: { large?: boolean }) {
   return (
     <div role="img" aria-label={`${HOURS} squares, one for each of the first ${HOURS} hours taught since February 2022, in ${WEEKS} blocks of ${DAY * DAYS}.`}>
-      <Blocks across={4} lying className="weeks-narrow" />
-      <Blocks across={large ? 5 : 10} lying={large} className={`weeks-wide ${large ? "lg:max-w-[calc((var(--room)-3rem)*1.91)]" : ""}`} />
+      <div data-part="picture">
+        <Blocks across={4} lying className="weeks-narrow" />
+        <Blocks across={large ? 5 : 10} lying={large} className={`weeks-wide ${large ? "lg:max-w-[calc((var(--room)-3rem)*1.91)]" : ""}`} />
+      </div>
       <p className="narrow mt-3 text-note text-mute">
         A block is {DAY * DAYS} hours, a working week.
       </p>

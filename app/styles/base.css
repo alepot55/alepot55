@@ -4,6 +4,8 @@
     text-size-adjust: 100%;
     /* the bar, and some air */
     scroll-padding-top: calc(var(--bar) + 1rem);
+    /* the page has its width from the first frame. The scroll bar came a moment later, and moved all of it by half of its own */
+    scrollbar-gutter: stable;
   }
 
   body {

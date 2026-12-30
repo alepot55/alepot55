@@ -8,9 +8,10 @@ let clean: (() => void) | null = null
 
 /**
  * A change of the whole page, and the screen that goes from how it was to how it is (View Transitions). How long it takes and
- * what each name does is in app/styles/motion.css and app/styles/bar.css. Where the browser has none there is the change alone.
+ * what each name does is in app/styles/motion.css and app/styles/bar.css. Where the browser has none there is the change alone. A
+ * change that answers `false` has nothing to show yet: the page must not go away and come back the same.
  */
-export function turn(change: () => void | Promise<void>, after: () => void = () => {}) {
+export function turn(change: () => void | Promise<void | false>, after: () => void = () => {}) {
   const root = document.documentElement
   clean?.()
   // the index lies over the bar, so there the bar is not a thing of its own
@@ -26,7 +27,9 @@ export function turn(change: () => void | Promise<void>, after: () => void = () 
     mine()
   }
   if (!("startViewTransition" in document)) return void Promise.resolve(change()).finally(done)
-  const t = document.startViewTransition(change)
+  const t = document.startViewTransition(async () => {
+    if ((await change()) === false) t.skipTransition()
+  })
   t.finished.finally(done)
   // a newer change skips the one before, which is not an error
   t.ready.catch(() => {})

@@ -16,8 +16,6 @@ const SIDEWAYS = 9
 let last = 0
 /** a reader who has chosen once is not shown around again */
 let chosen = false
-/** the line reads the land once a visit, and not at each return to this page */
-let read = false
 
 /**
  * Which work is on the plate. By itself it goes once around the works, and a line in the index says how long each still has. A
@@ -282,8 +280,6 @@ export function Stage({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", onHidden)
     seen.observe(plate)
     onHidden()
-    hero.toggleAttribute("data-read", read)
-    read = true
     if (last) turn(last, true)
     else mark(0)
     if (!chosen && !last) play()

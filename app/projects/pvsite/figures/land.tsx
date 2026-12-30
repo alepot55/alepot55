@@ -35,11 +35,11 @@ export function Land() {
         </svg>
         {!all && <Lake />}
         {/* 10 km are 16.67 cells of 147 */}
-        <span className="narrow absolute bottom-0 right-[1%] w-[11.34%] border-b border-ink pb-0.5 text-right text-data">
+        <span data-over="" className="narrow absolute bottom-0 right-[1%] w-[11.34%] border-b border-ink pb-0.5 text-right text-data">
           <span className="whitespace-nowrap">10 km</span>
         </span>
       </div>
-      <div className="land-words narrow">
+      <div data-over="" className="land-words narrow">
         <p className="text-note" aria-live="polite" aria-atomic="true">
           <span className="block text-section font-semibold leading-none">{n}</span>
           <span className="mt-2 block xl:min-h-[2.9em]">{text}</span>
