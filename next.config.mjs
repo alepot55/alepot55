@@ -19,8 +19,9 @@ const nextConfig = {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
   trailingSlash: true,
-  // every page is static, and a reader stays on one longer than the 30 seconds a prefetch lasts
-  experimental: { staleTimes: { dynamic: 300 } },
+  // Every page is static, so what has been fetched is good for the whole visit. By itself Next forgets it after 30 seconds, or 5 minutes, and
+  // asks again as the reader presses: the page would go away and come back the same, and then change
+  experimental: { staleTimes: { dynamic: 86400, static: 86400 } },
 }
 
 export default nextConfig

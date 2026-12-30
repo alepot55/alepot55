@@ -1,4 +1,7 @@
-/** The build in out/, as GitHub Pages gives it: compressed, under the prefix it was built with, and 404.html for a wrong address. */
+/**
+ * The build in out/, as GitHub Pages gives it: compressed, under the prefix it was built with, and 404.html for a wrong address. With
+ * `cut`, a page stops at those words for half a second, as on a slow line.
+ */
 import { readFile } from "node:fs/promises"
 import { createServer } from "node:http"
 import { extname, join, normalize } from "node:path"
@@ -7,7 +10,7 @@ import { gzipSync } from "node:zlib"
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8" }
 const PACKED = /html|javascript|css|json|svg|xml|plain|markdown/
 
-export async function serve(folder = "out", port = 0) {
+export async function serve(folder = "out", port = 0, cut) {
   const prefix = (await readFile(join(folder, "index.html"), "utf8")).match(/(?:src|href)="(\/[^"]*?)?\/_next\//)?.[1] ?? ""
   const kept = new Map()
   const file = async (path) => {
@@ -26,6 +29,11 @@ export async function serve(folder = "out", port = 0) {
     const { body, packed } = found ?? (await file("/404.html"))
     const type = TYPES[found ? extname(path) : ".html"] ?? "application/octet-stream"
     const head = { "content-type": type, "accept-ranges": "bytes", "cache-control": "max-age=600" }
+    const stop = cut && type.startsWith("text/html") ? body.indexOf(cut) : -1
+    if (stop > 0) {
+      response.writeHead(200, head).write(body.subarray(0, stop))
+      return setTimeout(() => response.end(body.subarray(stop)), 500)
+    }
     // a video asks for a part of itself
     const [, from, to] = request.headers.range?.match(/bytes=(\d+)-(\d*)/) ?? []
     if (found && from !== undefined) {

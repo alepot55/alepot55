@@ -36,7 +36,8 @@ function figure(html) {
 /** the page of a work, cut where its write-up is: the opening, then one piece for each `##` */
 async function pieces(work) {
   const html = (await readFile(`${OUT}${work.href}index.html`, "utf8")).replace(/<script.*?<\/script>/gs, "")
-  const [, opening = ""] = html.match(/<div data-part="figure" class="opening-figure.*?>(.*?)<div class="opening-words/s) ?? []
+  const [, opening = ""] = html.match(/<div [^>]*class="opening-figure[^>]*>(.*?)<div class="opening-words/s) ?? []
+  if (!opening && html.includes("opening-figure")) throw new Error(`${work.id}: its page has an opening figure, and it is not found`)
   const sections = html.split(/(?=<section )/).slice(1).map((s) => s.slice(0, s.indexOf("</section>")))
   return { opening, sections }
 }

@@ -47,8 +47,7 @@
     }
   }
 
-  h3,
-  .figure {
+  h3 {
     transition: opacity var(--hand);
   }
 
@@ -56,7 +55,7 @@
     opacity: 1;
   }
 
-  :is(section, article) article[data-work]:is(:has(a[href^="/"]:active), [data-going]) :is(h3, .figure, .link[href^="/"]) {
+  :is(section, article) article[data-work]:is(:has(a[href^="/"]:active), [data-going]) :is(h3, .link[href^="/"]) {
     opacity: 0.6;
     transition-duration: 0s;
   }

@@ -22,6 +22,7 @@ export function Book({ first }: { first?: boolean }) {
     <div className="narrow">
       <div className="flex aspect-[5/4] gap-4 lg:h-[calc(var(--room)-2.5rem)] lg:gap-6">
         <img
+          data-part="picture"
           src={`${base}/media/book-cover.webp`}
           srcSet={`${base}/media/book-cover-500.webp 500w, ${base}/media/book-cover.webp 760w`}
           sizes={first ? "(min-width: 1024px) 28rem, 52vw" : "(min-width: 1024px) 16rem, 46vw"}

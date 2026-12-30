@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from "react"
+import { isValidElement, type CSSProperties, type ReactNode } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { FIGURES } from "@/components/home/figures"
 import { Links } from "@/components/home/work"
 import { Whole } from "@/components/site/whole"
 import { MarkdownRenderer } from "@/components/work/markdown"
@@ -177,6 +178,9 @@ export function WorkPage({ of: { id }, opening, figures = {} }: { of: Facts; ope
   const group = GROUPS.find((g) => g.entries.some((e) => e.work === work)) ?? STUDY
   const markdown = textOf(work)
   const sections = parts(markdown, figures)
+  // with a figure of its own nothing goes from the other page to this one: components/site/transitions.tsx
+  const home = FIGURES[id]
+  const same = isValidElement(opening) && isValidElement(home) && opening.type === home.type
 
   return (
     <article aria-labelledby="title" data-work={work.href} className="work-page pt-1" style={{ "--em": ems(work.title) } as CSSProperties}>
@@ -215,7 +219,7 @@ export function WorkPage({ of: { id }, opening, figures = {} }: { of: Facts; ope
       {opening ? (
         <>
           <div className="opening grid-12">
-            <div data-part="figure" className="opening-figure figure min-w-0">
+            <div data-part={same ? "figure" : undefined} className="opening-figure figure min-w-0">
               {opening}
             </div>
             <div className="opening-words pb-4">

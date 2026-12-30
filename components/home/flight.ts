@@ -24,6 +24,9 @@ export const ROOM = "slam-gaussian-splatting"
 /** scripts/figures/still_room.py */
 export const ROOM_FILE = `${base}/media/splatslam-still`
 
+/** the picture of the room and the colours of its squares, once they have come: back on this page they are there at once */
+let had: { room: HTMLImageElement; mosaic: string[] } | null = null
+
 type Curve = (t: number) => number
 /** under a finger the squares go along with it: they leave slowly, and half of the way is half of the drag */
 const along: Curve = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
@@ -299,8 +302,12 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
   let gone = false
 
   // ---- the figures ----
-  let room: HTMLImageElement | null = null
-  let mosaic: string[] | null = null
+  let room = had?.room ?? null
+  let mosaic = had?.mosaic ?? null
+  if (room) {
+    room.style.cssText = ""
+    slots[roomAt].append(room)
+  }
   const placed = new Map<number, Placed>()
   const pairs = new Map<string, ReturnType<typeof match>>()
 
@@ -324,6 +331,9 @@ export function flight(el: HTMLElement, ids: string[]): Flight {
       // squares that are on the screen already take their colours in flight
       if (shown === roomAt && !now) now = place(roomAt).crowd
       mosaic = Array.from({ length: w * h }, (_, i) => `rgb(${px[i * 4]} ${px[i * 4 + 1]} ${px[i * 4 + 2]})`)
+      had = { room: img, mosaic }
+      // from now on it is drawn in the frame it is asked for
+      img.decoding = "sync"
       slots[roomAt].append(img)
       placed.delete(roomAt)
       pairs.clear()

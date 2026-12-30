@@ -31,6 +31,7 @@ const inView = (el: Element) => {
   const r = el.getBoundingClientRect()
   return r.bottom > 0 && r.top < window.innerHeight
 }
+const seen = (el: Element) => inView(el) && getComputedStyle(el).visibility === "visible"
 const linkOf = (e: Event) => {
   const a = e.target instanceof Element && e.target.closest<HTMLAnchorElement>("a[href]:not([role])")
   return a && !a.target && a.origin === location.origin && a.pathname.startsWith(`${base}/`) && a.pathname.endsWith("/") ? a : null
@@ -68,15 +69,15 @@ function leave(to: string) {
 const come = new Set<string>()
 let onCome: (() => void) | null = null
 function listen() {
-  const seen = new PerformanceObserver((list) => {
+  const loads = new PerformanceObserver((list) => {
     for (const { name } of list.getEntries()) {
       const page = pageOfRequest(name)
       if (page) come.add(page)
     }
     onCome?.()
   })
-  seen.observe({ type: "resource", buffered: true })
-  return () => seen.disconnect()
+  loads.observe({ type: "resource", buffered: true })
+  return () => loads.disconnect()
 }
 
 // ---- the figure that goes from one page to the other ----
@@ -88,17 +89,22 @@ function listen() {
 function figureOf(work: string, within?: Element | null): HTMLElement | undefined {
   const all = within ? [within.matches("[data-plate]") ? within.parentElement! : within] : [...document.querySelectorAll(`[data-work="${work}"]`)]
   const parts = (name: string) => all.flatMap((w) => [...w.querySelectorAll<HTMLElement>(`[data-part="${name}"]`)])
-  return [...parts("picture"), ...parts("figure")].find((f) => inView(f) && getComputedStyle(f).visibility === "visible")
+  // a page shows other works too, at its end. And a map that a line is still reading would be whole at once
+  return [...parts("picture"), ...parts("figure")].find((f) => f.closest<HTMLElement>("[data-work]")?.dataset.work === work && seen(f) && !f.getAnimations({ subtree: true }).some((a) => a instanceof CSSAnimation && a.animationName === "read-land"))
 }
 
 /**
- * The same picture in the two pages: it is as wide, or it has the same shape. Anything else would be stretched on its way, so
- * it fades with the words. Of two sizes the larger is shown, and never a small one made large.
+ * The same picture in the two pages has the same shape. Anything else would be stretched on its way, so it fades with the words. A figure
+ * with words in it has to be as wide, too, or they would change size in one frame.
  */
-function pair(a: DOMRect, b: DOMRect): "same" | "old" | "new" | null {
-  if (Math.abs(a.width - b.width) < 2) return "same"
-  if (Math.abs((a.width * b.height) / (a.height * b.width) - 1) > 0.03) return null
-  return a.width > b.width ? "old" : "new"
+const alike = (a: DOMRect, b: DOMRect, picture: boolean) => Math.abs((a.width * b.height) / (a.height * b.width) - 1) < 0.03 && (picture || Math.abs(a.width - b.width) < 2)
+
+/** Words that stand over a figure. It goes with the paper around it, which would hide them, so each has a name of its own, above it. */
+function lift(page: "old" | "new") {
+  const words = [...document.querySelectorAll<HTMLElement>("[data-over]")].filter(seen)
+  // never the same name in the two pages, or the words would travel
+  words.forEach((w, i) => (w.style.viewTransitionName = `over-${page}-${i}`))
+  return () => words.forEach((w) => (w.style.viewTransitionName = ""))
 }
 
 /**
@@ -126,6 +132,7 @@ export function Transitions() {
     delete document.documentElement.dataset.wait
     if (back.current) window.scrollTo({ top: back.current.y, behavior: "instant" })
     if (from !== pathname) {
+      document.documentElement.dataset.moved = ""
       // the keyboard goes on from the new page, or from the link it had left by
       const next = back.current
         ? [...document.querySelectorAll<HTMLElement>(`main a[href="${base}${from}"]:not([tabindex])`)].find(inView)
@@ -202,12 +209,14 @@ export function Transitions() {
     let replayed = false
     /** a move that has not started yet: a newer one takes its place */
     let next: symbol | null = null
+    /** the move that waits for its page, with the old one held on the screen */
+    let held: symbol | null = null
     let lost = 0
     /** what was pressed, while its page comes */
     let pressed: Element | null = null
 
     const stop = () => {
-      next = null
+      next = held = null
       onCome = null
       window.clearTimeout(lost)
       pressed?.removeAttribute("data-going")
@@ -226,32 +235,45 @@ export function Transitions() {
       const work = to === "/" || (from !== "/" && opener === from) ? from : to
       stop()
       const mine = (next = Symbol())
-      let figure = calm() ? undefined : figureOf(work, within)
+      // the index lies over the page, and a figure with a name of its own would come out of it
+      let figure = calm() || index() ? undefined : figureOf(work, within)
       const was = figure?.getBoundingClientRect()
+      let lay = () => {}
       const unname = () => {
         if (figure) figure.style.viewTransitionName = ""
+        lay()
         delete root.dataset.figure
       }
       turn(async () => {
         if (next !== mine) return
         next = null
+        held = mine
         const commit = new Promise<void>((resolve) => (arrived.current = resolve))
         move()
         await Promise.race([commit, new Promise((r) => setTimeout(r, PATIENCE))])
+        // it was called off, or a newer one has begun, and the names are of that one
+        if (held !== mine) return
+        held = null
         unname()
-        if (last.current !== to) root.dataset.wait = ""
-        const other = was && last.current === to ? figureOf(work) : undefined
-        const kind = other && pair(was!, other.getBoundingClientRect())
-        if (!kind) return
+        if (last.current !== to) {
+          root.dataset.wait = ""
+          return false
+        }
+        const other = was && figureOf(work)
+        if (!other || other.dataset.part !== figure!.dataset.part || !alike(was, other.getBoundingClientRect(), other.dataset.part === "picture")) return
         figure = other
-        figure!.style.viewTransitionName = "figure"
-        root.dataset.figure = kind
+        figure.style.viewTransitionName = "figure"
+        lay = lift("new")
+        root.dataset.figure = ""
       }, () => {
         unname()
         delete root.dataset.bar
       })
-      if (figure) figure.style.viewTransitionName = "figure"
-      if (from === "/" || to === "/") root.dataset.bar = ""
+      if (figure) {
+        figure.style.viewTransitionName = "figure"
+        lay = lift("old")
+      }
+      root.dataset.bar = from === "/" || to === "/" ? "home" : ""
     }
 
     const jump = (a: HTMLAnchorElement) => {

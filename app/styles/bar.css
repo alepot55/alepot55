@@ -100,6 +100,8 @@
       height: 2px;
       background: var(--ink);
       transform-origin: 0 50%;
+      /* a page that is not all here yet has nothing to scroll, and the line would be full */
+      transform: scaleX(0);
       /* it follows the hand as a scroll bar does, and it moves for nobody else: less motion keeps it */
       animation: read linear both !important;
       animation-timeline: scroll(root) !important;
@@ -107,8 +109,8 @@
   }
 
   @keyframes read {
-    from {
-      transform: scaleX(0);
+    to {
+      transform: none;
     }
   }
 

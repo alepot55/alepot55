@@ -6,56 +6,105 @@
   animation-duration: var(--go);
   animation-timing-function: var(--ease);
 }
-::view-transition-old(*),
-::view-transition-new(*) {
-  animation-duration: var(--turn);
-}
-/* the old page goes, and then the new one comes: two texts are never read together, and between them there is paper */
+/*
+  The old page goes, and only when nothing of it is left the new one comes, over paper: two pages are never seen together. It is so for
+  every name, and what stays from one page to the other says so below.
+*/
 ::view-transition {
   background: var(--paper);
 }
-::view-transition-old(root) {
+::view-transition-old(*) {
   animation-duration: var(--hand);
 }
-::view-transition-new(root) {
-  animation-delay: calc(var(--hand) * 0.6);
+::view-transition-new(*) {
+  animation-delay: var(--hand);
   animation-duration: calc(var(--turn) * 0.8);
   animation-fill-mode: both;
 }
 /* the same page in the other theme: one becomes the other, with no paper in between */
 :root[data-whole="theme"]::view-transition-old(root),
-:root[data-whole="theme"]::view-transition-new(root) {
+:root[data-whole="theme"]::view-transition-new(root),
+/* the bar: what is in both stays as it is, and the mark goes from a section to another */
+::view-transition-old(site-bar),
+::view-transition-new(site-bar),
+::view-transition-old(to-email),
+::view-transition-new(to-email),
+::view-transition-old(to-index),
+::view-transition-new(to-index) {
   animation-delay: 0s;
   animation-duration: var(--turn);
 }
-/* on a phone the bar of the home page has other words than the one of a work */
+/* on a tall phone the home page has "Email" under its figure and not in the bar: there it goes and comes with the page */
+::view-transition-old(to-email):only-child {
+  animation-duration: var(--hand);
+}
+::view-transition-new(to-email):only-child {
+  animation-delay: var(--hand);
+  animation-duration: calc(var(--turn) * 0.8);
+}
+/* the bar of the home page has not the name of the site. It goes with the old page */
+:root[data-bar="home"]::view-transition-old(site-bar),
+:root[data-bar="home"]::view-transition-new(site-bar) {
+  animation-duration: var(--hand);
+}
+:root[data-bar="home"] .site-bar,
+:root[data-bar="home"] .site-bar :is(*, *::after) {
+  transition: none !important;
+}
+/* on a phone every page has other words in it, one after the other as in the page, but for the two links at the end of it */
 @media (max-width: 1023px) {
   :root[data-bar]::view-transition-old(site-bar) {
     animation-duration: var(--hand);
   }
-
   :root[data-bar]::view-transition-new(site-bar) {
-    animation-delay: calc(var(--hand) * 0.6);
+    animation-delay: var(--hand);
     animation-duration: calc(var(--turn) * 0.8);
-    animation-fill-mode: both;
+  }
+  :root[data-bar] .site-bar,
+  :root[data-bar] .site-bar :is(*, *::after) {
+    transition: none !important;
+  }
+  :root:not([data-whole]) .to-email {
+    view-transition-name: to-email;
+  }
+  :root:not([data-whole]) .to-index {
+    view-transition-name: to-index;
   }
 }
-/* the figure goes in one piece: cut by its frame, never pulled by it */
-::view-transition-group(figure) {
-  overflow: clip;
+/* the words that stand over a figure, on both pages: it goes under them */
+[data-over] {
+  view-transition-class: over;
 }
+::view-transition-group(.over) {
+  z-index: 1;
+}
+/* one that is in the figure would go under one that is not */
+[data-over="last"] {
+  view-transition-class: over last;
+}
+::view-transition-group(.last) {
+  z-index: 2;
+}
+/* the bar is over all of it, on its own paper: its words fade, and the page goes on under it */
+::view-transition-group(site-bar) {
+  z-index: 3;
+  background: var(--paper);
+}
+::view-transition-group(to-email),
+::view-transition-group(to-index) {
+  z-index: 4;
+}
+/* as wide as its frame, and as tall as it is: never pulled */
 ::view-transition-old(figure),
 ::view-transition-new(figure) {
   width: 100%;
   height: auto;
 }
-/* two sizes of one picture: only the larger is seen, or the small one would come up blurred */
-:root[data-figure="old"]::view-transition-old(figure),
-:root[data-figure="new"]::view-transition-new(figure) {
+/* one picture in two pages: it goes as it will be at the end. The old one, made larger, would be drawn anew there, and each square would jump a little */
+:root[data-figure]::view-transition-new(figure) {
   animation: none;
 }
-:root[data-figure="old"]::view-transition-new(figure),
-:root[data-figure="new"]::view-transition-old(figure) {
+:root[data-figure]::view-transition-old(figure) {
   display: none;
 }
 /* the name alone: with the whole of it the fades inside would lose their end too, and the old picture came back */

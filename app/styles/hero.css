@@ -231,8 +231,7 @@
   }
 
   /* title, figure and "Read more" are one link, for a pointer and for a press */
-  .plate-title a,
-  .stage {
+  .plate-title a {
     transition: color var(--hand), opacity var(--hand);
   }
 
@@ -244,8 +243,7 @@
     }
   }
 
-  .plate > article:is(:has(a:active), [data-going]) .plate-title,
-  .plate:has(> article a:active, > article[data-going]) > .stage {
+  .plate > article:is(:has(a:active), [data-going]) .plate-title {
     opacity: 0.6;
     transition-duration: 0s;
   }

@@ -92,6 +92,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={faces} suppressHydrationWarning>
       <head>
         <script id="theme" dangerouslySetInnerHTML={{ __html: script }} />
+        {/* nothing is painted before the end of the page is here (components/site/colophon.tsx), or on a slow line the first screen is drawn in one place and then in another */}
+        <link rel="expect" href="#index" blocking="render" />
       </head>
       <body>
         <a href="#main" className="skip-link">
