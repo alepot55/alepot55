@@ -28,10 +28,7 @@ export function Warps() {
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-mute">
-        One square is a thread, one block a warp. The times are from the paper, on an RTX 4070. The Gluon kernel is not in the public artifact, and some of its pages still say that Gluon cannot
-        express it.
-      </p>
+      <p className="mt-6 text-mute">One square is a thread, one block a warp. The times are from the paper, on an RTX 4070. The Gluon kernel is not in the public artifact.</p>
     </div>
   )
 }

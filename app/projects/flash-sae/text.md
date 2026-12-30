@@ -6,7 +6,7 @@ The features are read from the internal state of the language model at one token
 
 ::figure forward
 
-The encoder is the same PyTorch in both bars, timed twice. It has to compute all 65,536 features to find the 64 largest, and it is now 94 percent of the time. The repository has no time for the whole pass, so the totals are sums.
+The encoder is a matrix product in PyTorch in both bars, written in two slightly different ways. It has to compute all 65,536 features to find the 64 largest, and it is now 94 percent of the time. The repository has no time for the whole pass, so the totals are sums.
 
 ## Measured on one GPU, against a dense decoder
 

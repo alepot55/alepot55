@@ -23,3 +23,9 @@ SplatSLAM trains for 60,000 steps instead of 30,000. Gaussians are added and rem
 ## Three rooms, judged by eye
 
 Filmed three rooms, among them a living room and a kitchen, and judged the results by eye, with no measure. Despite its name, the code does not track the camera. The positions come from the phone, or from COLMAP, a program that works them out from the images.
+
+## Another engineer's live system is built on it
+
+::figure paths
+
+[RGBD-3DGS-SLAM](https://github.com/jagennath-hari/RGBD-3DGS-SLAM), by Jagennath Hari, extends SplatSLAM into a live system, which also tracks the camera. Contributed back to it: [a part](https://github.com/jagennath-hari/RGBD-3DGS-SLAM/pull/12) that keeps hold of the camera when it moves fast, and [another](https://github.com/jagennath-hari/RGBD-3DGS-SLAM/pull/14) that corrects the path when the camera comes back to a place. On the recording in the figure the correction halves the error.

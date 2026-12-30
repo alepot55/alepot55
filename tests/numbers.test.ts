@@ -4,6 +4,8 @@ import { test } from "node:test"
 import atlas from "@/data/figures/atlas.json"
 import genres from "@/data/figures/genres.json"
 import landed from "@/data/figures/landed.json"
+import noise from "@/data/figures/noise.json"
+import paths from "@/data/figures/camera-paths.json"
 import trials from "@/data/figures/trials.json"
 import upstream from "@/data/figures/upstream.json"
 import { tileLanes } from "@/app/projects/gpufsm/figures/lanes"
@@ -58,6 +60,21 @@ test("agentrial: what 3 trials and 20 trials say", () => {
   assert.equal(worst.slice(0, 3), "111")
   assert.equal(worst.split("0").length - 1, 6)
   says("agentrial", "247 x 18 has failed six times")
+})
+
+test("agentrial: how far a score moves with nothing changed", () => {
+  const drops = (trials: "1" | "2") => noise.chance[trials].reduce((sum, c, passes) => sum + (passes / noise.tasks / Number(trials) >= 0.02 ? c : 0), 0) / 1e6
+  assert.equal(Math.round(drops("1") * 3), 1)
+  says("agentrial", "at least 2 points lower one time in three")
+  for (const side of Object.values(noise.chance)) assert.ok(Math.abs(side.reduce((sum, c, i) => sum + (i ? 2 * c : c), 0) / 1e6 - 1) < 1e-4)
+})
+
+test("the paths of the camera: a place and a distance for each moment", () => {
+  for (const run of [paths.without, paths.with]) {
+    assert.equal(run.off.length, paths.at.length)
+    assert.equal(run.path.length, paths.truth.length)
+    assert.equal(run.path.length, 2 * paths.at.length)
+  }
 })
 
 test("atlas-mm: how long each program holds 5 units or fewer", () => {

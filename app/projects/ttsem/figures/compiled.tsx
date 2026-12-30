@@ -4,7 +4,7 @@ import { Field, type Segment } from "@/components/figures/field"
 const agree = (n: number): Segment => ({ n, className: "fill-out" })
 const differ = (n: number): Segment => ({ n, className: "fill-ink" })
 
-/** ttsem and an RTX 4070 on programs through torch.compile, by what the GPU did: the README of ttsem. A square is as large in both fields of a test. */
+/** ttsem and an RTX 4070 on programs through torch.compile, by what the GPU did: docs/EVIDENCE.md of ttsem. A square is as large in both fields of a test. */
 const TESTS = [
   {
     name: "Programs drawn at random",
@@ -19,7 +19,7 @@ const TESTS = [
     rows: 24,
     fields: [
       { gpu: "Wrong on the GPU", ttsem: "all 856 caught", segments: [agree(856)] },
-      { gpu: "Right on the GPU", ttsem: "90 of 2,436 flagged by mistake", segments: [differ(90), agree(2346)] },
+      { gpu: "Right on the GPU", ttsem: "90 of 2,436 flagged, not confirmed", segments: [differ(90), agree(2346)] },
     ],
   },
 ]
