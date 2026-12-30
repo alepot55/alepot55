@@ -23,7 +23,8 @@ const wrong = given.filter((n) => !(n in SUITES))
 if (wrong.length) throw new Error(`no suite called ${wrong.join(", ")}: there are ${Object.keys(SUITES).join(", ")}`)
 
 const site = base ? { base: base.replace(/\/$/, ""), close() {} } : await serve()
-const browser = await chromium.launch()
+// letters without coloured edges: a browser takes the colour away while a page fades, and `moves` would see each letter change
+const browser = await chromium.launch({ args: ["--disable-lcd-text"] })
 let failed = 0
 let passed = 0
 for (const name of given.length ? given : Object.keys(SUITES)) {
