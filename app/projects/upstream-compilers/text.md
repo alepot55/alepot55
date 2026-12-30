@@ -49,6 +49,6 @@ A kernel is a program for the GPU. When a kernel splits a tensor it had just joi
 | --- | --- |
 | Barrier on entry to `warp_specialize` | It changed no generated code. |
 | Error path in `global_scratch_alloc` | Generated code cannot reach the check. |
-| A separate exit per lane | [An extension](https://github.com/alepot55/triton-perlane-retire) now, as a maintainer asked. |
+| A separate exit per lane | [An extension](https://github.com/alepot55/triton-perlane-retire) now: a reviewer preferred it. |
 
 States as of {{asOf}}. PyTorch lands a patch through a bot that closes the pull request, so on GitHub it looks closed.

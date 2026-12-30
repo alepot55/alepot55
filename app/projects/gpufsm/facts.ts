@@ -15,6 +15,7 @@ const facts: Facts = {
   links: [
     { label: "Paper on IEEE Xplore", href: "https://doi.org/10.1109/HPEC72120.2026.11802060" },
     { label: "Artifact", href: "https://github.com/alepot55/abstraction-regret" },
+    { label: "Archive on Zenodo", href: "https://doi.org/10.5281/zenodo.25731467" },
     { label: "Compiler pass", href: "https://github.com/alepot55/triton-perlane-retire" },
   ],
 }

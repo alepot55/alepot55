@@ -9,7 +9,7 @@ const TRIALS = 20
 /** as many as a hasty reader would run */
 const FEW = 3
 
-/** The recorded run whole. A press takes it back to three trials, where every test has passed, and the next one goes on from there. */
+/** The recorded run whole. A press takes it back to three trials, where 247 x 18 has never failed, and the next one goes on from there. */
 export function Session() {
   const [n, setN] = useState(TRIALS)
   const [running, setRunning] = useState(false)

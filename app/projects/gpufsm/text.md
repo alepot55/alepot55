@@ -2,7 +2,7 @@
 
 ::figure automaton
 
-An automaton reads a text one character at a time, and its state says how much of a pattern it has seen. This one is nondeterministic: it can be in two or more states at the same time. The paper runs the same algorithm in each language, and checks every result against a CPU.
+An automaton reads a text one character at a time, and its state says how much of a pattern it has seen. This one is nondeterministic: it can be in two or more states at the same time. The paper runs the same algorithm in each language, and the kernels are checked against a CPU.
 
 ## By default Triton does the same work four times
 
