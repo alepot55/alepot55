@@ -1,7 +1,8 @@
 import { WorkPage, metadataOf } from "@/components/work/work-page"
 import facts from "./facts"
-import { Prototype } from "./figures/prototype"
+import { App } from "./figures/app"
 import { Foodwise } from "./figures/screens"
+import { Week } from "./figures/week"
 
 export const metadata = metadataOf(facts)
 
@@ -11,7 +12,8 @@ export default function Page() {
       of={facts}
       opening={<Foodwise />}
       figures={{
-        prototype: <Prototype />,
+        week: <Week />,
+        app: <App />,
       }}
     />
   )

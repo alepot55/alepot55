@@ -1,3 +1,5 @@
+import { Faults } from "./faults"
+
 /** One of the two amounts, with the digit the two programs do not agree on: green where it is right, underlined where it is not. */
 function Cents({ value, who, right }: { value: string; who: string; right?: boolean }) {
   return (
@@ -11,7 +13,7 @@ function Cents({ value, who, right }: { value: string; who: string; right?: bool
   )
 }
 
-/** One input that tells the two programs apart, and under it the 42 test cases with what settled each. */
+/** One input that tells the two programs apart, and under it the wrong lines of the benchmark with what finds each. */
 export function Rounding() {
   return (
     <div className="narrow max-w-[36rem] [container-type:inline-size]">
@@ -20,16 +22,10 @@ export function Rounding() {
         <Cents value="13.89" who="COBOL, rounded: right" right />
         <Cents value="13.88" who="Java, truncated: wrong" />
       </dl>
-      <div className="mt-5 grid grid-cols-[repeat(14,minmax(0,1fr))] xl:grid-cols-[repeat(21,minmax(0,1fr))] gap-[3px]" role="img" aria-label="42 test cases, all of them right: 19 settled by the solver Z3 and 23 by random inputs.">
-        {Array.from({ length: 42 }, (_, i) => (
-          <span key={i} className={`aspect-square ${i < 19 ? "bg-out" : "bg-out-2"}`} />
-        ))}
+      <div className="mt-6">
+        <Faults cols={47} />
       </div>
-      <p className="mt-2 text-data">Right on all 42 test cases, made for this purpose</p>
-      <p className="flex flex-wrap justify-between gap-x-6 text-data text-mute">
-        <span>19 by Z3, a solver, in 2 seconds each</span>
-        <span>23 by random inputs, after it</span>
-      </p>
+      <p className="mt-1 text-data text-mute">A square is one wrong line of Java. A script made them from right ones.</p>
     </div>
   )
 }

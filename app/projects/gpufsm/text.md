@@ -26,7 +26,7 @@ The faster algorithm visits only the states the automaton is in. CUDA and Triton
 
 ::figure tile
 
-In Triton the threads of a warp go around a loop together until the last one is done, and at each turn all 32 are checked. [The pass](https://github.com/alepot55/triton-perlane-retire) removes that check, and each thread leaves when it is done. It changes only loops with no barriers or atomic operations, in which a thread that is done stays done.
+In Triton the threads of a warp go around a loop together until the last one is done, and at each turn all 32 are checked. [The pass](https://github.com/alepot55/triton-perlane-retire) removes that check, and each thread leaves when it is done. It first proves that a thread that is done changes nothing more. It handles all 8 test kernels, from sparse matrices to automata, and on a CPU they give the same results as before.
 
 ## At best the pass makes a kernel 3.7 times faster
 

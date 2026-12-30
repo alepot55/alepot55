@@ -2,7 +2,10 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import atlas from "@/data/figures/atlas.json"
+import faults from "@/data/figures/faults.json"
+import gate from "@/data/figures/gate.json"
 import genres from "@/data/figures/genres.json"
+import kitchen from "@/data/figures/kitchen.json"
 import landed from "@/data/figures/landed.json"
 import noise from "@/data/figures/noise.json"
 import paths from "@/data/figures/camera-paths.json"
@@ -68,6 +71,22 @@ test("agentrial: how far a score moves with nothing changed", () => {
   says("agentrial", "at least 2 points lower one time in three")
   for (const side of Object.values(noise.chance)) assert.ok(Math.abs(side.reduce((sum, c, i) => sum + (i ? 2 * c : c), 0) / 1e6 - 1) < 1e-4)
 })
+
+test("agentrial: how often each gate finds a drop, and the runs it takes", () => {
+  const [multi, exchange, same] = gate.rows
+  const mean = (i: number) => Math.round((multi.blocked[i] + exchange.blocked[i]) / 2)
+  says("agentrial", `about ${mean(1)} times in 100, against ${mean(0)} for`)
+  says("agentrial", `after ${Math.round(same.runs[1])} runs instead of ${Math.round(same.runs[0])}`)
+})
+
+test("verify-cbl: the wrong lines, and the ones that random tests miss", () => {
+  assert.equal(faults.wrong + faults.equal + faults.undecided, faults.changed)
+  says("verify-cbl", `miss ${faults.missed} of ${faults.tried} wrong lines`)
+  for (const [name, n] of [["both programs", faults.wrong], ["proved", faults.equal], ["Not decided", faults.undecided]]) says("verify-cbl", `${name} | ${n} |`)
+  says("verify-cbl", `leaves out ${faults.wrong - faults.tried} wrong lines`)
+})
+
+test("Foodwise: no food loses more portions than it had", () => assert.ok(kitchen.foods.every(([, had, left]) => left <= had)))
 
 test("the paths of the camera: a place and a distance for each moment", () => {
   for (const run of [paths.without, paths.with]) {

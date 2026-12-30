@@ -5,15 +5,15 @@ const facts: Facts = {
   id: "foodwise",
   label: "Foodwise",
   title: "Foodwise",
-  meta: "2024",
-  summary: "An app against food waste, for Huawei's Tech4Good",
+  meta: "2024, rebuilt in 2026",
+  summary: "Plans a week of meals from what is in the kitchen",
   brief:
-    "An app that tracks what is in the kitchen and suggests what to cook before it expires. Led the team that won Huawei's Tech4Good in Italy in 2024 and presented at the global finals in China.",
+    "Plans a week of meals from what is in the kitchen, so that less of it expires. Led the team that won Huawei's Tech4Good in Italy with the first version, in 2024.",
   description:
-    "An app that keeps track of what is in the kitchen and when it expires, and suggests what to cook with it. Led the team that won Huawei's Tech4Good in Italy in 2024 and presented at the global finals in China.",
+    "A web app that keeps track of the food at home, plans a week of meals so that less of it expires, and writes the shopping list. It works offline, in English and Italian. Led the team that won Huawei's Tech4Good in Italy with the first version, in 2024, and presented at the global finals in China.",
   tools: ["React", "Vite", "Tailwind CSS"],
   links: [
-    { label: "Prototype", href: "https://alepot55.github.io/foodwise.github.io/" },
+    { label: "Open the app", href: "https://alepot55.github.io/foodwise.github.io/" },
     { label: "Source", href: "https://github.com/alepot55/foodwise.github.io" },
   ],
 }
