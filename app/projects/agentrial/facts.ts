@@ -15,6 +15,7 @@ const facts: Facts = {
   links: [
     { label: "Source", href: "https://github.com/alepot55/agentrial" },
     { label: "PyPI", href: "https://pypi.org/project/agentrial/" },
+    { label: "Test a skill in the browser", href: "https://alepot55.github.io/agentrial/" },
   ],
 }
 
