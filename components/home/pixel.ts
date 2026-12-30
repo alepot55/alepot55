@@ -15,4 +15,5 @@ export function onPixel(el: HTMLElement) {
   put(off(box.left + scrollX), off(box.top + scrollY))
 }
 
-export const firstOnPixel = `(${onPixel})(document.querySelector(".first"))`
+/** The letters may come after this text and before the first paint, and on a phone the map stands under words: so once more in that frame */
+export const firstOnPixel = `(put => { put(); requestAnimationFrame(put); document.fonts.ready.then(put) })(() => (${onPixel})(document.querySelector(".first")))`
