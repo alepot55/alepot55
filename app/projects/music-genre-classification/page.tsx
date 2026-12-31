@@ -1,6 +1,6 @@
 import { WorkPage, metadataOf } from "@/components/work/work-page"
 import facts from "./facts"
-import { Datasets, Networks } from "./figures/accuracy"
+import { Datasets, Networks, Pretrained } from "./figures/accuracy"
 import { Heard } from "./figures/heard"
 import { Split } from "./figures/split"
 
@@ -13,6 +13,7 @@ export default function Page() {
       opening={<Heard />}
       figures={{
         split: <Split />,
+        pretrained: <Pretrained />,
         networks: <Networks />,
         datasets: <Datasets />,
       }}
