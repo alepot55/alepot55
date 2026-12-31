@@ -39,7 +39,7 @@ AI agents and machine learning systems for clients.
 ><source media="(min-width: 1012px)" width="1" srcset="profile/air.svg"
 ><img src="profile/air.svg" width="100%" align="right" alt=""></picture></a></p>
 
-**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, the bachelor's thesis at Sapienza, rebuilds rooms from ordinary video, with no depth sensor. The camera was never at these viewpoints. [A live SLAM system](https://github.com/jagennath-hari/RGBD-3DGS-SLAM) by another engineer is built on it.
+**[SplatSLAM](https://github.com/alepot55/SplatSLAM)**, follows a depth camera through a room, 1.5 centimetres off on average, and rebuilds the room. This clip is from its first version, the bachelor's thesis at Sapienza. [A live SLAM system](https://github.com/jagennath-hari/RGBD-3DGS-SLAM) by another engineer is built on it.
 
 **[Landfills from a satellite](https://alepot55.github.io/alepot55/projects/perivallon-thesis/)**, the master's thesis at Politecnico di Milano, finds waste in coarse satellite images. In the tenth of an image it marks most, the waste objects found go from 28 to 66 percent.
 

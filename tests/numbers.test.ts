@@ -1,14 +1,16 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import atlas from "@/data/figures/atlas.json"
+import artists from "@/data/figures/artists.json"
 import faults from "@/data/figures/faults.json"
 import gate from "@/data/figures/gate.json"
 import genres from "@/data/figures/genres.json"
 import kitchen from "@/data/figures/kitchen.json"
 import landed from "@/data/figures/landed.json"
+import market from "@/data/figures/market.json"
 import noise from "@/data/figures/noise.json"
 import paths from "@/data/figures/camera-paths.json"
+import tracking from "@/data/figures/tracking.json"
 import trials from "@/data/figures/trials.json"
 import upstream from "@/data/figures/upstream.json"
 import { tileLanes } from "@/app/projects/gpufsm/figures/lanes"
@@ -96,12 +98,34 @@ test("the paths of the camera: a place and a distance for each moment", () => {
   }
 })
 
-test("atlas-mm: how long each program holds 5 units or fewer", () => {
-  const near = (steps: number[][]) => {
-    const inside = steps.reduce((sum, [from, held], i) => sum + (Math.abs(held) <= 5 ? (steps[i + 1]?.[0] ?? atlas.steps) - from : 0), 0)
-    return Math.round((inside / atlas.steps) * 100)
-  }
-  says("atlas-mm", `within 5 units for ${near(atlas.as_)} percent of the run, PPO for ${near(atlas.ppo)}`)
+test("atlas-mm: the scores, and the profit on the recorded days", () => {
+  const { best, formula, always, ppo } = market.scores
+  says("atlas-mm", `It scores ${best.toFixed(1)} ticks per hour, a known formula ${formula}`)
+  for (const [name, score] of [["Best possible", `+${best.toFixed(1)}`], ["PPO, five trainings", ppo.toFixed(1)], ["Formula of Avellaneda and Stoikov", formula], ["Always an order on both sides", always]]) says("atlas-mm", `| ${name} | ${score} |`)
+  assert.equal(market.rebates.find(([rebate]) => rebate === 0.3)?.[1], best)
+  assert.ok(market.rebates.every(([rebate, score]) => rebate > 0.2 || score < 0.05))
+  // whole days, to a second or so
+  const october = market.days.filter((d) => d < "2023-11").length
+  const [first, last] = [market.daily[october - 1], market.daily.at(-1)!]
+  says("atlas-mm", `it made ${(first / october / 24).toFixed(1)} ticks per hour in October`)
+  says("atlas-mm", `it lost ${((first - last) / (market.days.length - october) / 24).toFixed(1)}`)
+  says("atlas-mm", `${market.days.length} recorded days`)
+})
+
+test("SplatSLAM: how far off the camera is, and the closest of the systems with Gaussians", () => {
+  const others = tracking.systems.filter((s) => s.gaussians && s.name !== "SplatSLAM").map((s) => s.error)
+  const own = tracking.systems.find((s) => s.name === "SplatSLAM")!.error.toFixed(1)
+  says("slam-gaussian-splatting", `${own} centimetres off on average, against ${Math.min(...others).toFixed(1)}`)
+  assert.equal(others.length, 6)
+  says("slam-gaussian-splatting", `Of six published systems that build a map of Gaussians, the closest is ${Math.min(...others).toFixed(1)} centimetres off`)
+})
+
+test("the genres: the same network with songs and artists kept apart, and the best pretrained model", () => {
+  const id = "music-genre-classification"
+  says(id, `goes from ${artists.song} percent to ${artists.artist}`)
+  says(id, `right on ${artists.clip} percent`)
+  says(id, `right on ${artists.song} with whole songs kept apart, and on ${artists.artist} with whole artists`)
+  says(id, `the ${artists.models[0].right} of ${artists.models[0].name}`)
 })
 
 test("the genres: right answers over all the clips", () => {

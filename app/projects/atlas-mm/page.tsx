@@ -1,9 +1,9 @@
 import { WorkPage, metadataOf } from "@/components/work/work-page"
 import facts from "./facts"
-import { Quotes } from "./figures/market"
+import { Queues } from "./figures/choices"
+import { Days } from "./figures/days"
 import { OrderBook } from "./figures/order-book"
-import { Profit } from "./figures/profit"
-import { Run } from "./figures/run"
+import { Rebates } from "./figures/rebates"
 
 export const metadata = metadataOf(facts)
 
@@ -11,11 +11,11 @@ export default function Page() {
   return (
     <WorkPage
       of={facts}
-      opening={<Run />}
+      opening={<Queues />}
       figures={{
+        rebates: <Rebates />,
+        days: <Days />,
         "order-book": <OrderBook />,
-        quotes: <Quotes />,
-        profit: <Profit />,
       }}
     />
   )

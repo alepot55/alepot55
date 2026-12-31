@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Book } from "@/app/experience/book-author/figures/book"
 import { Weeks } from "@/app/experience/independent-work/figures/weeks"
 import { Runs } from "@/app/projects/agentrial/figures/trials"
-import { Holdings } from "@/app/projects/atlas-mm/figures/strips"
+import { Choices } from "@/app/projects/atlas-mm/figures/choices"
 import { Chess } from "@/app/projects/chessboard-js/figures/chess"
 import { Concepts } from "@/app/projects/concepthub-ai/figures/concepts"
 import { Zones } from "@/app/projects/energy-forecast/figures/zones"
@@ -31,7 +31,7 @@ export const FIGURES: Record<string, ReactNode> = {
   "slam-gaussian-splatting": <Clip />,
   "verify-cbl": <Rounding />,
   agentrial: <Runs />,
-  "atlas-mm": <Holdings />,
+  "atlas-mm": <Choices />,
   "flash-sae": <Decoder />,
   "flash-reasoning": <Prefix />,
   gpufsm: <Languages />,

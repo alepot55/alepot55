@@ -1,5 +1,6 @@
 import { Bars, percent } from "@/components/figures/bars"
 import { By } from "@/components/figures/by"
+import data from "@/data/figures/artists.json"
 
 /** clips of 100 that a network gets wrong, from its accuracy on the 2,000 held-out clips */
 const wrong = (name: string, accuracy: number, tone?: string) => {
@@ -29,6 +30,15 @@ export function Datasets() {
       bars={[percent("Tabla rhythms, 57 clips", 96.5, "bg-out"), percent("Indian classical music", 72.2, "bg-out"), percent("FMA Small, 8 genres", 41.1)]}
     >
       Green is the network that had learned GTZAN first, <By day="black" night="white" /> a smaller one that started from zero.
+    </Bars>
+  )
+}
+
+/** Six pretrained models on 290 clips, by artists who are not in the training: results/test.json of the repository, 31 December 2026. */
+export function Pretrained() {
+  return (
+    <Bars label="Clips of 100 that each of six pretrained models gets right" top={100} bars={data.models.map((m, i) => percent(m.name, m.right, i ? undefined : "bg-out"))}>
+      Clips named right, of 290 by artists who are not in the training.
     </Bars>
   )
 }
