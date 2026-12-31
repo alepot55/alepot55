@@ -7,7 +7,7 @@ import { base } from "@/lib/site"
 const APP = "https://alepot55.github.io/foodwise.github.io/"
 
 /** The app itself, at the size of a phone. It loads only when asked. A phone inside a phone would hold the scroll, so there it opens in its own page. */
-export function Prototype() {
+export function App() {
   const [open, setOpen] = useState(false)
   const size = "block h-[min(47rem,calc(100svh-7rem))] w-full max-w-[24rem]"
   return (
@@ -17,11 +17,11 @@ export function Prototype() {
       </a>
       <div className="flex justify-center bg-mat px-4 py-6 max-md:hidden">
         {open ? (
-          <iframe src={APP} title="The Foodwise prototype" className={`shade ${size}`} />
+          <iframe src={APP} title="The Foodwise app" className={`shade ${size}`} />
         ) : (
           <button type="button" onClick={(e) => change(e, () => setOpen(true))} className={`group relative overflow-hidden ${size}`}>
             {/* the screen it opens on */}
-            <img src={`${base}/media/foodwise-cook.webp`} alt="" width={600} height={1298} loading="lazy" decoding="async" className="shade absolute inset-x-0 top-0 h-auto w-full" />
+            <img src={`${base}/media/foodwise-home.webp`} alt="" width={600} height={1298} loading="lazy" decoding="async" className="shade absolute inset-x-0 top-0 h-auto w-full" />
             <span className="on-shade absolute inset-x-4 bottom-4 flex h-12 items-center justify-center px-5 text-note transition-colors group-hover:bg-out">Open the app here</span>
           </button>
         )}

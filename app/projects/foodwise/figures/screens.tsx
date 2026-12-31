@@ -2,14 +2,14 @@ import { FIRST, LAZY, base } from "@/lib/site"
 
 const FOODWISE = [
   { file: "foodwise-pantry", name: "Pantry", shows: "What is in the kitchen, and when it expires" },
-  { file: "foodwise-cook", name: "Cook", shows: "Recipes for what is about to expire" },
-  { file: "foodwise-plan", name: "Plan", shows: "The meals of the week" },
+  { file: "foodwise-cook", name: "Cook", shows: "The best use of what expires first" },
+  { file: "foodwise-plan", name: "Plan", shows: "Seven meals, chosen together" },
   { file: "foodwise-shop", name: "Shop", shows: "What is missing for them" },
 ]
 
 function Screen({ of: { file, name, shows }, first, sizes }: { of: (typeof FOODWISE)[number]; first?: boolean; sizes: string }) {
   return (
-    // the captures come with the grey corners of a phone; the radius is the one of the screen
+    // taken by scripts/figures/foodwise.mjs; the radius is the one of a phone
     <img
       src={`${base}/media/${file}.webp`}
       srcSet={`${base}/media/${file}-360.webp 360w, ${base}/media/${file}.webp 600w`}

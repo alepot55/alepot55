@@ -2,14 +2,24 @@
 
 COBOL's `ROUNDED` takes the nearest cent. A translation that truncates drops what is left over, and as long as that is less than half a cent the two agree. A test catches the bug only if it uses an amount where they differ.
 
-## Right on all 42 made-up cases
+## Random tests miss 125 of 465 wrong lines
 
-::figure cases
+::figure faults
 
-The benchmark is 42 COBOL statements made for this purpose, with amounts from 0.01 to 100. Each is compared with a copy that truncates where COBOL rounds. Statements without `ROUNDED` are compared with themselves, as controls.
+A script changed one thing in 821 right lines of Java: another rounding, a `double`, fewer digits in a division. verify-cbl then said which ones are wrong.
 
-The solver Z3 looks for an input where the two differ, or proves there is none. Rounding makes the equations hard: in the recorded run Z3 alone runs out of time on 22 cases. So the tool stops it after 2 seconds and tries random inputs. If they find no difference, that is weaker than a proof.
+| Of the 821 changed lines | Lines |
+| --- | --- |
+| Wrong for some input, each confirmed by running both programs | 481 |
+| Still right on every input, proved | 302 |
+| Not decided | 38 |
 
-## The language model's success rate is not measured
+The figure leaves out 16 wrong lines with a power, where random tests were not tried.
 
-In the full tool a language model translates the statement to Java. If the check finds an input where the two differ, the model is told what went wrong and tries again, three times in all. The 42 cases test the checker only.
+## It follows the arithmetic of both languages
+
+5.75 times 0.22 is 1.265, which rounds up to 1.27. A Java `double` holds a number a little below that, and gives 1.26. verify-cbl reads both sides with the digits they really keep, tries about 10,000 inputs, then looks for a proof by algebra and with Z3, a solver. It calls two lines the same only after a proof. Its reading was compared with GnuCOBOL and Java; the rules for IBM's compiler come from the manual.
+
+## A language model can write the translation
+
+The model writes one line of Java for each calculation. If the check fails, it is told what went wrong and tries again, three times in all. A line that still fails is marked in the Java. How often a model gets it right was not measured.
