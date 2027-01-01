@@ -1,16 +1,13 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
-import type { ChessboardInstance } from "@alepot55/chessboardjs"
-import "@alepot55/chessboardjs/dist/chessboard.css"
+import type { ChessboardInstance, PlayedMove } from "@alepot55/chessboardjs"
+import "@alepot55/chessboardjs/style.css"
 import { ChessStill } from "./chess-still"
 import { Press } from "@/components/figures/controls"
-import { STILL, destroy, fingers, moved, patch } from "@/components/play/patch"
-import { calm } from "@/lib/fade"
 import { base } from "@/lib/site"
 
-// chessboard.css paints squares from these properties, which the library writes on <html>.
-// Declaring them on the container shadows that for this board only.
+// the colours of the squares. The stylesheet of the package leaves the last word to the page
 export const PAINT = {
   "--whiteSquare": "var(--square-light)",
   "--blackSquare": "var(--square-dark)",
@@ -22,10 +19,6 @@ export const PAINT = {
   // a shadow over the rest of the board while a pawn is promoted, by day and by night
   "--coverSquare": "rgb(0 0 0 / 0.55)",
   "--hintColor": "var(--square-hint)",
-  // the library measures the board once. In these units it follows its column, and fits under the bar
-  "--dimBoard": "var(--board)",
-  "--square-size": "calc(var(--dimBoard) / 8)",
-  width: "var(--dimBoard)",
 } as CSSProperties
 
 function status(b: ChessboardInstance): string {
@@ -46,18 +39,17 @@ function Hint() {
   )
 }
 
-type Move = { san: string; from: string; to: string }
-const isMove = (v: unknown): v is Move => typeof v === "object" && v !== null && "san" in v
+const isMove = (v: unknown): v is PlayedMove => typeof v === "object" && v !== null && "san" in v
 
 /** what a method answers, as the console would print it. A move has more in it, and the dots say so */
 function said(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map((m: Move) => `{ san: "${m.san}", ... }`).join(", ")}]`
+  if (Array.isArray(v)) return `[${v.map((m: PlayedMove) => `{ san: "${m.san}", ... }`).join(", ")}]`
   return isMove(v) ? `{ san: "${v.san}", from: "${v.from}", to: "${v.to}", ... }` : JSON.stringify(v)
 }
 
 /** methods of the package, for the side that moves */
 const calls = (white: boolean): [string, (b: ChessboardInstance) => unknown][] => {
-  const [pawn, knight] = white ? ["e2e4", "g1"] : ["e7e5", "g8"]
+  const [pawn, knight] = white ? (["e2e4", "g1"] as const) : (["e7e5", "g8"] as const)
   return [
     [`movePiece("${pawn}")`, (b) => b.movePiece(pawn)],
     [`getLegalMoves("${knight}")`, (b) => b.getLegalMoves(knight)],
@@ -68,12 +60,11 @@ const calls = (white: boolean): [string, (b: ChessboardInstance) => unknown][] =
 }
 
 /**
- * The published package, running. On its own page (`code`) its methods can be called too, and a finger can drag a piece. On the
+ * The published package, running. On its own page (`code`) its methods can be called too. On the
  * home page the board stands in a row that a finger swipes, so there a tap picks a piece and a tap puts it down.
  */
 export function Chess({ code = false }: { code?: boolean }) {
   const board = useRef<ChessboardInstance | null>(null)
-  const hand = useRef<ReturnType<typeof fingers> | null>(null)
   const [moves, setMoves] = useState<string[]>([])
   const [line, setLine] = useState("White to move")
   // what was called, what it said, and the position it said it of: on another one it is no longer true
@@ -81,22 +72,16 @@ export function Chess({ code = false }: { code?: boolean }) {
   const [fen, setFen] = useState("")
   const [ready, setReady] = useState(false)
   const list = useRef<HTMLParagraphElement>(null)
-  /** the squares of each move, "e2e4": the history of the package has only their names */
-  const squares = useRef<string[]>([])
 
-  /** the board after something happened to it. `move` is the one just played, if it was that */
-  const read = useCallback((move?: unknown) => {
+  /** the board after something happened to it */
+  const read = useCallback(() => {
     const b = board.current
     if (!b) return
     const history = b.getHistory()
-    squares.current.length = history.length
-    if (isMove(move)) squares.current[history.length - 1] = move.from + move.to
-    moved(document.getElementById("chess-board")!, squares.current[history.length - 1])
     if (history.length) setReady(true)
     setMoves(history)
     setFen(b.fen())
     setLine(status(b))
-    hand.current?.mark()
   }, [])
 
   useEffect(() => {
@@ -106,12 +91,6 @@ export function Chess({ code = false }: { code?: boolean }) {
   useEffect(() => {
     let gone = false
     const container = document.getElementById("chess-board")!
-    const unpatch = patch(container)
-    if (code)
-      hand.current = fingers(container, (square) => {
-        const b = board.current
-        return !!b && !b.isGameOver() && b.getPiece(square)?.[0] === b.turn()
-      })
     let begun = false
     const start = async () => {
       if (begun) return
@@ -121,18 +100,12 @@ export function Chess({ code = false }: { code?: boolean }) {
       board.current = mod.default("chess-board", {
         position: "start",
         size: "auto",
-        orientation: "w",
-        draggable: true,
-        clickable: true,
-        mode: "normal",
-        hints: true,
-        moveHighlight: true,
+        // a finger that swipes the row of the home page must not take a piece with it
+        draggable: code || !window.matchMedia("(pointer: coarse)").matches,
+        // the element is an image until the package is here
+        keyboard: true,
         piecesPath: `${base}/pieces`,
-        ...(calm() ? STILL : {}),
-        onMoveEnd: (move) => {
-          read(move)
-          return true
-        },
+        onMoveEnd: () => read(),
       })
       read()
       // its pieces fade in. The drawing stays over them until they are all there, or the board would be empty for a moment
@@ -175,10 +148,7 @@ export function Chess({ code = false }: { code?: boolean }) {
       window.removeEventListener("scroll", still)
       container.removeEventListener("pointerdown", go)
       near.disconnect()
-      unpatch()
-      hand.current?.undo()
-      hand.current = null
-      destroy(board.current)
+      board.current?.destroy()
       board.current = null
     }
   }, [read, code])
@@ -202,14 +172,14 @@ export function Chess({ code = false }: { code?: boolean }) {
       text = e instanceof Error ? e.message : String(e)
     }
     setAnswer({ call: name, said: text, fen: b.fen() })
-    read(value)
+    read()
   }
   const answered = answer.said && answer.fen === fen
 
   const figure = (
     <>
       <div className="relative">
-        <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={PAINT} className="empty-board aspect-square [overflow-anchor:none]" />
+        <div id="chess-board" role="img" aria-label={`Chessboard. ${line}.`} style={{ ...PAINT, "--dimBoard": "var(--board)" } as CSSProperties} className="empty-board aspect-square [overflow-anchor:none]" />
         {!ready && (
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <ChessStill />

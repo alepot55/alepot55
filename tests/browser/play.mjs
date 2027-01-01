@@ -139,7 +139,7 @@ export async function play({ browser, B, check }) {
 
   // the keyboard
   await open("#paris")
-  await page.locator('.play-board button[tabindex="0"]').focus()
+  await page.locator('#game-board [tabindex="0"]').focus()
   for (const k of ["ArrowUp", "ArrowLeft", "ArrowLeft", "ArrowLeft", "Enter", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "Enter"]) await page.keyboard.press(k)
   await page.waitForFunction(() => location.hash !== "#paris")
   await settled()
