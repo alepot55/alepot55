@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **react-markdown** with remark-gfm for the write-ups
 - **Archivo** (variable, weight and width) and **Chivo Mono**, self-hosted from `app/fonts/` through
   `next/font/local`, cut to what the site uses by `scripts/fonts.py`. Not `next/font/google`: a build must not depend on reaching a font server.
-- **@alepot55/chessboardjs** for the playable board (types in `types/chessboardjs.d.ts`)
+- **@alepot55/chessboardjs** for the playable board
 - Every figure is hand-written SVG or HTML. There is no chart library, no icon library, no LaTeX.
 
 ## Design system
