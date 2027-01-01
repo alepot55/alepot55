@@ -7,11 +7,13 @@ import faults from "@/data/figures/faults.json"
 import gate from "@/data/figures/gate.json"
 import genres from "@/data/figures/genres.json"
 import kitchen from "@/data/figures/kitchen.json"
+import lanes from "@/data/figures/lanes.json"
 import landed from "@/data/figures/landed.json"
 import market from "@/data/figures/market.json"
 import noise from "@/data/figures/noise.json"
 import paths from "@/data/figures/camera-paths.json"
 import tracking from "@/data/figures/tracking.json"
+import training from "@/data/figures/training.json"
 import trials from "@/data/figures/trials.json"
 import upstream from "@/data/figures/upstream.json"
 import { tileLanes } from "@/app/projects/gpufsm/figures/lanes"
@@ -162,4 +164,31 @@ test("flash-reasoning: one step with 256 branches, and how it compares with Fast
   assert.equal(fasttree.cases, 18)
   // "with 16 branches or fewer it is as fast or faster", to 5 percent
   for (const s of steps) assert.equal(Math.min(s.alone, s.cascade) <= s.own * 1.05, s.branches <= 16)
+})
+
+test("flash-sae: how long each library trains, its error, its memory, and how much faster a step is", () => {
+  const { curves, steps, fastest } = training
+  const end = (name: keyof typeof curves) => curves[name].at(-1)!
+  const [own, other] = [end("flash-sae"), end("dictionary_learning")]
+  says("flash-sae", `${Math.round(own[0])} seconds on an A100, against ${Math.round(other[0])}`)
+  assert.equal(own[1].toFixed(3), other[1].toFixed(3))
+  says("flash-sae", `${end("sparsify")[1].toFixed(3)} against ${own[1].toFixed(3)}, after ${Math.round(end("sparsify")[0])} seconds`)
+  says("flash-sae", `${fastest.from} to ${fastest.to} times as fast`)
+  assert.equal(fastest.cases, 12)
+  const { gb } = steps.at(-1)!
+  says("flash-sae", `${gb["flash-sae"]} GB of memory, against ${gb.sparsify} for sparsify`)
+})
+
+test("gpufsm: Triton next to CUDA with a text for each thread, and the 8 kernels with the pass", () => {
+  const { l4, a100 } = lanes.automata
+  assert.ok(l4.paper[0] > 6)
+  says("gpufsm", "from over 6 times")
+  says("gpufsm", `${l4.lanes[1]} times as long as CUDA, and ${l4.lanes_retire[1]} with the compiler pass`)
+  assert.ok(a100.lanes_retire[1] < a100.lanes[1])
+  says("gpufsm", `${lanes.worklist[0].toFixed(1)} to ${lanes.worklist[1]} times as long as CUDA`)
+  const all = [...lanes.kernels.l4, ...lanes.kernels.a100]
+  says("gpufsm", `up to ${Math.max(...all.map((k) => k.faster)).toFixed(1)} times faster`)
+  // "most kernels run close to CUDA": all but the sum within 22 percent. "On the A100 the automaton gets slower": nothing else does
+  for (const k of all) assert.ok(k.name === "sum" || k.after <= 1.22)
+  assert.deepEqual(all.filter((k) => k.faster < 1).map((k) => k.name), ["dfa"])
 })

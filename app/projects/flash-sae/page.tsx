@@ -1,7 +1,7 @@
 import { WorkPage, metadataOf } from "@/components/work/work-page"
 import facts from "./facts"
-import { Decoder } from "./figures/decoder"
-import { Forward } from "./figures/forward"
+import { Step } from "./figures/step"
+import { Training } from "./figures/training"
 
 export const metadata = metadataOf(facts)
 
@@ -9,9 +9,9 @@ export default function Page() {
   return (
     <WorkPage
       of={facts}
-      opening={<Decoder large />}
+      opening={<Training large />}
       figures={{
-        forward: <Forward />,
+        step: <Step />,
       }}
     />
   )

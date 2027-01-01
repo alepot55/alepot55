@@ -8,31 +8,37 @@ An automaton reads a text one character at a time, and its state says how much o
 
 ::figure warps
 
-Threads run in groups of 32, called warps (no relation to NVIDIA Warp). By default Triton gives each program four, and here all four repeat the same work. Gluon uses Triton's compiler and ran on one, so not all of its lead is due to the language. On an A100 Triton takes 3.2 times as long as CUDA, and NVIDIA Warp 0.80 to 0.83. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
+Threads run in groups of 32, called warps (no relation to NVIDIA Warp). By default Triton gives each program four, and here all four repeat the same work. Gluon uses Triton's compiler and ran on one. The artifact lists [what could still be wrong](https://github.com/alepot55/abstraction-regret/blob/main/docs/THREATS.md).
+
+## A text for each thread cuts the gap
+
+::figure rewritten
+
+In CUDA each thread reads its own text. In the paper's Triton kernel, written the natural way, 128 threads read the same one. Later wrote a kernel that gives each thread a text, with the same algorithm: on an NVIDIA L4 it takes 1.9 times as long as CUDA, and 1.5 with the compiler pass below.
 
 ## With a deterministic automaton Triton is closer to CUDA
 
 ::figure early-exit
 
-This automaton is in a single state at a time. The paper has Triton at 5 to 13 times the time of CUDA, on an RTX 4070. A later control run showed the main reason: Triton read the whole text, while CUDA and Warp stopped at the first match. When all three read the same bytes, on an A100, Warp and Triton both take 1.2 to 1.5 times as long as CUDA.
+This automaton is in a single state at a time. The paper has Triton at 5 to 13 times the time of CUDA, on an RTX 4070. A later run showed the main reason: Triton read the whole text, while CUDA and Warp stopped at the first match.
 
 ## With a faster algorithm the gap stays near 7 times
 
 ::figure throughput
 
-The faster algorithm visits only the states the automaton is in. CUDA and Triton both gain from it, so the distance between them stays. On one warp Triton runs 2.8 to 3.7 times faster than on four, which would leave it at about twice the time of CUDA. That run is not in the artifact.
+The faster algorithm visits only the states the automaton is in. CUDA and Triton both gain from it, so the distance between them stays. Written later with a text for each thread, it takes 2.4 to 4.1 times as long as CUDA, on an L4 and an A100.
 
 ## A compiler pass gives each thread its own exit
 
 ::figure tile
 
-In Triton the threads of a warp go around a loop together until the last one is done, and at each turn all 32 are checked. [The pass](https://github.com/alepot55/triton-perlane-retire) removes that check, and each thread leaves when it is done. It first proves that a thread that is done changes nothing more. It handles all 8 test kernels, from sparse matrices to automata, and on a CPU they give the same results as before.
+In Triton the threads of a warp go around a loop together until the last one is done, and at each turn all 32 are checked. [The pass](https://github.com/alepot55/triton-perlane-retire) removes that check, and each thread leaves when it is done. It first proves that a thread that is done changes nothing more.
 
-## At best the pass makes a kernel 3.7 times faster
+## With the pass most kernels run close to CUDA
 
 ::figure pass
 
-A kernel is a program for the GPU, and this one is a best case: LLVM, the compiler under Triton, can then replace its whole loop with a formula. Counting the time to launch it, it is 2.3 to 2.9 times faster. Proposed the pass to Triton in [issue 10773](https://github.com/triton-lang/triton/issues/10773) and [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A reviewer preferred an extension, so it is a plugin.
+A kernel is a program for the GPU. The pass handles all 8 test kernels and makes them up to 2.7 times faster on these two GPUs, and the sum 3.7 times on an RTX 4070. On the A100 the automaton gets slower. Proposed the pass to Triton in [pull request 10774](https://github.com/triton-lang/triton/pull/10774). A reviewer preferred an extension, so it is a plugin.
 
 ## It began as a course project in 2025
 

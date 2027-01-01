@@ -101,25 +101,25 @@
     }
   }
 
-  /* figures that show a time or a stack stand beside each other, so they share a height: one millisecond of app/projects/flash-sae/figures/decoder.tsx */
+  /* the curves of Flash-SAE and the stack of Flash-Reasoning stand beside each other, so they share a height */
   .figure {
-    --ms: 0.6rem;
+    --tall: 12.55rem;
   }
 
   @media (min-width: 1024px) {
     .figure {
-      --ms: 0.62rem;
+      --tall: 14.4rem;
     }
   }
 
-  /* the same figure where it opens a page: 19.3 milliseconds and its words, in what is left of the screen */
-  .decoder-large {
-    --ms: 0.95rem;
+  /* the curves where they open a page: with their words, in what is left of the screen */
+  .training-large {
+    --tall: 18rem;
   }
 
   @media (min-width: 1024px) {
-    .decoder-large {
-      --ms: calc((var(--room) - 8rem) / 19.3);
+    .training-large {
+      --tall: calc(var(--room) - 7rem);
     }
   }
 
