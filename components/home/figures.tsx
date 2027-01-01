@@ -7,7 +7,7 @@ import { Chess } from "@/app/projects/chessboard-js/figures/chess"
 import { Concepts } from "@/app/projects/concepthub-ai/figures/concepts"
 import { Zones } from "@/app/projects/energy-forecast/figures/zones"
 import { Prefix } from "@/app/projects/flash-reasoning/figures/prefix"
-import { Decoder } from "@/app/projects/flash-sae/figures/decoder"
+import { Training } from "@/app/projects/flash-sae/figures/training"
 import { FoodwiseTwo } from "@/app/projects/foodwise/figures/screens"
 import { Languages } from "@/app/projects/gpufsm/figures/relative"
 import { Genres } from "@/app/projects/music-genre-classification/figures/genres"
@@ -32,7 +32,7 @@ export const FIGURES: Record<string, ReactNode> = {
   "verify-cbl": <Rounding />,
   agentrial: <Runs />,
   "atlas-mm": <Choices />,
-  "flash-sae": <Decoder />,
+  "flash-sae": <Training />,
   "flash-reasoning": <Prefix />,
   gpufsm: <Languages />,
   "upstream-compilers": <Timeline />,

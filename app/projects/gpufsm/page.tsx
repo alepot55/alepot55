@@ -5,6 +5,7 @@ import { EarlyExit } from "./figures/early-exit"
 import { tileLanes } from "./figures/lanes"
 import { Pass } from "./figures/pass"
 import { Languages } from "./figures/relative"
+import { Rewritten } from "./figures/rewritten"
 import { Throughput } from "./figures/throughput"
 import { Tile } from "./figures/tile"
 import { Warps } from "./figures/warps"
@@ -19,6 +20,7 @@ export default function Page() {
       figures={{
         automaton: <Automaton />,
         warps: <Warps />,
+        rewritten: <Rewritten />,
         "early-exit": <EarlyExit />,
         throughput: <Throughput />,
         tile: <Tile lanes={tileLanes} />,

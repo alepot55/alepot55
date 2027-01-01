@@ -23,7 +23,7 @@ export function Prefix() {
       <svg
         viewBox={`0 0 ${PREFIX + SUFFIX} ${height}`}
         preserveAspectRatio="none"
-        className="mt-2 block h-[calc(var(--ms)*18+1.75rem)] lg:h-[calc(var(--ms)*18+3.25rem)] w-full"
+        className="mt-2 block h-[var(--tall)] w-full"
         role="img"
         aria-label="The KV cache of 256 branches drawn to scale. Sharing a prompt of 2,048 tokens leaves one row and a thin column: 18,432 tokens of 540,672."
       >

@@ -1,13 +1,17 @@
-## A dense decoder multiplies mostly zeros
+## A few features describe each token
 
-The features are read from the internal state of the language model at one token. The encoder keeps the 64 largest of 65,536 and sets the others to zero. A dense decoder then multiplies a list that is 99.9 percent zeros. This kernel receives the 64 indices and their values, reads those 64 rows of the decoder, and adds them up.
+Inside a language model each token is a long list of numbers. A sparse autoencoder learns a dictionary of patterns, called features, and describes the token with a few of them. Here it has 32,768 features and uses 64 for each token.
 
-## With the encoder, 40.9 milliseconds become 23.0
+## A step is faster than in three other libraries
 
-::figure forward
+::figure step
 
-The encoder is a matrix product in PyTorch in both bars, written in two slightly different ways. It has to compute all 65,536 features to find the 64 largest, and it is now 94 percent of the time. The repository has no time for the whole pass, so the totals are sums.
+[dictionary_learning](https://github.com/saprmarks/dictionary_learning), [SAELens](https://github.com/decoderesearch/SAELens) and [sparsify](https://github.com/EleutherAI/sparsify) train the same kind of autoencoder. Over 12 combinations of size and kind, a step of Flash-SAE is 1.3 to 4.5 times as fast as in the quickest of them. At the largest size it takes 16.3 GB of memory, against 22.8 for sparsify, the next lowest.
 
-## Measured on one GPU, against a dense decoder
+## One kernel computes the gradient and applies it
 
-These are forward passes on an RTX 4070, in 16-bit numbers (bfloat16), with 1,024 tokens at a time and a model 4,096 numbers wide. PyTorch can also skip the zeros (`embedding_bag`), and this kernel was not compared with that.
+The gradient says how to change each weight. A dense step multiplies every feature by every token to get it, stores it, then reads it again to update the weights. This kernel takes each feature with only the tokens that use it, and updates its weights at once, so the gradient is never stored.
+
+## It learns the same weights as dictionary_learning
+
+In 32-bit numbers a step gives the same weights, up to rounding. A test trains the two side by side and compares every weight after every step. In the training above, in 16-bit numbers, both end at an error of 0.250. sparsify ends slightly lower, at 0.244 against 0.250, after 154 seconds.
