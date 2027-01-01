@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import artists from "@/data/figures/artists.json"
+import attention from "@/data/figures/attention.json"
 import faults from "@/data/figures/faults.json"
 import gate from "@/data/figures/gate.json"
 import genres from "@/data/figures/genres.json"
@@ -151,4 +152,14 @@ test("the thesis: the objects found, before and after", () => {
 test("Energy Forecast: the error over the seven zones, and how much smaller it is", () => {
   says("energy-forecast", `${Math.round((1 - MEAN.model / MEAN.day) * 100)} percent smaller`)
   for (const error of Object.values(MEAN)) says("energy-forecast", error.toFixed(1))
+})
+
+test("flash-reasoning: one step with 256 branches, and how it compares with FastTree and FlashInfer", () => {
+  const { steps, fasttree } = attention
+  const most = steps.find((s) => s.branches === 256)!
+  says("flash-reasoning", `${most.own} microseconds on an H100, against ${most.fasttree} for FastTree`)
+  says("flash-reasoning", `${fasttree.from} to ${fasttree.to} times as fast`)
+  assert.equal(fasttree.cases, 18)
+  // "with 16 branches or fewer it is as fast or faster", to 5 percent
+  for (const s of steps) assert.equal(Math.min(s.alone, s.cascade) <= s.own * 1.05, s.branches <= 16)
 })
